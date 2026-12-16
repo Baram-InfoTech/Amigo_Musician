@@ -105,7 +105,7 @@ footer{border-top:1px solid var(--rule);margin-top:25px;padding:20px 0;font-size
 <div class="pages"><small id="position"></small><nav><button id="prev"></button><span id="page"></span><button id="next"></button></nav></div>
 </section>
 </main>
-<footer><span id="company"></span><span>Amigo</span></footer>
+<footer><span id="company"></span><span id="docs"></span></footer>
 <script type="application/json" id="presets">
 [
 {"file":"first-light.ami","path":"examples/linked/first-light.ami","size":8984,"rows":[
@@ -204,6 +204,13 @@ function render(){
  const auto=(navigator.languages||[navigator.language]).map(s=>s.split('-')[0]).find(s=>['ko','en'].includes(s));
  lang=el('lang').value==='auto'?(auto||'ko'):el('lang').value;
  document.documentElement.lang=lang;
+ el('docs').replaceChildren();
+ for(const [file,title] of [['index',tr('사용 설명서','Handbook')],['tutorial',tr('튜토리얼','Tutorial')],['privacy',tr('개인정보 처리방침','Privacy policy')]]){
+  const a=node('a',title);
+  a.href=file+'.html?lang='+lang+(file==='privacy'?'#'+lang:'');
+  if(el('docs').childNodes.length)el('docs').append(' · ');
+  el('docs').append(a);
+ }
  el('title').textContent=tr('배포용 AMI 악기 목록','AMI instrument catalog');
  document.title=el('title').textContent+' · Amigo';
  el('intro').textContent=tr('악기 모음 '+banks.length+'개　·　프리셋 '+num(rows.length)+'개',banks.length+' banks　·　'+num(rows.length)+' presets');

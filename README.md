@@ -6,6 +6,8 @@
 
 [설치 파일 받기](https://github.com/Baram-InfoTech/Amigo_Musician/releases) · [첫 연주 따라 하기](#첫-연주-녹음하기) · [연주와 편집 가이드](docs/playing.md) · [플랫폼별 화면](docs/screenshots/README.md)
 
+[사용 설명서](https://baram-infotech.github.io/Amigo_Musician/index.html?lang=ko) · [튜토리얼](https://baram-infotech.github.io/Amigo_Musician/tutorial.html?lang=ko) · [악기 검색](https://baram-infotech.github.io/Amigo_Musician/instruments.html?lang=ko) · [개인정보 처리방침](https://baram-infotech.github.io/Amigo_Musician/privacy.html?lang=ko#ko)
+
 [코드 라이선스](LICENSE) · [음악과 악기 이용 조건](MUSIC.md) · [글꼴 고지](assets/Korean-font-LICENSE.txt)
 
 ## 어떤 앱을 열까요?
@@ -104,16 +106,12 @@
 
 GitHub에서 곡이나 영상의 파일 정보만 보이면 다운로드 버튼을 누르세요.
 
-## 오프라인 설명서와 튜토리얼
+## 브라우저에서 배우기
 
-[설명서와 연습 파일이 포함된 전체 저장소 ZIP 받기](https://github.com/Baram-InfoTech/Amigo_Musician/archive/refs/heads/main.zip)
+- [사용 설명서](https://baram-infotech.github.io/Amigo_Musician/index.html?lang=ko) — 연주 영상과 함께 편집 화면을 살펴보세요.
+- [튜토리얼](https://baram-infotech.github.io/Amigo_Musician/tutorial.html?lang=ko) — 건반 입력부터 곡 저장까지 8단계 애니메이션을 따라 해 보세요.
+- [악기 검색](https://baram-infotech.github.io/Amigo_Musician/instruments.html?lang=ko) — 원하는 음색을 찾아 AMI 악기 모음을 내려받으세요.
 
-압축을 모두 풀고 `docs/guide` 폴더에서 원하는 파일을 브라우저로 여세요. 영상과 연습곡까지 인터넷 없이 이용하려면 폴더 구조를 그대로 유지하세요.
+**인터넷 없이 보려면** [전체 저장소 ZIP](https://github.com/Baram-InfoTech/Amigo_Musician/archive/refs/heads/main.zip)을 내려받아 압축을 풀고 `docs/guide` 폴더에서 `index.html`, `tutorial.html`, `instruments.html`을 브라우저로 여세요. 영상과 연습곡이 작동하도록 폴더 구조를 그대로 유지하세요.
 
-- [index.html](docs/guide/index.html) — 사용 설명서와 연주 영상
-- [tutorial.html](docs/guide/tutorial.html) — 건반 입력부터 저장까지 따라 하는 8단계 애니메이션
-- [instruments.html](docs/guide/instruments.html) — 악기 검색과 AMI 다운로드
-
-GitHub에서 HTML 파일을 클릭하면 소스가 보입니다. 화면을 보려면 압축을 푼 폴더에서 여세요.
-
-[개발과 빌드](README.dev.md)
+[개인정보 처리방침](https://baram-infotech.github.io/Amigo_Musician/privacy.html?lang=ko#ko) · [개발과 빌드](README.dev.md)

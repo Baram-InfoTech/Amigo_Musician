@@ -43,6 +43,23 @@ class PublicReleaseTests(unittest.TestCase):
         result = self.tool("build-guide.py", "--publish", "--output", self.path, check=False)
         self.assertIn("Public support contact required", result.stderr)
 
+    def test_pages_links_and_reviewed_policy(self):
+        self.env["AMIGO_SUPPORT_EMAIL"] = "support@example.org"
+        self.tool("build-guide.py", "--publish", "--output", self.path)
+        site = "https://baram-infotech.github.io/Amigo_Musician/"
+        links = json.loads((ROOT / "android/assets/about/catalog.json").read_text())["links"]
+        for name in ("index.html", "tutorial.html", "instruments.html", "privacy.html"):
+            self.assertTrue((self.path / name).is_file())
+            self.assertIn(site + ("" if name == "index.html" else name), [link["url"] for link in links])
+            for lang, readme in (("ko", "README.md"), ("en", "README.en.md")):
+                text = (ROOT / readme).read_text()
+                self.assertIn(f"]({site}{name}?lang={lang}", text)
+                self.assertNotIn(f"](docs/guide/{name}", text)
+        policy = (self.path / "privacy.html").read_text()
+        self.assertNotIn("Draft for review", policy)
+        self.assertIn("30일 이내", policy)
+        self.assertIn("within 30 days", policy)
+
     def test_source_export_is_fail_closed(self):
         archive = self.path / "source.zip"
         digest = hashlib.sha256(b"song").hexdigest()

@@ -7,6 +7,10 @@
   },
   "links": [
     { "label": "GitHub 저장소", "url": "https://github.com/Baram-InfoTech/Amigo_Musician" },
-    { "label": "GitHub 다운로드", "url": "https://github.com/Baram-InfoTech/Amigo_Musician/releases" }
+    { "label": "GitHub 다운로드", "url": "https://github.com/Baram-InfoTech/Amigo_Musician/releases" },
+    { "label": "사용 설명서", "url": "https://baram-infotech.github.io/Amigo_Musician/" },
+    { "label": "튜토리얼", "url": "https://baram-infotech.github.io/Amigo_Musician/tutorial.html" },
+    { "label": "악기 검색", "url": "https://baram-infotech.github.io/Amigo_Musician/instruments.html" },
+    { "label": "개인정보 처리방침", "url": "https://baram-infotech.github.io/Amigo_Musician/privacy.html" }
   ]
 }

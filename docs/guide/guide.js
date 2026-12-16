@@ -85,6 +85,10 @@ const Guide = (() => {
         const page = document.body.dataset.page;
         document.documentElement.lang = activeLanguage;
         contactControl();
+        // 하단의 공통 이동 링크도 현재 언어와 오프라인 상대 경로를 유지한다.
+        document.querySelector('#guide-links').innerHTML =
+            `<a href="${link('instruments.html')}">${tr('악기 검색', 'Instrument search')}</a> ·
+             <a href="${link('privacy.html', tr('#ko', '#en'))}">${tr('개인정보 처리방침', 'Privacy policy')}</a>`;
         document.querySelector('#company').textContent = tr(
             '개발·관리 · 바람정보기술 유한책임회사',
             'Developed and maintained by Baram InfoTech LLC.',

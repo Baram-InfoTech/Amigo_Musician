@@ -269,7 +269,14 @@ node tools/test-guide.cjs build/musician-guide
 node tools/test-instrument-surface.cjs
 ```
 
-[사이트 빌드 도구](tools/build-guide.py)는 배포할 예제를 목록에서 골라 복사합니다. 기본 출력 폴더는 `build/musician-guide/`입니다. 이 폴더에 목록에 없는 파일이나 심볼릭 링크가 있으면 빌드를 중단합니다. GitHub Pages에서 공개하려면 **Settings → Pages → Source**에서 **GitHub Actions**를 선택하고 [Publish Musician handbook](.github/workflows/musician-guide.yml)을 수동 실행합니다. 공개 주소가 정해지면 앱 정보의 공통 링크 목록에 추가하세요.
+[사이트 빌드 도구](tools/build-guide.py)는 배포할 예제를 목록에서 골라 복사합니다. 기본 출력 폴더는 `build/musician-guide/`입니다. 이 폴더에 목록에 없는 파일이나 심볼릭 링크가 있으면 빌드를 중단합니다.
+### GitHub Pages 배포
+
+1. [Pages 설정](https://github.com/Baram-InfoTech/Amigo_Musician/settings/pages)에서 **Source**를 **GitHub Actions**로 지정합니다. 기존 [배포 워크플로](.github/workflows/musician-guide.yml)를 사용하며 별도 템플릿은 필요 없습니다.
+2. **Settings → Secrets and variables → Actions**에서 저장소 시크릿 `AMIGO_SUPPORT_EMAIL`에 공개할 문의 주소를 등록합니다. 주소는 빌드 결과에서 누구나 복원할 수 있습니다. 비공개 계정이나 인증 정보를 넣지 마세요.
+3. `docs/guide/privacy.html`에서 실제 문의 처리 방식, 적용일과 양쪽 언어의 내용을 검토합니다. 운영 기준이 바뀌면 검토 중에는 `data-policy-status="draft"`를 사용하고 확정한 뒤에만 `approved`로 변경합니다.
+4. `main`에 반영한 뒤 [Publish Musician handbook](https://github.com/Baram-InfoTech/Amigo_Musician/actions/workflows/musician-guide.yml)에서 **Run workflow**를 누르고 `main`을 선택합니다. 수동 실행이므로 다음 수정 때도 다시 실행하세요.
+5. 배포 후 [사용 설명서](https://baram-infotech.github.io/Amigo_Musician/), [튜토리얼](https://baram-infotech.github.io/Amigo_Musician/tutorial.html), [악기 검색](https://baram-infotech.github.io/Amigo_Musician/instruments.html), [개인정보 처리방침](https://baram-infotech.github.io/Amigo_Musician/privacy.html)을 엽니다. 언어 전환, 연습곡과 AMI 다운로드, 문의 주소를 확인합니다. 이전에 배포한 오프라인 파일은 자동으로 갱신되지 않습니다.
 
 ## 공개 파일 규격과 가져오기
 

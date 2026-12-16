@@ -6,6 +6,8 @@ Play drums on your phone and add a melody with your computer keyboard. You can s
 
 [Download Amigo](https://github.com/Baram-InfoTech/Amigo_Musician/releases) · [Record your first take](#record-your-first-take) · [Screenshots by platform](docs/screenshots/README.md)
 
+[Handbook](https://baram-infotech.github.io/Amigo_Musician/index.html?lang=en) · [Tutorial](https://baram-infotech.github.io/Amigo_Musician/tutorial.html?lang=en) · [Instrument search](https://baram-infotech.github.io/Amigo_Musician/instruments.html?lang=en) · [Privacy policy](https://baram-infotech.github.io/Amigo_Musician/privacy.html?lang=en#en)
+
 [Code license](LICENSE) · [Music and instrument credits](MUSIC.md) · [Font notice](assets/Korean-font-LICENSE.txt)
 
 ## Which app should I open?
@@ -94,16 +96,12 @@ Download [Parallax Postcard](samples/modules/parallax-postcard.amm) and open it 
 
 If GitHub shows a file preview for a song or video, use the download button.
 
-## Offline handbook and tutorial
+## Learn in your browser
 
-[Download the full repository ZIP with the handbook and practice files](https://github.com/Baram-InfoTech/Amigo_Musician/archive/refs/heads/main.zip)
+- [Handbook](https://baram-infotech.github.io/Amigo_Musician/index.html?lang=en) — Watch a performance and explore the editor.
+- [Tutorial](https://baram-infotech.github.io/Amigo_Musician/tutorial.html?lang=en) — Follow eight animated steps from playing notes to saving your song.
+- [Instrument search](https://baram-infotech.github.io/Amigo_Musician/instruments.html?lang=en) — Search the presets and download AMI instrument banks.
 
-Extract the entire ZIP. Open a file from `docs/guide` in your browser and select English. Keep the folders together so the video and practice songs work offline.
+**Offline use** — [Download the repository ZIP](https://github.com/Baram-InfoTech/Amigo_Musician/archive/refs/heads/main.zip) and extract it. Open `index.html`, `tutorial.html` or `instruments.html` in `docs/guide` and select English. Keep the folders together so the video and practice songs work offline.
 
-- [index.html](docs/guide/index.html?lang=en) — Handbook and performance video
-- [tutorial.html](docs/guide/tutorial.html?lang=en) — Eight animated steps from playing notes to saving your song
-- [instruments.html](docs/guide/instruments.html?lang=en) — Search instruments and download AMI banks
-
-GitHub shows the HTML source. Open the extracted files to use the interactive pages.
-
-[Developer guide in Korean](README.dev.md)
+[Privacy policy](https://baram-infotech.github.io/Amigo_Musician/privacy.html?lang=en#en) · [Developer guide in Korean](README.dev.md)

@@ -28,7 +28,8 @@
 {{screen:export}}
 </div>
 </div></main>
-<footer id="credits"><span id="company">개발·관리 · 바람정보기술 유한책임회사</span> <span id="contact" data-contact=""><noscript><a href="https://github.com/Baram-InfoTech/Amigo_Musician">GitHub</a></noscript></span>
+<footer id="credits"><div id="guide-links"><a href="instruments.html">악기 검색</a> · <a href="privacy.html">개인정보 처리방침</a></div>
+<span id="company">개발·관리 · 바람정보기술 유한책임회사</span> <span id="contact" data-contact=""><noscript><a href="https://github.com/Baram-InfoTech/Amigo_Musician">GitHub</a></noscript></span>
 <details class="font-notices"><summary>글꼴 라이선스 · Font licenses</summary><pre>{{licenses}}</pre></details>
 </footer>
 <noscript>한국어·영어 매뉴얼을 읽으려면 JavaScript를 켜 주세요. Enable JavaScript to read the handbook.</noscript>
