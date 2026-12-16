@@ -1,0 +1,5 @@
+{
+  "name": "Amigo.Audio.DiscoShark",
+  "rootNamespace": "Amigo.Audio.Samples",
+  "references": ["Amigo.Audio"]
+}

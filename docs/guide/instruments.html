@@ -1,0 +1,321 @@
+<!doctype html>
+<html lang="ko">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>배포용 AMI 악기 목록 · Amigo</title>
+<style>
+:root{--ink:#19362e;--sub:#52695e;--green:#165f44;--rule:#d9e2d9;--paper:#faf9f4;--mint:#e3efe5;
+ font:16px/1.55 system-ui,"Malgun Gothic",sans-serif;color:var(--ink);background:var(--paper);font-variant-numeric:tabular-nums}
+*{box-sizing:border-box}
+body{max-width:1270px;margin:auto;padding:0 4% 32px;word-break:keep-all;overflow-wrap:anywhere}
+button,select,input{font:inherit;color:inherit;background:#fff;border:1px solid var(--rule);border-radius:9px;padding:9px 13px;min-width:0}
+button,select,summary{cursor:pointer}
+button:hover,summary:hover{background:var(--mint)}
+:focus-visible{outline:3px solid #c18a36;outline-offset:2px}
+header,footer,.row,.tools,.brand,nav,.pages{display:flex;align-items:center;gap:10px}
+header,.row,footer,.pages{justify-content:space-between;flex-wrap:wrap}
+header{padding:21px 0}.brand{font-weight:750;letter-spacing:-.4px;font-size:18px}
+header select{font-size:14px}
+.banner{position:relative;isolation:isolate;overflow:hidden;background:#133e32;color:#fffef6;padding:30px 36px;border-radius:18px}
+.banner svg{position:absolute;right:-4%;height:100%;top:0;width:45%;z-index:-1}
+small,.hint,details,footer,nav,button,select{font-size:14px;color:var(--sub)}
+.banner small{color:#ace7be;font-size:13px;letter-spacing:2px;font-weight:700}
+h1{margin:4px 0 6px;font-size:clamp(28px,4vw,42px);line-height:1.25;letter-spacing:-1.2px}
+p{margin:6px 0}.banner p{color:#cfebdc}
+main{display:grid;grid-template-columns:235px minmax(0,1fr);gap:30px;margin-top:28px}
+aside h2{font-size:14px;color:var(--sub);margin:8px 10px 12px}
+#banks button{display:flex;width:100%;gap:8px;align-items:center;justify-content:space-between;padding:11px 10px;font-weight:550;background:none;border-color:transparent;text-align:left}
+#banks button:hover,#banks [aria-pressed=true]{background:var(--mint);color:var(--green)}
+#banks [aria-pressed=true]{font-weight:750;border-color:#cedeD1}
+#banks span{font-size:13px;font-weight:500}
+details{border-top:1px solid var(--rule);padding-top:14px;margin:16px 0}
+details p{margin:12px 0;line-height:1.7}
+summary{font-weight:650;color:var(--green)}
+section{min-width:0}
+.tools{display:grid;grid-template-columns:minmax(0,1fr) auto auto}
+.tools label{position:relative}
+.tools svg{position:absolute;left:13px;top:13px;color:var(--sub);pointer-events:none}
+input{width:100%;padding-left:40px}
+select{height:45px;color:var(--ink)}
+#csv{background:var(--green);color:white;display:flex;align-items:center;gap:6px;padding:7px 13px;font-weight:600}
+#csv:hover{background:#0d4933}
+button:disabled{opacity:.45;cursor:default}
+.row{margin:20px 0 12px}
+h2{font-size:18px;margin:0}
+.hint{font-size:13px;margin:3px 0}
+table{font-size:14px;width:100%;border-collapse:separate;border-spacing:0;text-align:left;background:#fff;border:1px solid var(--rule);border-radius:12px}
+th,td{padding:12px 11px;vertical-align:middle}
+th{background:#eef2ea;color:var(--sub);font-size:13px;position:sticky;top:0}
+th:first-child{border-radius:12px 0 0 0}
+th:last-child{border-radius:0 12px 0 0}
+td{border-top:1px solid #e7ece5}
+tr:hover td{background:#f4faf5}
+td:first-child{min-width:37px;text-align:right;color:var(--sub);font-size:12px}
+td:nth-child(2){width:37%;font-weight:650}
+td small{display:block;font-size:12px;color:var(--sub);font-weight:400;margin-top:3px}
+td:last-child{font-size:13px}
+.type{display:inline-block;border-radius:6px;font-size:12px;font-weight:650;padding:3px 7px;white-space:nowrap;background:#def1e5;color:#22654e}
+.Keys{color:#3a5584;background:#e5edfb}.Wind{color:#875018;background:#fbedd6}.Drums{color:#835074;background:#f4e7f0}
+#empty{text-align:center;margin:30px 0}
+.pages{padding:18px 0}nav button{padding:6px 12px}
+footer{border-top:1px solid var(--rule);margin-top:25px;padding:20px 0;font-size:13px}
+#mobile{display:none}
+@media(max-width:1000px){
+ main{display:block;margin-top:18px}#banks,aside h2{display:none}#mobile{display:block;width:100%}
+ details{border:0;margin:12px 0;padding:0}.banner svg{opacity:.5}
+}
+@media(max-width:680px){
+ header{padding:14px 0}.brand{font-size:16px}header select{max-width:125px;padding:6px;height:38px}
+ .banner{padding:21px}.banner p{font-size:14px}.banner svg{opacity:.2}
+ .tools{grid-template-columns:1fr 1fr}.tools label{grid-column:1/-1}
+ .row{align-items:start}.row>div{max-width:62%}.hint{font-size:12px}
+ table,tbody{display:block}thead{display:none}
+ tr{display:grid;grid-template-columns:auto 1fr auto;gap:5px 9px;padding:13px;border-bottom:1px solid var(--rule)}
+ tr:last-child{border:0}td{padding:0;border:none}
+ td:first-child{min-width:24px;align-self:start;padding-top:2px}
+ td:nth-child(2){width:auto}td:nth-child(3){justify-self:end}
+ td:nth-child(n+4){grid-column:2/-1;font-size:13px;color:var(--sub)}
+ td:nth-child(n+4)::before{content:attr(data-label) '　';font-weight:600}
+}
+@media print{
+ body{max-width:none;padding:0}aside,header select,.tools,.row button,.pages,.banner svg{display:none}
+ main{display:block}.banner{padding:0;background:white}.banner,.banner p,.banner small{color:#123}
+ table{display:table;font-size:11px}thead{display:table-header-group}tbody{display:table-row-group}tr{display:table-row;break-inside:avoid}
+ td:nth-child(n+4)::before{content:none}th{position:static}td{padding:5px;border-top:1px solid #ddd}
+}
+</style>
+</head>
+<body data-base="../../">
+<header><div class="brand"><svg width="34" height="34" viewBox="0 0 40 40" aria-hidden="true"><rect width="40" height="40" rx="10" fill="#16372f"/><path stroke="#acf4bd" stroke-width="3" stroke-linecap="round" d="M8 20v4m6-13v18m6-22v26m6-20v14m6-10v7"/></svg>Amigo Musician</div>
+<select id="lang" aria-label="문서 언어 / Language"><option value="auto">자동 / Auto</option><option value="ko">한국어</option><option value="en">English</option></select></header>
+<div class="banner">
+<small>AMIGO　/　AMI</small><h1 id="title">배포용 AMI 악기 목록</h1><p id="intro"></p>
+<svg viewBox="0 0 440 160" preserveAspectRatio="xMidYMid slice" aria-hidden="true"><g id="wave" fill="none" stroke-width="1.4"></g></svg>
+</div>
+<main>
+<aside><h2 id="bankTitle"></h2><div id="banks"></div><select id="mobile"></select>
+<details><summary id="help"></summary><div id="guide"></div></details>
+</aside>
+<section>
+<div class="tools"><label><svg width="19" height="19" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><circle cx="10" cy="10" r="7"/><path d="M15 15l6 6"/></svg><input id="q" type="search" autocomplete="off"></label><select id="family"></select><select id="style"></select></div>
+<div class="row"><div><h2 id="result" aria-live="polite"></h2><p class="hint" id="file"></p></div><button id="csv"></button></div>
+<table><thead><tr id="columns"></tr></thead><tbody id="list"></tbody></table>
+<div hidden id="empty"><p></p><button id="reset"></button></div>
+<div class="pages"><small id="position"></small><nav><button id="prev"></button><span id="page"></span><button id="next"></button></nav></div>
+</section>
+</main>
+<footer><span id="company"></span><span>Amigo</span></footer>
+<script type="application/json" id="presets">
+[
+{"file":"first-light.ami","path":"examples/linked/first-light.ami","size":8984,"rows":[
+["Bell keys","Keys",["기본"],["C-1–G9"]]
+]},
+{"file":"ArcadeBand.ami","path":"engines/Samples/ArcadeBand.ami","size":145751,"rows":[
+["Sunfin Brass","Keys",["기본"],["C-1–G9"]],
+["Pearl FM","Keys",["기본"],["C-1–G9"]],
+["Reef Chops","Keys",["기본"],["C-1–G9"]],
+["Tide Strings","Strings",["기본"],["C-1–G9"]],
+["Rubber Bass","Keys",["기본"],["C-1–G9"]],
+["Dive Kick","Drums",["기본"],["C2"]],
+["Double Clap","Drums",["기본"],["D#2"]],
+["Foam Hat","Drums",["기본"],["F#2"]],
+["Splash Hat","Drums",["기본"],["A#2"]]
+]},
+{"file":"Amigo-Tracker-Originals.ami","path":"samples/instruments/Amigo-Tracker-Originals.ami","size":1174087,"rows":[
+["톱니 레일 베이스","Keys",["기본"],["C-1–G9"]],
+["유리 펄스","Keys",["기본"],["C-1–G9"]],
+["리본 리드","Keys",["기본"],["C-1–G9"]],
+["편광 패드","Keys",["기본"],["C-1–G9"]],
+["이온 서브 베이스","Keys",["기본"],["C-1–G9"]],
+["프리즘 리드","Keys",["기본"],["C-1–G9"]],
+["비콘 벨","Keys",["기본"],["C-1–G9"]],
+["킥","Drums",["기본"],["C2"]],
+["스네어","Drums",["기본"],["D2"]],
+["클랩","Drums",["기본"],["D#2"]],
+["닫힌 하이햇","Drums",["기본"],["F#2"]],
+["열린 하이햇","Drums",["기본"],["A#2"]],
+["플로어 톰","Drums",["기본"],["A2"]],
+["크래시","Drums",["기본"],["C#3"]],
+["클린 기타","Keys",["기본"],["C-1–G9"]],
+["퍼커시브 오르간","Keys",["기본"],["C-1–G9"]]
+]}
+]
+</script>
+<script>
+'use strict';
+const el=id=>document.getElementById(id);
+const banks=JSON.parse(el('presets').textContent);
+const families={Keys:['건반','Keys'],Strings:['현악기','Strings'],Wind:['관악기','Wind'],Drums:['타악기','Drums']};
+const terms={'기본':'Default','자연 아르코':'Natural arco','안정된 아르코':'Steady arco','아르코':'Arco','타격':'Strike','발현':'Plucked','비브라토':'Vibrato','피치카토':'Pizzicato','스타카토':'Staccato','서스테인':'Sustain','소프트 말렛':'Soft mallet'};
+// 검색 별칭은 앱에 표시되는 실제 프리셋 이름과 구분한다.
+const aliases=[
+ '바이올린 violin fiddle vln','비올라 viola','첼로 cello','콘트라베이스 더블베이스 contrabass doublebass',
+ '플루트 플룻 flute','오보에 oboe','클라리넷 clarinet','바순 파곳 bassoon','호른 horn','트럼펫 trumpet',
+ '트롬본 trombone','튜바 tuba','하프 harp','하프시코드 쳄발로 harpsichord','팀파니 timpani',
+ '글로켄슈필 glockenspiel','비브라폰 vibraphone','첼레스타 celesta','피아노 piano','베이스 bass',
+ '기타 guitar','일렉트릭 electric','어쿠스틱 acoustic','오르간 organ','색소폰 sax',
+ '드럼 drums kit','타악기 percussion','마림바 marimba','실로폰 xylophone','아코디언 accordion',
+ '현악 strings','합창 choir','신스 synth','리드 lead','패드 pad','벨 bell','하이햇 hihat hi-hat',
+ '킥 kick','스네어 snare','클랩 clap','톰 tom','크래시 crash','심벌 cymbal','짧은반복 loop','트리오 trio'
+].map(s=>s.split(' '));
+const englishNames={
+ '바이올린 섹션':'Violin section','비올라 섹션':'Viola section','독주 첼로':'Solo cello','콘트라베이스':'Double bass',
+ '플루트':'Flute','오보에':'Oboe','클라리넷':'Clarinet','바순':'Bassoon','호른':'Horn','트럼펫':'Trumpet',
+ '트롬본':'Trombone','튜바':'Tuba','하프':'Harp','잉글리시 하프시코드':'English harpsichord',
+ '팀파니':'Timpani','글로켄슈필':'Glockenspiel','비브라폰':'Vibraphone','관현악 타악기 키트':'Orchestral percussion kit',
+ '톱니 레일 베이스':'Saw rail bass','유리 펄스':'Glass pulse','리본 리드':'Ribbon lead','편광 패드':'Polarized pad',
+ '이온 서브 베이스':'Ion sub bass','프리즘 리드':'Prism lead','비콘 벨':'Beacon bell','킥':'Kick','스네어':'Snare',
+ '클랩':'Clap','닫힌 하이햇':'Closed hi-hat','열린 하이햇':'Open hi-hat','플로어 톰':'Floor tom',
+ '크래시':'Crash','클린 기타':'Clean guitar','퍼커시브 오르간':'Percussive organ','짧은 반복':'Short loop',...terms
+};
+const normalize=s=>s.normalize('NFC').toLowerCase().replace(/\s+/g,'');
+const rows=banks.flatMap((bank,b)=>{
+ bank.title=bank.file.replace(/^Amigo-/,'').replace('.ami','').replace(/[-_]/g,' ');
+ return bank.rows.map(([name,family,styles,ranges],i)=>{
+  const en=name.split(' · ').map(s=>englishNames[s]||s).join(' · ');
+  const names=normalize(name+' '+en);
+  const tags=aliases.filter(group=>group.some(word=>names.includes(word))).flat();
+  const index=[bank.title, ...styles,...styles.map(t=>terms[t]||t),...tags].map(normalize).join(' ');
+  return {b,id:i+1,name,en,family,styles,ranges,index,names};
+ });
+});
+let lang,bankId=-1,page=0,matches=[];
+const size=50, key='amigo-handbook-language', tr=(ko,en)=>lang==='en'?en:ko;
+const num=n=>n.toLocaleString('en-US');
+function node(tag,text,css){
+ const n=document.createElement(tag);
+ n.textContent=text;
+ if(css)n.className=css;
+ return n;
+}
+function choose(id,title,choices){
+ const s=el(id),old=s.value;
+ s.setAttribute('aria-label',title);
+ s.replaceChildren(...choices.map(([v,t])=>new Option(t,v)));
+ if(old)s.value=old;
+}
+function selectBank(id,keepPage=0){
+ bankId=id;el('mobile').value=id;
+ [...el('banks').children].forEach((btn,i)=>btn.setAttribute('aria-pressed',i-1===id));
+ search(keepPage);
+}
+function render(){
+ const auto=(navigator.languages||[navigator.language]).map(s=>s.split('-')[0]).find(s=>['ko','en'].includes(s));
+ lang=el('lang').value==='auto'?(auto||'ko'):el('lang').value;
+ document.documentElement.lang=lang;
+ el('title').textContent=tr('배포용 AMI 악기 목록','AMI instrument catalog');
+ document.title=el('title').textContent+' · Amigo';
+ el('intro').textContent=tr('악기 모음 '+banks.length+'개　·　프리셋 '+num(rows.length)+'개',banks.length+' banks　·　'+num(rows.length)+' presets');
+ el('bankTitle').textContent=tr('악기 모음','Instrument banks');
+ const choices=[[-1,tr('전체 모음','All banks')],...banks.map((b,i)=>[i,b.title])];
+ el('banks').replaceChildren(...choices.map(([i,label])=>{
+  const btn=node('button',label);
+  btn.append(node('span',num(i===-1?rows.length:banks[i].rows.length)));
+  btn.onclick=()=>selectBank(i);return btn;
+ }));
+ choose('mobile',el('bankTitle').textContent,choices.map(([i,t])=>[i,t+'  ·  '+num(i<0?rows.length:banks[i].rows.length)]));
+ choose('family',tr('악기 분류','Family'),[['',tr('모든 분류','All families')],...Object.entries(families).map(([v,n])=>[v,tr(...n)])]);
+ choose('style',tr('주법과 버전','Technique or edition'),[['',tr('주법과 버전 전체','All techniques & editions')],
+  ...new Set(rows.flatMap(r=>r.styles))].map(v=>Array.isArray(v)?v:[v,tr(v,terms[v]||v)]));
+ el('help').textContent=tr('목록 읽는 법','Using this catalog');
+ const notes=lang==='ko'?[
+ '뮤지션의 악기 → 악기 가져오기에서 AMI 파일을 열고 목록과 같은 이름을 고르세요.',
+ '번호는 각 파일의 프리셋 순서입니다. 이름 안의 [뱅크:프로그램]은 0부터 시작합니다. 같은 음색을 쓴 다른 버전도 각각 셉니다.',
+ '분류는 앱의 악기 종류입니다. 음역은 연주면에 표시되는 건반입니다. 주법별로 다르면 같은 순서로 나누어 표시합니다. C4는 MIDI 60입니다.',
+ '파일별 출처와 이용 조건은 AMI 안의 credits 및 licenses 고지를 확인하세요.'
+ ]:[
+ 'In Musician, open Instrument → Import instruments. Select the AMI and look for the original preset name.',
+ 'Numbers follow the order in each file. [Bank:program] starts at zero. Variants count separately, even if they share sounds.',
+ 'Families and playable keys follow the app. Distinct ranges are listed in technique order. C4 is MIDI 60.',
+ 'See the credits and license notices in each AMI for sources and terms.'
+ ];
+ el('guide').replaceChildren(...notes.map(text=>node('p',text)));
+ for(const bank of banks){
+  const a=node('a',bank.file);
+  a.href=(document.body.dataset.base??'../../')+bank.path;
+  a.download=bank.file;
+  el('guide').append(a,document.createTextNode('　'));
+ }
+ el('q').placeholder=tr('악기 검색　예) 피아노, Violin, 0:40','Search piano, violin, 0:40…');
+ el('q').setAttribute('aria-label',tr('악기 검색','Search instruments'));
+ el('columns').replaceChildren(...(lang==='ko'?['번호','악기 이름 · 모음','분류','주법','건반 음역']:['No.','Preset · Bank','Family','Technique','Playable keys']).map(t=>node('th',t)));
+ el('prev').textContent=tr('이전','Previous');
+ el('next').textContent=tr('다음','Next');
+ el('csv').textContent=tr('CSV 저장 ↓','Save CSV ↓');
+ el('csv').title=tr('검색 결과 전체 저장','Save all matching rows');
+ el('reset').textContent=tr('필터 초기화','Clear filters');
+ el('empty').firstElementChild.textContent=tr('일치하는 악기가 없습니다.','No matching presets.');
+ el('company').textContent=tr('바람정보기술 유한책임회사','Baram InfoTech LLC.');
+ selectBank(bankId,page);
+}
+function technique(t){return tr(t,terms[t]||t)}
+function search(number=0){
+ const words=el('q').value.trim().toLowerCase().normalize('NFC').split(/\s+/);
+ const family=el('family').value, style=el('style').value;
+ matches=rows.filter(r=>(bankId<0||r.b===bankId)&&(!family||r.family===family)
+  &&(!style||r.styles.includes(style)||r.name.endsWith(' · '+style))
+  &&words.every(w=>r.names.includes(w)||r.index.includes(w)));
+ const bank=banks[bankId];
+ el('result').textContent=(bank?.title||tr('전체 악기','All presets'))+' · '+num(matches.length);
+ el('file').textContent=bank?bank.file+'  ·  '+(bank.size/1048576).toFixed(1)+' MiB':
+  tr('이름과 [뱅크:프로그램]은 파일의 표기를 따릅니다.','Names and [bank:program] follow the AMI files.');
+ el('empty').hidden=matches.length>0;
+ el('csv').disabled=matches.length===0;
+ show(number);
+}
+function show(number,print=false){
+ page=Math.min(Math.max(0,number),Math.max(0,Math.ceil(matches.length/size)-1));
+ const start=page*size,end=Math.min(start+size,matches.length);
+ el('list').replaceChildren(...(print?matches:matches.slice(start,end)).map(r=>{
+  const row=document.createElement('tr'),name=node('td',r.name),family=node('td','');
+  if(lang==='en'&&r.en!==r.name)name.append(node('small',r.en));
+  name.append(node('small',banks[r.b].title));
+  family.append(node('span',tr(...families[r.family]),'type '+r.family));
+  const tech=node('td',''),range=node('td','');
+  tech.dataset.label=el('columns').children[3].textContent;
+  range.dataset.label=el('columns').children[4].textContent;
+  tech.textContent=r.styles.map(technique).join(' · ');
+  r.ranges.forEach((keys,i)=>range.append(node('div',r.ranges.length>1?technique(r.styles[i])+'　'+keys:keys)));
+  row.append(node('td',String(r.id).padStart(2,'0')),name,family,tech,range);
+  return row;
+ }));
+ el('position').textContent=matches.length?num(start+1)+'–'+num(end)+' / '+num(matches.length):'';
+ el('page').textContent=matches.length?(page+1)+' / '+Math.ceil(matches.length/size):'';
+ el('prev').disabled=page===0;el('next').disabled=end===matches.length;
+}
+el('mobile').onchange=e=>selectBank(Number(e.target.value));
+el('q').oninput=el('family').onchange=el('style').onchange=()=>search();
+el('prev').onclick=()=>{show(page-1);el('result').scrollIntoView()};
+el('next').onclick=()=>{show(page+1);el('result').scrollIntoView()};
+el('reset').onclick=()=>{el('q').value=el('family').value=el('style').value='';selectBank(-1);el('q').focus()};
+el('csv').onclick=()=>{
+ const labels=lang==='ko'?['AMI 파일','번호','악기 이름','분류','주법','건반 음역']:['File','No.','Preset','Family','Techniques','Playable keys'];
+ const data=matches.map(r=>[banks[r.b].file,r.id,r.name,tr(...families[r.family]),r.styles.map(technique).join(' / '),r.ranges.join(' / ')]);
+ const csv=[labels,...data].map(row=>row.map(v=>'"'+String(v).replaceAll('"','""')+'"').join(',')).join('\r\n');
+ const link=document.createElement('a');
+ link.href=URL.createObjectURL(new Blob(['\uFEFF',csv],{type:'text/csv;charset=utf-8'}));
+ link.download='amigo-presets.csv';
+ link.click();setTimeout(()=>URL.revokeObjectURL(link.href),1000);
+};
+window.onbeforeprint=()=>show(page,true);
+window.onafterprint=()=>show(page);
+const query=new URL(location.href).searchParams;
+let preference=query.get('lang');
+try{preference=preference||localStorage.getItem(key)}catch{}
+el('lang').value=['ko','en'].includes(preference)?preference:'auto';
+el('lang').onchange=()=>{
+ try{localStorage.setItem(key,el('lang').value);const url=new URL(location.href);url.searchParams.set('lang',el('lang').value);history.replaceState(null,'',url)}catch{}
+ render();
+};
+for(let i=0;i<22;i++){
+ const path=document.createElementNS('http://www.w3.org/2000/svg','path');
+ path.setAttribute('d','M0 85 C100 '+(145-i*6)+' 120 '+(-110+i*13)+' 225 88 S360 '+(8+i*9)+' 460 '+(36+i*3));
+ path.setAttribute('stroke',i%6?'#76cba2':'#e9cb8d');
+ path.setAttribute('opacity',.26+i/42);
+ el('wave').append(path);
+}
+render();
+</script>
+</body>
+</html>

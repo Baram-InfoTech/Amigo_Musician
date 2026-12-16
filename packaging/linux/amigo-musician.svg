@@ -1,0 +1,29 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="256" height="256" viewBox="0 0 128 128">
+  <title>Amigo Musician</title>
+  <defs>
+    <linearGradient id="case" gradientUnits="userSpaceOnUse" x1="20" y1="6" x2="97" y2="124">
+      <stop offset="0" stop-color="#29394a"/><stop offset="1" stop-color="#101824"/>
+    </linearGradient>
+    <linearGradient id="console" gradientUnits="userSpaceOnUse" x1="29" y1="30" x2="95" y2="97">
+      <stop offset="0" stop-color="#ffe2a0"/><stop offset=".52" stop-color="#f6bc74"/><stop offset="1" stop-color="#db865b"/>
+    </linearGradient>
+    <linearGradient id="faders" gradientUnits="userSpaceOnUse" x1="54" y1="58" x2="62" y2="86">
+      <stop offset="0" stop-color="#a3f1d7"/><stop offset="1" stop-color="#5cc7b0"/>
+    </linearGradient>
+  </defs>
+  <path fill="url(#case)" d="M31 4h66q27 0 27 27v66q0 27-27 27H31Q4 124 4 97V31Q4 4 31 4Z"/>
+  <g transform="rotate(-9 64 64)">
+    <rect x="22" y="30" width="84" height="74" rx="12" fill="#9c5d43"/>
+    <rect x="22" y="25" width="84" height="75" rx="12" fill="url(#console)"/>
+    <rect x="30" y="32" width="68" height="22" rx="5" fill="#243245"/>
+    <path fill="#81e2c8" d="M35 45h11v4H35zm15-5h13v4H50zm17-5h12v4H67z"/>
+    <path fill="#c6b4f9" d="M67 46h12v3H67zm16-5h10v4H83z"/>
+    <path fill="#5b4946" d="M40 62a2 2 0 0 1 4 0v29a2 2 0 0 1-4 0Zm22 0a2 2 0 0 1 4 0v29a2 2 0 0 1-4 0Zm22 0a2 2 0 0 1 4 0v29a2 2 0 0 1-4 0Z"/>
+    <g fill="#314448">
+      <rect x="34" y="75" width="16" height="9" rx="3"/><rect x="56" y="62" width="16" height="9" rx="3"/><rect x="78" y="81" width="16" height="9" rx="3"/>
+    </g>
+    <g fill="url(#faders)">
+      <rect x="34" y="73" width="16" height="7" rx="2.5"/><rect x="56" y="60" width="16" height="7" rx="2.5"/><rect x="78" y="79" width="16" height="7" rx="2.5"/>
+    </g>
+  </g>
+</svg>

@@ -1,0 +1,25 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="256" height="256" viewBox="0 0 128 128">
+  <title>Amigo Player</title>
+  <defs>
+    <linearGradient id="case" gradientUnits="userSpaceOnUse" x1="20" y1="6" x2="97" y2="124">
+      <stop offset="0" stop-color="#29394a"/><stop offset="1" stop-color="#101824"/>
+    </linearGradient>
+    <linearGradient id="vinyl" gradientUnits="userSpaceOnUse" x1="51" y1="24" x2="105" y2="72">
+      <stop offset="0" stop-color="#cbc1ff"/><stop offset=".39" stop-color="#817aca"/><stop offset="1" stop-color="#484777"/>
+    </linearGradient>
+    <linearGradient id="sleeve" gradientUnits="userSpaceOnUse" x1="27" y1="52" x2="77" y2="101">
+      <stop offset="0" stop-color="#c2f9df"/><stop offset=".48" stop-color="#70dbc0"/><stop offset="1" stop-color="#32ab99"/>
+    </linearGradient>
+  </defs>
+  <path id="tile" fill="url(#case)" d="M31 4h66q27 0 27 27v66q0 27-27 27H31Q4 124 4 97V31Q4 4 31 4Z"/>
+  <g id="mark">
+    <path id="record" fill="url(#vinyl)" d="M75 17a34 34 0 1 1 0 68 34 34 0 1 1 0-68Z"/>
+    <path fill="#514d87" d="M54 32a29 29 0 0 1 48 20l-1.5.2A27.5 27.5 0 0 0 55 33.1ZM59 36a23 23 0 0 1 37 19l-1.5-.2a21.5 21.5 0 0 0-34.6-17.7Z"/>
+    <path fill="#bab1ef" d="M101.6 57.9A28 28 0 0 1 89 75.2l-.8-1.2a26.5 26.5 0 0 0 12-16.5ZM95 58.7a22 22 0 0 1-8.7 11l-.7-1.2a20.5 20.5 0 0 0 8.1-10.3Z"/>
+    <path id="label" fill="#ffcf85" d="M75 39a12 12 0 1 1 0 24 12 12 0 1 1 0-24Z"/>
+    <path id="spindle" fill="#28303d" d="M75 48.3a2.7 2.7 0 1 1 0 5.4 2.7 2.7 0 1 1 0-5.4Z"/>
+    <path fill="#1a716a" d="M20.4 62.9 56.5 55.8c2.4 4.8 6.7 6.8 12 5.8s9-4.8 9.3-9.8l2.2-.6q4.8-.9 5.8 4l6.1 32.6q1.3 7-5.7 8.4l-53.4 10.5q-6.2 1.2-7.4-5l-6.6-35.2q-.6-2.8 1.6-3.6Z"/>
+    <path id="jacket" fill="url(#sleeve)" d="M19.9 58.9 56 51.8c2.4 4.8 6.7 6.8 12 5.8s9-4.8 9.3-9.8l2.2-.6q4.8-.9 5.8 4l6.1 32.6q1.3 7-5.7 8.4l-53.4 10.5q-6.2 1.2-7.4-5l-6.6-35.2q-.6-2.8 1.6-3.6Z"/>
+    <path id="play" fill="#122b35" d="M45.8 67.2q-.6-3.2 2.5-2.1l18.2 6.8q3.2 1.2.6 3.5L52.7 88q-2.4 2-3-1.2Z"/>
+  </g>
+</svg>

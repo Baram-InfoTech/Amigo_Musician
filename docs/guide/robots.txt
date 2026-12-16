@@ -1,0 +1,16 @@
+# Search engines may index the handbook and tutorial.
+User-agent: Googlebot
+User-agent: bingbot
+User-agent: Yeti
+User-agent: DuckDuckBot
+User-agent: Qwantbot
+User-agent: MojeekBot
+User-agent: Baiduspider
+User-agent: YandexBot
+Disallow: /examples/
+Disallow: /samples/
+Disallow: /engines/
+Allow: /
+
+User-agent: *
+Disallow: /

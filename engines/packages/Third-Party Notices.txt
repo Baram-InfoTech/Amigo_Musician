@@ -1,0 +1,15 @@
+Amigo Audio
+Copyright (c) 2026 Baram InfoTech LLC. See licenses/Amigo-MIT.txt.
+
+Runtime notices
+- Rust dependencies and native zstd. See licenses/amm-runtime.txt.
+- LLVM runtime components where linked. See licenses/LLVM-LICENSE.txt.
+- libFLAC. See licenses/libFLAC.txt.
+- unicode-segmentation. See licenses/unicode-segmentation-MIT.txt.
+- FluidR3 MIDI sound bank. See licenses/FluidR3.txt.
+- The Godot build also uses godot-cpp. See licenses/godot-cpp.txt in that build.
+
+The optional Disco Shark demo uses original synthesized sounds.
+Its new music, lyrics, sounds and visualization data are dedicated under CC0
+1.0 to the extent of rights held. See DiscoShark.txt. The rendered captions
+use Noto Sans CJK KR Bold. No font file is bundled. Scene code is MIT.

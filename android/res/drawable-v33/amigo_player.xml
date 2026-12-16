@@ -1,0 +1,6 @@
+<!-- Generated from packaging/linux/amigo-player.svg by make icons. -->
+<adaptive-icon xmlns:android="http://schemas.android.com/apk/res/android">
+  <background android:drawable="@drawable/amigo_player_background" />
+  <foreground android:drawable="@drawable/amigo_player_foreground" />
+  <monochrome android:drawable="@drawable/amigo_player_mono" />
+</adaptive-icon>

@@ -1,0 +1,12 @@
+{
+  "developer": { "ko": "바람정보기술 유한책임회사", "en": "Baram InfoTech LLC." },
+  "apps": {
+    "musician": { "name": "아미고 뮤지션", "description": "샘플로 악기를 만들고, 채널 연주를 녹음해 한 곡으로 편집하는 음악 작업실입니다." },
+    "player": { "name": "아미고 플레이어", "description": "AMM, MIDI, 트래커 모듈을 파형과 채널별 연주를 보며 감상하는 재생기입니다." },
+    "instrument": { "name": "아미고 인스트루먼트", "description": "사진 위에 터치 악기를 만들고, 직접 연주하거나 뮤지션에 연결하는 컨트롤러입니다." }
+  },
+  "links": [
+    { "label": "GitHub 저장소", "url": "https://github.com/Baram-InfoTech/Amigo_Musician" },
+    { "label": "GitHub 다운로드", "url": "https://github.com/Baram-InfoTech/Amigo_Musician/releases" }
+  ]
+}

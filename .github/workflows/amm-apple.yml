@@ -1,0 +1,98 @@
+name: Apple game engine runtimes
+on:
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+jobs:
+  package:
+    runs-on: macos-15
+    strategy:
+      fail-fast: false
+      matrix:
+        target: [macos, ios, tvos, visionos]
+    steps:
+      - uses: actions/checkout@v4
+      - name: Prepare Rust, Xcode and godot-cpp
+        env:
+          AMM_TARGET: ${{ matrix.target }}
+        run: |
+          set -eu
+          case "$AMM_TARGET" in
+            macos) triples="aarch64-apple-darwin x86_64-apple-darwin" ;;
+            ios) triples="aarch64-apple-ios aarch64-apple-ios-sim x86_64-apple-ios" ;;
+            tvos) triples="aarch64-apple-tvos aarch64-apple-tvos-sim" ;;
+            visionos) triples="aarch64-apple-visionos aarch64-apple-visionos-sim" ;;
+          esac
+          rustup update stable
+          rustup default stable
+          rustup target add $triples
+          if [ "$AMM_TARGET" = macos ] || [ "$AMM_TARGET" = ios ]; then
+            git clone --depth 1 --branch godot-4.5-stable https://github.com/godotengine/godot-cpp.git build/amm-godot-cpp
+          fi
+          if [ "$AMM_TARGET" = visionos ]; then xcrun --sdk xros --show-sdk-path || xcodebuild -downloadPlatform visionOS; fi
+      - name: Build native engine runtimes
+        run: python3 tools/prepare-amm-engines.py --target "${{ matrix.target }}" --bundle "dist/amm-engines-${{ matrix.target }}.zip"
+      - name: Exercise the native macOS C ABI
+        if: matrix.target == 'macos'
+        run: |
+          lib="$PWD/engines/unity/Assets/Plugins/AmigoNative/macos"
+          xcrun lipo -verify_arch arm64 x86_64 "$lib/libamm_runtime.dylib"
+          cc engines/tests/pcm_smoke.c -Iruntime/include -L"$lib" -lamm_runtime -o build/pcm-smoke
+          DYLD_LIBRARY_PATH="$lib" build/pcm-smoke examples/first-light.amm
+      - name: Verify device and simulator slices
+        if: matrix.target != 'macos'
+        env:
+          AMM_TARGET: ${{ matrix.target }}
+        run: |
+          python3 - <<'PY'
+          import os, pathlib, plistlib, subprocess
+          name = os.environ["AMM_TARGET"]
+          root = pathlib.Path("engines/unity/Assets/Plugins/AmigoNative") / name / "amm_runtime.xcframework"
+          entries = plistlib.loads((root / "Info.plist").read_bytes())["AvailableLibraries"]
+          assert {v.get("SupportedPlatformVariant", "device") for v in entries} == {"device", "simulator"}
+          for v in entries:
+              lib = root / v["LibraryIdentifier"] / v["LibraryPath"]
+              archs = ["arm64", "x86_64"] if name == "ios" and v.get("SupportedPlatformVariant") == "simulator" else ["arm64"]
+              subprocess.run(["xcrun", "lipo", "-verify_arch", *archs, lib], check=True)
+          PY
+      - uses: actions/upload-artifact@v4
+        with:
+          name: amm-engines-${{ matrix.target }}
+          path: dist/*.zip
+          compression-level: 0
+
+  engine-packages:
+    needs: package
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: '3.12'
+      - uses: actions/download-artifact@v4
+        with:
+          pattern: amm-engines-*
+          path: build/native-inputs
+          merge-multiple: true
+      - name: Combine Apple targets into each engine package
+        run: python3 tools/package-amm-plugins.py build/native-inputs/*.zip
+      - uses: actions/upload-artifact@v4
+        with:
+          name: amigo-godot-apple
+          path: dist/amigo-godot-addon-*.zip
+          if-no-files-found: error
+          compression-level: 0
+      - uses: actions/upload-artifact@v4
+        with:
+          name: amigo-unity-apple
+          path: dist/com.amigo.audio-*.tgz
+          if-no-files-found: error
+          compression-level: 0
+      - uses: actions/upload-artifact@v4
+        with:
+          name: amigo-unreal-apple
+          path: dist/AmigoAudio-Unreal-*.zip
+          if-no-files-found: error
+          compression-level: 0

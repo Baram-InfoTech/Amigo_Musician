@@ -1,0 +1,26 @@
+{
+  "FileVersion": 3,
+  "Version": 1,
+  "VersionName": "0.1.0",
+  "CreatedBy": "Baram InfoTech LLC.",
+  "FriendlyName": "Amigo Audio",
+  "Description": "Play AMM songs from C++ or Blueprints.",
+  "CanContainContent": true,
+  "Category": "Audio",
+  "SupportedTargetPlatforms": [
+    "Linux",
+    "LinuxArm64",
+    "Win64",
+    "Android",
+    "Mac",
+    "IOS",
+    "TVOS"
+  ],
+  "Modules": [
+    {
+      "Name": "AmigoAudio",
+      "Type": "Runtime",
+      "LoadingPhase": "Default"
+    }
+  ]
+}

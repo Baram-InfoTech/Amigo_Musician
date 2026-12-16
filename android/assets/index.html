@@ -1,0 +1,48 @@
+<!doctype html><html lang="ko"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1,maximum-scale=1,user-scalable=no,viewport-fit=cover"><title>아미고 인스트루먼트</title><link rel="icon" type="image/svg+xml" href="amigo-instrument.svg"><link rel="stylesheet" href="app.css"></head><body>
+<header><b>AMIGO <span>INSTRUMENT</span></b><div class="row"><button id="link">뮤지션에 연결</button><button type="button" id="aboutButton" aria-label="앱 정보" title="앱 정보">?</button></div></header>
+<main id="gallery"><div class="heading"><h1>악기 보관함</h1><div class="row"><button id="importBank">AMI 가져오기…</button><button class="accent" id="add">＋ 새 악기</button></div></div><div id="cards"></div></main>
+<main id="player" hidden><div class="heading"><button id="back">‹ 보관함</button><h2 id="title"></h2><button id="done">편집 종료</button></div>
+<div id="surface"><div id="photoFrame">
+<canvas id="padBase" aria-hidden="true"></canvas>
+<canvas id="pad" aria-label="악기 터치면"></canvas>
+<output id="playedNotes" aria-label="연주 중인 음"></output>
+</div></div>
+<button type="button" id="edit" hidden aria-label="길게 눌러 터치면 편집"><svg viewBox="0 0 24 24" width="21" height="21" aria-hidden="true"><path d="m4 16-1 5 5-1L20 8l-4-4zM14 6l4 4" fill="none" stroke="currentColor" stroke-width="2" stroke-linejoin="round"/></svg></button>
+<div id="tools" hidden><div class="row"><label>이름 <input id="name"></label><label id="toneLabel">단독 음색 <select id="tone"><option value="keys">피아노</option><option value="drums">드럼 세트</option><option value="strings">베이스</option><option value="wind">플루트</option></select></label></div>
+<div class="row"><button id="rect">＋ 사각형</button><button id="ellipse">＋ 원</button><button id="template">건반 묶음</button><button id="copy">복제</button><button id="remove">삭제</button></div>
+<div class="row"><label id="layerLabel">선택 층 <select id="layer"><option value="all">전체</option><option value="white">흰건반</option><option value="black">검은건반</option></select></label><label id="roleLabel">기능 <select id="role"><option value="note">음표</option><option value="hole">지공</option><option value="breath">호흡</option><option value="pedal">하이햇 페달</option><option value="sustain">서스테인 페달</option><option value="expression">표현 음량</option><option value="pressure">채널 압력</option><option value="wheel">모듈레이션 휠</option><option value="brightness">필터 밝기</option><option value="dynamics">음색 강약</option><option value="technique">주법 번호</option><option value="octave-down">옥타브 내림</option><option value="octave-up">옥타브 올림</option></select></label><label id="noteLabel">음 번호 <input id="note" type="number" min="0" max="127"></label></div>
+<div id="padSettings" class="row" hidden>
+<label>동작 <select id="padRole"><option value="press">누름 · 뗌</option><option value="toggle">토글</option><option value="fader">페이더</option></select></label>
+<label>키 번호 <input id="padNumber" type="number" min="1" max="128"></label>
+<label>표시 이름 <input id="padLabel" maxlength="24"></label>
+</div>
+<div class="row"><label>너비 <input id="width" type="range" min="0.025" max="1" step=".005"></label><label>높이 <input id="height" type="range" min=".025" max="1" step=".005"></label></div>
+<div class="row"><button id="trial">시험 연주</button><button id="save" class="accent">저장</button></div></div>
+<div class="row foot"><span id="soundlabel"></span></div></main>
+<input hidden id="bankFile" type="file" accept=".ami">
+<dialog id="bankDialog" aria-labelledby="bankTitle">
+  <h2 id="bankTitle">가져올 악기 선택</h2>
+  <div id="bankInfo"><span id="bankFilename"></span><i id="bankSpinner" aria-hidden="true" hidden></i><span id="bankStatus" role="status"></span></div>
+  <fieldset id="bankOptions" aria-label="모음의 악기" hidden>
+    <input type="search" id="bankSearch" placeholder="악기 이름 또는 종류 검색" aria-label="악기 이름 또는 종류 검색">
+    <div id="bankList"></div><p id="bankEmpty" hidden>검색 결과가 없습니다.</p>
+    <button id="bankMore" type="button" hidden>더 보기</button>
+  </fieldset>
+  <div class="row"><button type="button" id="bankCancel">취소</button><button type="button" id="bankCreate" class="accent" disabled>보관함에 추가</button></div>
+</dialog>
+<dialog id="create"><form method="dialog"><h2>새 악기</h2><label>악기 이름 <input id="newname" value="나의 악기"></label><label>종류 <select id="kind"><option value="keys">건반</option><option value="drums">드럼</option><option value="strings">현악기</option><option value="wind">관악기</option><option value="keypad">키패드</option></select></label><div class="row"><button>취소</button><button type="button" id="make" class="accent">터치면 만들기</button></div></form></dialog>
+<button type="button" id="linkAlert" hidden></button>
+<dialog id="pair"><form method="dialog">
+<h2>PC에 연결</h2>
+<p id="linkPeer" hidden></p>
+<p id="linkIssue" role="status" hidden></p>
+<div id="nearby"><h3>근처 아미고 뮤지션</h3><p id="discoveryStatus"></p><div id="studios"></div></div>
+<p id="approvalStatus" hidden></p>
+<details id="manual"><summary>주소와 코드로 연결</summary>
+<label>뮤지션 주소 <input id="address" placeholder="192.168.0.12:포트"></label><label>연결 코드 <input id="pin" inputmode="numeric" maxlength="6"></label>
+<button type="button" id="connect" class="accent">연결</button></details>
+<div class="row"><button id="closePair">닫기</button><button type="button" id="unpair">연결 해제</button></div>
+</form></dialog>
+<dialog id="grid"><form method="dialog"><h2>건반 묶음</h2><label>첫 흰건반 MIDI 번호 <input id="firstkey" type="number" value="60"></label><label>흰건반 수 <input id="count" type="number" value="7" min="1" max="28"></label><label>검은건반 깊이 <input id="depth" type="range" min="0.2" max="0.85" step=".01" value=".58"></label><div class="row"><button>취소</button><button type="button" id="place" class="accent">배치</button></div></form></dialog>
+<dialog id="aboutWindow" aria-label="앱 정보"><iframe title="앱 정보"></iframe><form method="dialog"><button>닫기</button></form></dialog>
+<div id="message" role="status"></div><input hidden id="browserPhoto" type="file" accept="image/*"><script src="vendor/zip-core-2.25.1.min.js"></script><script src="vendor/fzstd-0.1.1.js"></script><script src="ami-flac.js"></script><script src="instrument-bank.js"></script><script src="bank-picker.js"></script><script src="app.js"></script></body></html>

@@ -1,0 +1,68 @@
+@font-face {
+  font-family: "Unifont";
+  src: url("fonts/unifont-18.0.01.otf") format("opentype");
+  font-display: swap;
+}
+@font-face {
+  font-family: "Unifont Upper";
+  src: url("fonts/unifont_upper-18.0.01.otf") format("opentype");
+  font-display: swap;
+}
+*{box-sizing:border-box}body{margin:0;background:#eeeae0;color:#242923;font:16px system-ui,sans-serif,"Unifont","Unifont Upper"}header,.heading,.row,.foot{display:flex;align-items:center;gap:10px;flex-wrap:wrap}header{background:#1c2827;color:#faf6e7;padding:13px 5vw;justify-content:space-between}header b{letter-spacing:.14em}header span{color:#a9b4a2;font-size:.75em}main{max-width:1080px;margin:auto;padding:20px 4vw}.heading{justify-content:space-between;margin:0 0 16px}h1,h2{margin:0;letter-spacing:-.04em}h1{font-size:clamp(28px,6vw,45px)}button,input,select{font:inherit}button,select,input:not([type=range]):not([type=checkbox]){border:1px solid #a9afa4;border-radius:7px;background:#fffdf7;color:#22302c;padding:9px 12px}button{font-weight:600;min-height:42px}button.accent{background:#c45e37;border-color:#a54d2a;color:#fff}#link{background:#33433c;border-color:#69796a;color:#e5efc8;font-size:.85em}#cards{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(146px,100%),1fr));gap:14px}#cards button{display:block;padding:0;overflow:hidden;text-align:left;border:0;background:#fdfaf1;box-shadow:0 2px 6px #26362d19}#cards img{width:100%;height:clamp(125px,24vw,210px);object-fit:cover;display:block}#cards strong,#cards small{display:block;margin:8px 12px}#cards small,.foot{color:#4b5b51;font-size:.84rem}.row{margin:9px 0}.foot{justify-content:space-between}label{display:inline-flex;gap:6px;align-items:center}input[type=number]{width:72px}input[type=range]{width:110px}#surface{display:grid;place-items:center;background:#19201c;border-radius:8px;overflow:hidden}#pad{display:block;touch-action:none;user-select:none;max-width:100%}dialog{border:0;border-radius:12px;max-width:95vw;background:#f6f4ec;color:#19251d}dialog::backdrop{background:#18231cb8}dialog label{display:flex;margin:15px 0;justify-content:space-between}dialog input{max-width:60%}#tools{padding:8px 0}#message:not(:empty){position:fixed;bottom:14px;left:5%;background:#283b32;color:#fff;padding:10px 16px;border-radius:8px;pointer-events:none}[hidden]{display:none!important}@media(orientation:landscape) and (max-height:560px){#player{padding:4px 12px}.heading{margin-bottom:4px}body:has(#player:not([hidden])) header{display:none}.foot{margin:3px 0}}
+
+#photoFrame {position:relative}
+#padBase {position:absolute;inset:0;width:100%;height:100%;pointer-events:none}
+#pad {position:relative}
+body.performing {overflow:hidden;background:#000}
+body.performing header, body.performing #player > .heading,
+body.performing #player > .foot, body.performing #message {display:none}
+body.performing #player {position:fixed;inset:0;max-width:none;padding:0}
+body.performing #surface {position:absolute;inset:0;display:block;border-radius:0;background:#000}
+body.performing #pad {max-width:none}
+body.performing #photoFrame {position:absolute;top:50%;left:50%;max-width:none;transform:translate(-50%,-50%)}
+body.performing #photoFrame.turned {transform:translate(-50%,-50%) rotate(90deg)}
+#edit {position:absolute;top:calc(env(safe-area-inset-top,0px) + 6px);right:calc(env(safe-area-inset-right,0px) + 6px);
+ width:46px;height:46px;display:grid;place-items:center;touch-action:none;user-select:none;
+ border:0;padding:0;background:transparent;color:white;-webkit-tap-highlight-color:transparent}
+#edit svg {box-sizing:content-box;padding:5px;border-radius:50%;background:#171d1bb0;pointer-events:none}
+#edit.holding svg, #edit:focus-visible svg {outline:2px solid #f4c464}
+
+#pair {width:min(390px,94vw);max-height:90vh;overflow:auto}
+#pair h3 {font-size:1rem;margin:16px 0 6px}
+#pair p {margin:8px 0;font-size:.94rem}
+#linkPeer, #linkIssue {overflow-wrap:anywhere}
+#linkIssue {padding:10px 12px;border-left:3px solid #b85e28;background:#ffeddc;color:#743516}
+#linkAlert {position:fixed;z-index:20;left:50%;bottom:max(8px,env(safe-area-inset-bottom));transform:translateX(-50%);width:max-content;max-width:90vw;font-size:.83rem;white-space:normal;background:#502917;color:#fff2df;padding:8px 12px}
+#studios {display:grid;gap:6px}
+#studios button {text-align:left;overflow-wrap:anywhere}
+#studios small {display:block;font-weight:normal}
+#manual {margin:14px 0}
+#playedNotes {display:none;pointer-events:none;position:absolute;top:min(8px,2%);
+ left:50%;transform:translateX(-50%);width:max-content;max-width:calc(100% - 12px);text-align:center;
+ border-radius:8px;background:#18221eef;color:#fff5c9;padding:5px 12px;
+ font-size:clamp(18px,3.5vmin,32px);font-weight:700}
+body.performing #playedNotes:not(:empty) {display:block}
+
+#bankDialog {width:min(34rem,94vw);max-height:92vh;max-height:92dvh;padding:clamp(12px,3vw,22px)}
+#bankDialog[open] {display:flex;flex-direction:column;gap:10px}
+#bankInfo {display:flex;align-items:center;flex-wrap:wrap;gap:4px 8px;color:#46594e;font-size:.88rem;overflow-wrap:anywhere}
+#bankFilename {font-weight:650}
+#bankOptions {min-width:0;min-height:0;display:flex;flex-direction:column;gap:7px;padding:0;margin:0;border:0}
+#bankSearch {max-width:none;width:100%}
+#bankList {overflow:auto;max-height:48vh;min-height:0;overscroll-behavior:contain}
+#bankList label {display:grid;grid-template-columns:auto minmax(0,1fr) auto;align-items:center;gap:9px;
+  padding:8px 9px;min-height:43px;margin:0;border-bottom:1px solid #dce0d5;overflow-wrap:anywhere;cursor:pointer}
+#bankList label:hover,#bankList label:focus-within {background:#e7ece1}
+#bankList label:has(:checked) {background:#dde8d9}
+#bankList input {width:18px;height:18px;max-width:none;margin:0;accent-color:#385e47}
+#bankList small {color:#536454}
+#bankEmpty {margin:8px 0;color:#536454}
+#bankDialog .row {justify-content:flex-end;margin:0}
+#bankDialog button:disabled {opacity:.55}
+#bankSpinner {height:1em;width:1em;border:2px solid #cdd7cc;border-top-color:#44654e;border-radius:50%;animation:bank-spin .8s linear infinite}
+@keyframes bank-spin {to {transform:rotate(1turn)}}
+#cards strong,#cards small {overflow-wrap:anywhere}
+
+#aboutWindow { width:min(30rem,94vw); padding:0; }
+#aboutWindow iframe { display:block; width:100%; height:min(28rem,66vh); border:0; }
+#aboutWindow form { padding:8px 16px; text-align:right; }

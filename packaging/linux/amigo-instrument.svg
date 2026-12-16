@@ -1,0 +1,28 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="256" height="256" viewBox="0 0 128 128">
+  <title>Amigo Instrument</title>
+  <defs>
+    <linearGradient id="case" gradientUnits="userSpaceOnUse" x1="20" y1="6" x2="97" y2="124">
+      <stop offset="0" stop-color="#29394a"/><stop offset="1" stop-color="#101824"/>
+    </linearGradient>
+    <linearGradient id="lacquer" gradientUnits="userSpaceOnUse" x1="41" y1="61" x2="82" y2="106">
+      <stop offset="0" stop-color="#e0cbff"/><stop offset=".5" stop-color="#b597ea"/><stop offset="1" stop-color="#8169c2"/>
+    </linearGradient>
+    <linearGradient id="wood" gradientUnits="userSpaceOnUse" x1="53" y1="17" x2="72" y2="60">
+      <stop offset="0" stop-color="#ffe2a4"/><stop offset="1" stop-color="#e99f6a"/>
+    </linearGradient>
+  </defs>
+  <path id="tile" fill="url(#case)" d="M31 4h66q27 0 27 27v66q0 27-27 27H31Q4 124 4 97V31Q4 4 31 4Z"/>
+  <g id="mark" transform="rotate(38 64 64)">
+    <path id="tuners" fill="#9cabb9" d="M54 12h10v3H54q-2-1.5 0-3Zm-1 7h10v3H53q-2-1.5 0-3Zm13-3h9q2 1.5 0 3h-9Zm-2 7h10q2 1.5 0 3H64Z"/>
+    <path id="body" fill="url(#lacquer)" d="M44 52c-4 0-9 8-9 15 0 6 5 10 3 15-2 6-10 9-9 18 1 11 13 16 31 16 17 0 29-7 29-19 0-10-8-14-10-20-2-5 2-8 1-13-1-6-5-9-8-8 1 6-3 11-9 11h-6c-8 0-12-6-13-15Z"/>
+    <path fill="#6959a2" d="M30 101c3 8 14 12 30 12 16 0 27-7 29-16 0 12-12 19-29 19-16 0-28-4-30-15Z"/>
+    <path fill="#a6ebd7" d="M72 64c-1 7-5 11-3 17 1 5 8 8 7 14-1 4-5 6-10 4-5-3-7-5-14-5H42c-2-6 4-10 6-15s0-10 4-14c4 5 13 7 20-1Z"/>
+    <path id="neck" fill="url(#wood)" d="M57 10q0-3 3-3h9q4 0 3 4l-4 13-3 5 1 49H55l2-49-2-5Z"/>
+    <path fill="#49404e" d="M58 28h7l1 49H56Z"/>
+    <path fill="#c3a692" d="M57.8 35h7.4v1.2h-7.4Zm-.3 8h7.9v1.2h-7.9Zm-.3 8h8.3v1.2h-8.3Zm-.3 7h8.8v1.2h-8.8Zm-.2 7h9.1v1.2h-9.1Z"/>
+    <path id="pickup" fill="#42384e" d="M53 79h16v5H53Z"/>
+    <path id="bridge" fill="#42384e" d="M52 94h18v5H52Z"/>
+    <path fill="#fff0d0" d="M60.5 18h.9v78h-.9Z"/>
+    <path fill="#ffcf85" d="M76 98a2.3 2.3 0 1 1 0 4.6 2.3 2.3 0 1 1 0-4.6Z"/>
+  </g>
+</svg>

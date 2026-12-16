@@ -1,0 +1,83 @@
+<?xml version="1.0" encoding="utf-8"?>
+<Wix xmlns="http://schemas.microsoft.com/wix/2006/wi">
+  <Product Id="$(var.ProductCode)" Name="Amigo Suite" Language="1033"
+           Version="$(var.Version)" Manufacturer="Baram InfoTech LLC." UpgradeCode="9d0d338b-8e76-4825-a559-5776d80a54c3">
+    <Package InstallerVersion="500" Compressed="yes" InstallScope="perMachine"/>
+    <MajorUpgrade DowngradeErrorMessage="A newer version of Amigo Musician is already installed."/>
+    <MediaTemplate EmbedCab="yes"/>
+    <Icon Id="InstrumentIcon" SourceFile="amigo-instrument.ico"/>
+    <Icon Id="PlayerIcon" SourceFile="amigo-player.ico"/>
+    <Icon Id="StudioIcon" SourceFile="amigo-musician.ico"/>
+    <Property Id="ARPPRODUCTICON" Value="StudioIcon"/>
+    <Directory Id="TARGETDIR" Name="SourceDir">
+      <Directory Id="ProgramFiles64Folder">
+        <Directory Id="INSTALLDIR" Name="Amigo Musician">
+          <Component Id="StudioProgram" Guid="b88d431d-1bb2-40d8-b941-37a646bbf4cc" Win64="yes">
+            <File Id="StudioExe" Source="amigo-musician.exe" KeyPath="yes"/>
+            <Shortcut Id="StartStudio" Directory="ProgramMenuFolder" Name="Amigo Musician"
+                      Target="[#StudioExe]" WorkingDirectory="INSTALLDIR" Icon="StudioIcon"/>
+            <!-- file associations: musician -->
+          </Component>
+          <Component Id="InstrumentProgram" Guid="7d8c676f-c690-4f42-b153-11439459fe72" Win64="yes">
+            <File Id="InstrumentExe" Source="amigo-instrument.exe" KeyPath="yes"/>
+            <Shortcut Id="StartInstrument" Directory="ProgramMenuFolder" Name="Amigo Instrument"
+                      Target="[#InstrumentExe]" WorkingDirectory="INSTALLDIR" Icon="InstrumentIcon"/>
+            <!-- file associations: instrument -->
+          </Component>
+          <Component Id="PlayerProgram" Guid="32ccdc27-1004-4e12-8ba9-5f68ec7992aa" Win64="yes">
+            <File Id="PlayerExe" Source="amigo-player.exe" KeyPath="yes"/>
+            <Shortcut Id="StartPlayer" Directory="ProgramMenuFolder" Name="Amigo Player"
+                      Target="[#PlayerExe]" WorkingDirectory="INSTALLDIR" Icon="PlayerIcon"/>
+            <!-- file associations: player -->
+          </Component>
+          <Component Id="McpProgram" Guid="f4f9ec22-b47a-46d8-a171-5e7c7995d075" Win64="yes">
+            <File Id="McpExe" Source="amigo-mcp.exe" KeyPath="yes"/>
+          </Component>
+          <Directory Id="McpDocs" Name="docs">
+            <Component Id="McpGuide" Guid="7a83b261-fd7c-4f3f-9f15-114e953d6a87" Win64="yes">
+              <File Id="McpGuideFile" Source="docs/ai-integration.md" KeyPath="yes"/>
+              <File Id="McpHistoryFile" Source="docs/amr-format.md"/>
+              <File Id="FormatIndex" Source="docs/file-formats.md"/>
+              <File Id="MusicFormats" Source="docs/amm-ami-format.md"/>
+              <File Id="PlaylistFormat" Source="docs/aml-format.md"/>
+              <File Id="ModuleConversion" Source="docs/module-conversion.md"/>
+            </Component>
+          </Directory>
+          <Directory Id="SkillsDir" Name="skills">
+            <Directory Id="MusicianSkillDir" Name="amigo-musician">
+              <Component Id="MusicianSkill" Guid="de403a45-acfe-4aa4-a6a5-56f8c5dcd274" Win64="yes">
+                <File Id="SkillFile" Source="skills/amigo-musician/SKILL.md" KeyPath="yes"/>
+              </Component>
+              <Directory Id="SkillAgentsDir" Name="agents">
+                <Component Id="SkillAgents" Guid="aac66892-6c87-425e-abbf-18cc93c87318" Win64="yes">
+                  <File Id="SkillYaml" Source="skills/amigo-musician/agents/openai.yaml" KeyPath="yes"/>
+                </Component>
+              </Directory>
+              <Directory Id="SkillReferencesDir" Name="references">
+                <Component Id="SkillReferences" Guid="e8c9aac7-e86a-43c6-b174-41d15067ee83" Win64="yes">
+                  <File Id="SkillExamples" Source="skills/amigo-musician/references/arranging.md" KeyPath="yes"/>
+                </Component>
+              </Directory>
+            </Directory>
+          </Directory>
+          <Component Id="TrackerDecoder" Guid="ba342ea8-8c1c-441c-9c08-7cb5b3d97767" Win64="yes"><File Id="DecoderDll" Source="libopenmpt.dll" KeyPath="yes"/></Component>
+          <Directory Id="LICENSEDIR" Name="licenses">
+            <Component Id="FlacLicense" Guid="b66568a3-779e-4fd1-a2ec-7d30c1941add" Win64="yes"><File Id="FlacLicenseFile" Source="FLAC-LICENSE.txt" KeyPath="yes"/></Component>
+            <Component Id="DecoderLicense" Guid="20568911-ec69-474c-937d-4d975a45e23f" Win64="yes"><File Id="OpenMPTLicense" Source="OpenMPT-LICENSE.txt" KeyPath="yes"/></Component>
+            <Component Id="SoundLicense" Guid="7edc55fc-dd49-4ab5-984c-959df8ed3283" Win64="yes"><File Id="FluidLicense" Source="FluidR3-LICENSE.txt" KeyPath="yes"/></Component>
+            <Component Id="FontLicense" Guid="d39e8b2b-1771-4877-9aea-27df269cc0ad" Win64="yes"><File Id="UnifontLicense" Source="Unifont-OFL.txt" KeyPath="yes"/></Component>
+            <Component Id="BravuraLicense" Guid="06ad6098-2923-441d-9fcb-c74a0d6aced8" Win64="yes"><File Id="BravuraLicenseFile" Source="Bravura-LICENSE.txt" KeyPath="yes"/></Component>
+            <Component Id="KoreanLicense" Guid="36799205-b199-46b0-a918-5cce0cbd1321" Win64="yes"><File Id="KoreanFontLicense" Source="Korean-font-LICENSE.txt" KeyPath="yes"/></Component>
+          </Directory>
+        </Directory>
+      </Directory>
+      <Directory Id="ProgramMenuFolder"/>
+    </Directory>
+    <Feature Id="Studio" Title="Amigo Suite" Level="1">
+      <ComponentRef Id="McpProgram"/><ComponentRef Id="McpGuide"/><ComponentRef Id="MusicianSkill"/>
+      <ComponentRef Id="SkillAgents"/><ComponentRef Id="SkillReferences"/>
+      <ComponentRef Id="InstrumentProgram"/><ComponentRef Id="StudioProgram"/><ComponentRef Id="PlayerProgram"/><ComponentRef Id="TrackerDecoder"/><ComponentRef Id="DecoderLicense"/><ComponentRef Id="SoundLicense"/>
+      <ComponentRef Id="FlacLicense"/><ComponentRef Id="FontLicense"/><ComponentRef Id="KoreanLicense"/><ComponentRef Id="BravuraLicense"/>
+    </Feature>
+  </Product>
+</Wix>

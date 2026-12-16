@@ -1,0 +1,56 @@
+# group	MIME type	extensions (space-separated)
+playlist	application/x-amigo-musician-playlist	aml
+project	audio/x-amigo-musician-module	amm
+midi	audio/midi	mid midi
+tracker	audio/x-mod	mod
+tracker	audio/x-s3m	s3m
+tracker	audio/x-xm	xm
+tracker	audio/x-it	it
+module	audio/x-amigo-tracker	mptm 667 amf ams c67 cba dbm digi dmf dsm dsym dtm etx far fc fc13 fc14 fmt fst ftm imf ims ice j2b mdl mms mt2 mus nst okt plm psm pt36 ptm puma rtm sfx sfx2 smod st26 stk stx stp symmod tcb gmc gtk gt2 unic wow gdm oxm umx xpk ppm mmcmp
+module	audio/x-mod	669 m15 med mtm ult
+module	audio/x-stm	stm
+module	audio/x-mo3	mo3
+module	audio/x-xmf	xmf
+bank	audio/x-amigo-musician-instruments	ami
+soundfont	audio/x-soundfont	sf2 sf3
+instrument	audio/x-sfz	sfz
+score	application/vnd.recordare.musicxml+xml	musicxml
+score	application/xml	xml
+sample	audio/vnd.wave	wav wave
+sample	audio/flac	flac
+sample	audio/x-aiff	aif aiff
+sample	audio/x-aifc	aifc
+sample	audio/mpeg	mp1 mp3
+sample	audio/mp2	mp2
+sample	audio/ogg	ogg oga
+sample	audio/x-opus+ogg	opus
+sample	audio/mp4	m4a
+sample	audio/x-m4b	m4b
+sample	video/mp4	mp4
+sample	audio/x-matroska	mka
+sample	audio/x-caf	caf
+legacy-sample	audio/x-ms-wma	wma
+sample	audio/basic	au snd
+sample	audio/x-wavpack	wv
+sample	audio/x-ape	ape
+sample	audio/x-musepack	mpc
+sample	audio/x-tta	tta
+sample	audio/x-speex+ogg	spx
+sample	audio/webm	weba
+sample	video/webm	webm
+sample	video/x-matroska	mkv
+legacy-sample	audio/AMR	amr
+legacy-sample	audio/AMR-WB	awb
+legacy-sample	audio/vnd.dts	dts
+sample	audio/x-dsf	dsf
+sample	audio/x-dff	dff
+sample	audio/x-tak	tak
+image	image/jpeg	jpg jpeg jpe jfif
+image	image/png	png
+image	image/apng	apng
+image	image/webp	webp
+image	image/gif	gif
+image	image/bmp	bmp
+image	image/avif	avif
+image	image/svg+xml	svg
+image	image/vnd.microsoft.icon	ico

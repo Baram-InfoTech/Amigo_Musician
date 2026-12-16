@@ -1,0 +1,18 @@
+1 ICON "amigo-musician.ico"
+#define AMIGO_PRODUCT "Amigo Musician"
+#include "amigo-version-info.rcinc"
+
+#pragma code_page(65001)
+// 언어 중립(0, 0) 문자열이 한국어 메뉴보다 먼저 선택되지 않도록 en-US를 명시한다.
+LANGUAGE 0x09, 1
+STRINGTABLE
+BEGIN
+  203 "Edit in Amigo Musician"
+  205 "Edit with Amigo Musician"
+END
+LANGUAGE 0x12, 1
+STRINGTABLE
+BEGIN
+  203 "아미고 뮤지션에서 편집하기"
+  205 "아미고 뮤지션에서 편집하기"
+END

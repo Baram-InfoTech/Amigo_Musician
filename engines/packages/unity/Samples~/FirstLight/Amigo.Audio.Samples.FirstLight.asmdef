@@ -1,0 +1,5 @@
+{
+  "name": "Amigo.Audio.Samples.FirstLight",
+  "rootNamespace": "Amigo.Audio.Samples",
+  "references": ["Amigo.Audio"]
+}

@@ -1,0 +1,11 @@
+[Desktop Entry]
+Type=Application
+Name=Amigo Player
+Name[ko]=아미고 플레이어
+GenericName=AMM, MIDI and Tracker Music Player
+GenericName[ko]=AMM, MIDI 및 트래커 음악 플레이어
+Exec=amigo-player %F
+Icon=amigo-player
+Terminal=false
+Categories=AudioVideo;Audio;Player;Music;
+MimeType=application/x-amigo-musician-playlist;application/x-midi;audio/midi;audio/sp-midi;audio/x-amigo-musician-module;audio/x-amigo-tracker;audio/x-it;audio/x-midi;audio/x-mo3;audio/x-mod;audio/x-s3m;audio/x-stm;audio/x-xm;audio/x-xmf;

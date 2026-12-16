@@ -1,0 +1,24 @@
+[Desktop Entry]
+Type=Service
+MimeType=audio/x-amigo-musician-module;
+X-KDE-Protocol=file
+X-KDE-Priority=TopLevel
+Actions=AmigoOpen;AmigoEnqueue;AmigoEdit;
+
+[Desktop Action AmigoOpen]
+Name=Open in Amigo Player
+Name[ko]=아미고 플레이어에서 열기
+Icon=it.baram.suite.Amigo.Player
+Exec=flatpak run --command=amigo-player --file-forwarding it.baram.suite.Amigo @@ %F @@
+
+[Desktop Action AmigoEnqueue]
+Name=Add to Amigo Player playlist
+Name[ko]=아미고 플레이어의 재생목록에 추가하기
+Icon=list-add
+Exec=flatpak run --command=amigo-player --file-forwarding it.baram.suite.Amigo --enqueue @@ %F @@
+
+[Desktop Action AmigoEdit]
+Name=Edit in Amigo Musician
+Name[ko]=아미고 뮤지션에서 편집하기
+Icon=it.baram.suite.Amigo
+Exec=flatpak run --command=amigo-musician --file-forwarding it.baram.suite.Amigo @@ %F @@

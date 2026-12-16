@@ -1,0 +1,36 @@
+%YAML 1.1
+%TAG !u! tag:unity3d.com,2011:
+--- !u!1 &1
+GameObject:
+  m_ObjectHideFlags: 0
+  serializedVersion: 6
+  m_Component:
+  - component: {fileID: 2}
+  - component: {fileID: 3}
+  - component: {fileID: 4}
+  m_Layer: 0
+  m_Name: Disco Shark
+  m_TagString: Untagged
+  m_IsActive: 1
+--- !u!4 &2
+Transform:
+  m_GameObject: {fileID: 1}
+  serializedVersion: 2
+  m_LocalRotation: {x: 0, y: 0, z: 0, w: 1}
+  m_LocalPosition: {x: 0, y: 0, z: 0}
+  m_LocalScale: {x: 1, y: 1, z: 1}
+  m_Children: []
+  m_Father: {fileID: 0}
+--- !u!114 &3
+MonoBehaviour:
+  m_GameObject: {fileID: 1}
+  m_Enabled: 1
+  m_Script: {fileID: 11500000, guid: 31ec032dd4fb5c24822a3a61860be3bd, type: 3}
+  bank: {fileID: 4900000, guid: e835c1f9f64c55c9ac90f5b26309d217, type: 3}
+  score: {fileID: 4900000, guid: 3b68c0b7feca587894af29c0a9628875, type: 3}
+  analysis: {fileID: 4900000, guid: d40514c816ca55ff929d87328aa57d87, type: 3}
+  lyrics: {fileID: 4900000, guid: 105e7ff7432a5a15ac67f41535cfd74f, type: 3}
+--- !u!81 &4
+AudioListener:
+  m_GameObject: {fileID: 1}
+  m_Enabled: 1

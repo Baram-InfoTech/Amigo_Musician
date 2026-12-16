@@ -1,0 +1,13 @@
+[Desktop Entry]
+Type=Application
+Name=Amigo Musician
+Name[ko]=아미고 뮤지션
+GenericName=Sample Music Studio
+GenericName[ko]=샘플 음악 작업실
+Comment=Create sample instruments and record performances
+Comment[ko]=샘플로 악기를 만들고 연주를 기록합니다
+Exec=amigo-musician %F
+Icon=amigo-musician
+Terminal=false
+Categories=AudioVideo;Audio;Midi;Music;
+MimeType=application/vnd.recordare.musicxml+xml;application/x-midi;application/x-soundfont;application/xml;audio/basic;audio/flac;audio/midi;audio/mp2;audio/mp4;audio/mpeg;audio/ogg;audio/opus;audio/sf2;audio/sf3;audio/sp-midi;audio/vnd.wave;audio/wav;audio/webm;audio/x-aifc;audio/x-aiff;audio/x-amigo-musician-instruments;audio/x-amigo-musician-module;audio/x-ape;audio/x-caf;audio/x-dff;audio/x-dsf;audio/x-flac;audio/x-it;audio/x-m4b;audio/x-matroska;audio/x-midi;audio/x-mod;audio/x-musepack;audio/x-opus+ogg;audio/x-s3m;audio/x-sfz;audio/x-soundfont;audio/x-speex+ogg;audio/x-tak;audio/x-tta;audio/x-wav;audio/x-wavpack;audio/x-xm;video/mp4;video/webm;video/x-matroska;

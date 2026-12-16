@@ -1,0 +1,209 @@
+<manifest xmlns:android="http://schemas.android.com/apk/res/android" package="amigo.instrument" android:versionCode="1" android:versionName="0.1.0">
+  <uses-permission android:name="android.permission.INTERNET"/>
+  <uses-permission android:name="android.permission.FOREGROUND_SERVICE"/>
+  <uses-permission android:name="android.permission.FOREGROUND_SERVICE_MEDIA_PLAYBACK"/>
+  <uses-permission android:name="android.permission.WAKE_LOCK"/>
+  <uses-feature android:name="android.hardware.touchscreen.multitouch" android:required="false"/>
+  <application android:hardwareAccelerated="true" android:enableOnBackInvokedCallback="false" android:icon="@drawable/amigo_instrument" android:label="아미고 시리즈" android:theme="@android:style/Theme.Material.NoActionBar" android:allowBackup="false">
+    <activity android:name=".InstrumentActivity" android:label="아미고 인스트루먼트" android:exported="true" android:configChanges="orientation|screenSize|keyboardHidden">
+      <intent-filter><action android:name="android.intent.action.MAIN"/><category android:name="android.intent.category.LAUNCHER"/></intent-filter>
+      <intent-filter>
+        <action android:name="android.intent.action.VIEW"/>
+        <category android:name="android.intent.category.DEFAULT"/>
+        <data android:scheme="content"/>
+        <data android:mimeType="audio/x-amigo-musician-instruments"/>
+        <data android:mimeType="image/apng"/>
+        <data android:mimeType="image/avif"/>
+        <data android:mimeType="image/bmp"/>
+        <data android:mimeType="image/gif"/>
+        <data android:mimeType="image/jpeg"/>
+        <data android:mimeType="image/png"/>
+        <data android:mimeType="image/svg+xml"/>
+        <data android:mimeType="image/vnd.microsoft.icon"/>
+        <data android:mimeType="image/webp"/>
+      </intent-filter>
+      <intent-filter>
+        <action android:name="android.intent.action.VIEW"/>
+        <category android:name="android.intent.category.DEFAULT"/>
+        <data android:mimeType="application/octet-stream"/>
+        <data android:scheme="content" android:host="*"/>
+        <data android:pathPattern=".*\\.AMI" android:pathSuffix=".AMI"/>
+        <data android:pathPattern=".*\\..*\\.AMI"/>
+        <data android:pathPattern=".*\\.APNG" android:pathSuffix=".APNG"/>
+        <data android:pathPattern=".*\\..*\\.APNG"/>
+        <data android:pathPattern=".*\\.AVIF" android:pathSuffix=".AVIF"/>
+        <data android:pathPattern=".*\\..*\\.AVIF"/>
+        <data android:pathPattern=".*\\.BMP" android:pathSuffix=".BMP"/>
+        <data android:pathPattern=".*\\..*\\.BMP"/>
+        <data android:pathPattern=".*\\.GIF" android:pathSuffix=".GIF"/>
+        <data android:pathPattern=".*\\..*\\.GIF"/>
+        <data android:pathPattern=".*\\.ICO" android:pathSuffix=".ICO"/>
+        <data android:pathPattern=".*\\..*\\.ICO"/>
+        <data android:pathPattern=".*\\.JFIF" android:pathSuffix=".JFIF"/>
+        <data android:pathPattern=".*\\..*\\.JFIF"/>
+        <data android:pathPattern=".*\\.JPE" android:pathSuffix=".JPE"/>
+        <data android:pathPattern=".*\\..*\\.JPE"/>
+        <data android:pathPattern=".*\\.JPEG" android:pathSuffix=".JPEG"/>
+        <data android:pathPattern=".*\\..*\\.JPEG"/>
+        <data android:pathPattern=".*\\.JPG" android:pathSuffix=".JPG"/>
+        <data android:pathPattern=".*\\..*\\.JPG"/>
+        <data android:pathPattern=".*\\.PNG" android:pathSuffix=".PNG"/>
+        <data android:pathPattern=".*\\..*\\.PNG"/>
+        <data android:pathPattern=".*\\.SVG" android:pathSuffix=".SVG"/>
+        <data android:pathPattern=".*\\..*\\.SVG"/>
+        <data android:pathPattern=".*\\.WEBP" android:pathSuffix=".WEBP"/>
+        <data android:pathPattern=".*\\..*\\.WEBP"/>
+        <data android:pathPattern=".*\\.ami" android:pathSuffix=".ami"/>
+        <data android:pathPattern=".*\\..*\\.ami"/>
+        <data android:pathPattern=".*\\.apng" android:pathSuffix=".apng"/>
+        <data android:pathPattern=".*\\..*\\.apng"/>
+        <data android:pathPattern=".*\\.avif" android:pathSuffix=".avif"/>
+        <data android:pathPattern=".*\\..*\\.avif"/>
+        <data android:pathPattern=".*\\.bmp" android:pathSuffix=".bmp"/>
+        <data android:pathPattern=".*\\..*\\.bmp"/>
+        <data android:pathPattern=".*\\.gif" android:pathSuffix=".gif"/>
+        <data android:pathPattern=".*\\..*\\.gif"/>
+        <data android:pathPattern=".*\\.ico" android:pathSuffix=".ico"/>
+        <data android:pathPattern=".*\\..*\\.ico"/>
+        <data android:pathPattern=".*\\.jfif" android:pathSuffix=".jfif"/>
+        <data android:pathPattern=".*\\..*\\.jfif"/>
+        <data android:pathPattern=".*\\.jpe" android:pathSuffix=".jpe"/>
+        <data android:pathPattern=".*\\..*\\.jpe"/>
+        <data android:pathPattern=".*\\.jpeg" android:pathSuffix=".jpeg"/>
+        <data android:pathPattern=".*\\..*\\.jpeg"/>
+        <data android:pathPattern=".*\\.jpg" android:pathSuffix=".jpg"/>
+        <data android:pathPattern=".*\\..*\\.jpg"/>
+        <data android:pathPattern=".*\\.png" android:pathSuffix=".png"/>
+        <data android:pathPattern=".*\\..*\\.png"/>
+        <data android:pathPattern=".*\\.svg" android:pathSuffix=".svg"/>
+        <data android:pathPattern=".*\\..*\\.svg"/>
+        <data android:pathPattern=".*\\.webp" android:pathSuffix=".webp"/>
+        <data android:pathPattern=".*\\..*\\.webp"/>
+      </intent-filter>
+    </activity>
+    <service android:name=".PlaybackService" android:exported="false"
+        android:foregroundServiceType="mediaPlayback" android:stopWithTask="true"/>
+    <activity android:name=".PlayerActivity" android:label="아미고 플레이어" android:icon="@drawable/amigo_player"
+        android:launchMode="singleTask" android:taskAffinity="amigo.instrument.player" android:exported="true" android:configChanges="orientation|screenSize|keyboardHidden">
+      <intent-filter><action android:name="android.intent.action.MAIN"/><category android:name="android.intent.category.LAUNCHER"/></intent-filter>
+      <intent-filter>
+        <action android:name="android.intent.action.VIEW"/>
+        <category android:name="android.intent.category.DEFAULT"/>
+        <category android:name="android.intent.category.BROWSABLE"/>
+        <category android:name="android.intent.category.OPENABLE"/>
+        <data android:scheme="content"/>
+        <data android:mimeType="application/x-amigo-musician-playlist"/>
+        <data android:mimeType="application/x-midi"/>
+        <data android:mimeType="audio/midi"/>
+        <data android:mimeType="audio/sp-midi"/>
+        <data android:mimeType="audio/x-amigo-musician-module"/>
+        <data android:mimeType="audio/x-amigo-tracker"/>
+        <data android:mimeType="audio/x-it"/>
+        <data android:mimeType="audio/x-midi"/>
+        <data android:mimeType="audio/x-mo3"/>
+        <data android:mimeType="audio/x-mod"/>
+        <data android:mimeType="audio/x-s3m"/>
+        <data android:mimeType="audio/x-stm"/>
+        <data android:mimeType="audio/x-xm"/>
+        <data android:mimeType="audio/x-xmf"/>
+      </intent-filter>
+      <intent-filter>
+        <action android:name="android.intent.action.VIEW"/>
+        <category android:name="android.intent.category.DEFAULT"/>
+        <category android:name="android.intent.category.BROWSABLE"/>
+        <category android:name="android.intent.category.OPENABLE"/>
+        <data android:scheme="content"/>
+        <data android:mimeType="application/octet-stream"/>
+        <data android:mimeType="application/unknown"/>
+        <data android:mimeType="application/x-unknown"/>
+        <data android:mimeType="binary/octet-stream"/>
+      </intent-filter>
+      <intent-filter>
+        <action android:name="android.intent.action.VIEW"/>
+        <category android:name="android.intent.category.DEFAULT"/>
+        <category android:name="android.intent.category.BROWSABLE"/>
+        <category android:name="android.intent.category.OPENABLE"/>
+        <data android:mimeType="*/*"/>
+        <data android:scheme="content" android:host="*"/>
+        <data android:pathPattern=".*\\.AML" android:pathSuffix=".AML"/>
+        <data android:pathPattern=".*\\..*\\.AML"/>
+        <data android:pathPattern=".*\\.AMM" android:pathSuffix=".AMM"/>
+        <data android:pathPattern=".*\\..*\\.AMM"/>
+        <data android:pathPattern=".*\\.aml" android:pathSuffix=".aml"/>
+        <data android:pathPattern=".*\\..*\\.aml"/>
+        <data android:pathPattern=".*\\.amm" android:pathSuffix=".amm"/>
+        <data android:pathPattern=".*\\..*\\.amm"/>
+      </intent-filter>
+      <intent-filter>
+        <action android:name="android.intent.action.VIEW"/>
+        <category android:name="android.intent.category.DEFAULT"/>
+        <category android:name="android.intent.category.BROWSABLE"/>
+        <category android:name="android.intent.category.OPENABLE"/>
+        <data android:scheme="content" android:host="*"/>
+        <data android:pathPattern=".*\\.AML" android:pathSuffix=".AML"/>
+        <data android:pathPattern=".*\\..*\\.AML"/>
+        <data android:pathPattern=".*\\.AMM" android:pathSuffix=".AMM"/>
+        <data android:pathPattern=".*\\..*\\.AMM"/>
+        <data android:pathPattern=".*\\.aml" android:pathSuffix=".aml"/>
+        <data android:pathPattern=".*\\..*\\.aml"/>
+        <data android:pathPattern=".*\\.amm" android:pathSuffix=".amm"/>
+        <data android:pathPattern=".*\\..*\\.amm"/>
+      </intent-filter>
+      <intent-filter>
+        <action android:name="android.intent.action.VIEW"/>
+        <category android:name="android.intent.category.DEFAULT"/>
+        <category android:name="android.intent.category.BROWSABLE"/>
+        <category android:name="android.intent.category.OPENABLE"/>
+        <data android:scheme="content"/>
+        <data android:host="downloads"/>
+        <data android:host="com.android.providers.downloads.documents"/>
+        <data android:host="media"/>
+        <data android:host="com.android.providers.media.documents"/>
+        <data android:host="com.sec.android.app.myfiles"/>
+        <data android:host="com.sec.android.app.myfiles.FileProvider"/>
+        <data android:host="com.google.android.apps.nbu.files.provider"/>
+        <data android:mimeType="application/zip"/>
+        <data android:mimeType="application/x-zip-compressed"/>
+      </intent-filter>
+      <intent-filter>
+        <action android:name="android.intent.action.VIEW"/>
+        <category android:name="android.intent.category.DEFAULT"/>
+        <category android:name="android.intent.category.BROWSABLE"/>
+        <category android:name="android.intent.category.OPENABLE"/>
+        <data android:scheme="content"/>
+        <data android:host="downloads"/>
+        <data android:host="com.android.providers.downloads.documents"/>
+        <data android:host="media"/>
+        <data android:host="com.android.providers.media.documents"/>
+        <data android:host="com.sec.android.app.myfiles"/>
+        <data android:host="com.sec.android.app.myfiles.FileProvider"/>
+        <data android:host="com.google.android.apps.nbu.files.provider"/>
+      </intent-filter>
+      <intent-filter>
+        <action android:name="android.intent.action.SEND"/>
+        <action android:name="android.intent.action.SEND_MULTIPLE"/>
+        <category android:name="android.intent.category.DEFAULT"/>
+        <data android:mimeType="application/x-amigo-musician-playlist"/>
+        <data android:mimeType="application/x-midi"/>
+        <data android:mimeType="audio/midi"/>
+        <data android:mimeType="audio/sp-midi"/>
+        <data android:mimeType="audio/x-amigo-musician-module"/>
+        <data android:mimeType="audio/x-amigo-tracker"/>
+        <data android:mimeType="audio/x-it"/>
+        <data android:mimeType="audio/x-midi"/>
+        <data android:mimeType="audio/x-mo3"/>
+        <data android:mimeType="audio/x-mod"/>
+        <data android:mimeType="audio/x-s3m"/>
+        <data android:mimeType="audio/x-stm"/>
+        <data android:mimeType="audio/x-xm"/>
+        <data android:mimeType="audio/x-xmf"/>
+        <data android:mimeType="application/octet-stream"/>
+        <data android:mimeType="application/unknown"/>
+        <data android:mimeType="application/x-unknown"/>
+        <data android:mimeType="binary/octet-stream"/>
+        <data android:mimeType="application/zip"/>
+        <data android:mimeType="application/x-zip-compressed"/>
+      </intent-filter>
+    </activity>
+  </application>
+</manifest>

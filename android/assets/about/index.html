@@ -1,0 +1,24 @@
+<!doctype html>
+<html lang="ko"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>앱 정보</title><link rel="stylesheet" href="style.css"></head>
+<body>
+<main>
+  <section id="product">
+    <header><img id="icon" width="56" height="56" alt=""><div><h1 id="name"></h1><small id="version"></small></div></header>
+    <p id="description"></p>
+    <p>개발·관리　<span id="developer"></span></p>
+    <p hidden>문의　<a id="contact"></a></p>
+    <nav id="links" hidden><h2>관련 링크</h2></nav>
+    <details id="privacy" hidden><summary>개인정보 처리방침 · Privacy policy</summary>
+      <iframe title="개인정보 처리방침" data-src="privacy.html" style="width:100%;height:55vh;border:0"></iframe>
+    </details>
+    <button id="credits" type="button">오픈소스 라이선스</button>
+  </section>
+  <section id="licenses" hidden>
+    <button id="back" type="button">‹ 앱 정보</button><h2>오픈소스 라이선스</h2>
+    <input id="search" type="search" aria-label="구성 요소 또는 라이선스 검색" placeholder="구성 요소 또는 라이선스 검색">
+    <select id="components" size="5" aria-label="구성 요소"></select>
+    <h3 id="component"></h3><a id="source" hidden>출처</a><pre id="text"></pre>
+  </section>
+  <p id="error" role="status"></p>
+</main><script src="about.js"></script></body></html>

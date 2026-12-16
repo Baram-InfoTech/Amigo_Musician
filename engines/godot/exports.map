@@ -1,0 +1,4 @@
+{
+    global: amm_godot_init;
+    local: *;
+};

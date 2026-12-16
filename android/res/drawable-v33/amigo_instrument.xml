@@ -1,0 +1,6 @@
+<!-- Generated from packaging/linux/amigo-instrument.svg by make icons. -->
+<adaptive-icon xmlns:android="http://schemas.android.com/apk/res/android">
+  <background android:drawable="@drawable/amigo_instrument_background" />
+  <foreground android:drawable="@drawable/amigo_instrument_foreground" />
+  <monochrome android:drawable="@drawable/amigo_instrument_mono" />
+</adaptive-icon>

@@ -1,0 +1,4 @@
+interface:
+  display_name: "아미고 뮤지션"
+  short_description: "현재 곡을 분석하고 편곡 시안을 비교해 별도 브랜치로 검토합니다"
+  default_prompt: "$amigo-musician 현재 곡에서 선택한 채널의 음량과 앙상블을 분석하고 두 가지 시안을 비교해 줘."

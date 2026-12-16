@@ -1,0 +1,14 @@
+구름길 폴짝 / Hopscotch Heights
+바람정보기술 유한책임회사 · Baram InfoTech LLC.
+CC0 1.0 Universal · https://creativecommons.org/publicdomain/zero/1.0/
+
+AI의 도움으로 새로 작곡한 게임 배경음악입니다. 직접 합성한 악기 모음
+ArcadeBand.ami와 HopscotchHeights.amm을 한 폴더에 두세요.
+바람정보기술 유한책임회사는 이 곡과 합성 악기에 대해 보유한 저작권과
+관련 권리를 법이 허용하는 최대 범위에서 CC0 1.0에 따라 포기합니다.
+
+This original game music was composed with AI assistance. Keep
+HopscotchHeights.amm beside ArcadeBand.ami. To the extent permitted by law,
+Baram InfoTech LLC waives its copyright and related rights in this music
+and the synthesized instruments under CC0 1.0. This notice does not cover
+any software or third-party works.

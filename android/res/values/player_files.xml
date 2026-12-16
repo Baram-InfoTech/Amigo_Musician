@@ -1,0 +1,4 @@
+<resources>
+  <string name="player_extensions" translatable="false">667 669 amf aml amm ams c67 cba dbm digi dmf dsm dsym dtm etx far fc fc13 fc14 fmt fst ftm gdm gmc gt2 gtk ice imf ims it j2b m15 mdl med mid midi mmcmp mms mo3 mod mptm mt2 mtm mus nst okt oxm plm ppm psm pt36 ptm puma rtm s3m sfx sfx2 smod st26 stk stm stp stx symmod tcb ult umx unic wow xm xmf xpk</string>
+  <string name="player_mimes" translatable="false">application/x-amigo-musician-playlist application/x-midi audio/midi audio/sp-midi audio/x-amigo-musician-module audio/x-amigo-tracker audio/x-it audio/x-midi audio/x-mo3 audio/x-mod audio/x-s3m audio/x-stm audio/x-xm audio/x-xmf</string>
+</resources>

@@ -1,0 +1,126 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<mime-info xmlns="http://www.freedesktop.org/standards/shared-mime-info">
+  <mime-type type="application/x-amigo-musician-playlist">
+    <comment>Amigo playlist</comment>
+    <comment xml:lang="ko">아미고 재생 목록</comment>
+    <sub-class-of type="text/plain" />
+    <glob pattern="*.aml" />
+  </mime-type>
+  <mime-type type="audio/x-amigo-musician-module">
+    <comment>Amigo Musician project</comment>
+    <comment xml:lang="ko">아미고 뮤지션 프로젝트</comment>
+    <sub-class-of type="application/zip" />
+    <glob pattern="*.amm" />
+  </mime-type>
+  <mime-type type="audio/x-amigo-musician-instruments">
+    <comment>Amigo instrument bank</comment>
+    <comment xml:lang="ko">아미고 악기 모음</comment>
+    <sub-class-of type="application/zip" />
+    <glob pattern="*.ami" />
+  </mime-type>
+  <mime-type type="application/x-amigo-musician-revision">
+    <comment>Amigo score revision history</comment>
+    <comment xml:lang="ko">아미고 악보 편집 기록</comment>
+    <glob pattern="*.amr" />
+    <magic>
+      <match type="string" value="AMR\x01" offset="0" />
+      <match type="string" value="AMR\x02" offset="0" />
+    </magic>
+  </mime-type>
+  <mime-type type="audio/x-soundfont">
+    <comment>SoundFont instrument bank</comment>
+    <comment xml:lang="ko">사운드폰트 악기 모음</comment>
+    <glob pattern="*.sf2" />
+    <glob pattern="*.sf3" />
+  </mime-type>
+  <mime-type type="audio/x-sfz">
+    <comment>SFZ instrument</comment>
+    <comment xml:lang="ko">SFZ 악기</comment>
+    <glob pattern="*.sfz" />
+  </mime-type>
+  <mime-type type="audio/x-amigo-tracker">
+    <comment>Tracker music module</comment>
+    <comment xml:lang="ko">트래커 음악 모듈</comment>
+    <glob pattern="*.mptm" weight="40" />
+    <glob pattern="*.667" weight="40" />
+    <glob pattern="*.amf" weight="40" />
+    <glob pattern="*.ams" weight="40" />
+    <glob pattern="*.c67" weight="40" />
+    <glob pattern="*.cba" weight="40" />
+    <glob pattern="*.dbm" weight="40" />
+    <glob pattern="*.digi" weight="40" />
+    <glob pattern="*.dmf" weight="40" />
+    <glob pattern="*.dsm" weight="40" />
+    <glob pattern="*.dsym" weight="40" />
+    <glob pattern="*.dtm" weight="40" />
+    <glob pattern="*.etx" weight="40" />
+    <glob pattern="*.far" weight="40" />
+    <glob pattern="*.fc" weight="40" />
+    <glob pattern="*.fc13" weight="40" />
+    <glob pattern="*.fc14" weight="40" />
+    <glob pattern="*.fmt" weight="40" />
+    <glob pattern="*.fst" weight="40" />
+    <glob pattern="*.ftm" weight="40" />
+    <glob pattern="*.imf" weight="40" />
+    <glob pattern="*.ims" weight="40" />
+    <glob pattern="*.ice" weight="40" />
+    <glob pattern="*.j2b" weight="40" />
+    <glob pattern="*.mdl" weight="40" />
+    <glob pattern="*.mms" weight="40" />
+    <glob pattern="*.mt2" weight="40" />
+    <glob pattern="*.mus" weight="40" />
+    <glob pattern="*.nst" weight="40" />
+    <glob pattern="*.okt" weight="40" />
+    <glob pattern="*.plm" weight="40" />
+    <glob pattern="*.psm" weight="40" />
+    <glob pattern="*.pt36" weight="40" />
+    <glob pattern="*.ptm" weight="40" />
+    <glob pattern="*.puma" weight="40" />
+    <glob pattern="*.rtm" weight="40" />
+    <glob pattern="*.sfx" weight="40" />
+    <glob pattern="*.sfx2" weight="40" />
+    <glob pattern="*.smod" weight="40" />
+    <glob pattern="*.st26" weight="40" />
+    <glob pattern="*.stk" weight="40" />
+    <glob pattern="*.stx" weight="40" />
+    <glob pattern="*.stp" weight="40" />
+    <glob pattern="*.symmod" weight="40" />
+    <glob pattern="*.tcb" weight="40" />
+    <glob pattern="*.gmc" weight="40" />
+    <glob pattern="*.gtk" weight="40" />
+    <glob pattern="*.gt2" weight="40" />
+    <glob pattern="*.unic" weight="40" />
+    <glob pattern="*.wow" weight="40" />
+    <glob pattern="*.gdm" weight="40" />
+    <glob pattern="*.oxm" weight="40" />
+    <glob pattern="*.umx" weight="40" />
+    <glob pattern="*.xpk" weight="40" />
+    <glob pattern="*.ppm" weight="40" />
+    <glob pattern="*.mmcmp" weight="40" />
+    <magic priority="60">
+      <match type="string" value="PP20" offset="0" />
+    </magic>
+  </mime-type>
+  <mime-type type="application/vnd.recordare.musicxml+xml">
+    <comment>MusicXML score</comment>
+    <comment xml:lang="ko">MusicXML 악보</comment>
+    <sub-class-of type="application/xml" />
+    <glob pattern="*.musicxml" />
+  </mime-type>
+  <mime-type type="audio/x-caf">
+    <comment>Core Audio Format</comment>
+    <comment xml:lang="ko">Core Audio 음원</comment>
+    <glob pattern="*.caf" />
+  </mime-type>
+  <mime-type type="audio/vnd.wave">
+    <glob pattern="*.wav" />
+    <glob pattern="*.wave" />
+  </mime-type>
+  <mime-type type="audio/mpeg">
+    <glob pattern="*.mp1" />
+    <glob pattern="*.mp3" />
+  </mime-type>
+  <mime-type type="audio/webm">
+    <glob pattern="*.weba" />
+  </mime-type>
+</mime-info>

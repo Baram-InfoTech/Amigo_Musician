@@ -1,0 +1,5 @@
+{
+  "FileVersion": 3,
+  "Modules": [{"Name":"AmmDemo","Type":"Runtime","LoadingPhase":"Default"}],
+  "Plugins": [{"Name":"AmigoAudio","Enabled":true}]
+}

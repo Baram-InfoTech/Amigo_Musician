@@ -1,0 +1,13 @@
+{
+  "name": "com.amigo.audio",
+  "version": "0.1.0",
+  "author": {
+    "name": "Baram InfoTech LLC."
+  },
+  "displayName": "Amigo Audio",
+  "description": "Play embedded or AMI-linked AMM music in Unity and control playback in beats.",
+  "unity": "6000.0",
+  "dependencies": {
+    "com.unity.modules.audio": "1.0.0"
+  }
+}

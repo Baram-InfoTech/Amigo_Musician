@@ -1,0 +1,40 @@
+디스코상어 / Disco Shark
+Baram InfoTech LLC · 바람정보기술 유한책임회사
+CC0 1.0 Universal · https://creativecommons.org/publicdomain/zero/1.0/
+
+바람정보기술 유한책임회사는 이 곡의 새로운 선율, 편곡, 한국어와 영어 가사,
+직접 합성한 악기, 분석 데이터와 시청용 렌더에 대해 보유하는 권리를
+법이 허용하는 최대한도로 CC0 1.0에 따라 포기합니다.
+같은 폴더에 DiscoShark.amm과 ArcadeBand.ami를 두세요.
+DiscoShark.bytes는 엔진 씬의 파형, 주파수 대역과 음표 표시용입니다.
+
+To the extent possible under law, Baram InfoTech LLC waives its copyright
+and related rights in the new composition, arrangement, bilingual lyrics,
+synthesized sounds, visualization data and preview recording of Disco Shark
+under CC0 1.0 Universal. Keep DiscoShark.amm and ArcadeBand.ami together.
+DiscoShark.bytes is optional analysis data for the demo scenes.
+
+캠프송 전승과 창작 범위 / Folk sources and new work
+
+미국 캠프송 Baby Shark의 여러 전승에서 상어 가족이 차례로 등장하는 놀이를
+참고했습니다. 세 번 주고받고 짧게 맺는 형식, 높은 어린 상어의 응답과
+어른의 긴 응답, 헤엄치며 빨라지는 동작을 디스코 리듬으로 풀었습니다.
+새 선율과 가사를 사용합니다. 기존 녹음, 채록 가사, 상업 편곡, 캐릭터,
+외부 악기 샘플은 포함하지 않습니다. AI의 도움으로 악보와 가사, 합성 코드를
+제작했습니다. 원자료, 다른 곡, 엔진 코드, 상표에는 이 선언이 적용되지 않습니다.
+
+Inspired by the traditional Baby Shark camp game. Three calls and a tag,
+high four-note answers, longer six-note answers, popping sounds and a
+faster swimming game informed the form. New melody and words. No copied
+transcript, commercial arrangement, recordings, characters or sample packs.
+Music, lyrics and synthesis code were made with AI assistance. The dedication
+does not cover source materials, other songs, software or trademarks.
+
+- BYU folklore collection, Katie Haddock, Baby Shark, 11 April 2015, pp. 9–10
+  https://contentdm.lib.byu.edu/digital/api/collection/folklore/id/166/download#page=9
+- Supreme Court of Korea, 2023Da247450, 14 August 2025
+  https://www.law.go.kr/LSW/precInfoP.do?precSeq=615685
+  The decision concerns a particular arrangement and is not a worldwide
+  public-domain determination. No single definitive original was assumed.
+- CC0 terms
+  https://creativecommons.org/publicdomain/zero/1.0/legalcode.en

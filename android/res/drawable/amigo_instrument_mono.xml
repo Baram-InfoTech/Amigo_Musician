@@ -1,0 +1,9 @@
+<!-- Generated from packaging/linux/amigo-instrument.svg by make icons. -->
+<vector xmlns:android="http://schemas.android.com/apk/res/android" android:width="108dp" android:height="108dp" android:viewportWidth="128" android:viewportHeight="128">
+  <group android:pivotX="64" android:pivotY="64" android:scaleX="0.74" android:scaleY="0.74" android:rotation="38">
+    <clip-path android:fillType="evenOdd" android:pathData="M0 0H128V128H0Z M53 79h16v5H53Z M52 94h18v5H52Z" />
+    <path android:pathData="M44 52c-4 0-9 8-9 15 0 6 5 10 3 15-2 6-10 9-9 18 1 11 13 16 31 16 17 0 29-7 29-19 0-10-8-14-10-20-2-5 2-8 1-13-1-6-5-9-8-8 1 6-3 11-9 11h-6c-8 0-12-6-13-15Z" android:fillColor="#ffffff" />
+    <path android:pathData="M57 10q0-3 3-3h9q4 0 3 4l-4 13-3 5 1 49H55l2-49-2-5Z" android:fillColor="#ffffff" />
+    <path android:pathData="M54 12h10v3H54q-2-1.5 0-3Zm-1 7h10v3H53q-2-1.5 0-3Zm13-3h9q2 1.5 0 3h-9Zm-2 7h10q2 1.5 0 3H64Z" android:fillColor="#ffffff" />
+  </group>
+</vector>

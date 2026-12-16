@@ -1,0 +1,31 @@
+<!-- Generated from packaging/linux/amigo-instrument.svg by make icons. -->
+<vector xmlns:aapt="http://schemas.android.com/aapt" xmlns:android="http://schemas.android.com/apk/res/android" android:width="108dp" android:height="108dp" android:viewportWidth="128" android:viewportHeight="128">
+  <group android:pivotX="64" android:pivotY="64" android:scaleX="0.74" android:scaleY="0.74" android:rotation="38">
+    <path android:pathData="M54 12h10v3H54q-2-1.5 0-3Zm-1 7h10v3H53q-2-1.5 0-3Zm13-3h9q2 1.5 0 3h-9Zm-2 7h10q2 1.5 0 3H64Z" android:fillColor="#9cabb9" />
+    <path android:pathData="M44 52c-4 0-9 8-9 15 0 6 5 10 3 15-2 6-10 9-9 18 1 11 13 16 31 16 17 0 29-7 29-19 0-10-8-14-10-20-2-5 2-8 1-13-1-6-5-9-8-8 1 6-3 11-9 11h-6c-8 0-12-6-13-15Z">
+      <aapt:attr name="android:fillColor">
+        <gradient android:type="linear" android:startX="41" android:startY="61" android:endX="82" android:endY="106">
+          <item android:offset="0" android:color="#e0cbff" />
+          <item android:offset=".5" android:color="#b597ea" />
+          <item android:offset="1" android:color="#8169c2" />
+        </gradient>
+      </aapt:attr>
+    </path>
+    <path android:pathData="M30 101c3 8 14 12 30 12 16 0 27-7 29-16 0 12-12 19-29 19-16 0-28-4-30-15Z" android:fillColor="#6959a2" />
+    <path android:pathData="M72 64c-1 7-5 11-3 17 1 5 8 8 7 14-1 4-5 6-10 4-5-3-7-5-14-5H42c-2-6 4-10 6-15s0-10 4-14c4 5 13 7 20-1Z" android:fillColor="#a6ebd7" />
+    <path android:pathData="M57 10q0-3 3-3h9q4 0 3 4l-4 13-3 5 1 49H55l2-49-2-5Z">
+      <aapt:attr name="android:fillColor">
+        <gradient android:type="linear" android:startX="53" android:startY="17" android:endX="72" android:endY="60">
+          <item android:offset="0" android:color="#ffe2a4" />
+          <item android:offset="1" android:color="#e99f6a" />
+        </gradient>
+      </aapt:attr>
+    </path>
+    <path android:pathData="M58 28h7l1 49H56Z" android:fillColor="#49404e" />
+    <path android:pathData="M57.8 35h7.4v1.2h-7.4Zm-.3 8h7.9v1.2h-7.9Zm-.3 8h8.3v1.2h-8.3Zm-.3 7h8.8v1.2h-8.8Zm-.2 7h9.1v1.2h-9.1Z" android:fillColor="#c3a692" />
+    <path android:pathData="M53 79h16v5H53Z" android:fillColor="#42384e" />
+    <path android:pathData="M52 94h18v5H52Z" android:fillColor="#42384e" />
+    <path android:pathData="M60.5 18h.9v78h-.9Z" android:fillColor="#fff0d0" />
+    <path android:pathData="M76 98a2.3 2.3 0 1 1 0 4.6 2.3 2.3 0 1 1 0-4.6Z" android:fillColor="#ffcf85" />
+  </group>
+</vector>

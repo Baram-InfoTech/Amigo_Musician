@@ -1,0 +1,25 @@
+fileFormatVersion: 2
+guid: dd133ce61f428c288a996c82a3838470
+PluginImporter:
+  serializedVersion: 2
+  isPreloaded: 0
+  defineConstraints: []
+  platformData:
+  - first:
+      Any:
+    second:
+      enabled: 0
+      settings: {}
+  - first:
+      Editor: Editor
+    second:
+      enabled: 1
+      settings:
+        CPU: x86_64
+        OS: Linux
+  - first:
+      Standalone: Linux64
+    second:
+      enabled: 1
+      settings:
+        CPU: x86_64

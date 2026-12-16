@@ -1,0 +1,3 @@
+1 ICON "amigo-musician.ico"
+#define AMIGO_PRODUCT "Amigo Musician MCP Server"
+#include "amigo-version-info.rcinc"

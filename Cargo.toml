@@ -1,0 +1,91 @@
+[package]
+name = "amigo-musician"
+version = "0.1.0"
+edition = "2024"
+authors.workspace = true
+default-run = "amigo-musician"
+
+[features]
+# AMR 음성·DTS·WMA는 별도 검토한 환경에서만 시스템 디코더로 연다.
+legacy-system-codecs = []
+
+[build-dependencies]
+serde_json = "1"
+
+[dependencies]
+amm-runtime = { path = "runtime" }
+anyhow = "1"
+bytemuck = "1"
+num-complex = {version="0.4", features=["bytemuck"]}
+pollster = "0.4"
+wgpu = { version = "30.0.2", default-features = false, features = ["std", "vulkan", "dx12", "wgsl"] }
+chrono = { version = "0.4", default-features = false, features = ["clock"] }
+eframe = { version = "0.36", default-features = false, features = ["default_fonts", "glow", "wayland", "x11", "links"] }
+ebur128 = "0.1.11"
+rustfft = "6.4"
+mlua = {version="0.12.3", features=["lua54","vendored","error-send"]}
+clack-host = "0.2"
+clap-sys = "0.5"
+egui_dock = { version = "0.21", features = ["serde"] }
+serde = { version = "1", features = ["derive", "rc"] }
+serde_json = { version = "1", features = ["float_roundtrip"] }
+json5 = "0.4"
+base64 = "0.22"
+image = { version = "0.25", default-features = false, features = ["png", "jpeg"] }
+zip = { version = "9", default-features = false, features = ["zstd","deflate-flate2"] }
+cpal = "0.15"
+midir = "0.10"
+gilrs = "0.11"
+vorbis_rs = "0.5.6"
+libloading = "0.8"
+rfd = "0.17"
+roxmltree = "0.21"
+rand = "0.8"
+rmcp = { version = "3.10.0", default-features = false, features = ["server", "transport-io"] }
+schemars = "1"
+xmrs = "0.14"
+tempfile = "3"
+zstd = "0.14"
+sha2 = "0.10"
+crc32fast = "1"
+# FLAC STREAMINFO에 원본 PCM의 체크섬을 기록한다.
+md-5 = "0.10.6"
+axum = { version = "0.8", default-features = false, features = ["http1", "tokio", "ws"] }
+tokio = { version = "1", features = ["rt-multi-thread", "net", "io-util", "time", "macros", "sync", "fs"] }
+tokio-util = { version = "0.7", features = ["io"] }
+url = "2"
+webbrowser = "1"
+flate2 = { version = "1", default-features = false, features = ["rust_backend"] }
+pdf-writer = "0.12"
+resvg = { version = "0.45", default-features = false, features = ["text"] }
+
+[target.'cfg(target_os = "windows")'.dependencies]
+winit = { version = "0.30", default-features = false, features = ["rwh_06"] }
+windows-sys = { version = "0.61", features = ["Win32_UI_Input", "Win32_UI_WindowsAndMessaging"] }
+
+[target.'cfg(target_os = "linux")'.dependencies]
+rustix = { version = "1", features = ["fs"] }
+evdev = "0.13.2"
+winit = { version = "0.30", default-features = false, features = ["rwh_06", "wayland", "x11"] }
+raw-window-handle = "0.6"
+zbus = { version = "5", default-features = false, features = ["tokio", "blocking-api"] }
+wayland-client = "0.31"
+wayland-backend = { version = "0.3", features = ["client_system", "dlopen"] }
+
+[dev-dependencies]
+hound = "3.5"
+
+[workspace]
+members = ["runtime","android/native"]
+resolver = "3"
+
+[workspace.package]
+authors = ["Baram InfoTech LLC."]
+
+# The mixer runs inside a real-time audio budget even in development builds.
+[profile.dev.package.amm-runtime]
+opt-level = 3
+
+# 디버그에서도 긴 음원의 캐시 키를 곡을 열 때 빠르게 계산한다.
+[profile.dev.package.sha2]
+opt-level = 3

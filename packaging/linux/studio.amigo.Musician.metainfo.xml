@@ -1,0 +1,42 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<component type="desktop-application">
+  <id>it.baram.suite.Amigo</id>
+  <metadata_license>MIT</metadata_license>
+  <project_license>MIT</project_license>
+  <name>Amigo Suite</name>
+  <name xml:lang="ko">아미고 제품군</name>
+  <summary>Create sample instruments, record and play music</summary>
+  <summary xml:lang="ko">샘플 악기 제작, 연주 녹음과 음악 재생</summary>
+  <developer id="io.github.baram-infotech">
+    <name>Baram InfoTech LLC.</name>
+    <name xml:lang="ko">바람정보기술 유한책임회사</name>
+  </developer>
+  <description>
+    <p>Amigo Suite includes Amigo Musician, Amigo Player and Amigo Instrument. Create instruments from samples, record and edit performances, or listen to songs and playlists.</p>
+    <p xml:lang="ko">아미고 뮤지션, 아미고 플레이어, 아미고 인스트루먼트가 함께 제공됩니다. 샘플로 악기를 만들고 연주를 녹음·편집하거나 곡과 재생 목록을 들을 수 있습니다.</p>
+  </description>
+  <launchable type="desktop-id">it.baram.suite.Amigo.desktop</launchable>
+  <url type="homepage">https://github.com/Baram-InfoTech/Amigo_Musician</url>
+  <url type="help">https://baram-infotech.github.io/Amigo_Musician/</url>
+  <screenshots>
+    <screenshot type="default">
+      <caption>Edit a performance on the Musician timeline</caption>
+      <caption xml:lang="ko">뮤지션 타임라인에서 연주 편집</caption>
+      <image type="source">https://raw.githubusercontent.com/Baram-InfoTech/Amigo_Musician/main/docs/screenshots/linux-musician.png</image>
+    </screenshot>
+    <screenshot>
+      <caption>Play music and follow the notes in Player</caption>
+      <caption xml:lang="ko">플레이어에서 음악과 음표 흐름 확인</caption>
+      <image type="source">https://raw.githubusercontent.com/Baram-InfoTech/Amigo_Musician/main/docs/screenshots/player-parallax.png</image>
+    </screenshot>
+  </screenshots>
+  <content_rating type="oars-1.1"/>
+  <releases>
+    <release version="0.1.0" date="2026-12-16">
+      <description>
+        <p>Create sample instruments, record performances and play AMM songs and AML playlists.</p>
+        <p xml:lang="ko">샘플 악기를 만들고 연주를 녹음하며 AMM 곡과 AML 재생 목록을 감상할 수 있습니다.</p>
+      </description>
+    </release>
+  </releases>
+</component>

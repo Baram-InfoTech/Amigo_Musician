@@ -1,0 +1,462 @@
+# 아미고 개발과 배포
+
+[앱 사용법](README.md) · [제품군 버전 정책](docs/release-version.md) · [게임 엔진 플러그인](engines/README.md) · [MCP 서버와 전용 스킬](docs/ai-integration.md)
+
+명령은 저장소 루트에서 실행합니다. 아래의 패키지 제작 절차는 Linux 호스트 기준입니다. 개발 중에는 필요한 앱만 실행하고, 설치본을 만들 때 해당 플랫폼의 준비 단계를 추가하세요.
+
+[앱별 빌드](#앱별-빌드) · [플랫폼별 설치본](#패키지-만들기) · [엔진별 패키징](#엔진별-패키징) · [서명과 GitHub 릴리스](#서명과-github-릴리스)
+
+## 로컬 개발
+
+Rust와 Cargo, Python 3.11 이상을 준비합니다. Ubuntu의 네이티브 의존성은 [Ubuntu 빌드](#ubuntu) 절을 참고하세요.
+
+```sh
+make version-check
+cargo run --locked --bin amigo-musician
+cargo run --locked --bin amigo-player -- examples/first-light.amm
+cargo run --locked --bin amigo-instrument
+```
+
+세 실행 명령 중 하나를 선택합니다. 인스트루먼트는 기본 브라우저에서 열립니다. 실행 중인 플레이어에 곡을 추가하려면 설치된 프로그램으로 `amigo-player --enqueue "첫 번째.amm" "두 번째.amm"`을 실행합니다.
+
+Linux에서 소스로 실행하려면 libopenmpt 런타임이 필요합니다(Ubuntu의 `libopenmpt0t64` 또는 `libopenmpt0`). Flatpak과 Windows MSI 빌드에는 디코더가 포함됩니다. 처음 패키징할 때 공식 libopenmpt 소스를 받아 SHA-256을 검증하고 이후 빌드에서 재사용합니다. [libopenmpt 공식 배포본](https://lib.openmpt.org/libopenmpt/download/)
+
+### 앱별 빌드
+
+필요한 명령만 실행합니다. Linux의 기본 출력 폴더는 `target/release/`입니다.
+
+```sh
+cargo build --locked --release --bin amigo-musician    # 뮤지션
+cargo build --locked --release --bin amigo-player      # 플레이어
+cargo build --locked --release --bin amigo-instrument  # 인스트루먼트
+cargo build --locked --release --bin amigo-mcp         # 뮤지션 MCP 서버
+cargo build --locked --release --bins                  # 위 네 실행 파일 모두
+```
+
+다른 PC에는 아래의 통합 설치본을 전달합니다. 설치한 뮤지션에서 연주를 녹음하고 AMM을 저장한 뒤 플레이어에서 열어 봅니다. 인스트루먼트는 단독 연주와 뮤지션 연결을 모두 확인하고, MCP는 [연결 안내](docs/ai-integration.md)를 따라 점검합니다. Android에서는 인스트루먼트와 플레이어가 한 패키지에 두 런처로 설치됩니다. 뮤지션과 MCP는 데스크톱 전용입니다.
+
+## 변경 검증
+
+```sh
+cargo fetch --locked
+cargo fmt --all -- --check
+cargo clippy --workspace --all-targets --all-features --locked -- -D warnings
+cargo test --workspace --locked
+python3 -m unittest discover -s tools/tests
+python3 -m unittest discover -s engines/tests -p test_plugin_packages.py
+python3 tools/file_associations.py --check
+make version-check
+```
+
+[제작 기능 검증](docs/production-roadmap.md) · [CPU와 GPU의 성능 및 출력 비교](docs/gpu-acceleration.md) · [탐색 체크포인트](docs/seek-checkpoints.md)
+
+## 릴리스 준비
+
+모든 앱과 플러그인은 [release.toml](release.toml)의 버전을 공유합니다. `main` 머지 전에 전체 변경을 한 번 분류하고 [버전 정책](docs/release-version.md)에 따라 `make version-plan`으로 확인한 뒤 같은 인자로 `make version-next`를 실행합니다. 패키징과 재빌드에서는 확정된 버전을 그대로 사용합니다.
+
+배포 시 문의 주소는 `AMIGO_SUPPORT_EMAIL`로 전달합니다. DEB의 Maintainer 필드에 필요하므로 `make deb`, `make packages`, `make release` 실행 전에는 반드시 설정하세요. 스토어 등록 계정과 개발 계정은 빌드에 전달하지 않습니다. 서명 없이 Android 산출물을 확인할 때는 `make apk-unsigned`와 `make aab`를 사용하세요. 실제 주소와 서명키는 저장소에 넣지 않습니다.
+
+## 패키지 만들기
+
+공개할 커밋에서 새로 빌드하세요. `tools/release-paths.sh`가 경로를 컴파일러 옵션에 넣으므로 공백 없는 빌드 경로를 권장합니다. 클론 경로에 공백이 있으면 **커밋 후** 아래처럼 해당 커밋만 별도 경로에 풀 수 있습니다. 미커밋 파일은 포함되지 않습니다.
+
+```bash
+set -eo pipefail
+revision=$(git rev-parse HEAD)
+work=$(mktemp -d "$HOME/amigo-build.XXXXXXXX")
+git archive "$revision" | tar -x -C "$work"
+printf '%s %s\n' "$revision" "$work"
+cd "$work"
+make version-check
+read -rp '배포본에 표시할 공개 문의 이메일: ' AMIGO_SUPPORT_EMAIL
+export AMIGO_SUPPORT_EMAIL
+```
+
+Git 이력이 필요한 검사와 태그 작업은 원래 클론에서 수행합니다. 기본 출력 위치는 `dist/`입니다. 앱 설치본은 `AMIGO_DIST_DIR`로 출력 위치를 지정할 수 있습니다. 아래에서 원하는 패키지의 준비 단계를 확인한 뒤 해당 명령을 실행하세요.
+
+```sh
+make deb              # Ubuntu DEB
+make flatpak          # Linux Flatpak
+make msi              # Windows x64 MSI와 포터블 ZIP
+make apk              # Android 통합 APK, 키 미지정 시 로컬 시험용
+make apk-unsigned     # 외부 서명용으로 정렬한 APK
+make aab              # Google Play 업로드 키로 서명하기 전의 번들
+make packages         # 위 네 가지 앱 빌드
+make steam-linux      # Steam Runtime 4 SDK에서 별도 실행
+make engine-packages  # 기본값은 호스트용 Godot, Unity, Unreal 런타임
+make release          # 앱과 엔진 패키지
+```
+
+`make packages`와 `make release`는 GitHub에 업로드하지 않습니다. `AMIGO_DIST_DIR`는 앱용이며 엔진 출력 경로는 `ENGINE_PACKAGE_ARGS="--output-dir 경로"`로 지정합니다.
+
+### Steam Linux용 디렉터리
+
+Steam Linux Runtime SDK는 빌드용이며 [Steamworks SDK](https://partner.steamgames.com/doc/sdk)는 업로드와 Steam 기능 연동에 사용합니다.
+
+#### Docker에서 빌드
+
+x86-64 Linux PC에서 아래 명령으로 SDK 이미지를 준비합니다. [Valve 공식 배포본](https://repo.steampowered.com/steamrt4/images/4.0.20261110.268882/)의 SHA-256을 확인한 후 가져옵니다.
+
+```sh
+(
+  set -eu
+  cd "$(mktemp -d)"
+  sdk=com.valvesoftware.SteamRuntime.Sdk-amd64,i386-steamrt4-sysroot.tar.gz
+  curl -fLSs "https://repo.steampowered.com/steamrt4/images/4.0.20261110.268882/$sdk" -o "$sdk"
+  echo "fe641e0281df1e7187c7b256a367f932fd9f8a2a99ca162211ed0f67dddadb57  $sdk" | sha256sum -c -
+  docker import --change 'ENV PATH=/usr/local/sbin:/usr/local/bin:/usr/sbin:/usr/bin:/sbin:/bin' "$sdk" amigo/steamrt4-sdk:4.0.20261110.268882
+)
+```
+
+저장소 루트에서 호스트의 Rust와 Cargo 캐시를 준비합니다. [도커 빌드 스크립트](tools/steamrt4-docker.sh)는 툴체인과 소스를 읽기 전용으로 연결합니다. 컨테이너는 네트워크 없이 동작합니다. 처음 빌드할 때 호스트에서 검증된 libopenmpt 소스가 없으면 내려받습니다.
+
+```sh
+cargo fetch --locked --target x86_64-unknown-linux-gnu
+bash tools/steamrt4-docker.sh check
+bash tools/steamrt4-docker.sh build
+```
+
+`check`는 전체 앱 컴파일 검사만 수행합니다. `build`는 실제 실행 파일을 링크하고 SDK 내부의 공유 라이브러리 의존성을 확인합니다. `AMIGO_STEAMRT_IMAGE`와 `JOBS`로 이미지와 병렬 작업 수를 지정할 수 있습니다.
+
+#### SDK 컨테이너 안에서 직접 빌드
+
+[Valve Steam Runtime 4 SDK](https://github.com/ValveSoftware/steam-runtime) x86_64 환경에 Rust와 Cargo, Python 3.11 이상, C/C++ 빌드 도구와 아래 Ubuntu 절의 개발 라이브러리를 준비합니다. SDK 안에서 저장소 루트의 `make steam-linux`를 실행하세요. 일반 Ubuntu에서 빌드한 실행 파일은 SDK보다 새 glibc 심볼을 요구할 수 있어 이 명령에서는 호스트 빌드를 차단합니다.
+
+성공 시 출력되는 `dist/amigo-suite-<버전>-steamrt4-<식별자>/` **한 디렉터리의 내용만** Linux depot에 사용합니다. 뮤지션·플레이어·인스트루먼트·MCP, 공통 라이선스 자료, 스킬과 `lib/libopenmpt.so.0`를 포함합니다. 추가 음원과 악곡, 엔진 플러그인은 들어가지 않습니다. Steamworks에서 Linux 실행 파일을 `amigo-musician`으로 설정하고 Linux Runtime은 4.0을 선택합니다.
+
+이 명령은 로컬 빌드와 의존성 검사까지만 수행합니다. Steam 업로드 전에는 실제 플레이 환경에서 출력 장치 변경, AMM·트래커 재생, 파일 선택과 내보내기를 점검하고 서드파티 고지를 검토합니다. [Steamworks 다운로드](https://partner.steamgames.com/downloads/list)에서 계정으로 직접 로그인하고 필요한 약관을 확인한 뒤 SDK ZIP을 저장소 밖에 보관하세요. `sdk/public/steam`, `sdk/redistributable_bin`, `sdk/tools/ContentBuilder`가 있는지 확인합니다. 파트너 사이트에서 제품과 App ID를 준비하고 Linux Runtime 4.0을 지정합니다. [창작마당 설정](https://partner.steamgames.com/doc/features/workshop/implementation)과 [빌드 계정의 권한](https://partner.steamgames.com/doc/sdk/uploading)을 별도로 관리하세요. 로컬 개발용 `steam_appid.txt`, 계정 비밀번호와 Steam Guard 정보는 커밋하거나 배포하지 않습니다.
+
+### Ubuntu
+
+Ubuntu 26.04 LTS amd64에서 빌드 및 검증했습니다. 다른 Ubuntu 릴리스에 배포하려면 대상 릴리스에서 빌드해 해당 시스템 라이브러리 버전으로 의존성을 계산하세요. 네이티브 빌드용 Rust와 Cargo(검증 버전 1.100)를 준비하고 다음 도구를 설치합니다.
+
+```sh
+sudo apt install build-essential curl zip unzip pkg-config libasound2-dev libudev-dev libopenmpt0t64 dpkg-dev binutils desktop-file-utils python3
+make deb
+dpkg-deb --info dist/amigo-suite_*.deb
+```
+
+`make deb`는 `Cargo.lock`을 사용해 release 바이너리를 만들고, 실행 파일과 한글 메뉴 항목, 아이콘, 프로젝트 MIME 등록 파일, 내장 음원·폰트 라이선스를 패키징합니다. 실제 바이너리에서 공유 라이브러리 의존성을 계산합니다. FFmpeg는 가져온 모듈의 원음 듣기에 쓰이는 권장 패키지입니다.
+
+### Linux Flatpak
+
+Linux에서 `make flatpak`을 실행하기 전에 다음 SDK와 런타임을 준비합니다. 빌드는 SDK 안에서 잠긴 Cargo 의존성으로 진행됩니다. 단일 설치 파일에 소프트웨어 센터용 이름과 아이콘을 넣기 위해 호스트에 `appstreamcli compose`도 설치합니다. Ubuntu에서는 `appstream-compose` 패키지가 이 명령을 제공합니다.
+
+```sh
+flatpak install flathub org.freedesktop.Platform//25.08 org.freedesktop.Sdk//25.08 org.freedesktop.Sdk.Extension.rust-stable//25.08
+make flatpak
+```
+
+기본 번들은 홈 읽기 권한이 있습니다. 접근 범위를 줄인 스토어 후보는 `AMIGO_DIST_DIR="$PWD/dist/store" AMIGO_FLATPAK_PROFILE=store make flatpak`으로 따로 만듭니다. 두 파일의 이름이 같으므로 권한을 확인한 뒤 한 종류만 릴리스에 넣습니다.
+
+### Windows MSI와 포터블 ZIP
+
+Windows 패키지는 Linux에서 MinGW, wixl, msitools로 빌드합니다.
+
+```sh
+sudo apt install gcc-mingw-w64-x86-64 g++-mingw-w64-x86-64-posix binutils-mingw-w64-x86-64 wixl msitools curl
+rustup target add x86_64-pc-windows-gnu
+make msi
+```
+
+`make msi`는 서명 전 MSI와 그 설치 트리에서 추출한 포터블 ZIP을 만듭니다. 배포할 때는 [Windows 서명 순서](#windows-서명-순서)를 확인하세요.
+
+Ubuntu용 SVG가 앱 아이콘의 원본입니다. [뮤지션](packaging/linux/amigo-musician.svg), [인스트루먼트](packaging/linux/amigo-instrument.svg), [플레이어](packaging/linux/amigo-player.svg)의 SVG를 수정한 뒤 Inkscape, ImageMagick 7, Python 3이 있는 환경에서 `make icons`를 실행하세요. 데스크톱 창용 PNG와 Windows용 ICO를 갱신하고, 인스트루먼트와 플레이어의 Android 런처용 컬러·단색 벡터를 같은 원본에서 생성합니다.
+
+### Android
+
+JDK 17 이상(검증 버전 21), Android SDK Platform 36, SDK Build Tools 36.0.0, Bash, zip, util-linux의 flock이 필요합니다. `ANDROID_HOME` 또는 `ANDROID_SDK_ROOT`로 SDK 경로를 지정할 수 있습니다. 기본 경로는 `$HOME/Android/Sdk`입니다. Android NDK 27.2.12479018과 Rust Android 표준 라이브러리가 필요합니다. `rustup target add armv7-linux-androideabi aarch64-linux-android i686-linux-android x86_64-linux-android`로 준비하세요. 다른 NDK 설치 경로는 `ANDROID_NDK_HOME`에 지정할 수 있습니다.
+
+기본 빌드는 로컬 테스트 키를 사용합니다. 최초 빌드 시 기존 프로토타입의 `android/build/debug.jks`가 있으면 그 키를 이어받고, 새 저장소에서는 키를 생성합니다. 이후 `android/signing/prototype.jks`를 재사용합니다. 기기에 설치한 앱을 계속 업데이트하려면 같은 키를 보관하세요. APK는 기본 출력 폴더 `dist/`와 `build/amigo-instrument.apk` 경로에 생성됩니다.
+
+배포 키로 서명하려면 아래처럼 지정합니다. 비밀번호는 환경 변수로 전달합니다. 키 비밀번호가 저장소 비밀번호와 다르면 `AMIGO_KEY_PASS`도 설정합니다.
+
+```bash
+(
+set -e
+export AMIGO_KEYSTORE=/path/to/release.jks
+export AMIGO_KEY_ALIAS=amigo
+read -rsp 'Keystore password: ' AMIGO_STORE_PASS && echo
+export AMIGO_STORE_PASS
+make apk
+)
+```
+
+이 경우 결과는 `dist/amigo-suite-<버전>-release.apk`입니다. 기기에 설치된 패키지를 업데이트하려면 기존 앱과 서명 인증서가 일치해야 합니다. 빌드 마지막에 APK 정렬과 서명을 검사합니다.
+
+별도 서명 환경에서는 `make apk-unsigned`로 `amigo-suite-<버전>-unsigned.apk`를 만들고 `apksigner`로 서명합니다. `make aab`는 `BUNDLETOOL_JAR`에 bundletool-all JAR의 절대 경로를 설정한 뒤 실행합니다. `-unsigned.aab`는 Google Play 제출 준비용입니다. GitHub에는 직접 설치가 가능한 서명된 APK를 사용하세요. [Android 앱 서명](https://developer.android.com/studio/publish/app-signing)
+
+## 설치본 확인
+
+파일명의 버전은 실제 산출물에 맞춥니다. 아래는 0.1.0의 예입니다.
+
+**Ubuntu**에서는 패키지를 받은 디렉터리에서 아래 명령을 실행합니다. `amigo-suite` 패키지에 뮤지션, 플레이어, 인스트루먼트가 함께 들어 있습니다. 설치 후 응용 프로그램 메뉴의 **아미고 뮤지션** 또는 터미널의 `amigo-musician`으로 시작합니다. 파일 관리자에서 `.amm` 프로젝트를 열 수도 있습니다.
+
+```sh
+sudo apt install ./amigo-suite_0.1.0-1_amd64.deb
+```
+
+**Flatpak**은 Flathub의 Freedesktop 25.08 런타임을 사용합니다. 패키지를 받은 디렉터리에서 설치하고 실행합니다.
+
+```sh
+flatpak install --user ./amigo-suite-0.1.0-x86_64.flatpak
+flatpak run it.baram.suite.Amigo
+```
+
+**Windows 10/11 x64**에서는 `amigo-suite-0.1.0-x64.msi`를 열어 설치한 뒤 시작 메뉴에서 **Amigo Musician**을 실행합니다. 출력 장치는 Windows의 사운드 설정에서 선택합니다. 외부 플레이어를 사용하는 모듈 원음 듣기는 `ffplay`가 PATH에 있을 때 사용할 수 있습니다.
+
+**Android 8.0 이상**에서는 `amigo-suite-0.1.0-local.apk`를 폰에 복사하고 파일 관리자에서 열어 설치합니다. USB 디버깅이 켜진 테스트 기기에서는 다음 명령으로 설치하거나 업데이트할 수 있습니다.
+
+```sh
+adb install -r amigo-suite-0.1.0-local.apk
+```
+
+## 파일 연결과 번들 자산
+
+패키지가 등록하는 확장자와 MIME 형식은 [파일 형식 목록](packaging/file-types.tsv)에서 관리합니다. 목록을 고친 뒤 `python3 tools/file_associations.py --sync`를 실행하면 Linux와 Android 선언이 갱신됩니다. MSI는 빌드 시 같은 목록에서 셸 명령을 생성합니다. WAV·AIFF PCM과 일반 MP3·FLAC은 자체 판독기로, Ogg Vorbis와 SF3는 내장 Vorbis로 읽습니다. ALAC·Opus 등에는 시스템 FFmpeg가 필요합니다. 배포본에는 외부 도구를 넣지 않습니다. AMR 음성·DTS·WMA는 기본 빌드와 파일 연결에서 제외합니다. 별도 검토한 환경에서는 `--features legacy-system-codecs`로 가져오기를 켤 수 있습니다. AAC·AC-3·E-AC-3 디코딩은 제외합니다. Flatpak에서 SFZ에 연결된 샘플을 읽을 수 없으면 SFZ가 들어 있던 폴더를 선택하세요.
+
+기본 재생 앱은 Windows **설정 → 앱 → 기본 앱**에서 확장자별로 선택합니다. Linux에서는 파일 관리자의 **다른 앱으로 열기**에서 뮤지션이나 플레이어를 선택하세요. AMM의 기본 재생기를 지정하는 명령은 DEB 설치 시 `xdg-mime default amigo-player.desktop audio/x-amigo-musician-module`, Flatpak 설치 시 `xdg-mime default it.baram.suite.Amigo.Player.desktop audio/x-amigo-musician-module`입니다.
+
+Dolphin에서 Flatpak용 AMM 열기·목록 추가·편집을 최상위 메뉴에 넣는 선택 절차입니다. DEB도 설치한 경우 사용자 메뉴가 Flatpak을 우선합니다.
+
+```sh
+install -Dm755 "$(flatpak info --show-location it.baram.suite.Amigo)/files/share/kio/servicemenus/amigo-amm.desktop" \
+  "${XDG_DATA_HOME:-$HOME/.local/share}/kio/servicemenus/amigo-amm.desktop"
+```
+
+### 앱 정보와 라이선스
+
+아미고 자체 코드는 [MIT](LICENSE)로 배포하며 글꼴·음원과 외부 라이브러리에는 각 구성 요소의 라이선스가 적용됩니다.
+
+뮤지션 상단과 인스트루먼트 보관함의 **?**, 플레이어 메뉴의 **앱 정보**에는 버전, 구성 요소별 라이선스 원문, GitHub 저장소와 다운로드 링크가 있습니다. 공개된 링크 주소는 모든 플랫폼이 [공통 목록](android/assets/about/catalog.json)에서 읽습니다. 저장소, 다운로드, 라이선스 출처 등 링크를 선택하면 주소를 복사하고 기본 브라우저로 엽니다. 문의 이메일은 주소를 복사하고 메일 앱으로 엽니다. GitHub Pages나 스토어 주소가 정해지면 `links` 배열에 `label`과 `url`을 가진 항목을 추가하세요. 주소가 비어 있는 항목은 표시하지 않습니다. 의존성·번들 자산 변경 후에는 Linux에서 `python3 tools/build-about-notices.py --openmpt-source <libopenmpt 소스 디렉터리>`로 오프라인 고지를 갱신합니다.
+
+앱은 `python3 tools/build-about-notices.py --openmpt-source /path/to/libopenmpt-0.8.10+release --check`, 엔진은 `python3 tools/runtime_notices.py --check`로 고지를 확인하세요. 엔진 의존성을 바꿨다면 `python3 tools/runtime_notices.py`로 고지를 갱신하고 네이티브 번들을 다시 빌드합니다. MP3는 Rust 표준 라이브러리만으로 인코딩합니다. [음질 비교와 재현 방법](docs/mp3-encoder.md)에서 실제 곡, 스템, 프레임 경계의 검증 절차를 확인하세요.
+
+배포용 Amigo-Tyroland의 `Upright Piano`, `Fingered Bass 2`, `Flute Expressive`와 배포용 Amigo-Matrix의 `STANDARD 1`을 사용합니다. 각 내장 AMI의 `credits/`에 원본 라이선스와 프리셋 출처를 담았습니다. 같은 음색을 다시 만들려면 저장소 루트에서 Python 3.14 이상으로 `python3 tools/build-instrument-tones.py dist/concert-banks/replacements android/assets/sounds`를 실행하세요. [FluidR3 라이선스](https://sources.debian.org/src/fluid-soundfont/3.1-5.3/COPYING/) · [VCSL 라이선스](https://github.com/sgossner/VCSL)
+
+## 매뉴얼 빌드와 검사
+
+[사용 설명서 원본](docs/guide/index.html)과 [튜토리얼 원본](docs/guide/tutorial.html)은 각각 한 HTML 안에 화면 SVG, 글꼴, CSS, JavaScript를 담습니다. 브라우저에서 바로 열 수 있고, 외부 파일 요청과 스크립트를 차단한 미리보기에서는 정적 화면 모음을 볼 수 있습니다. 다른 문서로 이동하거나 연습곡을 받으려면 해당 파일도 있어야 합니다.
+
+문서를 편집할 때는 `docs/guide/` 아래의 `*.html.in`과 CSS, JavaScript를 수정하세요. 화면은 [screens](docs/guide/screens)의 SVG를 두 문서에서 공유합니다. 번호 표시는 [screens.js](docs/guide/screens.js)의 1230×800 좌표를 사용합니다. SVG의 메뉴와 건반 글자는 `<text>`로 유지하세요. PNG는 원본 캡처와 README용입니다.
+
+Windows 연주 영상은 [videos](docs/guide/videos)의 웹용 MP4와 WebP 미리보기를 사용합니다. 영상을 교체하면 `tools/build-guide.py`의 `VIDEOS`에서 미리보기 높이와 재생 시간을 갱신하고 한·영 README의 시간과 용량을 확인하세요. `--refresh`로 HTML과 플레이어의 정적 SVG를 함께 생성합니다. 미리보기는 HTML에 포함되며, 로컬에서 재생하려면 `index.html` 옆에 `videos/` 폴더와 플레이어 MP4가 필요합니다. Pages 공개 후에는 `https://baram-infotech.github.io/Amigo_Musician/?lang=ko#demo-player`와 영어판의 `?lang=en#demo-player`가 실제 영상으로 이동하는지 확인한 뒤 두 README에 온라인 재생 링크를 추가하세요.
+
+한·영 README는 마크다운 이미지 문법으로 4초씩 반복되는 두 WebP를 직접 표시합니다. 뮤지션은 공개곡 [시차 엽서](samples/modules/parallax-postcard.amm)를 세로 연주 모드에서 재생한 화면이고, 플레이어는 Windows 연주 영상의 일부입니다. 매뉴얼에 내장한 정적 이미지와 구분하세요.
+
+미리보기를 교체할 때만 아래 명령을 사용합니다. 뮤지션은 12 fps로 녹화해 공개 가능한 4초 구간을 고릅니다. 화면에 개인 정보나 비공개 자료가 없는지 확인한 뒤 [미디어 목록](packaging/public-media.sha256)에서 변경된 파일의 SHA-256만 갱신하세요.
+
+```sh
+cd docs/guide/videos
+ffmpeg -ss 20.75 -i /path/to/perform.mkv -frames:v 48 -vf 'fps=12,scale=880:-2:flags=lanczos,format=bgra' -c:v libwebp_anim -lossless 1 -compression_level 4 -loop 0 AmigoMusician-preview.webp
+ffmpeg -ss 36 -i AmigoPlayer.mp4 -t 4 -an -vf 'fps=12,scale=610:-2:flags=lanczos,format=yuv420p' -c:v libwebp_anim -quality 70 -loop 0 Player-preview.webp
+```
+
+[fonts](docs/guide/fonts)에는 Noto Sans CJK KR, Ubuntu Light, Hack에서 화면에 쓰는 문자만 추린 WOFF2와 라이선스가 있습니다. 새로운 글자를 넣을 때는 해당 글꼴에 글리프가 있는지 확인하고 필요하면 부분 글꼴과 고지를 갱신하세요. 일반적인 문서 빌드에는 시스템 글꼴이나 별도 변환기가 필요 없습니다.
+
+원본 수정 후 다음 명령으로 두 HTML을 다시 만들고 원본과 함께 커밋하세요. `--check`는 파일을 쓰지 않고 최신 상태인지 확인합니다.
+
+```sh
+python3 tools/build-guide.py --refresh
+python3 tools/build-guide.py --check
+```
+
+Python으로 정적 사이트를 만들고 Playwright와 Chromium으로 한국어·영어 화면, 글꼴 로드, 확대, 튜토리얼 단계와 악기 터치를 점검합니다. 연주면 테스트는 로컬에서 가상 장치를 사용합니다.
+
+```sh
+python3 tools/build-guide.py
+node tools/test-guide.cjs build/musician-guide
+node tools/test-instrument-surface.cjs
+```
+
+[사이트 빌드 도구](tools/build-guide.py)는 배포할 예제를 목록에서 골라 복사합니다. 기본 출력 폴더는 `build/musician-guide/`입니다. 이 폴더에 목록에 없는 파일이나 심볼릭 링크가 있으면 빌드를 중단합니다. GitHub Pages에서 공개하려면 **Settings → Pages → Source**에서 **GitHub Actions**를 선택하고 [Publish Musician handbook](.github/workflows/musician-guide.yml)을 수동 실행합니다. 공개 주소가 정해지면 앱 정보의 공통 링크 목록에 추가하세요.
+
+## 공개 파일 규격과 가져오기
+
+[공개 규격 1 한눈에 보기 / Format index](docs/file-formats.md)에서 파일 식별 방법, 함께 배포할 파일과 예제를 확인하세요.
+
+- [AMM·AMI 파일 규격 / File specification](docs/amm-ami-format.md) — 컨테이너, PCM, 악기·트랙·제어 필드와 최소 예제.
+- [AMR 편집 이력 규격 / Score history specification](docs/amr-format.md) — 헤더·zstd 블록, 변경분과 분기 복원, AMM 연결.
+- [AML 재생 목록 규격 / Playlist specification](docs/aml-format.md) — JSON 예제, 상대 경로와 폴더 권한.
+- [음악 모듈을 AMM으로 변환하기 / Conversion guide](docs/module-conversion.md) — 형식별 가져오기 범위, 매핑 규칙과 재현 한계.
+
+### 편집 기록의 저장과 복원
+
+긴 이력은 편집 256회 또는 변경분 1 MiB를 기준으로 나누어 임시 파일에 zstd로 압축합니다. 32 MiB 캐시는 최근 변경분을 보관하고, 한 가지에서 1,024단계마다 만든 악보 체크포인트는 과거 분기 복원에 사용합니다. 그래프 색인, 현재 악보와 음원, 기록 중인 임시 데이터는 캐시 예산과 별도로 메모리를 사용합니다. 임시 파일을 쓸 수 없으면 상태 표시줄에 알리고 해당 변경분을 메모리에 유지합니다.
+
+AMR 규격 1은 다시 열 때 색인과 선택한 시점에 필요한 블록을 읽습니다. 같은 파일에 저장하면 기존 블록을 재사용하고 새 색인을 확정합니다. 누적된 이전 색인이 커지면 저장할 때 파일을 다시 묶습니다.
+
+## 게임 엔진과 재생 API
+
+Godot 애드온 ZIP, Unity Package Manager용 TGZ, Unreal 프로젝트 플러그인 ZIP으로 AMM 재생 기능을 게임에 추가할 수 있습니다. 엔진별 설치본에는 합성 악기 9개와 영어·한국어 노래방 가사를 담은 〈디스코상어〉 한 곡을 사용하는 [플레이어 데모](engines/Samples/README.md)가 들어갑니다. 중간 네이티브 번들은 데모 없이 만들며, `--stores`를 지정하면 직접 설치와 스토어 준비에 함께 쓸 파일을 엔진별로 하나씩 만듭니다. [엔진별 설치와 재생 API](engines/README.md#기존-게임에-설치)
+
+공개 저장소의 `main`에 [First Light 연습곡](examples/first-light.amm)을 올린 뒤 스토어 설명에 직접 다운로드 주소 `https://github.com/Baram-InfoTech/Amigo_Musician/raw/refs/heads/main/examples/first-light.amm`를 사용합니다. 게시 전 링크와 각 자료의 재배포 조건을 확인합니다. Unity Asset Store에 외부 파일을 다루는 도구로 제출하는 경우 [제출 지침 1.1.g](https://assetstore.unity.com/publishing/submission-guidelines)에 따라 시연용 자료를 포함해야 할 수 있습니다. 링크만으로 심사를 통과할 수 있는지 별도 확인합니다.
+
+공통 Rust 런타임은 `Player::set_voice_policy`, `set_render_mode`, `voice_stats`를 제공합니다. C API의 `amm_set_engine(player, voices, threads)`에서 음수 발음 수는 자동, 0은 무제한, 양수는 고정값입니다. 스레드 수 0은 자동입니다. 스레드가 없는 웹 빌드는 단일 스레드로 동작합니다.
+
+대상 플랫폼 선택과 크로스 컴파일은 [예제 준비와 패키징](engines/README.md#예제-준비와-패키징)을 참고하세요.
+
+## 엔진별 패키징
+
+Rust 의존성 고지 검사는 오프라인으로 동작하므로 먼저 `cargo fetch --locked`를 실행합니다. Linux x86-64 기준으로 C/C++ 도구를 준비하고, Godot에는 CMake, Ninja와 아래 바인딩 소스도 준비합니다.
+
+```bash
+cargo fetch --locked
+python3 tools/runtime_notices.py --check
+python3 tools/prepare-amm-engines.py --list-targets
+git clone --depth 1 --branch godot-4.5-stable https://github.com/godotengine/godot-cpp.git build/amm-godot-cpp
+```
+
+### 한 엔진만 만들기
+
+다음 명령 중 하나를 고릅니다. 네이티브 중간 ZIP은 `build/amm-engines/`에, 해당 엔진의 설치본은 `dist/`에 생성됩니다. 한 대상에서만 빌드한 결과는 해당 대상에서만 동작합니다.
+
+```bash
+make engine-packages ENGINE_TARGETS=linux-x86_64 ENGINE_PREPARE_ARGS="--engine godot"  ENGINE_KIT=build/amm-engines/godot.zip
+make engine-packages ENGINE_TARGETS=linux-x86_64 ENGINE_PREPARE_ARGS="--engine unity"  ENGINE_KIT=build/amm-engines/unity.zip
+make engine-packages ENGINE_TARGETS=linux-x86_64 ENGINE_PREPARE_ARGS="--engine unreal" ENGINE_KIT=build/amm-engines/unreal.zip
+```
+
+- **Godot 4.5 이상** — `amigo-godot-addon-<버전>.zip` 안의 `addons/amm`을 프로젝트에 넣고 에디터를 다시 엽니다. `addons/amm/Samples/DiscoShark.tscn`을 F6으로 재생하고 내보낸 게임에서도 확인합니다.
+- **Unity 6** — `com.amigo.audio-<버전>.tgz`를 Package Manager의 **Install package from tarball** 메뉴로 가져옵니다. Samples에서 Disco Shark를 가져와 씬을 실행합니다. 아래 Assets판과 중복 설치하지 마세요.
+- **Unreal Engine 5.8** — `AmigoAudio-Unreal-<버전>.zip`을 프로젝트의 `Plugins/`에 풀고 C++ Editor 타깃을 빌드합니다. 플러그인을 활성화하고 `/AmigoAudio/Samples/DiscoShark`을 엽니다. 게임 패키징 시 해당 레벨을 쿠킹 목록에 추가합니다.
+
+기본 설치본에는 [데모 씬, 합성 악기와 악곡](engines/Samples/README.md)이 들어갑니다. 데모를 빼려면 각 명령에 `ENGINE_PACKAGE_ARGS=--runtime-only`를 붙입니다.
+
+### 복수 대상과 스토어용 출력
+
+아래 예시는 Linux x86-64, Windows x64, Android arm64를 한 설치본에 넣습니다. `LLVM_MINGW`는 LLVM-MinGW 설치 루트, `ANDROID_NDK_HOME`은 NDK 루트로 미리 설정하세요. 데스크톱 MSI의 GNU 대상과 엔진용 GNU LLVM 대상은 다릅니다.
+
+```bash
+set -e
+rustup target add x86_64-unknown-linux-gnu x86_64-pc-windows-gnullvm aarch64-linux-android
+python3 tools/prepare-amm-engines.py --target linux-x86_64 \
+  --target windows-x86_64 --llvm-mingw "${LLVM_MINGW:?}" \
+  --target android-arm64 --ndk "${ANDROID_NDK_HOME:?}" \
+  --bundle build/amm-engines/combined.zip
+python3 tools/package-amm-plugins.py build/amm-engines/combined.zip --output-dir dist/engines
+```
+
+`--list-targets`로 대상 목록을 확인합니다. 웹은 Godot·Unity용 Emscripten, Apple 대상은 Mac과 Xcode가 필요합니다. 다른 호스트에서 빌드한 ZIP은 같은 공개 커밋에서 만든 것만 선택하고, 엔진과 대상 조합이 겹치지 않게 위 패키징 명령에 나란히 전달합니다. 각 설치본의 `platforms.txt`와 실제 테스트한 아키텍처를 대조하세요. [대상별 도구와 교차 컴파일](engines/README.md#네이티브-번들-만들기)
+
+스토어와 직접 설치에 공용으로 쓸 경우 Linux 배포 기준에 맞는 sysroot와 llvm-strip을 준비합니다. 다음 명령은 위의 중간 ZIP을 재사용합니다.
+
+```bash
+python3 tools/package-amm-plugins.py build/amm-engines/combined.zip \
+  --stores --unity-editor "${UNITY_EDITOR:?Unity 실행 파일 경로}" --output-dir dist/engine-store
+```
+
+출력은 `AmigoAudio-Godot-<버전>.zip`, `AmigoAudio-<버전>.unitypackage`, `AmigoAudio-Fab-<버전>.zip`입니다. Unity 에디터와 사용 가능한 라이선스가 없으면 `--unity-editor` 옵션과 경로를 함께 생략해 `AmigoAudio-Unity-Assets-<버전>.zip`을 만듭니다. 스토어 등록은 수행하지 않습니다. 아래 GitHub 예시는 일반 설치본을 사용합니다. 공용판을 선택하면 엔진 파일명 세 개를 바꾸세요.
+
+## 배포 후보 검증
+
+- `python3 tools/public_source.py /tmp/amigo-source.zip`은 현재 커밋에서 허용한 미디어만 포함한 독립 소스 ZIP을 만든다. 기존 Git 이력은 포함되지 않는다.
+- `python3 tools/build-guide.py --output build/preview`는 미리 보기용이다. 게시용 `--publish`는 공개 연락처와 검토가 끝난 개인정보 처리방침을 요구한다. 조직 사이트 관리자는 `--organization-robots /tmp/amigo-robots.txt`로 프로젝트 경로용 규칙을 생성해 루트 정책과 조정한다.
+- `bash tools/steamrt4-docker.sh build`로 만든 같은 버전의 x86-64 디포를 `bash tools/package-deb.sh --from-steamrt4 디포경로`에 지정하면 Debian 패키지에서 호스트 GLIBC 의존성을 낮출 수 있다. 공개 문의 주소를 두 단계에 동일하게 설정한다. patchelf로 전용 라이브러리 검색 경로를 제거하며 시스템 libopenmpt에 의존한다. 실제 지원 하한은 최종 패키지의 Depends와 설치 시험으로 확인한다.
+- Linux 엔진 키트는 Rust 링크용 CC와 별도로 `tools/prepare-amm-engines.py --linux-cxx`에 대상 sysroot를 지정한 C++ 컴파일러 래퍼를 줄 수 있다. `tools/package-amm-plugins.py --stores`는 Unreal 정적 라이브러리의 배포 복사본에 llvm-strip을 사용한다. Linux 바이너리가 GLIBC 2.31을 넘게 요구하거나 개인 빌드 경로가 검출되면 중단한다. Unity의 Linux 런타임은 `tools/check-unity-package.py`로 2.28 기준도 검사한다.
+
+## 오프라인 설명서 배포
+
+README의 [전체 ZIP](https://github.com/Baram-InfoTech/Amigo_Musician/archive/refs/heads/main.zip)은 공개 저장소의 `main`을 따릅니다. 문서와 예제가 해당 브랜치에 올라간 뒤에만 ZIP에 포함됩니다. 이미지와 문서 사이의 링크는 압축을 푼 뒤에도 열리도록 상대 경로를 유지합니다.
+
+설명서만 따로 제공하려면 비어 있는 전용 출력 폴더에 사이트를 빌드하고 그 내용만 묶습니다. 저장소 루트에서 실행하세요.
+
+```sh
+python3 tools/build-guide.py --output build/musician-guide
+(cd build && python3 -m zipfile -c amigo-handbook.zip musician-guide)
+python3 -m zipfile -t build/amigo-handbook.zip
+```
+
+압축을 풀고 네트워크를 끈 상태에서 `musician-guide/index.html`을 열어 영상 재생, 예제 받기, 튜토리얼 이동을 확인하세요. 릴리스에 `amigo-handbook.zip`을 같은 이름으로 계속 첨부하는 경우에만 두 README에 `https://github.com/Baram-InfoTech/Amigo_Musician/releases/latest/download/amigo-handbook.zip`을 추가합니다.
+
+## 서명과 GitHub 릴리스
+
+### Windows 서명 순서
+
+현재 [MSI 제작 스크립트](tools/package-msi.sh)에는 자동 서명 단계가 없습니다. 서명 담당자가 패키징 중간 단계에 참여할 수 있도록 별도 빌드 절차를 준비하세요. 완성된 MSI에만 서명하면 설치되는 EXE와 포터블 프로그램은 서명되지 않습니다.
+
+1. 스테이징 폴더에서 네 EXE와 `libopenmpt.dll`의 strip 작업이 끝난 뒤, `wixl` 실행 전에 배포 권한을 확인한 바이너리들을 회사 인증서로 서명하고 확인합니다. 스크립트가 종료되면 임시 폴더는 사라집니다.
+2. 서명한 파일로 MSI를 조립하고 `installer-ui.py` 처리를 마칩니다. 이후 MSI 자체에 서명합니다. 포터블 ZIP에는 같은 서명된 바이너리가 들어갔는지 압축을 풀어 확인합니다.
+3. [Windows SDK SignTool](https://learn.microsoft.com/en-us/windows/win32/seccrypto/signtool) 사용 예입니다. Windows 인증서 저장소에 키가 연결된 경우에만 해당하며, 클라우드 서명은 제공자의 키 연결 방식을 따릅니다. 대상 파일마다 반복하고 인증서 주체와 타임스탬프를 확인합니다.
+
+```powershell
+signtool sign /sha1 $env:CERT_THUMBPRINT /fd SHA256 /tr $env:TIMESTAMP_URL /td SHA256 $file
+if ($LASTEXITCODE -ne 0) { throw "Signing failed" }
+signtool verify /pa /v $file
+if ($LASTEXITCODE -ne 0) { throw "Verification failed" }
+```
+
+### 최종 파일과 체크섬
+
+- Windows는 설치·제거와 포터블 실행을 각각 확인합니다. Android는 `apksigner verify --verbose --print-certs 파일.apk`로 배포 인증서 지문을 대조하고 신규 설치와 업데이트를 확인합니다. `-local.apk`, `-unsigned.apk`, AAB, 서명키는 올리지 않습니다.
+- Linux 설치본은 깨끗한 환경에서 설치하고 엔진 플러그인은 새 프로젝트에서 데모와 내보내기를 시험합니다. 아래의 체크섬 서명은 다운로드 파일을 검증하기 위한 것입니다. Windows 코드 서명, Android 앱 서명, APT·Flatpak 저장소 서명과 구분합니다.
+- 모든 서명과 압축을 마친 **최종 파일만** 저장소 밖의 빈 폴더에 모읍니다. 아래 예시는 앱 5개와 엔진 3개입니다. 파일을 바꾸면 체크섬과 서명도 다시 만듭니다. GPG 공개키와 지문은 사용자가 대조할 수 있게 별도 신뢰 경로에도 게시합니다.
+
+아래 명령은 **공개 저장소에 소스를 커밋한 뒤**, 공개 저장소 루트의 같은 Bash 세션에서 단계별로 실행합니다. `ASSET_DIR`에는 최종 파일 폴더의 절대 경로를, `SIGNING_KEY`에는 서명할 GPG 키 지문을 설정합니다.
+
+```bash
+set -euo pipefail
+repo=Baram-InfoTech/Amigo_Musician
+v=$(python3 tools/release_version.py check)
+tag="v$v"
+rev=$(git rev-parse HEAD)
+assets=(
+  "amigo-suite_${v}-1_amd64.deb"
+  "amigo-suite-$v-x86_64.flatpak"
+  "amigo-suite-$v-x64.msi"
+  "amigo-suite-$v-windows-x64-portable.zip"
+  "amigo-suite-$v-release.apk"
+  "amigo-godot-addon-$v.zip"
+  "com.amigo.audio-$v.tgz"
+  "AmigoAudio-Unreal-$v.zip"
+)
+(
+  cd "${ASSET_DIR:?}"
+  for f in "${assets[@]}"; do test -s "$f" && test ! -L "$f" || exit 1; done
+  sha256sum -- "${assets[@]}" > SHA256SUMS
+  gpg --local-user "${SIGNING_KEY:?}" --armor --detach-sign --output SHA256SUMS.asc SHA256SUMS
+  gpg --verify SHA256SUMS.asc SHA256SUMS
+  sha256sum -c SHA256SUMS
+)
+```
+
+### 초안 작성과 공개
+
+아래부터 원격 저장소가 변경됩니다. 소스와 태그를 공개할 승인을 받은 뒤에만 진행하세요. 릴리스 초안과 달리 공개 저장소에 푸시한 태그와 소스는 즉시 보일 수 있습니다. GitHub 쓰기 권한이 필요합니다.
+
+1. 공개 저장소의 `main`에 반영된 커밋이 빌드에 사용한 해시와 같은지 확인합니다. Git 태그 서명용 키를 설정하고 릴리스 노트에 플랫폼, 엔진별 지원 대상, 설치 방법, 변경점, 알려진 제한, 서명 확인 방법과 [음원 고지](MUSIC.md)를 적습니다.
+2. 웹에서는 [Releases](https://github.com/Baram-InfoTech/Amigo_Musician/releases)에서 **Draft a new release**를 누르고 해당 태그를 선택합니다. 파일과 체크섬, 서명을 첨부하고 **Save draft**로 보관합니다. CLI를 쓸 때는 다음 명령을 사용합니다. 이미 올바른 서명 태그가 있으면 다시 만들지 마세요.
+
+```bash
+gh auth status
+git remote get-url origin
+git fetch origin main
+test "$(git rev-parse origin/main)" = "$rev"
+test -z "$(git status --porcelain)"
+git tag -s "$tag" "$rev" -m "Amigo Suite $v"
+git tag -v "$tag"
+git push origin "refs/tags/$tag"
+gh release create "$tag" --repo "$repo" --verify-tag --draft \
+  --title "Amigo Suite $v" --notes-file "${RELEASE_NOTES:?릴리스 노트 경로}"
+(
+  cd "$ASSET_DIR"
+  gh release upload "$tag" --repo "$repo" "${assets[@]}" SHA256SUMS SHA256SUMS.asc
+)
+gh release view "$tag" --repo "$repo" --json tagName,isDraft,assets,url
+```
+
+3. 초안에서 파일명, 개수와 크기를 확인합니다. 새 폴더에 내려받아 아래 명령으로 서명과 해시를 다시 검증합니다. 일반 다운로드 사용자는 신뢰할 수 있는 공개키를 먼저 가져오고 지문을 확인합니다.
+
+```bash
+verify=$(mktemp -d)
+gh release download "$tag" --repo "$repo" --dir "$verify"
+(cd "$verify" && gpg --verify SHA256SUMS.asc SHA256SUMS && sha256sum -c SHA256SUMS)
+```
+
+4. 최종 승인 후에만 웹의 **Publish release** 또는 다음 명령으로 공개합니다. 불변 릴리스를 사용하는 경우 공개 후에는 자산을 교체할 수 없으므로 초안에서 모든 검증을 마칩니다.
+
+```bash
+gh release edit "$tag" --repo "$repo" --draft=false
+```
+
+GitHub는 태그에 해당하는 소스 ZIP과 tar.gz를 자동 제공합니다. 별도의 소스 ZIP, 전체 `dist/`, SDK, 디포 폴더, 중간 네이티브 ZIP은 첨부하지 않습니다. 릴리스당 파일은 최대 1,000개이며 각 파일은 2 GiB 미만이어야 합니다. [GitHub 릴리스 개요](https://docs.github.com/en/repositories/releasing-projects-on-github/about-releases) · [릴리스 관리](https://docs.github.com/en/repositories/releasing-projects-on-github/managing-releases-in-a-repository) · [CLI 초안](https://cli.github.com/manual/gh_release_create) · [업로드](https://cli.github.com/manual/gh_release_upload) · [공개](https://cli.github.com/manual/gh_release_edit)

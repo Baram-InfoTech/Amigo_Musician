@@ -1,0 +1,5 @@
+{
+  "name": "Amigo.Audio.Editor",
+  "rootNamespace": "Amigo.Audio.Editor",
+  "includePlatforms": ["Editor"]
+}
