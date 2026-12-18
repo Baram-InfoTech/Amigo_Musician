@@ -1,6 +1,10 @@
 # 기존 웹 디코더는 소스 배포용 git archive에서도 제외한다.
 android/assets/vendor/flac-decoder* export-ignore
 .private export-ignore
+.cache export-ignore
+*.eml export-ignore
+*.msg export-ignore
+docs/ace-*.md export-ignore
 .codex-attachments export-ignore
 samples/**/non-distributable export-ignore
 samples/modules/saui-chanmi.amm export-ignore

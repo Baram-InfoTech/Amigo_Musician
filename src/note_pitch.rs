@@ -1,5 +1,6 @@
 //! 기록 모드에서 선택한 음표의 음높이를 편집한다. 표시는 절대 음이름,
 //! 저장은 시작음에 대한 반음 차이와 발음 이후의 박이다.
+use crate::formula_input::Number;
 use crate::{
     project::{Note, note_name},
     ui_theme::Palette,
@@ -8,7 +9,7 @@ use amm_runtime::{
     pitch::{self, Point},
     spatial::Easing,
 };
-use eframe::egui::{self, Align2, DragValue, FontId, Shape, Ui, pos2, vec2};
+use eframe::egui::{self, Align2, FontId, Shape, Ui, pos2, vec2};
 use std::sync::Arc;
 
 fn name(key: i16) -> String {
@@ -115,7 +116,7 @@ fn edit_curve(ui: &mut Ui, note: &mut Note, old: &[Point], cursor: f64, snap: f6
         } else {
             let mut number = selected + 1;
             if ui
-                .add(DragValue::new(&mut number).range(1..=points.len()))
+                .add(Number::new(&mut number).range(1..=points.len()))
                 .changed()
             {
                 selected = number - 1;
@@ -163,14 +164,14 @@ fn edit_curve(ui: &mut Ui, note: &mut Note, old: &[Point], cursor: f64, snap: f6
             ui.horizontal_wrapped(|ui| {
                 if lo <= hi {
                     ui.add(
-                        DragValue::new(&mut p.beat)
+                        Number::new(&mut p.beat)
+                            .id_salt(selected)
                             .speed(0.01)
                             .range(lo..=hi)
                             .clamp_existing_to_range(false)
                             .max_decimals(6)
                             .prefix("+")
-                            .suffix(" 박")
-                            .update_while_editing(false),
+                            .suffix(" 박"),
                     )
                     .on_hover_text("음표의 시작에서 지난 박 수");
                 } else {
@@ -180,13 +181,14 @@ fn edit_curve(ui: &mut Ui, note: &mut Note, old: &[Point], cursor: f64, snap: f6
                 let mut target = key + p.semitones;
                 if ui
                     .add(
-                        DragValue::new(&mut target)
+                        Number::new(&mut target)
+                            .id_salt(selected)
+                            .derived(format!("{key} + ({})", p.semitones), 0.)
                             .speed(0.1)
                             .range(0..=127)
                             .clamp_existing_to_range(false)
                             .custom_formatter(|k, _| name(k as i16))
-                            .custom_parser(parse_key)
-                            .update_while_editing(false),
+                            .custom_parser(parse_key),
                     )
                     .on_hover_text("E4, F#4 또는 0~127의 음 번호")
                     .changed()

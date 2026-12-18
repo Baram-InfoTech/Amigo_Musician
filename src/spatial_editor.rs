@@ -1,4 +1,5 @@
 //! Shared channel position editor for the studio workspace and the standalone player.
+use crate::formula_input::Number;
 use crate::ui_theme::{Palette, channel_color};
 use amm_runtime::spatial::LISTENER;
 use eframe::egui::*;
@@ -73,8 +74,9 @@ pub fn edit(
             changed |= ui
                 // 표시 자릿수를 맞추는 과정에서 자동 좌표를 수동 편집으로 취급하지 않는다.
                 .add(
-                    Slider::new(&mut xyz[axis], -1.0..=1.0)
-                        .clamping(SliderClamping::Edits)
+                    Number::slider(&mut xyz[axis], -1.0..=1.0)
+                        .id_salt((selected, axis))
+                        .clamp_existing_to_range(false)
                         .fixed_decimals(2),
                 )
                 .labelled_by(label.id)

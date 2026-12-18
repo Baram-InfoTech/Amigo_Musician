@@ -3,6 +3,8 @@ use amm_runtime::bank;
 use amm_runtime::{project, transport};
 mod about;
 mod acceleration;
+#[cfg(feature = "ace-flash")]
+mod ace_worker;
 mod analysis;
 mod app;
 mod artwork;
@@ -23,6 +25,7 @@ mod ensemble_ui;
 mod file_load;
 mod file_types;
 mod fonts;
+mod formula_input;
 mod freeze;
 mod gpu_device;
 mod import;
@@ -68,6 +71,14 @@ mod wave_tools;
 #[path = "player/wayland_drop.rs"]
 mod wayland_drop;
 fn main() -> eframe::Result {
+    #[cfg(feature = "ace-flash")]
+    if std::env::args_os().nth(1).as_deref() == Some("--ace-worker".as_ref()) {
+        if let Err(error) = ace_worker::run() {
+            eprintln!("{error:#}");
+            std::process::exit(1);
+        }
+        return Ok(());
+    }
     if plugin::worker_requested() {
         return Ok(());
     }

@@ -1,4 +1,5 @@
 //! 곡 시작 설정과 타임라인에서 같은 명령 편집기를 사용한다. 확인 전에는 원본을 수정하지 않는다.
+use crate::formula_input::Number;
 use crate::{
     app::Studio,
     project::{Action, Control, MixParameter, Project},
@@ -6,7 +7,7 @@ use crate::{
 };
 use amm_runtime::fx::{Chain, Stage};
 use amm_runtime::spatial::{Easing, LISTENER, Position};
-use eframe::egui::{self, Button, DragValue, Ui};
+use eframe::egui::{self, Button, Ui};
 
 #[derive(Clone, Copy, Debug, PartialEq, Eq, Hash)]
 pub enum CommandScope {
@@ -455,7 +456,7 @@ fn fields(ui: &mut Ui, scope: CommandScope, control: &mut Control) {
         ui.label("위치");
         if scope == CommandScope::Timeline {
             ui.add(
-                DragValue::new(&mut control.beat)
+                Number::new(&mut control.beat)
                     .range(0.0..=f64::MAX)
                     .speed(0.025)
                     .max_decimals(6)
@@ -511,19 +512,19 @@ fn fields(ui: &mut Ui, scope: CommandScope, control: &mut Control) {
     ui.horizontal_wrapped(|ui| match &mut control.action {
         Action::Tempo(bpm) => {
             ui.label("템포");
-            ui.add(DragValue::new(bpm).range(10.0..=999.).suffix(" BPM"));
+            ui.add(Number::new(bpm).range(10.0..=999.).suffix(" BPM"));
         }
         Action::Jump { target, times } => {
             ui.label("이동할 위치");
             ui.add(
-                DragValue::new(target)
+                Number::new(target)
                     .range(0.0..=f64::MAX)
                     .speed(0.025)
                     .max_decimals(6)
                     .suffix(" 박"),
             );
             ui.label("횟수");
-            ui.add(DragValue::new(times).suffix(" 회"));
+            ui.add(Number::new(times).suffix(" 회"));
         }
         Action::Mix {
             parameter, percent, ..
@@ -531,11 +532,11 @@ fn fields(ui: &mut Ui, scope: CommandScope, control: &mut Control) {
             match parameter {
                 MixParameter::MidiCc(cc) => {
                     ui.label("CC 번호");
-                    ui.add(DragValue::new(cc).range(0..=127));
+                    ui.add(Number::new(cc).range(0..=127));
                 }
                 MixParameter::KeyPressure(key) => {
                     ui.label("음 번호");
-                    ui.add(DragValue::new(key).range(0..=127));
+                    ui.add(Number::new(key).range(0..=127));
                 }
                 _ => {}
             }
@@ -546,7 +547,7 @@ fn fields(ui: &mut Ui, scope: CommandScope, control: &mut Control) {
                 "%"
             };
             ui.add(
-                DragValue::new(percent)
+                Number::new(percent)
                     .range(0.0..=parameter.max_percent())
                     .speed(0.25)
                     .suffix(suffix),
@@ -570,7 +571,7 @@ fn fields(ui: &mut Ui, scope: CommandScope, control: &mut Control) {
             ] {
                 let label = ui.label(name);
                 ui.add(
-                    DragValue::new(value)
+                    Number::new(value)
                         .range(range)
                         .speed(speed)
                         .max_decimals(3)
@@ -951,14 +952,17 @@ impl Studio {
                             }
                         }
                     });
+                let field_scope = (scope, *id, kind(&draft.action));
                 if matches!(draft.action, Action::Ensemble { .. }) {
                     let height = (ui.ctx().content_rect().height() - 260.).max(100.);
                     egui::ScrollArea::vertical()
                         .id_salt("ensemble-fields")
                         .max_height(height)
-                        .show(ui, |ui| fields(ui, scope, draft));
+                        .show(ui, |ui| {
+                            ui.push_id(field_scope, |ui| fields(ui, scope, draft))
+                        });
                 } else {
-                    fields(ui, scope, draft);
+                    ui.push_id(field_scope, |ui| fields(ui, scope, draft));
                 }
                 if scope == CommandScope::Startup {
                     let last = self.p.song_info.initial_controls.len() + usize::from(id.is_none());
@@ -967,7 +971,7 @@ impl Studio {
                         .get_or_insert_with(|| id.map_or(last, |i| i + 1));
                     ui.horizontal(|ui| {
                         ui.label("실행 순서");
-                        ui.add(DragValue::new(order).range(1..=last));
+                        ui.add(Number::new(order).range(1..=last));
                         ui.label(format!("/ {last}"));
                     });
                 }

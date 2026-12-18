@@ -37,32 +37,7 @@ pub(super) fn process(
         amm_runtime::progress::report(m as u64, total as u64);
         data
     } else {
-        let mut data = vec![0.; m * ch];
-        // Hann 윈도우를 씌운 sinc. 높은 쪽으로 이조할 때 접힘 잡음을 줄인다.
-        let cutoff = 1. / pitch.max(1.);
-        for (i, out) in data.chunks_exact_mut(ch).enumerate() {
-            if i % 1024 == 0 {
-                amm_runtime::progress::report(i as u64, total as u64);
-            }
-            let t = i as f64 * pitch;
-            let mut total = 0.;
-            for j in (t as usize).saturating_sub(15)..(t as usize + 17).min(n) {
-                let a = std::f64::consts::PI * (t - j as f64);
-                let w = if a == 0. {
-                    cutoff
-                } else {
-                    (a * cutoff).sin() / a
-                } * (0.5 + 0.5 * (a / 16.).cos());
-                total += w;
-                for c in 0..ch {
-                    out[c] += x[j * ch + c] * w as f32;
-                }
-            }
-            for y in out {
-                *y /= total as f32;
-            }
-        }
-        data
+        resample(x, ch, pitch, m, total)?
     };
     if m == dst {
         return Ok(data);
@@ -120,6 +95,49 @@ pub(super) fn process(
         }
     }
     Ok(out)
+}
+
+// 음정 변경과 클립보드의 샘플레이트 변환에 동일한 보간기를 사용한다.
+// pitch는 출력 한 프레임당 진행할 입력 프레임 수다.
+pub(super) fn resample(
+    x: &[f32],
+    ch: usize,
+    pitch: f64,
+    m: usize,
+    total: usize,
+) -> Result<Vec<f32>> {
+    let n = x.len() / ch;
+    let mut data = Vec::new();
+    let count = m
+        .checked_mul(ch)
+        .ok_or_else(|| anyhow::anyhow!("변환 구간이 너무 깁니다."))?;
+    data.try_reserve_exact(count)?;
+    data.resize(count, 0.);
+    // Hann 윈도우를 씌운 sinc. 높은 쪽으로 이조할 때 접힘 잡음을 줄인다.
+    let cutoff = 1. / pitch.max(1.);
+    for (i, out) in data.chunks_exact_mut(ch).enumerate() {
+        if i % 1024 == 0 {
+            amm_runtime::progress::report(i as u64, total as u64);
+        }
+        let t = i as f64 * pitch;
+        let mut total = 0.;
+        for j in (t as usize).saturating_sub(15)..(t as usize + 17).min(n) {
+            let a = std::f64::consts::PI * (t - j as f64);
+            let w = if a == 0. {
+                cutoff
+            } else {
+                (a * cutoff).sin() / a
+            } * (0.5 + 0.5 * (a / 16.).cos());
+            total += w;
+            for c in 0..ch {
+                out[c] += x[j * ch + c] * w as f32;
+            }
+        }
+        for y in out {
+            *y /= total as f32;
+        }
+    }
+    Ok(data)
 }
 
 // 5ms 창의 에너지 증가량에서 강한 어택을 찾는다. 박자가 불명확하면 추정값을 생략한다.

@@ -1,12 +1,11 @@
 //! Editors operate on the selected instrument; each docked view has its own region selection.
+use crate::formula_input::Number;
 use crate::{
     app::{Status, Studio},
     layout::View,
     project::*,
 };
-use eframe::egui::{
-    self, Color32, ComboBox, DragValue, Rect, Sense, Stroke, StrokeKind, Ui, pos2, vec2,
-};
+use eframe::egui::{self, Color32, ComboBox, Rect, Sense, Stroke, StrokeKind, Ui, pos2, vec2};
 use std::path::PathBuf;
 
 fn selection(view: &View) -> egui::Id {
@@ -200,7 +199,10 @@ pub fn show(app: &mut Studio, ui: &mut Ui, view: &View, root: usize) {
             current.unwrap_or_else(|| (0..=127).find(|n| !switches.contains_key(n)).unwrap_or(0));
         ui.horizontal_wrapped(|ui| {
             let toggled = ui.checkbox(&mut assign, "주법 전환 건반").changed();
-            let changed = assign && ui.add(DragValue::new(&mut key).range(0..=127)).changed();
+            let changed = assign
+                && ui
+                    .add(Number::new(&mut key).id_salt((root, tech)).range(0..=127))
+                    .changed();
             if assign {
                 ui.label(note_name(key));
             }
@@ -401,71 +403,77 @@ pub fn show(app: &mut Studio, ui: &mut Ui, view: &View, root: usize) {
         let r = &mut app.p.patches[root].regions[i];
         let previous = r.clone();
         let mut remove = false;
-        ui.add_enabled_ui(enabled, |ui| {
-            ui.horizontal_wrapped(|ui| {
-                if !techniques.is_empty() {
-                    ComboBox::from_id_salt("region_technique")
-                        .selected_text(format!(
-                            "배정 · {}",
-                            techniques
-                                .get(usize::from(r.technique))
-                                .map_or("기본", String::as_str)
-                        ))
+        ui.scope_builder(
+            egui::UiBuilder::new().id_salt(("sample-region", root, i)),
+            |ui| {
+                if !enabled {
+                    ui.disable();
+                }
+                ui.horizontal_wrapped(|ui| {
+                    if !techniques.is_empty() {
+                        ComboBox::from_id_salt("region_technique")
+                            .selected_text(format!(
+                                "배정 · {}",
+                                techniques
+                                    .get(usize::from(r.technique))
+                                    .map_or("기본", String::as_str)
+                            ))
+                            .show_ui(ui, |ui| {
+                                for (index, name) in techniques.iter().enumerate() {
+                                    ui.selectable_value(&mut r.technique, index as u8, name);
+                                }
+                            });
+                    }
+                    let [low, high] = &mut r.keys;
+                    ui.label("음역");
+                    ui.add(Number::new(low).range(0..=*high));
+                    ui.add(Number::new(high).range(*low..=127));
+                    let [low, high] = &mut r.strength;
+                    ui.label("강도");
+                    ui.add(Number::new(low).range(0.0..=*high).speed(0.005));
+                    ui.add(Number::new(high).range(*low..=1.0).speed(0.005));
+                    ui.label("반복 개수 / 순번");
+                    let [pos, len] = &mut r.sequence;
+                    ui.add(Number::new(len).range(1..=128));
+                    *pos = (*pos).min(*len);
+                    ui.add(Number::new(pos).range(1..=*len));
+                    ui.label("마이크 음량");
+                    ui.add(Number::new(&mut r.gain).range(0.0..=4.0).speed(0.01));
+                    ComboBox::from_id_salt("trigger")
+                        .selected_text(r.trigger.label())
                         .show_ui(ui, |ui| {
-                            for (index, name) in techniques.iter().enumerate() {
-                                ui.selectable_value(&mut r.technique, index as u8, name);
+                            for t in [
+                                Trigger::Attack,
+                                Trigger::First,
+                                Trigger::Legato,
+                                Trigger::Release,
+                            ] {
+                                ui.selectable_value(&mut r.trigger, t, t.label());
                             }
                         });
-                }
-                let [low, high] = &mut r.keys;
-                ui.label("음역");
-                ui.add(DragValue::new(low).range(0..=*high));
-                ui.add(DragValue::new(high).range(*low..=127));
-                let [low, high] = &mut r.strength;
-                ui.label("강도");
-                ui.add(DragValue::new(low).range(0.0..=*high).speed(0.005));
-                ui.add(DragValue::new(high).range(*low..=1.0).speed(0.005));
-                ui.label("반복 개수 / 순번");
-                let [pos, len] = &mut r.sequence;
-                ui.add(DragValue::new(len).range(1..=128));
-                *pos = (*pos).min(*len);
-                ui.add(DragValue::new(pos).range(1..=*len));
-                ui.label("마이크 음량");
-                ui.add(DragValue::new(&mut r.gain).range(0.0..=4.0).speed(0.01));
-                ComboBox::from_id_salt("trigger")
-                    .selected_text(r.trigger.label())
-                    .show_ui(ui, |ui| {
-                        for t in [
-                            Trigger::Attack,
-                            Trigger::First,
-                            Trigger::Legato,
-                            Trigger::Release,
-                        ] {
-                            ui.selectable_value(&mut r.trigger, t, t.label());
+                    if r.trigger == Trigger::Legato {
+                        let mut fixed = r.interval.is_some();
+                        if ui.checkbox(&mut fixed, "전환 음정").changed() {
+                            r.interval = fixed.then_some(0)
                         }
-                    });
-                if r.trigger == Trigger::Legato {
-                    let mut fixed = r.interval.is_some();
-                    if ui.checkbox(&mut fixed, "전환 음정").changed() {
-                        r.interval = fixed.then_some(0)
+                        if let Some(d) = &mut r.interval {
+                            ui.add(Number::new(d).range(-127..=127));
+                        }
                     }
-                    if let Some(d) = &mut r.interval {
-                        ui.add(DragValue::new(d).range(-127..=127));
+                    let mut dynamic = r.dynamic.is_some();
+                    if ui.checkbox(&mut dynamic, "강약 교차").changed() {
+                        r.dynamic = dynamic.then_some([0., 1., 1.]);
                     }
-                }
-                let mut dynamic = r.dynamic.is_some();
-                if ui.checkbox(&mut dynamic, "강약 교차").changed() {
-                    r.dynamic = dynamic.then_some([0., 1., 1.]);
-                }
-                if let Some([a, b, c]) = &mut r.dynamic {
-                    ui.label("시작·최대·끝");
-                    ui.add(DragValue::new(a).range(0.0..=*b).speed(0.01));
-                    ui.add(DragValue::new(b).range(*a..=*c).speed(0.01));
-                    ui.add(DragValue::new(c).range(*b..=1.0).speed(0.01));
-                }
-                remove = ui.button("영역 제외").clicked();
-            });
-        });
+                    if let Some([a, b, c]) = &mut r.dynamic {
+                        ui.label("시작·최대·끝");
+                        ui.add(Number::new(a).range(0.0..=*b).speed(0.01));
+                        ui.add(Number::new(b).range(*a..=*c).speed(0.01));
+                        ui.add(Number::new(c).range(*b..=1.0).speed(0.01));
+                    }
+                    remove = ui.button("영역 제외").clicked();
+                });
+            },
+        );
         if *r != previous {
             app.history.mark_assets("샘플 맵 편집");
             app.dirty = true;

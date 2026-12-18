@@ -6,6 +6,7 @@ mod session;
 #[path = "ai_wire.rs"]
 mod wire;
 use super::{Status, Studio};
+use crate::formula_input::Number;
 use crate::project::Project;
 use anyhow::{Context, Result, ensure};
 use eframe::egui::{self, Ui};
@@ -275,6 +276,8 @@ impl Studio {
     pub(super) fn ai_menu(&mut self, ui: &mut Ui) {
         ui.menu_button(if self.ai.is_some(){"AI ●"}else{"AI"},|ui|{
             ui.set_max_width(295.);
+            #[cfg(feature = "ace-lego")]
+            self.ace.menu(ui);
             ui.strong("아미고 뮤지션 MCP");
             if let Some(mut bridge)=self.ai.take(){
                 if ui.button("현재 곡 연결 해제").clicked(){ui.close();return}
@@ -354,7 +357,7 @@ impl Bridge {
             ui.separator();
             ui.horizontal_wrapped(|ui| {
                 ui.add(
-                    egui::DragValue::new(&mut review.start)
+                    Number::new(&mut review.start)
                         .range(0. ..=review.score.end())
                         .suffix("박"),
                 );

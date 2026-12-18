@@ -44,6 +44,10 @@ __pycache__/
 
 # 원본·검토 보류 자료와 로컬 연결 정보는 공개용 소스에 포함하지 않는다.
 /.private/
+*.eml
+*.msg
+/docs/ace-*.md
+/.cache/acestep/
 /.codex-attachments/
 .token
 /samples/**/non-distributable/

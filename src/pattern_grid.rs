@@ -1,11 +1,12 @@
 //! 트래커와 패턴 표는 기존 음표의 시작 박을 투영한다. 셀을 그릴 때 음표를
 //! 양자화하거나 자르지 않으므로 세밀한 타이밍, 길이, 겹침과 주법이 보존된다.
+use crate::formula_input::Number;
 use crate::{
     app::Studio,
     project::{Note, note_name},
     timeline::LaneIndex,
 };
-use eframe::egui::{self, Button, DragValue, RichText, Ui};
+use eframe::egui::{self, Button, RichText, Ui};
 use std::collections::BTreeSet;
 
 #[derive(Default, Clone, Copy, PartialEq)]
@@ -81,7 +82,7 @@ pub fn show(app: &mut Studio, ui: &mut Ui, bar: f64, follow: bool) {
         if patterns {
             grid.bars = grid.bars.max(1);
             ui.add(
-                DragValue::new(&mut grid.bars)
+                Number::new(&mut grid.bars)
                     .range(1..=16)
                     .suffix(" 마디 / 셀"),
             );

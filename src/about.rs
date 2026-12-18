@@ -169,6 +169,14 @@ impl Dialog {
                         });
                         ui.add_space(8.);
                         ui.label(&product.description);
+                        #[cfg(feature = "ace-lego")]
+                        if app == "musician" {
+                            ui.horizontal_wrapped(|ui| {
+                                ui.label("선택형 로컬 음악 생성");
+                                #[cfg(feature = "ace-flash")]
+                                external_link(ui, "ACE Music", "https://acemusic.ai");
+                            });
+                        }
                         ui.label(format!(
                             "개발·관리  {} / {}",
                             CATALOG.developer.ko, CATALOG.developer.en

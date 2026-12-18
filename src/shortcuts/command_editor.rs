@@ -1,5 +1,6 @@
 //! 단축키 변경은 적용할 때 한 번에 저장한다. 입력 대기 중에는 연주나 매크로를 실행하지 않는다.
 use super::*;
+use crate::formula_input::Number;
 use egui::{Button, ComboBox, Ui};
 
 pub(in crate::app::shortcuts) struct Editor {
@@ -52,7 +53,7 @@ impl Editor {
                 });
             if s.action.channel() {
                 ui.label("채널");
-                ui.add(egui::DragValue::new(&mut s.track).range(0..=65535))
+                ui.add(Number::new(&mut s.track).range(0..=65535))
                     .on_hover_text("0은 현재 선택한 채널입니다.");
                 if s.track == 0 {
                     ui.weak("현재 선택");
@@ -61,7 +62,7 @@ impl Editor {
             if s.action.continuous() {
                 ui.label(if macro_step { "값" } else { "버튼 값" });
                 ui.add(
-                    egui::DragValue::new(&mut s.value)
+                    Number::new(&mut s.value)
                         .range(0..=100)
                         .suffix("%"),
                 )
@@ -205,11 +206,7 @@ impl Editor {
                     && !a.trigger.analog()
                     && !matches!(a.trigger.input, Input::Pad(_, PadKind::Toggle))
                 {
-                    ui.add(
-                        egui::DragValue::new(&mut s.value)
-                            .range(0..=100)
-                            .suffix("%"),
-                    );
+                    ui.add(Number::new(&mut s.value).range(0..=100).suffix("%"));
                 }
                 keep
             })

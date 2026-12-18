@@ -64,6 +64,12 @@ pub enum Sound {
         parameter: MixParameter,
         percent: f32,
     },
+    /// Preview only. Swap aligned PCM buffers on each forward loop boundary.
+    #[serde(skip)]
+    Alternate(Box<NoteOn>, Arc<crate::pcm::Pcm>),
+    /// Preview an aligned sequence of takes, switching at absolute source frames.
+    #[serde(skip)]
+    Sequence(Box<NoteOn>, Vec<(usize, Arc<crate::pcm::Pcm>)>),
 }
 
 #[derive(Clone, Copy, Debug, PartialEq, serde::Serialize, serde::Deserialize)]
@@ -301,6 +307,11 @@ struct ExitBlend {
     weight: f32,
 }
 
+struct Sequence {
+    cues: Vec<(usize, Arc<crate::pcm::Pcm>)>,
+    index: usize,
+}
+
 #[derive(serde::Serialize, serde::Deserialize)]
 struct Voice {
     macro_fx: Option<crate::tone::MacroFx>,
@@ -336,6 +347,10 @@ struct Voice {
     frame: usize,
     #[serde(skip)]
     pcm: Arc<crate::pcm::Pcm>,
+    #[serde(skip)]
+    alternate: Option<Arc<crate::pcm::Pcm>>,
+    #[serde(skip)]
+    sequence: Option<Box<Sequence>>,
     dynamic: Option<[f32; 3]>,
     crossfade: usize,
     channels: usize,
@@ -403,6 +418,8 @@ impl Voice {
             patch,
             frame: p.points[0],
             pcm: s.pcm,
+            alternate: None,
+            sequence: None,
             dynamic: p.dynamic,
             crossfade: p.crossfade.min((p.points[2] - p.points[1]) / 2),
             points: p.points,
@@ -615,6 +632,9 @@ impl Voice {
                 self.wrapped = window;
             }
         } else if self.pos >= hi as f64 {
+            if let Some(next) = &mut self.alternate {
+                std::mem::swap(&mut self.pcm, next);
+            }
             let head = lo
                 + if self.sample_loops.is_none() {
                     self.crossfade
@@ -718,6 +738,13 @@ impl Voice {
         if i >= end {
             return None;
         }
+        if let Some(seq) = &mut self.sequence
+            && (i < seq.cues[seq.index].0 || seq.cues.get(seq.index + 1).is_some_and(|c| i >= c.0))
+        {
+            // Handles both forward playback and jumping back to the loop start.
+            seq.index = seq.cues.partition_point(|c| c.0 <= i) - 1;
+            self.pcm = seq.cues[seq.index].1.clone();
+        }
         let (tone, attack, rate) = (self.tone, self.attack, self.rate);
         let envelope = |age: u32| {
             tone.map_or_else(
@@ -749,7 +776,9 @@ impl Voice {
                 &self.pcm,
                 self.channels,
                 self.pos,
-                self.points[0]..end,
+                // A preview can begin inside its loop. After wrapping, the
+                // initial seek position must not clamp earlier samples.
+                self.points[0].min(w.start)..end,
                 w,
                 self.wrapped.is_some(),
             )
@@ -852,6 +881,7 @@ impl Voice {
 }
 #[derive(Clone, Copy)]
 pub struct Cursor {
+    pub voice: u64,
     pub patch: usize,
     pub sample_identity: usize,
     pub frame: usize,
@@ -1074,6 +1104,7 @@ impl Mixer {
     }
     pub fn cursors(&self) -> impl Iterator<Item = Cursor> + '_ {
         self.voices.iter().map(|v| Cursor {
+            voice: v.voice.id,
             patch: v.voice.patch,
             sample_identity: Arc::as_ptr(&v.voice.pcm) as usize,
             frame: v.voice.frame,
@@ -1198,7 +1229,22 @@ impl Mixer {
                         }
                     }
                 }
-                Sound::On(note) => {
+                Sound::On(_) | Sound::Alternate(..) | Sound::Sequence(..) => {
+                    let (note, alternate, sequence) = match cmd {
+                        Sound::On(note) => (note, None, None),
+                        Sound::Alternate(note, other) => (note, Some(other), None),
+                        Sound::Sequence(mut note, cues) => {
+                            if !cues.first().is_some_and(|c| c.0 == 0)
+                                || !cues.is_sorted_by_key(|c| c.0)
+                                || cues.iter().any(|c| c.1.len() != note.sample.pcm.len())
+                            {
+                                continue;
+                            }
+                            note.sample.pcm = cues[0].1.clone();
+                            (note, None, Some(Box::new(Sequence { cues, index: 0 })))
+                        }
+                        _ => unreachable!(),
+                    };
                     let NoteOn {
                         member,
                         identity,
@@ -1281,6 +1327,8 @@ impl Mixer {
                     }
                     let mut voice =
                         Voice::start(id, patch_id, patch, sample, key, velocity, self.rate);
+                    voice.sequence = sequence;
+                    voice.alternate = alternate.filter(|pcm| pcm.len() == voice.pcm.len());
                     if let Some(current) = &mut voice.tracker
                         && let Some(previous) = self
                             .voices

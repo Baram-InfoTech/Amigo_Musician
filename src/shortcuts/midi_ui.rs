@@ -1,6 +1,7 @@
 //! 편집 중인 배정표와 실제 입력에 쓰는 배정표를 분리해 취소와 저장 실패를 안전하게 처리한다.
 use super::*;
-use egui::{ComboBox, DragValue, Ui};
+use crate::formula_input::Number;
+use egui::{ComboBox, Ui};
 use std::collections::BTreeSet;
 
 pub(super) struct Editor {
@@ -198,7 +199,7 @@ impl Editor {
         });
         ui.horizontal_wrapped(|ui| {
             ui.label("MIDI 채널");
-            ui.add(DragValue::new(&mut a.source.channel).range(1..=16));
+            ui.add(Number::new(&mut a.source.channel).range(1..=16));
             let mut note = matches!(a.source.signal, Signal::Note(_));
             let mut n = match a.source.signal {
                 Signal::Note(v) | Signal::Cc(v) => v,
@@ -207,7 +208,7 @@ impl Editor {
             if !a.action.continuous() {
                 ui.selectable_value(&mut note, true, "Note");
             }
-            ui.add(DragValue::new(&mut n).range(0..=if note { 127 } else { 119 }));
+            ui.add(Number::new(&mut n).range(0..=if note { 127 } else { 119 }));
             a.source.signal = if note {
                 a.mode = Mode::Press;
                 Signal::Note(n)

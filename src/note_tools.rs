@@ -1,11 +1,12 @@
 //! 변환은 기록 모드의 원래 음표 배열에 적용한다. 같은 박의 화음은 함께 움직이고
 //! 기존 패치, 주법, 컨트롤러 명령과 선택 인덱스는 그대로 유지한다.
+use crate::formula_input::Number;
 use crate::{
     app::Studio,
     project::{Note, note_name},
 };
 use amm_runtime::spatial::Easing;
-use eframe::egui::{self, ComboBox, DragValue, Ui};
+use eframe::egui::{self, ComboBox, Ui};
 use std::collections::BTreeSet;
 
 #[derive(Clone, Copy)]
@@ -149,7 +150,7 @@ pub fn show(app: &mut Studio, ui: &mut Ui) {
         let step = app.edit_step();
         ui.horizontal_wrapped(|ui| {
             ui.label(format!("{}박씩", step));
-            ui.add(DragValue::new(&mut s.key).range(0..=127));
+            ui.add(Number::new(&mut s.key).range(0..=127));
             ui.label(note_name(s.key));
             ComboBox::from_id_salt("chord")
                 .width(88.)
@@ -195,7 +196,7 @@ pub fn show(app: &mut Studio, ui: &mut Ui) {
             ui.horizontal_wrapped(|ui| {
                 ui.label("강도");
                 for v in [&mut s.from, &mut s.to] {
-                    ui.add(DragValue::new(v).range(0.0..=1.).speed(0.01));
+                    ui.add(Number::new(v).range(0.0..=1.).speed(0.01));
                 }
                 if ui.button("강도 적용").clicked() {
                     edit = Some(Edit::Dynamics);
@@ -203,7 +204,7 @@ pub fn show(app: &mut Studio, ui: &mut Ui) {
             });
             crate::command_ui::curve_picker(ui, &mut s.curve);
             ui.horizontal_wrapped(|ui| {
-                ui.add(DragValue::new(&mut s.swing).range(50.0..=75.).suffix("%"));
+                ui.add(Number::new(&mut s.swing).range(50.0..=75.).suffix("%"));
                 if ui
                     .button("스윙")
                     .on_hover_text("격자에 맞춘 뒤 짝수 번째 스텝을 늦춥니다. 50%는 정박입니다.")
@@ -221,13 +222,13 @@ pub fn show(app: &mut Studio, ui: &mut Ui) {
             });
             ui.horizontal_wrapped(|ui| {
                 ui.add(
-                    DragValue::new(&mut s.timing)
+                    Number::new(&mut s.timing)
                         .range(0.0..=0.25)
                         .speed(0.001)
                         .suffix(" 박"),
                 );
                 ui.add(
-                    DragValue::new(&mut s.strength)
+                    Number::new(&mut s.strength)
                         .range(0.0..=0.5)
                         .speed(0.005)
                         .prefix("강도 ±"),
@@ -257,7 +258,7 @@ pub fn show(app: &mut Studio, ui: &mut Ui) {
                 if ui.button("음계 맞춤").clicked() {
                     edit = Some(Edit::Scale);
                 }
-                ui.add(DragValue::new(&mut s.shift).range(-48..=48).suffix(" 반음"));
+                ui.add(Number::new(&mut s.shift).range(-48..=48).suffix(" 반음"));
                 if ui.button("이조").clicked() {
                     edit = Some(Edit::Transpose);
                 }

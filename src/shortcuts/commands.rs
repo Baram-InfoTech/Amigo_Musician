@@ -531,6 +531,15 @@ impl Studio {
             return false;
         };
         let target = binding.target;
+        // 악기 모드의 파형은 egui의 Copy/Cut/Paste와 물리 키 이벤트를 직접 처리한다.
+        // 그 외의 사용자 지정 바인딩, MIDI, 매크로는 그대로 실행한다.
+        if self.mode == 0
+            && self.wave_focus.is_some()
+            && matches!(&input, Input::Key(k) if matches!(k.as_str(),"Ctrl+C"|"Ctrl+X"|"Ctrl+V"|"Delete"))
+            && matches!(target,Target::Function(step) if matches!(step.action,A::CopyBlocks|A::CutBlocks|A::PasteBlocks))
+        {
+            return false;
+        }
         // 운영체제가 외부 텍스트를 보낸 Ctrl+V는 이전 음표를 붙이지 않는다.
         // Insert나 전용 패드는 뮤지션 내부의 음표 클립보드를 직접 사용한다.
         let paste = matches!(target, Target::Function(step) if step.action == A::PasteBlocks);

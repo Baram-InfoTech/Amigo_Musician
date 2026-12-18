@@ -1,7 +1,8 @@
 //! 악기와 채널은 적용 전까지 초안만 편집한다. 곡 제어도 같은 설정을 쓴다.
 use crate::app::Studio;
+use crate::formula_input::Number;
 use amm_runtime::ensemble::{MAX_PLAYERS, Settings, Sum};
-use eframe::egui::{self, Button, ComboBox, Slider, Ui};
+use eframe::egui::{self, Button, ComboBox, Ui};
 
 #[derive(Clone, Copy)]
 pub(crate) enum Target {
@@ -54,7 +55,7 @@ pub(crate) fn settings(ui: &mut Ui, s: &mut Settings) {
             .spacing([9., 5.])
             .show(ui, |ui| {
                 ui.label("연주자");
-                ui.add(Slider::new(&mut s.players, 1..=MAX_PLAYERS).suffix(" 명"));
+                ui.add(Number::slider(&mut s.players, 1..=MAX_PLAYERS).suffix(" 명"));
                 ui.end_row();
                 for (name, v, max, unit, tip) in [
                     (
@@ -96,7 +97,7 @@ pub(crate) fn settings(ui: &mut Ui, s: &mut Settings) {
                     ui.label(name).on_hover_text(tip);
                     ui.add_enabled(
                         s.players > 1,
-                        Slider::new(v, 0. ..=max).suffix(unit).max_decimals(2),
+                        Number::slider(v, 0. ..=max).suffix(unit).max_decimals(2),
                     );
                     ui.end_row();
                 }

@@ -1,6 +1,7 @@
 //! View of the selected instrument's playback parameters.
+use crate::formula_input::Number;
 use crate::project::{Family, Patch, PlayMode, note_name};
-use eframe::egui::{ComboBox, DragValue, Grid, Slider, Ui};
+use eframe::egui::{ComboBox, Grid, Ui};
 
 pub fn properties(ui: &mut Ui, patch: &mut Patch) -> bool {
     let mut changed = false;
@@ -38,7 +39,7 @@ pub fn instrument_tone(ui: &mut Ui, patch: &mut Patch) -> bool {
                 ("혼합", &mut m.mix, 0., 1.),
                 ("변조량", &mut m.depth, -1., 1.),
             ] {
-                ui.add(Slider::new(v, min..=max).text(label));
+                ui.add(Number::slider(v, min..=max).text(label));
             }
             ComboBox::from_id_salt("macro")
                 .selected_text(m.source.label())
@@ -72,12 +73,7 @@ pub fn instrument_tone(ui: &mut Ui, patch: &mut Patch) -> bool {
                 ] {
                     ui.label(name);
                     changed |= ui
-                        .add(
-                            DragValue::new(value)
-                                .range(0.0..=max)
-                                .speed(0.02)
-                                .suffix(unit),
-                        )
+                        .add(Number::new(value).range(0.0..=max).speed(0.02).suffix(unit))
                         .changed();
                     ui.end_row();
                 }
@@ -114,7 +110,7 @@ pub fn instrument_tone(ui: &mut Ui, patch: &mut Patch) -> bool {
                     ] {
                         ui.label(name);
                         changed |= ui
-                            .add(DragValue::new(value).range(min..=max).speed(step))
+                            .add(Number::new(value).range(min..=max).speed(step))
                             .changed();
                         ui.end_row();
                     }
@@ -142,7 +138,7 @@ fn voice(ui: &mut Ui, p: &mut Patch) -> bool {
         ui.end_row();
         ui.label("기준음");
         ui.horizontal(|ui| {
-            changed |= ui.add(DragValue::new(&mut p.root).range(0..=127)).changed();
+            changed |= ui.add(Number::new(&mut p.root).range(0..=127)).changed();
             ui.monospace(note_name(p.root));
         });
         ui.end_row();
@@ -171,18 +167,18 @@ fn envelope(ui: &mut Ui, p: &mut Patch) -> bool {
     ui.spacing_mut().slider_width = (ui.available_width() - 130.).clamp(44., 110.);
     Grid::new(ui.id().with("envelope")).show(ui, |ui| {
         ui.label("음량");
-        changed |= ui.add(Slider::new(&mut p.gain, 0.0..=2.)).changed();
+        changed |= ui.add(Number::slider(&mut p.gain, 0.0..=2.)).changed();
         ui.end_row();
         ui.label("기본 음 볼륨");
         changed |= ui
-            .add(Slider::new(&mut p.default_level, 0.0..=1.))
+            .add(Number::slider(&mut p.default_level, 0.0..=1.))
             .on_hover_text("곡의 음 볼륨 명령으로 바꿀 수 있는 초기값")
             .changed();
         ui.end_row();
         ui.label("어택");
         changed |= ui
             .add(
-                DragValue::new(&mut p.attack)
+                Number::new(&mut p.attack)
                     .speed(0.005)
                     .range(0.0..=3.)
                     .suffix(" s"),
@@ -199,7 +195,7 @@ fn envelope(ui: &mut Ui, p: &mut Patch) -> bool {
         if ui
             .add_enabled(
                 fade,
-                DragValue::new(&mut p.release)
+                Number::new(&mut p.release)
                     .speed(0.01)
                     .range(0.0..=5.)
                     .prefix("페이드 시간 ")

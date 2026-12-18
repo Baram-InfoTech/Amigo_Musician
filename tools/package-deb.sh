@@ -6,7 +6,7 @@ version=$(python3 tools/release_version.py sync)
 python3 tools/file_associations.py --check
 root="$PWD"
 source tools/release-paths.sh
-dist="${AMIGO_DIST_DIR:-$root/dist}"
+source tools/desktop-features.sh
 mkdir -p "$dist"
 stage=$(mktemp -d "$dist/.deb-XXXXXXXX")
 trap 'rm -rf -- "$stage"' EXIT
@@ -18,7 +18,7 @@ if [[ $# == 2 && $1 == --from-steamrt4 ]]; then
     command -v patchelf >/dev/null
     grep -aFq -- "$maintainer_email" "$bin/amigo-musician" || { echo "Contact mismatch" >&2; exit 1; }
 elif [[ $# == 0 ]]; then
-    cargo build --release --locked --bins
+    cargo build --release --locked --bins "${amigo_features[@]}"
     metadata=$(cargo metadata --format-version 1 --no-deps --locked)
     bin=$(python3 -c 'import json,sys; print(json.load(sys.stdin)["target_directory"])' <<< "$metadata")/release
 else
@@ -39,6 +39,7 @@ for program in "$musician" amigo-player amigo-instrument amigo-mcp; do
     fi
 done
 strip --strip-unneeded "$tree/usr/bin/"{amigo-musician,amigo-player,amigo-instrument,amigo-mcp}
+check_musician_build "$tree/usr/bin/$musician"
 bash tools/stage-ai.sh "$tree/usr/share/$pkg"
 install -Dm644 packaging/linux/amigo-instrument.desktop "$tree/usr/share/applications/amigo-instrument.desktop"
 desktop-file-validate "$tree/usr/share/applications/amigo-instrument.desktop"

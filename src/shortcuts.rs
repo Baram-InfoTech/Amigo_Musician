@@ -10,6 +10,7 @@ pub(crate) mod midi;
 #[path = "shortcuts/zones.rs"]
 mod zones;
 use super::{Event, Status, Studio, layout, settings};
+use crate::formula_input::Number;
 use crate::project::input_zones::Device;
 use crate::{input::Mapping, project::note_name};
 use eframe::egui::{self, Key};
@@ -723,7 +724,7 @@ fn display(name: &str) -> &str {
 }
 fn note_picker(ui: &mut egui::Ui, note: &mut u8) {
     ui.horizontal(|ui| {
-        ui.add(egui::DragValue::new(note).range(0..=127));
+        ui.add(Number::new(note).range(0..=127));
         ui.label(note_name(*note));
     });
 }

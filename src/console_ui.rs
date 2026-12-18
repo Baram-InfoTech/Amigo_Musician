@@ -1,4 +1,5 @@
 //! 믹서의 선택 상태만 화면에 둔다. 실제 경로와 자동화는 AMM 및 편집 이력과 공유한다.
+use crate::formula_input::Number;
 use crate::{
     app::Studio,
     project::{Action, Control, MixParameter as Param},
@@ -8,9 +9,9 @@ use amm_runtime::{
     fx::{self, Chain, Group, Insert, Stage},
     spatial::Easing,
 };
-use eframe::egui::{self, ComboBox, DragValue, Ui, pos2, vec2};
+use eframe::egui::{self, ComboBox, Ui, pos2, vec2};
 
-#[derive(Default, Clone, Copy, PartialEq)]
+#[derive(Default, Clone, Copy, PartialEq, Debug, Hash)]
 enum Target {
     #[default]
     Track,
@@ -148,7 +149,7 @@ impl Studio {
                                             levels |= volume.changed();
                                             levels |= ui
                                                 .add(
-                                                    DragValue::new(&mut track.volume)
+                                                    Number::new(&mut track.volume)
                                                         .range(0..=200)
                                                         .suffix("%"),
                                                 )
@@ -192,7 +193,7 @@ impl Studio {
         }
         ui.separator();
         egui::ScrollArea::vertical()
-            .id_salt("selected-mix")
+            .id_salt(("selected-mix", self.console.target, self.track))
             .auto_shrink([false, false])
             .show(ui, |ui| self.route_editor(ui, n));
         if self.tr.playing {
@@ -233,7 +234,8 @@ impl Studio {
                         let mut pct = *level * 100.;
                         if ui
                             .add(
-                                DragValue::new(&mut pct)
+                                Number::new(&mut pct)
+                                    .derived(format!("{} * 100", *level), 0.00002)
                                     .range(0.0..=100.)
                                     .prefix(["A ", "B ", "C ", "D "][i])
                                     .suffix("%"),
@@ -302,7 +304,7 @@ impl Studio {
                             .char_limit(64)
                             .desired_width(170.),
                     );
-                    ui.add(egui::Slider::new(&mut group.level, 0.0..=2.).text("그룹 음량"));
+                    ui.add(Number::slider(&mut group.level, 0.0..=2.).text("그룹 음량"));
                     if ui
                         .button("그룹 해제")
                         .on_hover_text("소속 채널을 마스터에 직접 연결합니다")
@@ -422,7 +424,7 @@ impl Studio {
                     }
                 });
             if let Param::MidiCc(_) = s.param
-                && ui.add(DragValue::new(&mut s.cc).range(0..=119)).changed()
+                && ui.add(Number::new(&mut s.cc).range(0..=119)).changed()
             {
                 s.param = Param::MidiCc(s.cc);
                 s.selected = None;
@@ -581,19 +583,14 @@ impl Studio {
                         }
                         changed |= ui
                             .add(
-                                DragValue::new(&mut c.beat)
+                                Number::new(&mut c.beat)
                                     .range(0.0..=1e7)
                                     .speed(0.01)
                                     .suffix(" 박"),
                             )
                             .changed();
                         changed |= ui
-                            .add(
-                                DragValue::new(percent)
-                                    .range(0.0..=max)
-                                    .speed(0.2)
-                                    .suffix("%"),
-                            )
+                            .add(Number::new(percent).range(0.0..=max).speed(0.2).suffix("%"))
                             .changed();
                         if s.param.continuous()
                             && before != s.curve
@@ -766,7 +763,7 @@ fn inserts(
                                 let pt = &mut lane[k];
                                 ui.horizontal_wrapped(|ui| {
                                     ui.add(
-                                        DragValue::new(&mut pt.beat)
+                                        Number::new(&mut pt.beat)
                                             .range(lo..=hi)
                                             .speed(0.01)
                                             .suffix(" 박"),
@@ -820,7 +817,7 @@ fn params(ui: &mut Ui, s: &mut Insert) {
     ui.horizontal_wrapped(|ui| {
         let mut dial = |name: &str, v: &mut f32, lo: f32, hi: f32, step: f64, unit: &str| {
             ui.label(name);
-            ui.add(DragValue::new(v).range(lo..=hi).speed(step).suffix(unit));
+            ui.add(Number::new(v).range(lo..=hi).speed(step).suffix(unit));
         };
         match s {
             Peak { hz, q, db } => {
@@ -838,7 +835,7 @@ fn params(ui: &mut Ui, s: &mut Insert) {
             Saturation(v) => dial("드라이브", v, 1., 12., 0.02, ""),
             Gate(v) | Limit(v) => dial("임계값", v, -80., 0., 0.1, " dB"),
             Crush(v) => {
-                ui.add(DragValue::new(v).range(2..=16).suffix(" bit"));
+                ui.add(Number::new(v).range(2..=16).suffix(" bit"));
             }
             _ => {}
         }

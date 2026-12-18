@@ -1,6 +1,7 @@
 use crate::app::Studio;
+use crate::formula_input::Number;
 use amm_runtime::fx::{Chain, Equalizer, Stage};
-use eframe::egui::{self, Button, DragValue, Ui};
+use eframe::egui::{self, Button, Ui};
 
 fn control(
     ui: &mut Ui,
@@ -12,7 +13,7 @@ fn control(
 ) {
     let label = ui.label(name);
     ui.add(
-        DragValue::new(value)
+        Number::new(value)
             .range(range)
             .speed(speed)
             .suffix(suffix)
@@ -62,7 +63,8 @@ pub(crate) fn stage_controls(ui: &mut Ui, chain: &mut Chain, stage: Stage) {
                     ui.label(label);
                     if ui
                         .add(
-                            DragValue::new(&mut percent)
+                            Number::new(&mut percent)
+                                .derived(format!("{} * 100", *value), 0.00002)
                                 .range(0.0..=max)
                                 .suffix("%")
                                 .speed(0.5),
@@ -151,7 +153,7 @@ impl Studio {
                     &mut self.p.tracks[target - 1].effects
                 };
                 let before = *chain;
-                edit_chain(ui, chain);
+                ui.push_id(target, |ui| edit_chain(ui, chain));
                 if before != *chain {
                     self.history.mark("이펙트 체인 변경", None);
                     self.dirty = true;
@@ -187,7 +189,7 @@ pub struct ExportDialog {
 }
 
 impl Studio {
-    pub fn prepare_export(&mut self) {
+    pub(crate) fn selected_note_span(&self) -> Option<[f64; 2]> {
         let notes = &self.p.tracks[self.track].notes;
         let end = self.p.playback_end();
         let mut range = [end, 0f64];
@@ -195,10 +197,14 @@ impl Studio {
             range[0] = range[0].min(n.at);
             range[1] = range[1].max(n.at + n.len);
         }
-        let selection = range[0] < range[1];
-        if !selection {
-            range = [if self.tr.beat < end { self.tr.beat } else { 0. }, end];
-        }
+        (range[0] < range[1]).then_some(range)
+    }
+
+    pub fn prepare_export(&mut self) {
+        let end = self.p.playback_end();
+        let selected = self.selected_note_span();
+        let selection = selected.is_some();
+        let range = selected.unwrap_or([if self.tr.beat < end { self.tr.beat } else { 0. }, end]);
         self.export_dialog = Some(ExportDialog {
             format: Format::Wav,
             output: Default::default(),
@@ -345,7 +351,7 @@ impl Studio {
                             {
                                 ui.label(name);
                                 ui.add(
-                                    DragValue::new(value)
+                                    Number::new(value)
                                         .speed(0.05)
                                         .range(0.0..=end)
                                         .max_decimals(6)

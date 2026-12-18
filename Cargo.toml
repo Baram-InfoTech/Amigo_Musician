@@ -1,11 +1,14 @@
 [package]
 name = "amigo-musician"
-version = "0.1.1"
+version = "0.1.2"
 edition = "2024"
 authors.workspace = true
 default-run = "amigo-musician"
 
 [features]
+default = []
+ace-lego = []
+ace-flash = ["ace-lego"]
 # AMR 음성·DTS·WMA는 별도 검토한 환경에서만 시스템 디코더로 연다.
 legacy-system-codecs = []
 

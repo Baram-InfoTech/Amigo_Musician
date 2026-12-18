@@ -49,7 +49,7 @@ impl Panel {
         match self {
             Self::Tracks if mode == 0 => "악기 목록",
             Self::Tracks => "채널 목록",
-            Self::Wave => "파형 편집",
+            Self::Wave => "파형",
             Self::Instrument => "악기 연주면",
             Self::Timeline => "타임라인",
             Self::Inputs => "입력 장치",
@@ -75,6 +75,9 @@ pub struct View {
     // 서로 다른 음원을 고정한 파형 패널들이 매 프레임 서로의 캐시를 버리지 않도록 한다.
     #[serde(skip)]
     pub wave_cache: crate::display_cache::Wave,
+    // 선택과 확대는 각 파형 탭에만 속한다. 도킹 배치 파일에 음원별 상태를 저장하지 않는다.
+    #[serde(skip)]
+    pub(crate) wave_editor: Option<Box<crate::wave_tools::Editor>>,
 }
 impl View {
     pub fn new(kind: Panel) -> Self {
@@ -85,6 +88,7 @@ impl View {
             offset: 0.,
             pinned: None,
             wave_cache: Default::default(),
+            wave_editor: None,
         }
     }
 }
@@ -235,8 +239,14 @@ pub fn fixed(
                 let mut body =
                     child.new_child(UiBuilder::new().id_salt(Id::new(t.id)).max_rect(body_rect));
                 body.set_clip_rect(body.max_rect().intersect(child.clip_rect()));
-                egui::ScrollArea::vertical()
-                    .id_salt(t.id)
+                // 편집 도구가 기존 파형 설정의 세로 스크롤 위치를 이어받지 않게 한다.
+                let scroll = egui::ScrollArea::vertical();
+                let scroll = if t.wave_editor.is_some() {
+                    scroll.id_salt((t.id, "wave-edit"))
+                } else {
+                    scroll.id_salt(t.id)
+                };
+                scroll
                     .auto_shrink([false, false])
                     .show(&mut body, |ui| viewer.ui(ui, t));
             }

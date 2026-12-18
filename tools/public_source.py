@@ -14,14 +14,20 @@ LOCK = "packaging/public-media.sha256"
 MEDIA = {".ami", ".amm", ".aml", ".amr", ".wav", ".mp3", ".flac", ".ogg", ".mid", ".mxl",
          ".sf2", ".sf3", ".png", ".jpg", ".jpeg", ".webp", ".mp4", ".webm", ".gif", ".zip",
          ".otf", ".ttf", ".woff2", ".ico", ".svg", ".bytes"}
-PRIVATE = {".private", ".codex-attachments", "non-distributable", "dist", "target",
+PRIVATE = {".private", ".cache", ".codex-attachments", "non-distributable", "dist", "target",
            ".git", "signing", "build", "public-carols", "ami_studio", "replacement-orchestra", "beethoven-fifth"}
 INTERNAL = {"AGENTS.md", "docs/distribution.md", "docs/unity-listing.md",
             "docs/distribution-review.md", "docs/codec-and-store-review.md",
             "docs/store-readiness.md", "tools/music_credits.py"}
-FORBIDDEN = {".p12", ".pem", ".pfx", ".jks", ".keystore", ".key", ".aab", ".apk", ".dll", ".so",
+FORBIDDEN = {".eml", ".msg", ".safetensors", ".ckpt", ".gguf", ".whl",
+             ".p12", ".pem", ".pfx", ".jks", ".keystore", ".key", ".aab", ".apk", ".dll", ".so",
              ".msi", ".exe", ".flatpak", ".deb", ".unitypackage", ".rar", ".7z"}
 SECRET = re.compile(rb"-----BEGIN (?:[A-Z]+ )?PRIVATE KEY-----|\b(?:github_pat_|gh[pousr]_)[\w-]{30,}")
+LOCAL_ONLY = re.compile(
+    rb"ace[-_ ](?:flash|lego|music|step)|acemusic\.ai|AMIGO_ACE_(?:FLASH|LEGO)|"
+    rb"AMIGO_LEGO_HOME|ACEMUSIC_HOST|ACE[ -]Music|V1[ -]Flash|--ace-worker",
+    re.IGNORECASE,
+)
 
 
 def read_approvals(text):
@@ -50,13 +56,17 @@ def validate(archive):
                 continue
             path = PurePosixPath(item.filename)
             suffix = path.suffix.lower()
-            if (path.as_posix() in INTERNAL or path.is_absolute() or ".." in path.parts or PRIVATE.intersection(path.parts)
+            if (path.as_posix() in INTERNAL or path.match("docs/ace-*.md")
+                    or path.is_absolute() or ".." in path.parts or PRIVATE.intersection(path.parts)
                     or suffix in FORBIDDEN or path.name.startswith((".env", ".token"))
                     or item.external_attr >> 28 == 10 or item.file_size > 100 * 1024**2):
                 raise ValueError(f"공개 불가 경로 또는 크기: {path}")
             data = bundle.read(item)
             if SECRET.search(data):
                 raise ValueError(f"비공개 키 형식 발견: {path}")
+            if path.as_posix() != "Cargo.toml" and suffix not in {".rs", ".py", ".sh"}:
+                if LOCAL_ONLY.search(item.filename.encode()) or LOCAL_ONLY.search(data):
+                    raise ValueError(f"공개 문서 또는 자료에 로컬 전용 항목 포함: {path}")
             check_media(str(path), hashlib.sha256(data).hexdigest(), approved)
     if approved:
         raise ValueError(f"공개 목록에서 누락됨: {sorted(approved)}")

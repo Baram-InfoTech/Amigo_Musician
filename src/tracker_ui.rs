@@ -1,6 +1,7 @@
 //! Editors for the note-local and instrument-local parts of a tracker performance.
+use crate::formula_input::Number;
 use amm_runtime::tracker::{Articulation, Duplicate, EndAction, Envelope, Instrument};
-use eframe::egui::{ComboBox, DragValue, Ui};
+use eframe::egui::{ComboBox, Ui};
 const ACTIONS: [(EndAction, &str); 4] = [
     (EndAction::Cut, "즉시 끊기"),
     (EndAction::Continue, "계속 울리기"),
@@ -12,7 +13,7 @@ pub fn note(ui: &mut Ui, a: &mut Articulation) -> bool {
     let mut changed = false;
     ui.collapsing("트래커 음표 표현", |ui| {
         changed |= ui
-            .add(DragValue::new(&mut a.offset).prefix("샘플 시작 프레임 "))
+            .add(Number::new(&mut a.offset).prefix("샘플 시작 프레임 "))
             .changed();
         let label = ACTIONS
             .iter()
@@ -57,7 +58,7 @@ pub fn note(ui: &mut Ui, a: &mut Articulation) -> bool {
                 ui.push_id(i, |ui| {
                     ui.horizontal_wrapped(|ui| {
                         changed |= ui
-                            .add(DragValue::new(tick).prefix("틱 ").range(min..=max))
+                            .add(Number::new(tick).prefix("틱 ").range(min..=max))
                             .changed();
                         ComboBox::from_id_salt("tail")
                             .selected_text(ACTIONS.iter().find(|c| c.0 == *action).unwrap().1)
@@ -98,7 +99,7 @@ pub fn note(ui: &mut Ui, a: &mut Articulation) -> bool {
                 ui.horizontal_wrapped(|ui| {
                     changed |= ui
                         .add(
-                            DragValue::new(&mut a.retrigger[i])
+                            Number::new(&mut a.retrigger[i])
                                 .range(min..=max)
                                 .prefix("재시작 틱 "),
                         )
@@ -144,11 +145,11 @@ fn point_editor(
             let can_remove = !keep_one || points.len() > 1;
             let (tick, value) = &mut points[i];
             changed |= ui
-                .add(DragValue::new(tick).range(min.min(max)..=max).prefix("틱 "))
+                .add(Number::new(tick).range(min.min(max)..=max).prefix("틱 "))
                 .changed();
             changed |= ui
                 .add(
-                    DragValue::new(value)
+                    Number::new(value)
                         .range(-bound..=bound)
                         .speed(0.05)
                         .suffix(unit),
@@ -203,10 +204,10 @@ fn signed_envelope(ui: &mut Ui, label: &str, slot: &mut Option<Envelope>) -> boo
                     *a = (*a).min(*b);
                     ui.horizontal_wrapped(|ui| {
                         changed |= ui
-                            .add(DragValue::new(a).range(0..=*b).prefix("시작 틱 "))
+                            .add(Number::new(a).range(0..=*b).prefix("시작 틱 "))
                             .changed();
                         changed |= ui
-                            .add(DragValue::new(b).range(*a..=last).prefix("끝 틱 "))
+                            .add(Number::new(b).range(*a..=last).prefix("끝 틱 "))
                             .changed();
                     });
                 }
@@ -256,10 +257,10 @@ pub fn instrument(ui: &mut Ui, t: &mut Instrument) -> bool {
         if let Some([cut, res]) = &mut t.filter {
             ui.horizontal_wrapped(|ui| {
                 changed |= ui
-                    .add(DragValue::new(cut).range(0..=127).prefix("컷오프 "))
+                    .add(Number::new(cut).range(0..=127).prefix("컷오프 "))
                     .changed();
                 changed |= ui
-                    .add(DragValue::new(res).range(0..=127).prefix("공명 "))
+                    .add(Number::new(res).range(0..=127).prefix("공명 "))
                     .changed();
             });
         }
@@ -274,7 +275,7 @@ pub fn instrument(ui: &mut Ui, t: &mut Instrument) -> bool {
             });
         changed |= ui
             .add(
-                DragValue::new(&mut t.fade_per_tick)
+                Number::new(&mut t.fade_per_tick)
                     .speed(0.001)
                     .range(0.0..=1.)
                     .prefix("틱당 페이드 "),
@@ -287,7 +288,7 @@ pub fn instrument(ui: &mut Ui, t: &mut Instrument) -> bool {
             ui.horizontal_wrapped(|ui| {
                 let old = *tick;
                 if ui
-                    .add(DragValue::new(tick).prefix("틱 ").range(min..=max))
+                    .add(Number::new(tick).prefix("틱 ").range(min..=max))
                     .changed()
                 {
                     for pair in [&mut t.repeat, &mut t.sustain].into_iter().flatten() {
@@ -301,7 +302,7 @@ pub fn instrument(ui: &mut Ui, t: &mut Instrument) -> bool {
                 }
                 changed |= ui
                     .add(
-                        DragValue::new(value)
+                        Number::new(value)
                             .range(0.0..=1.)
                             .speed(0.01)
                             .prefix("음량 "),
@@ -336,12 +337,12 @@ pub fn sample_loops(ui: &mut Ui, patch: &mut crate::project::Patch) -> bool {
             let [mut a, mut b] = visible.unwrap_or([start, end]);
             ui.horizontal_wrapped(|ui| {
                 let from = ui.add(
-                    DragValue::new(&mut a)
+                    Number::new(&mut a)
                         .range(start..=b - 1)
                         .prefix("시작 프레임 "),
                 );
                 let to = ui.add(
-                    DragValue::new(&mut b)
+                    Number::new(&mut b)
                         .range(a + 1..=end)
                         .prefix("종료 프레임 "),
                 );

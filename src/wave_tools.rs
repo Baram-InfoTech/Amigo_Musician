@@ -6,14 +6,31 @@ use crate::{
 };
 use amm_runtime::spatial::Easing;
 use anyhow::{Context, Result, ensure};
-use eframe::egui::{self, DragValue, Ui};
+mod editor;
+mod filter;
+mod plot;
+mod splice;
+#[cfg(feature = "ace-lego")]
+pub(crate) use editor::preview;
+pub(crate) use editor::{Editor, open};
+use filter::Filter;
+pub(crate) use plot::paint_peaks;
+pub(crate) use splice::Clip;
 use std::sync::Arc;
 
 #[derive(Clone, Copy)]
 enum Operation {
     Attacks(bool),
     Stretch(f64, f64),
+    Resize(f64, f64),
+    Filter(Filter, f32),
+    Paste,
+    Cut,
     Normalize,
+    Silence,
+    Gain(f32),
+    Delete,
+    Mono,
     Reverse,
     Trim,
     Fade(bool, Easing),
@@ -122,14 +139,69 @@ pub(super) fn correlations(x: &[f64], max: usize, accelerate: bool) -> Vec<f64> 
     corr
 }
 
+// 원래 경계를 기준으로 양쪽 256프레임 안에서 가장 가까운 부호 전환을 찾는다.
+// 복수 채널도 프레임 단위로 함께 옮기며, 판정은 첫 채널을 기준으로 한다.
+pub(crate) fn crossing(s: &Sample, at: usize, lo: usize, hi: usize) -> Option<usize> {
+    let channels = usize::from(s.channels);
+    let range = at.saturating_sub(256).max(lo).max(1)
+        ..=at
+            .saturating_add(256)
+            .min(hi)
+            .min(s.frames().saturating_sub(1));
+    range
+        .filter(|&i| {
+            s.pcm[(i - 1) * channels].is_sign_positive() != s.pcm[i * channels].is_sign_positive()
+        })
+        .min_by_key(|i| i.abs_diff(at))
+}
+
 fn apply(mut s: Sample, start: usize, end: usize, op: Operation) -> Result<Change> {
     ensure!(
-        end <= s.frames() && end.saturating_sub(start) >= 4,
-        "시작과 종료 사이에 네 프레임 이상 필요합니다."
+        end <= s.frames() && start < end,
+        "먼저 파형을 드래그해 구간을 선택하세요."
     );
     let ch = s.channels as usize;
     let n = end - start;
     let section = &s.pcm[start * ch..end * ch];
+    if n < 4
+        && !matches!(
+            op,
+            Operation::Gain(_)
+                | Operation::Silence
+                | Operation::Delete
+                | Operation::Cut
+                | Operation::Filter(..)
+        )
+    {
+        anyhow::bail!("네 프레임 이상 선택하세요.");
+    }
+    if matches!(op, Operation::Mono) {
+        ensure!(
+            ch > 1 && n == s.frames(),
+            "모노 변환은 다채널 음원 전체에 적용합니다."
+        );
+        let mono = section
+            .chunks_exact(ch)
+            .map(|frame| frame.iter().sum::<f32>() / ch as f32)
+            .collect();
+        s.pcm = Arc::new(Pcm::from_values(mono));
+        s.channels = 1;
+        s.format = PcmFormat::F32;
+        return Ok(Change::Pcm(s));
+    }
+    if matches!(op, Operation::Cut | Operation::Delete) {
+        // 악기에 빈 음원을 둘 수 없어 전체 잘라내기 후에는 교체 가능한 최소 무음 구간을 둔다.
+        if n == s.frames() && matches!(op, Operation::Cut) {
+            return Ok(Change::Pcm(splice::splice(
+                s,
+                start,
+                end,
+                &vec![0.; 4 * ch],
+            )?));
+        }
+        ensure!(s.frames() - n >= 4, "삭제 후 네 프레임 이상 남아야 합니다.");
+        return Ok(Change::Pcm(splice::splice(s, start, end, &[])?));
+    }
     if let Operation::Attacks(split) = op {
         let (cuts, bpm) = crate::stretch::attacks(section, ch, s.rate as usize);
         if !split {
@@ -142,8 +214,11 @@ fn apply(mut s: Sample, start: usize, end: usize, op: Operation) -> Result<Chang
         );
         return Ok(Change::Cuts(cuts.into_iter().map(|v| v + start).collect()));
     }
-    if let Operation::Stretch(length, key) = op {
+    if let Operation::Stretch(length, key) | Operation::Resize(length, key) = op {
         let data = crate::stretch::stretch(section, ch, s.rate as usize, length, key)?;
+        if matches!(op, Operation::Resize(..)) {
+            return Ok(Change::Pcm(splice::splice(s, start, end, &data)?));
+        }
         s.pcm = Arc::new(Pcm::from_values(data));
         s.format = PcmFormat::F32;
         return Ok(Change::New(s));
@@ -189,6 +264,18 @@ fn apply(mut s: Sample, start: usize, end: usize, op: Operation) -> Result<Chang
     if !matches!(op, Operation::Trim) {
         let area = &mut values[start * ch..end * ch];
         match op {
+            Operation::Silence => area.fill(0.),
+            Operation::Filter(filter, hz) => {
+                filter.apply(area, ch, s.rate, hz)?;
+                s.format = PcmFormat::F32;
+            }
+            Operation::Gain(db) => {
+                let gain = 10f32.powf(db / 20.);
+                for v in area {
+                    *v = (*v * gain).clamp(-1., 1.);
+                }
+                s.format = PcmFormat::F32;
+            }
             Operation::Normalize => {
                 let peak = area.iter().map(|x| x.abs()).fold(0., f32::max);
                 ensure!(peak > 1e-8, "무음은 정규화할 수 없습니다.");
@@ -259,187 +346,253 @@ fn kit(p: &mut crate::project::Project, id: usize, cuts: &[usize]) -> usize {
     root
 }
 
-pub fn show(app: &mut Studio, ui: &mut Ui, id: usize) {
-    ui.collapsing("파형 처리 · 반복과 기준음 분석", |ui| {
-        crate::compute::prepare();
-        let patch = &app.p.patches[id];
-        let sample = &app.p.samples[patch.sample];
-        let [a, _, _, b] = patch.points;
-        let key = ui
-            .id()
-            .with(("selection", id, Arc::as_ptr(&sample.pcm) as usize));
-        let (mut start, mut end, mut curve, mut beats) = ui
-            .data(|d| d.get_temp::<(usize, usize, Easing, u16)>(key))
-            .unwrap_or((a, b, Easing::Linear, 4));
-        let mut op = None;
-        let mut slices = ui
-            .data(|d| d.get_temp::<usize>(key.with("slices")))
-            .unwrap_or(8);
-        let mut create = false;
-        ui.horizontal_wrapped(|ui| {
-            ui.label("프레임");
-            ui.add(DragValue::new(&mut start).range(0..=end.saturating_sub(1)));
-            ui.add(DragValue::new(&mut end).range(start + 1..=sample.frames()));
-            if ui.button("시작~종료").clicked() {
-                (start, end) = (a, b);
+// 구간을 잘라낸 뒤에도 살아 있는 경계는 같은 PCM 프레임을 가리켜야 한다.
+// 반복이 완전히 사라진 경우에만 키 유지 재생으로 전환한다.
+fn replace(
+    p: &mut crate::project::Project,
+    id: usize,
+    sample: Sample,
+    op: Operation,
+    start: usize,
+    end: usize,
+) {
+    let old = &p.patches[id];
+    let splice = matches!(
+        op,
+        Operation::Cut
+            | Operation::Delete
+            | Operation::Paste
+            | Operation::Resize(..)
+            | Operation::Trim
+    );
+    let insert = if splice && !matches!(op, Operation::Trim) {
+        sample.frames() - (p.samples[old.sample].frames() - (end - start))
+    } else {
+        end - start
+    };
+    let at = |x, right| splice::remap(x, right, start, end, insert, op);
+    let [a, b, c, d] = old.points;
+    let points = [at(a, false), at(b, false), at(c, true), at(d, true)];
+    let mut loops = old.sample_loops;
+    if let Some(settings) = &mut loops
+        && let Some([a, b]) = settings.sustain
+    {
+        let (a, b) = (at(a, false), at(b, true));
+        settings.sustain = (a < b).then_some([a, b]);
+    }
+    let crossfade = old.crossfade;
+    p.replace_sample(id, sample);
+    let patch = &mut p.patches[id];
+    if points[0] < points[3] {
+        patch.points = points;
+        patch.crossfade = crossfade.min((points[2] - points[1]) / 2);
+    }
+    if matches!(op, Operation::Trim) {
+        patch.points[0] = 0;
+        patch.points[3] = end - start;
+    }
+    if splice && points[1] == points[2] && patch.mode == PlayMode::Loop {
+        patch.mode = PlayMode::Gate;
+    }
+    patch.sample_loops = loops;
+}
+
+fn process(app: &mut Studio, view_id: u64, id: usize, start: usize, end: usize, action: Operation) {
+    let sample = app.p.samples[app.p.patches[id].sample].clone();
+    let old_len = sample.frames();
+    let clip = app.wave_clipboard.clone();
+    app.read_file(
+        "파형 처리 중".into(),
+        move || {
+            if matches!(action, Operation::Paste) {
+                clip.context("먼저 파형을 복사하세요.")?
+                    .paste(sample, start, end)
+                    .map(Change::Pcm)
+            } else {
+                apply(sample, start, end, action)
             }
-            ui.add(DragValue::new(&mut beats).range(1..=512).suffix(" 박"));
-            ui.weak(format!(
-                "{:.2} BPM",
-                60. * beats as f64 * sample.rate as f64 / (end - start).max(1) as f64
-            ))
-            .on_hover_text("선택한 길이가 입력한 박 수에 해당할 때의 템포");
-        });
-        ui.add_enabled_ui(app.idle() && !app.layout_edit, |ui| {
-            ui.horizontal_wrapped(|ui| {
-                for (text, action) in [
-                    ("정규화", Operation::Normalize),
-                    ("역재생", Operation::Reverse),
-                    ("구간만 남기기", Operation::Trim),
-                    ("반복점 찾기", Operation::Loop),
-                    ("기준음 추정", Operation::Pitch),
-                    ("BPM 추정", Operation::Attacks(false)),
-                    ("타격점 분할 악기 추가", Operation::Attacks(true)),
-                ] {
-                    let alters_bounds = matches!(action, Operation::Trim | Operation::Loop);
-                    if ui
-                        .add_enabled(
-                            !alters_bounds || patch.sample_loops.is_none(),
-                            egui::Button::new(text),
-                        )
-                        .on_disabled_hover_text("트래커의 별도 루프 설정이 있는 음원입니다.")
-                        .clicked()
-                    {
-                        op = Some(action);
+        },
+        move |app, result| {
+            let label = match result {
+                Err(err) => {
+                    app.status = Status::Error(err.to_string());
+                    return;
+                }
+                Ok(Change::Tempo(bpm)) => {
+                    app.status = Status::Message(format!("추정 템포 · {bpm:.1} BPM"));
+                    return;
+                }
+                Ok(Change::Pitch(note, hz)) => {
+                    if let Some(editor) = app.wave_editor_mut(view_id) {
+                        editor.pitch = Some(note);
+                    }
+                    app.status = Status::Message(format!(
+                        "추정 기준음 {} · MIDI {note} · {hz:.1} Hz",
+                        note_name(note)
+                    ));
+                    return;
+                }
+                Ok(Change::Cuts(cuts)) => {
+                    app.patch = kit(&mut app.p, id, &cuts);
+                    "타격점 분할 악기 추가"
+                }
+                Ok(Change::New(s)) => {
+                    let p = &app.p.patches[id];
+                    app.patch =
+                        app.p
+                            .add_sample(&format!("{} · 변환", p.name), s, p.root, p.family);
+                    app.p.patches[app.patch].mode = PlayMode::OneShot;
+                    "변환 악기 추가"
+                }
+                Ok(Change::Loop(x, y)) => {
+                    let patch = &mut app.p.patches[id];
+                    patch.points = [start, x, y, end];
+                    patch.mode = PlayMode::Loop;
+                    patch.crossfade =
+                        (app.p.samples[patch.sample].rate as usize / 200).min((y - x) / 2);
+                    "반복점 찾기"
+                }
+                Ok(Change::Pcm(sample)) => {
+                    let frames = sample.frames();
+                    replace(&mut app.p, id, sample, action, start, end);
+                    if let Some(editor) = app.wave_editor_mut(view_id) {
+                        let selection = match action {
+                            Operation::Trim => 0..frames,
+                            Operation::Cut if end - start == old_len => 0..frames,
+                            Operation::Cut | Operation::Delete => start..start,
+                            Operation::Paste | Operation::Resize(..) => {
+                                start..frames - (old_len - end)
+                            }
+                            _ => start..end,
+                        };
+                        editor.after_edit(frames, selection);
+                    }
+
+                    match action {
+                        Operation::Cut => "파형 잘라내기",
+                        Operation::Paste => "파형 붙여넣기",
+                        Operation::Resize(..) => "구간 길이·음높이 변경",
+                        Operation::Filter(f, _) => f.label(),
+                        Operation::Trim => "구간만 남기기",
+                        Operation::Delete => "선택 구간 삭제",
+                        Operation::Silence => "선택 구간 무음",
+                        Operation::Mono => "모노 변환",
+                        Operation::Gain(_) => "구간 음량 변경",
+                        Operation::Normalize => "정규화",
+                        Operation::Reverse => "역재생",
+                        Operation::Fade(true, _) => "페이드 인",
+                        Operation::Fade(false, _) => "페이드 아웃",
+                        _ => unreachable!(),
                     }
                 }
-            });
-            ui.horizontal_wrapped(|ui| {
-                if ui.button("페이드 인").clicked() {
-                    op = Some(Operation::Fade(true, curve));
-                }
-                if ui.button("페이드 아웃").clicked() {
-                    op = Some(Operation::Fade(false, curve));
-                }
-                crate::command_ui::curve_picker(ui, &mut curve);
-            });
-            ui.horizontal_wrapped(|ui| {
-                let k = key.with("stretch");
-                let (mut length, mut semi) = ui
-                    .data(|d| d.get_temp::<(f64, f64)>(k))
-                    .unwrap_or((100., 0.));
-                ui.add(
-                    DragValue::new(&mut length)
-                        .range(50.0..=200.)
-                        .prefix("길이 ")
-                        .suffix("%"),
-                );
-                ui.add(
-                    DragValue::new(&mut semi)
-                        .range(-12.0..=12.)
-                        .speed(0.1)
-                        .suffix(" 반음"),
-                );
-                if ui
-                    .button("변환 악기 추가")
-                    .on_hover_text(
-                        "선택 구간의 길이와 음높이를 조절해 별도의 단일 샘플 악기로 만듭니다.",
-                    )
-                    .clicked()
-                {
-                    op = Some(Operation::Stretch(length / 100., semi));
-                }
-                ui.data_mut(|d| d.insert_temp(k, (length, semi)));
-            });
-            ui.horizontal_wrapped(|ui| {
-                ui.add(DragValue::new(&mut slices).range(2..=48).suffix(" 등분"));
-                create = ui
-                    .add_enabled(
-                        end.saturating_sub(start) >= slices * 4,
-                        egui::Button::new("분할 악기 추가"),
-                    )
-                    .on_hover_text("같은 음원을 나누어 C4부터 반음씩 배치한 새 악기를 만듭니다.")
-                    .clicked();
-            });
-        });
-        ui.data_mut(|d| d.insert_temp(key.with("slices"), slices));
-        ui.data_mut(|d| d.insert_temp(key, (start, end, curve, beats)));
-        if create {
-            app.patch = slice_kit(&mut app.p, id, start, end, slices);
-            app.history.mark_assets("분할 악기 추가");
+            };
+            app.history.mark_assets(label);
             app.dirty = true;
-            return;
-        }
-        let Some(action) = op else { return };
-        let sample = app.p.samples[app.p.patches[id].sample].clone();
-        app.read_file(
-            "파형 처리 중".into(),
-            move || apply(sample, start, end, action),
-            move |app, result| {
-                match result {
-                    Err(err) => {
-                        app.status = Status::Error(err.to_string());
-                        return;
-                    }
-                    Ok(Change::Tempo(bpm)) => {
-                        app.status = Status::Message(format!("추정 템포 · {bpm:.1} BPM"));
-                        return;
-                    }
-                    Ok(Change::Cuts(cuts)) => {
-                        app.patch = kit(&mut app.p, id, &cuts);
-                    }
-                    Ok(Change::New(s)) => {
-                        let p = &app.p.patches[id];
-                        app.patch =
-                            app.p
-                                .add_sample(&format!("{} · 변환", p.name), s, p.root, p.family);
-                        app.p.patches[app.patch].mode = PlayMode::OneShot;
-                    }
-                    Ok(Change::Pitch(note, hz)) => {
-                        app.status = Status::Message(format!(
-                            "추정 기준음 {} · MIDI {note} · {hz:.1} Hz",
-                            note_name(note)
-                        ));
-                        return;
-                    }
-                    Ok(Change::Loop(x, y)) => {
-                        let patch = &mut app.p.patches[id];
-                        patch.points = [start, x, y, end];
-                        patch.mode = PlayMode::Loop;
-                        patch.crossfade =
-                            (app.p.samples[patch.sample].rate as usize / 200).min((y - x) / 2);
-                    }
-                    Ok(Change::Pcm(sample)) => {
-                        let old = app.p.patches[id].clone();
-                        app.p.replace_sample(id, sample);
-                        let patch = &mut app.p.patches[id];
-                        if !matches!(action, Operation::Trim) {
-                            patch.points = old.points;
-                            patch.crossfade = old.crossfade;
-                            patch.sample_loops = old.sample_loops;
-                        } else if old.points[1] > start
-                            && old.points[2] < end
-                            && old.points[1] < old.points[2]
-                        {
-                            patch.points =
-                                [0, old.points[1] - start, old.points[2] - start, end - start];
-                            patch.crossfade = old.crossfade;
-                        } else if old.mode == PlayMode::Loop {
-                            patch.mode = PlayMode::Gate;
-                        }
-                    }
-                }
-                app.history.mark_assets("파형 처리");
-                app.dirty = true;
-                app.status = "파형 처리 완료".into();
-            },
-        );
-    });
+            app.status = Status::Message(format!("{label} 완료"));
+        },
+    );
 }
 
 #[cfg(test)]
 mod tests {
     use super::*;
+
+    fn edited(s: &Sample, start: usize, end: usize, op: Operation) -> Sample {
+        let Change::Pcm(out) = apply(s.clone(), start, end, op).unwrap() else {
+            panic!("PCM 편집 결과가 필요합니다.")
+        };
+        out
+    }
+
+    #[test]
+    fn cut_and_insert_restore_pcm_and_paste_can_replace_another_instrument() {
+        let source = Sample::from_i16(44100, (0..16).collect());
+        let clip = Clip::new(&source, 2..6);
+        let cut = edited(&source, 2, 6, Operation::Cut);
+        let restored = clip.paste(cut, 2, 2).unwrap();
+        assert_eq!(&restored.pcm[..], &source.pcm[..]);
+        let target = Sample::from_i16(44100, (50..60).collect());
+        let out = clip.paste(target.clone(), 1, 8).unwrap();
+        assert_eq!(&out.pcm[..1], &target.pcm[..1]);
+        assert_eq!(&out.pcm[1..5], &source.pcm[2..6]);
+        assert_eq!(&out.pcm[5..], &target.pcm[8..]);
+        let empty = edited(&source, 0, 16, Operation::Cut);
+        assert_eq!(&empty.pcm[..], &[0.; 4]);
+        assert_eq!(&clip.paste(empty, 0, 4).unwrap().pcm[..], &source.pcm[2..6]);
+    }
+
+    #[test]
+    fn clipboard_converts_rate_and_channels_without_changing_pitch_or_duration() {
+        let wave = |i: usize| (std::f32::consts::TAU * i as f32 / 64.).sin();
+        let source = Sample::from_i16(
+            22050,
+            (0..512).map(|i| (wave(i * 2) * 16000.) as i16).collect(),
+        );
+        let mut target = Sample::from_i16(44100, vec![0; 16]);
+        target.channels = 2;
+        let out = Clip::new(&source, 0..512).paste(target, 4, 4).unwrap();
+        assert_eq!(out.frames(), 1032);
+        for i in 32..992 {
+            let j = 2 * (i + 4);
+            assert_eq!(out.pcm[j], out.pcm[j + 1]);
+            assert!((out.pcm[j] - wave(i) * 16000. / 32768.).abs() < 0.001);
+        }
+        let mut pair = Sample::from_i16(22050, [1000, -1000].repeat(4));
+        pair.channels = 2;
+        let mono = Clip::new(&pair, 0..4).paste(source, 0, 4).unwrap();
+        assert_eq!(&mono.pcm[..4], &[0.; 4]);
+    }
+
+    #[test]
+    fn resize_updates_loop_and_sustain_and_only_replaces_selected_samples() {
+        let mut project = crate::project::Project::studio();
+        let p = &mut project.patches[0];
+        p.points = [0, 1100, 3200, 4100];
+        p.sample_loops = Some(amm_runtime::tracker::SampleLoops {
+            sustain: Some([1300, 1800]),
+            ..Default::default()
+        });
+        let s = project.samples[p.sample].clone();
+        for (factor, size) in [(0.5, 1000), (1.5, 3000)] {
+            let op = Operation::Resize(factor, 0.);
+            let out = edited(&s, 1000, 3000, op);
+            assert_eq!(&out.pcm[..1000], &s.pcm[..1000]);
+            assert_eq!(&out.pcm[1000 + size..], &s.pcm[3000..]);
+            let mut p = project.clone();
+            replace(&mut p, 0, out, op, 1000, 3000);
+            p.validate().unwrap();
+            assert_eq!(
+                p.patches[0].points,
+                [0, 1000 + size / 20, 1200 + size, 2100 + size]
+            );
+            assert_eq!(
+                p.patches[0].sample_loops.unwrap().sustain,
+                Some([1000 + size * 3 / 20, 1000 + size * 2 / 5])
+            );
+        }
+    }
+
+    #[test]
+    fn gain_and_static_filters_leave_the_surrounding_audio_intact() {
+        let mut s = Sample::from_i16(44100, vec![10, 20, 100, -100, 300, -500, 80, 90]);
+        s.channels = 2;
+        for (op, m) in [
+            (Operation::Gain(-6.), 10f32.powf(-0.3)),
+            (Operation::Gain(6.), 10f32.powf(0.3)),
+            (Operation::Filter(Filter::Invert, 0.), -1.),
+        ] {
+            let out = edited(&s, 1, 3, op);
+            assert_eq!(&out.pcm[..2], &s.pcm[..2]);
+            assert_eq!(&out.pcm[6..], &s.pcm[6..]);
+            for i in 2..6 {
+                assert!((out.pcm[i] - s.pcm[i] * m).abs() < 1e-6);
+            }
+        }
+        let centered = edited(&s, 1, 3, Operation::Filter(Filter::Dc, 0.));
+        for i in 2..4 {
+            assert_eq!(centered.pcm[i], -centered.pcm[i + 2]);
+        }
+    }
     #[test]
     fn sliced_keys_share_one_sample_and_cover_selected_range() {
         let mut p = crate::project::Project::studio();
@@ -501,5 +654,71 @@ mod tests {
             )
             .is_err()
         );
+    }
+
+    #[test]
+    fn crossing_respects_selection_and_exclusive_end() {
+        let s = Sample::from_i16(44100, vec![-1, -2, 1, 2, -2, -3, 1, 1]);
+        assert_eq!(crossing(&s, 0, 0, 8), Some(2));
+        assert_eq!(crossing(&s, 8, 0, 8), Some(6));
+        assert_eq!(crossing(&s, 3, 3, 3), None);
+    }
+
+    #[test]
+    fn delete_is_frame_aligned_and_mono_is_explicit() {
+        let mut s = Sample::from_i16(44100, (0..20).collect());
+        s.channels = 2;
+        let Change::Pcm(cut) = apply(s.clone(), 2, 5, Operation::Delete).unwrap() else {
+            panic!()
+        };
+        assert_eq!(cut.frames(), 7);
+        assert_eq!(&cut.pcm[..4], &s.pcm[..4]);
+        assert_eq!(&cut.pcm[4..], &s.pcm[10..]);
+        assert!(apply(s.clone(), 0, 10, Operation::Delete).is_err());
+        assert!(apply(s.clone(), 1, 10, Operation::Mono).is_err());
+        let Change::Pcm(mono) = apply(s.clone(), 0, 10, Operation::Mono).unwrap() else {
+            panic!()
+        };
+        assert_eq!(mono.channels, 1);
+        for (i, &v) in mono.pcm.iter().enumerate() {
+            assert_eq!(v, (s.pcm[2 * i] + s.pcm[2 * i + 1]) / 2.);
+        }
+    }
+
+    #[test]
+    fn edits_detach_only_the_target_and_undo_redo_restore_loop_and_audio() {
+        let mut p = crate::project::Project::studio();
+        let id = slice_kit(&mut p, 0, 1000, 5000, 4);
+        let target = p.patches[id].regions[0].target;
+        p.patches[target].mode = PlayMode::Loop;
+        p.patches[target].points = [1000, 1200, 1700, 2000];
+        p.patches[target].crossfade = 150;
+        let before = p.samples[p.patches[0].sample].clone();
+        let mut history = crate::edit_history::History::new(&p);
+        let Change::Pcm(next) = apply(before.clone(), 1300, 1600, Operation::Delete).unwrap()
+        else {
+            panic!()
+        };
+        replace(&mut p, target, next, Operation::Delete, 1300, 1600);
+        history.mark_assets("구간 삭제");
+        history.finish(&p);
+        let verify = |p: &crate::project::Project| {
+            p.validate().unwrap();
+            assert_eq!(p.patches[target].points, [1000, 1200, 1400, 1700]);
+            assert_eq!(p.patches[target].crossfade, 100);
+            assert!(Arc::ptr_eq(
+                &before.pcm,
+                &p.samples[p.patches[0].sample].pcm
+            ));
+            assert_eq!(
+                p.samples[p.patches[target].sample].frames(),
+                before.frames() - 300
+            );
+        };
+        verify(&p);
+        let original = history.restore(history.target(false).unwrap()).unwrap();
+        assert_eq!(original.patches[target].points, [1000, 1200, 1700, 2000]);
+        assert_eq!(original.patches[target].sample, original.patches[0].sample);
+        verify(&history.restore(history.target(true).unwrap()).unwrap());
     }
 }

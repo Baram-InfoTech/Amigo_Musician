@@ -67,6 +67,11 @@ class PublicReleaseTests(unittest.TestCase):
                            ("docs/distribution.md", b""), ("AGENTS.md", b""),
                            (".private/key", b""), ("dist/example", b""),
                            ("tools/.token", b""), ("demo.apk", b""),
+                           ("inquiry.eml", b""), (".cache/weights", b""),
+                           ("model.safetensors", b""), ("docs/ace-review.md", b""),
+                           ("README.md", b"--features ace-flash"),
+                           ("docs/guide/index.html", b"ACEMUSIC.AI"),
+                           ("packaging/store.txt", b"AMIGO_ACE_LEGO"),
                            ("README", b"-----BEGIN " + b"PRIVATE KEY-----")):
             with self.subTest(name=name):
                 with zipfile.ZipFile(archive, "w") as bundle:
@@ -76,6 +81,39 @@ class PublicReleaseTests(unittest.TestCase):
                     bundle.writestr(name, data)
                 with self.assertRaises(ValueError):
                     public_source.validate(archive)
+
+    @unittest.skipUnless(sys.platform.startswith("linux"), "Linux desktop packaging")
+    def test_desktop_package_isolation(self):
+        env = {k: v for k, v in self.env.items()
+               if k not in ("AMIGO_ACE_FLASH", "AMIGO_ACE_LEGO", "AMIGO_FLATPAK_PROFILE")}
+        env["AMIGO_DIST_DIR"] = str(self.path / "release")
+        binary = self.path / "musician"
+        script = '''set -eu
+source tools/desktop-features.sh
+printf '%s\\n' "$dist" "${amigo_features[@]}"
+check_musician_build "$1"
+'''
+        modes = [
+            ({}, b"standard", None),
+            ({"AMIGO_ACE_LEGO": "1"}, b"AMIGO_LEGO_HOME", "ace-lego"),
+            ({"AMIGO_ACE_FLASH": "1"}, b"ACEMUSIC_HOST\\0AMIGO_LEGO_HOME", "ace-flash"),
+        ]
+        def check(flags):
+            return subprocess.run(["bash", "-c", script, "test", binary], cwd=ROOT,
+                                  env=env | flags, capture_output=True, text=True)
+
+        for flags, _, feature in modes:
+            for _, content, built in modes:
+                with self.subTest(feature=feature, built=built):
+                    binary.write_bytes(content)
+                    result = check(flags)
+                    self.assertEqual(result.returncode == 0, built == feature)
+                    dest = ROOT / "build/local-packages" / feature if feature else self.path / "release"
+                    args = ["--features", feature] if feature else []
+                    self.assertEqual(result.stdout.splitlines(), [str(dest), "--no-default-features", *args])
+            if feature:
+                self.assertEqual(check(flags | {"AMIGO_FLATPAK_PROFILE": "store"}).returncode, 2)
+        self.assertEqual(check({"AMIGO_ACE_FLASH": "yes"}).returncode, 2)
 
     def test_guide_release_and_rebuild(self):
         support = "reader@example.org"

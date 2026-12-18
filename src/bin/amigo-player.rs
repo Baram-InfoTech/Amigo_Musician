@@ -18,6 +18,9 @@ mod device_output;
 mod dialogs;
 #[path = "../fonts.rs"]
 mod fonts;
+#[allow(dead_code)]
+#[path = "../formula_input/mod.rs"]
+mod formula_input;
 #[path = "../gpu_device.rs"]
 mod gpu_device;
 #[path = "../lyric_text.rs"]

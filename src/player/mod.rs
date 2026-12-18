@@ -676,6 +676,7 @@ impl eframe::App for App {
         self.inspect_entries();
         self.save_session(false);
         if self.pending_title {
+            crate::formula_input::clear(ui.ctx());
             let caption = if self.filename.is_empty() {
                 "아미고 플레이어".into()
             } else {

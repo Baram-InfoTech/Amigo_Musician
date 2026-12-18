@@ -9,7 +9,7 @@ id=$(python3 -c 'from xml.etree import ElementTree; import sys; print(ElementTre
 branch=25.08
 arch=$(flatpak --default-arch)
 target="$arch-unknown-linux-gnu"
-dist="${AMIGO_DIST_DIR:-$root/dist}"
+source tools/desktop-features.sh
 mkdir -p "$dist" "build/flatpak-$branch/target"
 stage=$(mktemp -d "$root/build/flatpak-$branch/package-XXXXXXXX")
 trap 'rm -rf -- "$stage"' EXIT
@@ -27,16 +27,18 @@ bash tools/build-openmpt.sh fetch "$decoder"
 flatpak build --bind-mount="/run/rust=$sdk/files" --bind-mount="/run/cargo=$stage/cargo" \
   --filesystem="$root:ro" --bind-mount="/run/target=$root/build/flatpak-$branch/target" \
   --build-dir="$root" --env=CARGO_HOME=/run/cargo --env=CARGO_TARGET_DIR=/run/target \
-  --env=AMIGO_SUPPORT_EMAIL="${AMIGO_SUPPORT_EMAIL:-}" --env=PATH=/run/rust/bin:/app/bin:/usr/bin "$app" \
+  --env=AMIGO_ACE_LEGO="${AMIGO_ACE_LEGO:-0}" --env=AMIGO_ACE_FLASH="${AMIGO_ACE_FLASH:-0}" --env=AMIGO_SUPPORT_EMAIL="${AMIGO_SUPPORT_EMAIL:-}" --env=PATH=/run/rust/bin:/app/bin:/usr/bin "$app" \
   bash -ec 'source tools/release-paths.sh
+          source tools/desktop-features.sh
           bash tools/build-openmpt.sh linux build/openmpt-0.8.10.tar.gz /run/target/openmpt /app/lib "/app/share/licenses/$1"
           strip /app/lib/libopenmpt.so.0
-          cargo build --offline --release --locked --bins
+          cargo build --offline --release --locked --bins "${amigo_features[@]}"
           install -Dm755 /run/target/release/amigo-musician /app/bin/amigo-musician
           install -Dm755 /run/target/release/amigo-player /app/bin/amigo-player
           install -Dm755 /run/target/release/amigo-instrument /app/bin/amigo-instrument
           install -Dm755 /run/target/release/amigo-mcp /app/bin/amigo-mcp
           strip /app/bin/amigo-musician /app/bin/amigo-player /app/bin/amigo-instrument /app/bin/amigo-mcp' sh "$id"
+check_musician_build "$app/files/bin/amigo-musician"
 share="$app/files/share"
 bash tools/stage-ai.sh "$share/amigo-suite"
 install -Dm644 "$metainfo" "$share/metainfo/$id.metainfo.xml"

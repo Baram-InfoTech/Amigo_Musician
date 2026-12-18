@@ -17,10 +17,10 @@ export RUSTFLAGS='-C link-arg=-Wl,-rpath,$ORIGIN/lib'
 archive="$PWD/build/openmpt-0.8.10.tar.gz"
 bash tools/build-openmpt.sh fetch "$archive"
 source tools/release-paths.sh
-cargo build --release --locked --bins --target "$target"
+source tools/desktop-features.sh
+cargo build --release --locked --bins "${amigo_features[@]}" --target "$target"
 
 # 매번 빈 디렉터리에서 시작해 이전 빌드의 샘플이나 사용자 파일이 섞이지 않게 한다.
-dist="${AMIGO_DIST_DIR:-$PWD/dist}"
 mkdir -p "$dist"
 depot=$(mktemp -d "$dist/amigo-suite-$version-steamrt4-XXXXXXXX")
 notices="$depot/licenses"
@@ -30,6 +30,7 @@ for name in amigo-musician amigo-player amigo-instrument amigo-mcp; do
     install -m755 "$CARGO_TARGET_DIR/$target/release/$name" "$depot/$name"
     strip --strip-unneeded "$depot/$name"
 done
+check_musician_build "$depot/amigo-musician"
 readelf -d "$depot/amigo-player" | grep -F '[$ORIGIN/lib]' >/dev/null
 for file in "$depot"/amigo-* "$depot/lib/libopenmpt.so.0"; do
     deps=$(LC_ALL=C ldd "$file")

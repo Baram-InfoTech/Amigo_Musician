@@ -18,6 +18,9 @@ use std::{
     sync::mpsc::{self, Receiver},
     time::{Duration, Instant},
 };
+#[cfg(feature = "ace-lego")]
+#[path = "ace.rs"]
+mod ace;
 #[path = "ai.rs"]
 mod ai;
 #[path = "history_files.rs"]
@@ -26,6 +29,8 @@ mod history_files;
 mod recovery;
 #[path = "shortcuts.rs"]
 pub(crate) mod shortcuts;
+#[path = "song_range.rs"]
+mod song_range;
 #[path = "workspace_ui.rs"]
 mod workspace_ui;
 fn settings() -> PathBuf {
@@ -144,10 +149,16 @@ enum SongRequest {
 
 pub struct Studio {
     pub(crate) timeline_index: Option<std::sync::Arc<crate::timeline::Index>>,
+    #[cfg(feature = "ace-lego")]
+    ace: ace::Panel,
     ai: Option<ai::Bridge>,
     recovery: recovery::Recovery,
     pub(crate) shortcuts: shortcuts::Shortcuts,
+    pub(crate) song_range: song_range::RangeEditor,
     pub(crate) note_clipboard: Vec<Note>,
+    pub(crate) wave_clipboard: Option<crate::wave_tools::Clip>,
+    clear_formulas: bool,
+    pub(crate) wave_focus: Option<u64>,
     pub song_editor: crate::song_editor::Editor,
     pub about: crate::about::Dialog,
     pub loading: Option<crate::file_load::FileLoad>,
@@ -248,6 +259,8 @@ impl Studio {
         audio.sync_effects(&p);
         Self {
             timeline_index: None,
+            #[cfg(feature = "ace-lego")]
+            ace: Default::default(),
             ai: None,
             recovery: Default::default(),
             shortcuts: shortcuts::Shortcuts::load(),
@@ -256,7 +269,11 @@ impl Studio {
             console: Default::default(),
             effects_target: None,
             history: crate::edit_history::History::new(&p),
+            song_range: Default::default(),
             note_clipboard: Vec::new(),
+            wave_clipboard: None,
+            clear_formulas: false,
+            wave_focus: None,
             rhythm: Default::default(),
             song_editor: Default::default(),
             about: Default::default(),
@@ -732,6 +749,7 @@ impl Studio {
         }
         self.audio.detach_plugin();
         self.timeline_index = None;
+        self.song_range.span = [0.; 2];
         self.p = restored;
         self.console = Default::default();
         if self.mode == layout::MIX_MODE {
@@ -848,6 +866,18 @@ impl Studio {
         self.launch_args.extend(args.into_iter().map(Launch::Open));
         self.process_launches();
     }
+    // 비동기 기준음 분석 결과도 요청한 파형 탭에서만 표시한다.
+    pub(crate) fn wave_editor_mut(
+        &mut self,
+        view_id: u64,
+    ) -> Option<&mut crate::wave_tools::Editor> {
+        self.docks[0]
+            .iter_all_tabs_mut()
+            .find(|(_, v)| v.id == view_id)?
+            .1
+            .wave_editor
+            .as_deref_mut()
+    }
     pub fn can_import(&self) -> bool {
         self.idle()
             && !self.layout_edit
@@ -892,6 +922,10 @@ impl Studio {
                 }
             } else {
                 let path = PathBuf::from(arg);
+                #[cfg(feature = "ace-lego")]
+                if path.is_dir() && self.open_ace_folder(&path) {
+                    continue;
+                }
                 match musician(&path) {
                     Some(Import::Song | Import::Tracker) => {
                         self.request_song(SongRequest::Open(path))
@@ -954,6 +988,9 @@ impl Studio {
         history: crate::edit_history::History,
     ) {
         self.ai = None;
+        #[cfg(feature = "ace-lego")]
+        self.ace.new_document();
+        self.song_range = Default::default();
         self.stop();
         self.audio.detach_plugin();
         self.shortcuts.reset_project();
@@ -969,6 +1006,8 @@ impl Studio {
         self.tr = Default::default();
         self.song_editor = Default::default();
         self.note_clipboard.clear();
+        self.wave_focus = None;
+        self.clear_formulas = true;
         self.timeline_index = None;
         self.p = p;
         self.audio.sync_channels(&self.p);
@@ -981,6 +1020,7 @@ impl Studio {
         for dock in &mut self.docks {
             for (_, v) in dock.iter_all_tabs_mut() {
                 v.pinned = None;
+                v.wave_editor = None;
             }
         }
         self.tr.beat = 0.;
@@ -1166,6 +1206,9 @@ impl eframe::App for Studio {
         self.process_launches();
     }
     fn ui(&mut self, ui: &mut Ui, _: &mut eframe::Frame) {
+        if std::mem::take(&mut self.clear_formulas) {
+            crate::formula_input::clear(ui.ctx());
+        }
         let _timer = crate::acceleration::FrameTimer::start(
             ui,
             match self.mode {
@@ -1361,6 +1404,8 @@ impl eframe::App for Studio {
             self.recovery_tick();
         }
         self.ai_update(ui);
+        #[cfg(feature = "ace-lego")]
+        self.ace_update(ui);
         if !file_dialog_visible
             && (self.loading.is_some() || self.routing.is_some() || self.audio.buffering())
         {

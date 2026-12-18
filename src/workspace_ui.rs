@@ -1,4 +1,5 @@
 use super::*;
+use crate::formula_input::Number;
 use crate::{
     layout::Panel,
     ui_components::{badge, status_dot, surface},
@@ -168,6 +169,7 @@ impl Studio {
                             .color(Palette::of(ui).accent),
                     );
                     self.file_menu(ui);
+                    self.range_menu(ui);
                     self.audio_menu(ui);
                     ui.menu_button("설정", |ui| {
                         if ui.button("단축키·매크로…").clicked() {
@@ -627,10 +629,7 @@ impl Studio {
             ));
             ui.label("BPM");
             if ui
-                .add_enabled(
-                    self.idle(),
-                    egui::DragValue::new(&mut self.p.bpm).range(10.0..=999.),
-                )
+                .add_enabled(self.idle(), Number::new(&mut self.p.bpm).range(10.0..=999.))
                 .changed()
             {
                 self.history.mark("템포 변경", None);
@@ -677,6 +676,12 @@ impl Studio {
             )
         }
         self.docks[idx] = d;
+        // 다른 탭이나 모드로 넘어가면 화면에 없는 반복 미리 듣기만 멈춘다.
+        for (_, view) in self.docks[0].iter_all_tabs_mut() {
+            if let Some(editor) = &mut view.wave_editor {
+                editor.finish_frame(&self.audio.tx);
+            }
+        }
     }
     fn status_bar(&mut self, ui: &mut Ui) {
         ui.horizontal_wrapped(|ui| {
@@ -689,6 +694,11 @@ impl Studio {
                     p.error
                 },
             );
+            #[cfg(feature = "ace-flash")]
+            {
+                super::ace::home(ui);
+                ui.separator();
+            }
             ui.label(&self.audio.status);
             if cfg!(target_os = "linux") && ui.small_button("출력 장치…").clicked() {
                 self.request_routes(None);

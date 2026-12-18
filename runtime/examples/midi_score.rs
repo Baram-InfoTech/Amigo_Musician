@@ -6,8 +6,13 @@ use std::{
     path::PathBuf,
 };
 
+#[allow(dead_code)] // Also compiled into the desktop arrangement worker.
 fn main() -> Result<()> {
-    let mut args = env::args_os().skip(1);
+    run(env::args_os().skip(1))
+}
+
+pub fn run(input: impl Iterator<Item = std::ffi::OsString>) -> Result<()> {
+    let mut args = input;
     let output = PathBuf::from(
         args.next()
             .context("사용법: midi_score 출력폴더 입력.mid …")?,

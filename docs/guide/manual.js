@@ -125,7 +125,7 @@
                     item(
                         '음색 만들기',
                         'Create a sound',
-                        '악기 목록의 + 악기를 누르고 이름을 붙입니다. 파형 편집의 음원 교체…로 녹음을 열거나 ● 마이크를 누르고 ■ 샘플 녹음 완료로 끝냅니다. 기준음을 원음의 음높이로 맞춘 뒤 아래 연주면에서 들어보세요.',
+                        '악기 목록의 + 악기를 누르고 이름을 붙입니다. 파형 패널의 음원 교체…로 녹음을 열거나 ● 마이크를 누르고 ■ 샘플 녹음 완료로 끝냅니다. 기준음을 원음의 음높이로 맞춘 뒤 아래 연주면에서 들어보세요.',
                         'Choose + Instrument and give it a name. Replace the sound in the waveform editor or record with Microphone, then finish the sample recording. Set the root note to the original pitch and audition it on the keyboard below.',
                     ),
                     item(
@@ -141,10 +141,46 @@
                         'Expand the sample map and add recordings. Set each zone’s key and velocity range, articulation and round-robin order. Alternate low and high notes and watch the displayed source change. Use envelopes, filters and modulation to shape the sound over time.',
                     ),
                     item(
+                        '숫자칸에서 계산하기',
+                        'Calculate in a number field',
+                        '숫자를 클릭해 (120 + 8) / 2를 적고 Enter를 누르거나 다른 칸을 클릭하세요. 64가 적용되고 다시 클릭하면 식을 편집할 수 있습니다. =2*3 또는 2*3=처럼 처음이나 끝에 등호를 붙이면 범위에 맞춘 값만 남습니다. 잘못된 식은 빨간 금지 표시와 밑줄로 알려 줍니다. Esc로 취소할 수 있습니다.',
+                        'Click a number, enter (120 + 8) / 2 and press Enter or click elsewhere. The field shows 64. Click again to edit the expression. To keep only the result within the allowed range, type =2*3 or 2*3=. A red symbol and underline flag errors. Press Esc to cancel.'
+                    ),
+                    item(
+                        '자릿수와 계산 메모',
+                        'Group digits and annotate calculations',
+                        '소수점은 마침표를 쓰세요. 1,234.5와 1 234.5는 같습니다. 0b100, 0o10, 0x10은 각각 4, 8, 16입니다. 44,100 /* Hz */ / 2처럼 메모하거나 // 뒤에 한 줄 설명을 붙이세요. 파형의 ms 값은 프레임 수에서 계산한 식을 확인할 수 있습니다. 곡에는 계산 결과만 저장됩니다.',
+                        'Use a decimal point. Both 1,234.5 and 1 234.5 mean 1234.5. Use 0b100, 0o10 or 0x10 for 4, 8 or 16. Try 44,100 /* Hz */ / 2 or add a line comment with //. In the waveform editor, click a time in ms to see how it was calculated from frames. Only the result is saved in the song.'
+                    ),
+                    item(
+                        '파형 편집과 미리 듣기',
+                        'Edit and audition a waveform',
+                        '재생을 멈추고 파형 패널에서 파형 편집을 누르면 이 패널만 바뀝니다. 아래 건반으로 계속 연주할 수 있습니다. 파형을 드래그해 선택하고 양 끝을 끌거나 아래에서 시작과 끝을 프레임 또는 ms로 입력하세요. 패널 위에서 Space로 들어 보고 Ctrl+휠로 확대합니다. 위쪽 전체 파형을 끌면 다른 위치로 이동합니다. 진폭 배율은 표시만 바뀝니다.',
+                        'Stop playback and click 파형 편집 in the waveform panel. Only this panel changes. The keyboard stays playable. Drag to select audio. Adjust the edges or enter the start and end in frames or milliseconds. With the pointer over the panel, press Space to listen and Ctrl+wheel to zoom. Drag in the overview to pan. Vertical zoom changes only the display.',
+                    ),
+                    item(
+                        '다른 악기에 소리 붙여넣기',
+                        'Paste sound into another instrument',
+                        '파형을 드래그하고 Ctrl+C로 복사하거나 Ctrl+X로 잘라내세요. 왼쪽에서 다른 악기를 고릅니다. 한 번 클릭하면 삽입, 드래그하면 교체입니다. 붙여넣기 버튼의 표시를 확인한 뒤 Ctrl+V를 누르세요. 대상의 샘플레이트와 채널 수에 맞춰 변환됩니다. 붙인 부분이 선택되면 파형 위에서 Space로 들어 보세요.',
+                        'Drag across a waveform. Press Ctrl+C to copy or Ctrl+X to cut. Pick another instrument. Click to insert or drag to replace a range. Check the paste button for 삽입 (insert) or 교체 (replace) before pressing Ctrl+V. The internal clipboard adapts to the destination sample rate and channel count. Hover over the waveform and press Space to hear the pasted section.',
+                    ),
+                    item(
+                        '음량과 길이 바꾸기',
+                        'Adjust volume and duration',
+                        '음량에서 −6 dB를 고르고 음량 적용을 누르면 선택 구간의 진폭이 약 절반이 됩니다. 길이 · 음높이에서 150%와 0반음을 설정하고 구간 적용을 누르면 음높이를 유지하며 길이가 1.5배가 됩니다. 원래 악기를 남기려면 변환 악기 추가를 사용하세요. Ctrl+Z로 취소하고 Ctrl+Y로 다시 실행합니다.',
+                        'Under 음량, select −6 dB and click 음량 적용 to roughly halve the amplitude. Under 길이 · 음높이, set 150% and 0 semitones, then click 구간 적용 to lengthen the selection by half while preserving pitch. Use 변환 악기 추가 for a separate instrument. Undo with Ctrl+Z and redo with Ctrl+Y.',
+                    ),
+                    item(
+                        '음원 다듬기',
+                        'Clean up a recording',
+                        '구간 편집에서 무음은 길이를 유지하고 삭제는 뒤쪽 소리를 앞으로 당깁니다. 필터에서 고역 통과로 저음을 줄이거나 노치로 특정 주파수의 잡음을 줄이고 필터 적용을 누르세요. 끝부분만 선택하고 페이드에서 곡선을 골라 페이드 아웃을 적용해 보세요.',
+                        'In 구간 편집, silence keeps the timing and delete closes the gap. Under 필터 choose high-pass to reduce rumble or notch to attenuate a narrow frequency band. Click 필터 적용. Select the tail, choose a curve under 페이드 and apply fade out.',
+                    ),
+                    item(
                         '반복 지점 다듬기',
                         'Refine a loop',
-                        '파형 처리 · 반복과 기준음 분석에서 기준음을 확인한 뒤 안정적인 지속음 안에서 반복할 구간을 고르세요. 루프 확대로 경계를 보고 영점 맞춤을 시도합니다. 긴 음을 눌러 경계에서 튀는 소리가 들리면 루프 교차 프레임을 조금씩 늘립니다. 키를 누른 직후와 반복 도중에 각각 한 번씩 놓아 끝부분까지 들어 보세요.',
-                        'Use the waveform processing panel to check the root note and choose a loop inside a steady sustain. Zoom in on the loop and try aligning zero crossings. Hold a note and increase the crossfade in small steps if you hear a click. Release once during the attack and once during the loop to check both transitions.',
+                        '지속음의 안정적인 부분을 선택하고 반복 듣기를 켜서 들어 보세요. 반복 · 분석에서 기준음 추정 결과를 확인합니다. 반복점 찾기로 자동 설정하거나 영점 맞춤 후 선택을 반복점으로 누릅니다. 건반을 길게 눌러 보고 편집 완료를 눌러 악기 설정으로 돌아가세요. 경계가 튀면 루프 교차 프레임을 조금씩 늘립니다.',
+                        'Select a steady part of the sustain and enable loop audition. Use 반복 · 분석 to estimate the root note. Find loop points automatically or align the selection to zero crossings and set it as the loop. Hold a key to test the result. Click 편집 완료 to return to the instrument settings. Increase the crossfade gradually if you hear a click.',
                     ),
                     item(
                         '소리의 윤곽 바꾸기',
@@ -353,6 +389,12 @@
                         'Match note lengths',
                         '선택한 블록 하나의 끝을 끌면 함께 선택한 블록들의 길이도 그 길이에 맞춰집니다. 여러 채널이 빽빽하면 타임라인에서 한 채널을 눌러 넓힌 뒤 작업하세요.',
                         'Drag the end of one selected block to give the selected notes the same length. If many channels are packed together, select a channel in the timeline to expand its lane first.',
+                    ),
+                    item(
+                        '모든 채널의 구간 옮기기',
+                        'Move a section across all tracks',
+                        '기록 타임라인의 마디 눈금을 드래그하거나 구간 메뉴에서 시작과 끝을 박 단위로 정하세요. 잘라내고 이어붙이기를 누르면 모든 채널의 뒷부분이 앞으로 당겨집니다. 다른 편집을 하기 전에 새 위치를 정하고 구간 → 현재 위치에 끼워넣기를 누르세요. 경계에 걸친 음은 나뉘고 가사 시각은 그대로입니다. 두 작업은 따로 실행 취소할 수 있습니다.',
+                        'Drag across the ruler in the timeline editor or enter the start and end beats in 구간. Choose 잘라내고 이어붙이기 to cut the section and close the gap on every track. Before making another edit, position the playhead and choose 구간 → 현재 위치에 끼워넣기 to insert the section there. Notes crossing the boundaries split. Lyrics keep their timestamps. You can undo each step separately.',
                     ),
                     item(
                         '제어 명령과 분기',

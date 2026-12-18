@@ -5,7 +5,7 @@ version=$(python3 tools/release_version.py sync)
 root=$PWD
 source tools/release-paths.sh
 target=x86_64-pc-windows-gnu
-dist="${AMIGO_DIST_DIR:-$root/dist}"
+source tools/desktop-features.sh
 mkdir -p "$dist"
 stage=$(mktemp -d "$dist/.msi-XXXXXXXX")
 trap 'rm -rf -- "$stage"' EXIT
@@ -16,9 +16,10 @@ product_code=$(python3 -c 'import sys,uuid; print(uuid.uuid5(uuid.UUID("9d0d338b
 bash tools/stage-ai.sh "$stage"
 cp packaging/windows/amigo-{musician,instrument,player}.ico "$stage/"
 python3 tools/file_associations.py --wix "$stage/amigo-musician.wxs"
-cargo build --locked --release --target "$target" --bins
+cargo build --locked --release --target "$target" --bins "${amigo_features[@]}"
 install -m755 "$target_dir/$target/release/"{amigo-musician,amigo-player,amigo-instrument,amigo-mcp}.exe "$stage/"
 x86_64-w64-mingw32-strip "$stage/"{amigo-musician,amigo-player,amigo-instrument,amigo-mcp}.exe
+check_musician_build "$stage/amigo-musician.exe"
 cp assets/libFLAC-LICENSE.txt "$stage/FLAC-LICENSE.txt"
 cp assets/FluidR3-LICENSE.txt assets/Korean-font-LICENSE.txt assets/fonts/Unifont-OFL.txt assets/fonts/Bravura-LICENSE.txt "$stage/"
 decoder="$root/build/openmpt-0.8.10.tar.gz"

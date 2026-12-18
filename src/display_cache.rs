@@ -63,6 +63,9 @@ pub struct Wave {
     last: Option<([usize; 3], Arc<[Peak]>)>,
 }
 impl Wave {
+    pub fn matches(&self, s: &Sample) -> bool {
+        self.channels == s.channels as usize && self.source.as_ptr() == Arc::as_ptr(&s.pcm)
+    }
     pub fn columns(
         &mut self,
         ctx: &egui::Context,
@@ -73,7 +76,7 @@ impl Wave {
     ) -> Arc<[Peak]> {
         let ch = s.channels as usize;
         let key = [first, len, width];
-        if self.channels != ch || self.source.as_ptr() != Arc::as_ptr(&s.pcm) {
+        if !self.matches(s) {
             self.source = Arc::downgrade(&s.pcm);
             self.channels = ch;
             self.last = None;

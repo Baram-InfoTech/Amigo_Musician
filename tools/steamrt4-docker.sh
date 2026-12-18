@@ -32,7 +32,7 @@ identity=(--user "$(id -u):$(id -g)")
 if docker info --format '{{json .SecurityOptions}}' | grep -q rootless; then identity=(); fi
 docker run --rm --network=none --cap-drop=ALL --security-opt=no-new-privileges \
     "${identity[@]}" "${mounts[@]}" --mount "type=bind,source=$toolchain,target=/rust,readonly" \
-    -w /work -e CARGO_HOME=/tmp/cargo -e CARGO_NET_OFFLINE=true -e HOME=/tmp -e AMIGO_SUPPORT_EMAIL \
+    -w /work -e CARGO_HOME=/tmp/cargo -e CARGO_NET_OFFLINE=true -e HOME=/tmp -e AMIGO_ACE_LEGO -e AMIGO_ACE_FLASH -e AMIGO_SUPPORT_EMAIL \
     -e PYTHONDONTWRITEBYTECODE=1 -e CARGO_BUILD_JOBS="${JOBS:-6}" \
     "$image" /bin/bash -ec '
         source /etc/os-release
@@ -42,7 +42,9 @@ docker run --rm --network=none --cap-drop=ALL --security-opt=no-new-privileges \
         cargo --version
         if [[ $1 == check ]]; then
             export CARGO_TARGET_DIR=/tmp/target
-            cargo check --locked --bins --target x86_64-unknown-linux-gnu
+            source tools/release-paths.sh
+            source tools/desktop-features.sh
+            cargo check --locked --bins "${amigo_features[@]}" --target x86_64-unknown-linux-gnu
         else
             bash tools/package-steam-linux.sh
         fi

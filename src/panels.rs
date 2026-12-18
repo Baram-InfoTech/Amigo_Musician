@@ -1,3 +1,4 @@
+use crate::formula_input::Number;
 use crate::{
     app::{Status, Studio},
     audio::Mic,
@@ -88,7 +89,8 @@ fn channel_mix_controls(
         let volume = crate::volume_slider::show(ui, &mut track.volume);
         shortcuts.learn_menu(&volume, Midi::Volume, number);
         let value = ui.add(
-            DragValue::new(&mut track.volume)
+            Number::new(&mut track.volume)
+                .id_salt(number)
                 .range(0..=MAX_VOLUME)
                 .suffix("%"),
         );
@@ -365,7 +367,8 @@ impl Studio {
                 ui.weak("음수는 앞, 양수는 뒤로 이동합니다.");
                 ui.horizontal_wrapped(|ui| {
                     ui.add(
-                        DragValue::new(&mut beats)
+                        Number::new(&mut beats)
+                            .id_salt(self.track)
                             .speed(0.125)
                             .range(-1e6..=1e6)
                             .max_decimals(6)
@@ -464,7 +467,30 @@ impl Studio {
                     .and_then(|n| self.p.patches[root].keymap.get(&n.key).copied())
                     .unwrap_or(root)
             });
+        if self.mode == 0
+            && !self.layout_edit
+            && let Some(editor) = &mut view.wave_editor
+        {
+            if editor.show(self, ui, id) {
+                view.wave_editor = None;
+            }
+            return;
+        }
         ui.horizontal_wrapped(|ui| {
+            if ui
+                .add_enabled(
+                    self.can_import() && self.mode == 0,
+                    Button::new(RichText::new("파형 편집").strong()).fill(Palette::of(ui).selected),
+                )
+                .on_hover_text("선택한 음원을 크게 열어 구간을 편집하고 미리 듣습니다.")
+                .on_disabled_hover_text(
+                    "악기 모드에서 재생·녹음과 배치 편집을 마친 후 열 수 있습니다.",
+                )
+                .clicked()
+            {
+                view.wave_editor =
+                    crate::wave_tools::open(self, id, view.id, view.wave_cache.clone());
+            }
             if ui
                 .selectable_label(view.pinned.is_some(), "뷰 고정")
                 .clicked()
@@ -529,7 +555,6 @@ impl Studio {
                 }
             }
         });
-        crate::wave_tools::show(self, ui, id);
         let width = ui.available_width();
         if width >= 760. {
             let detail = (width * 0.31).clamp(240., 300.);
@@ -552,7 +577,7 @@ impl Studio {
                     },
                 );
                 ui.allocate_ui_with_layout(vec2(detail, 0.), Layout::top_down(Align::Min), |ui| {
-                    self.patch_settings(ui, id, root);
+                    ui.push_id(("patch", id, root), |ui| self.patch_settings(ui, id, root));
                 });
             });
         } else {
@@ -562,7 +587,7 @@ impl Studio {
                 .default_open(!self.p.patches[root].regions.is_empty())
                 .show(ui, |ui| crate::region_ui::show(self, ui, view, root));
             ui.separator();
-            self.patch_settings(ui, id, root);
+            ui.push_id(("patch", id, root), |ui| self.patch_settings(ui, id, root));
         }
     }
     fn patch_settings(&mut self, ui: &mut Ui, id: usize, root: usize) {
@@ -629,32 +654,7 @@ impl Studio {
         let peaks = view
             .wave_cache
             .columns(ui.ctx(), s, first, visible, columns);
-        let scale = r.height() * 0.43;
-        if let Some(mut batch) = crate::acceleration::Batch::new(&draw, r) {
-            for (j, &[lo, hi]) in peaks.iter().enumerate() {
-                let xx = r.left() + j as f32;
-                batch.rect(
-                    Rect::from_min_max(
-                        pos2(xx, r.center().y - hi * scale),
-                        pos2(xx + 1., r.center().y - lo * scale + 1.),
-                    ),
-                    0.,
-                    colors.trace,
-                );
-            }
-            draw.add(batch.shape());
-        } else {
-            for (j, &[lo, hi]) in peaks.iter().enumerate() {
-                let xx = r.left() + j as f32;
-                draw.line_segment(
-                    [
-                        pos2(xx, r.center().y - hi * scale),
-                        pos2(xx, r.center().y - lo * scale + 1.),
-                    ],
-                    Stroke::new(1., colors.trace),
-                );
-            }
-        }
+        crate::wave_tools::paint_peaks(&draw, r, &peaks, colors.trace, 1.);
         let marks = if p.mode == PlayMode::Loop {
             vec![0, 1, 2, 3]
         } else {
@@ -744,20 +744,11 @@ impl Studio {
                     .add_enabled(!self.tr.playing, Button::new("영점 맞춤"))
                     .clicked()
                 {
-                    let channels = usize::from(s.channels);
                     for marker in [1, 2] {
                         let lo = p.points[marker - 1] + 1;
                         let hi = p.points[marker + 1].saturating_sub(1);
                         let at = p.points[marker];
-                        let range =
-                            at.saturating_sub(256).max(lo).max(1)..=at.saturating_add(256).min(hi);
-                        if let Some(f) = range
-                            .filter(|&i| {
-                                s.pcm[(i - 1) * channels].is_sign_positive()
-                                    != s.pcm[i * channels].is_sign_positive()
-                            })
-                            .min_by_key(|i| i.abs_diff(at))
-                        {
+                        if let Some(f) = crate::wave_tools::crossing(s, at, lo, hi) {
                             p.points[marker] = f;
                             self.history.mark_assets("악기 설정 변경");
                             self.dirty = true;
@@ -768,7 +759,7 @@ impl Studio {
                 if ui
                     .add_enabled(
                         !self.tr.playing,
-                        DragValue::new(&mut p.crossfade).range(0..=(p.points[2] - p.points[1]) / 2),
+                        Number::new(&mut p.crossfade).range(0..=(p.points[2] - p.points[1]) / 2),
                     )
                     .changed()
                 {
@@ -776,9 +767,9 @@ impl Studio {
                     self.dirty = true;
                 }
             }
-            ui.add(Slider::new(&mut view.zoom, 1.0..=128.).text("확대"));
+            ui.add(Number::slider(&mut view.zoom, 1.0..=128.).text("확대"));
             if view.zoom > 1. {
-                ui.add(Slider::new(&mut view.offset, 0.0..=1.).text("위치"));
+                ui.add(Number::slider(&mut view.offset, 0.0..=1.).text("위치"));
             }
         });
     }
@@ -796,7 +787,7 @@ impl Studio {
             if let Some(q) = q {
                 octave_choice = q_octave_picker(ui, &self.shortcuts, q, p.keyboard_q_octave);
             }
-            ui.add(Slider::new(&mut self.audition_strength, 0.0..=1.0).text("입력 세기"));
+            ui.add(Number::slider(&mut self.audition_strength, 0.0..=1.0).text("입력 세기"));
             if !p.techniques.is_empty() {
                 let current = p.technique(self.tr.performance.technique(self.track));
                 let mut next = current;
@@ -962,11 +953,10 @@ impl Studio {
                 let changed = ui
                     .add_enabled(
                         editable,
-                        DragValue::new(&mut length)
+                        Number::new(&mut length)
                             .range(0.001..=1e5)
                             .speed(0.01)
-                            .prefix("공통 길이 (박) ")
-                            .update_while_editing(false),
+                            .prefix("공통 길이 (박) "),
                     )
                     .changed();
                 let normalize = ui
@@ -1014,7 +1004,7 @@ impl Studio {
             ui.horizontal_wrapped(|ui| {
                 ui.label("음표 번호");
                 if ui
-                    .add(DragValue::new(&mut self.selected_note).range(0..=track.notes.len() - 1))
+                    .add(Number::new(&mut self.selected_note).range(0..=track.notes.len() - 1))
                     .changed()
                 {
                     self.note_selection = std::collections::BTreeSet::from([self.selected_note]);
@@ -1036,29 +1026,25 @@ impl Studio {
                         ] {
                             changed |= ui
                                 .add(
-                                    DragValue::new(value)
+                                    Number::new(value)
                                         .range(range)
                                         .speed(0.001)
                                         .clamp_existing_to_range(false)
                                         .max_decimals(9)
                                         .prefix(label)
-                                        .custom_formatter(|v, _| v.to_string())
-                                        .custom_parser(|s| {
-                                            s.trim().parse::<f64>().ok().filter(|n| n.is_finite())
-                                        })
-                                        .update_while_editing(false),
+                                        .custom_formatter(|v, _| v.to_string()),
                                 )
                                 .on_hover_text("클릭해서 박 단위 숫자 입력 · Enter로 적용")
                                 .changed();
                         }
                         changed |= ui
-                            .add(DragValue::new(&mut note.key).range(0..=127).prefix("음 "))
+                            .add(Number::new(&mut note.key).range(0..=127).prefix("음 "))
                             .changed();
                         ui.label(note_name(note.key));
                         let mut strength = note.strength;
                         if ui
                             .add(
-                                DragValue::new(&mut strength)
+                                Number::new(&mut strength)
                                     .range(0.0..=1.0)
                                     .speed(0.005)
                                     .prefix("세기 "),
@@ -1123,8 +1109,11 @@ impl Studio {
                 (MixParameter::Expression, Midi::Expression),
             ] {
                 let mut value = self.tr.live_value(channel, param);
-                let response =
-                    ui.add(Slider::new(&mut value, 0.0..=param.max_percent()).text(param.label()));
+                let response = ui.add(
+                    Number::slider(&mut value, 0.0..=param.max_percent())
+                        .id_salt(channel)
+                        .text(param.label()),
+                );
                 self.shortcuts.learn_menu(&response, action, channel + 1);
                 if response.changed() {
                     self.tr.controller(channel, param, value, &self.audio.tx);

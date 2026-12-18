@@ -1,6 +1,7 @@
 //! 연주·기록 모드가 공유하는 타임라인이다. 가로·세로 보기 모두 곡에는 박 단위로 기록한다.
 //! 확대율과 스크롤은 그리기와 마우스 위치 해석에만 반영한다.
 
+use crate::formula_input::Number;
 use crate::{
     app::{Studio, shortcuts::midi::Action as Cmd},
     command_ui::{CommandEditor, command_label},
@@ -793,7 +794,7 @@ fn travel_controls(
             shortcuts.tell(&response,&[command],0);
             if response.clicked(){action=Some(kind);}
         }
-        let input = ui.add_enabled(idle && enabled, DragValue::new(beat).speed(0.25).range(0.0..=1000000.));
+        let input = ui.add_enabled(idle && enabled, Number::new(beat).speed(0.25).range(0.0..=1000000.));
         shortcuts.tell(&input,&[crate::app::shortcuts::midi::Action::Seek],0);
         let label = ui.label("시작 박");
         let changed = input.labelled_by(label.id)
@@ -1815,6 +1816,34 @@ impl Studio {
                     .collect::<Vec<_>>()
                     .join(" · "),
             );
+        }
+        if record_view {
+            if editable
+                && response.dragged_by(PointerButton::Primary)
+                && let Some(origin) = ui
+                    .input(|i| i.pointer.press_origin())
+                    .filter(|pt| ruler.contains(*pt))
+                && let Some(pt) = response.interact_pointer_pos()
+            {
+                let [a, b] = [origin, pt].map(|p| snap_beat(beat_at(p), self.note_snap).max(0.));
+                self.song_range.span = [a.min(b), a.max(b)];
+            }
+            let [a, b] = self.song_range.span;
+            if b > a && b > start && a < start + span {
+                let (a, b) = (pos(a.max(start)), pos(b.min(start + span)));
+                let selected = if vertical {
+                    Rect::from_min_max(pos2(chart.left(), a), pos2(plot.right(), b))
+                } else {
+                    Rect::from_min_max(pos2(a, chart.top()), pos2(b, plot.bottom()))
+                };
+                draw.rect_filled(selected, 0., MINT.gamma_multiply(0.16));
+                draw.rect_stroke(selected, 0., (1., MINT), StrokeKind::Inside);
+            }
+            if response.hover_pos().is_some_and(|pt| ruler.contains(pt)) {
+                response
+                    .clone()
+                    .on_hover_text("드래그로 모든 채널 선택 · 상단 구간 메뉴에서 잘라내기");
+            }
         }
         if (start..=start + span).contains(&head) {
             if vertical {

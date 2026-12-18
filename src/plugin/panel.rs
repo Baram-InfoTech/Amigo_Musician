@@ -1,4 +1,5 @@
 use crate::app::{Status, Studio};
+use crate::formula_input::Number;
 use eframe::egui::{self, Ui};
 use std::sync::atomic::Ordering::Relaxed;
 
@@ -105,7 +106,7 @@ pub fn show(app: &mut Studio, ui: &mut Ui) {
                         let response = ui
                             .push_id(a.id, |ui| {
                                 ui.horizontal_wrapped(|ui| {
-                                    let mut slider = egui::Slider::new(&mut a.value, a.min..=a.max);
+                                    let mut slider = Number::slider(&mut a.value, a.min..=a.max);
                                     if a.stepped {
                                         slider = slider.integer();
                                     }

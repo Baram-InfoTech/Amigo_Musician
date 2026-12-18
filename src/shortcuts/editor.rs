@@ -1,5 +1,6 @@
 //! 장치의 실제 이름은 로컬에, 악보에서 쓰는 영역은 적용할 때만 프로젝트에 반영한다.
 use super::{zones::*, *};
+use crate::formula_input::Number;
 use crate::instrument_surface::Surface;
 use crate::{
     project::{Project, input_zones::*},
@@ -255,10 +256,7 @@ impl Editor {
                 }
                 ui.label("번호");
                 let mut num = self.device.number;
-                if ui
-                    .add(egui::DragValue::new(&mut num).range(1..=u64::MAX))
-                    .changed()
-                {
+                if ui.add(Number::new(&mut num).range(1..=u64::MAX)).changed() {
                     let old = self.device;
                     for (id, slot) in &mut self.slots {
                         if kind(id) == old.kind && *slot == num {
@@ -282,7 +280,7 @@ impl Editor {
                     .latency_ms
                     .entry(physical(name).to_owned())
                     .or_default();
-                ui.add(egui::DragValue::new(delay).range(0..=500).suffix(" ms"))
+                ui.add(Number::new(delay).range(0..=500).suffix(" ms"))
                     .on_hover_text("음표와 제어 명령을 앞당겨 기록합니다.");
                 let text = RichText::new(display(name)).small().weak();
                 ui.add(egui::Label::new(text).truncate())
@@ -577,7 +575,7 @@ impl Editor {
             if z.layout != Layout::Shortcuts {
                 ui.label("전조");
                 ui.add(
-                    egui::DragValue::new(&mut z.transpose)
+                    Number::new(&mut z.transpose)
                         .range(-127..=127)
                         .suffix(" 반음"),
                 );
@@ -588,7 +586,7 @@ impl Editor {
         } else {
             ui.horizontal_wrapped(|ui| {
                 ui.label("세기 배율");
-                ui.add(egui::Slider::new(&mut z.strength, 0.0..=1.0).fixed_decimals(2));
+                ui.add(Number::slider(&mut z.strength, 0.0..=1.0).fixed_decimals(2));
                 if z.follows_surface() && surface.is_none() {
                     ui.weak(format!("악기 선택 전 · {} 사용", layout_name(z.layout)));
                 } else if z.follows_surface() && matches!(surface, Some(Surface::Drums(_))) {
@@ -994,7 +992,12 @@ impl Studio {
             let max_height = (ctx.content_rect().height() - footer).clamp(108., 470.);
             egui::ScrollArea::vertical()
                 .max_height(max_height)
-                .id_salt("zone-body")
+                .id_salt((
+                    "zone-body",
+                    editor.device.kind as u8,
+                    editor.device.number,
+                    editor.index,
+                ))
                 .show(ui, |ui| {
                     ui.set_width(ui.available_width());
                     let surface = devices

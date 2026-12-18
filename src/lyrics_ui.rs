@@ -1,4 +1,5 @@
 //! LRC의 한 줄을 한 행으로 편집한다. 같은 가사에 붙은 여러 시각과 확장 태그를 유지한다.
+use crate::formula_input::{self, expression};
 use amm_runtime::{SongTime, lyrics::format_timestamp_ms};
 use eframe::egui::{self, Response, TextEdit, Ui};
 
@@ -13,13 +14,15 @@ struct LyricCell {
     input: String,
     // 입력 중에는 사용자가 쓴 박을 보여 주고 저장·재생에는 변환한 LRC 시각을 쓴다.
     beat_preview: Option<(egui::Id, String)>,
+    // 행을 삽입하거나 삭제해도 입력한 식은 해당 행과 함께 이동한다.
+    source: Option<String>,
 }
 
 impl LyricCell {
     fn new(input: String) -> Self {
         Self {
             input,
-            beat_preview: None,
+            ..Default::default()
         }
     }
 
@@ -34,22 +37,58 @@ impl LyricCell {
         ui: &mut Ui,
         width: f32,
         label: egui::Id,
-        hint: &str,
+        lyric_hint: Option<&str>,
         convert: impl FnOnce(&str) -> Option<String>,
     ) -> (Response, Option<&str>) {
         if let Some((_, text)) = self
             .beat_preview
             .take_if(|(field, _)| !ui.memory(|memory| memory.has_focus(*field)))
         {
-            self.input = text;
+            let source = std::mem::replace(&mut self.input, text);
+            if lyric_hint.is_none()
+                && !expression::value_only(&source)
+                && is_beat_expression(&source)
+            {
+                self.source = Some(source);
+            }
+        }
+        let id = ui.next_auto_id().with("lrc-cell");
+        if ui.memory(|m| m.has_focus(id))
+            && let Some(source) = self.source.take()
+        {
+            self.beat_preview = Some((id, std::mem::replace(&mut self.input, source)));
+        }
+        // 시각과 박을 섞어 쓰는 칸이다. 유효한 여러 시각이나 가사 본문에 수식 오류를 표시하지 않는다.
+        let invalid = lyric_hint.is_none()
+            && self.beat_preview.is_none()
+            && is_beat_expression(&self.input)
+            && expression::evaluate(&self.input).is_err();
+        let mut layouter = |ui: &Ui, buf: &dyn egui::TextBuffer, _: f32| {
+            let input = buf.as_str();
+            let job = formula_input::styled(
+                ui,
+                input,
+                egui::TextStyle::Body.resolve(ui.style()),
+                expression::evaluate(input).err(),
+            );
+            ui.fonts_mut(|f| f.layout_job(job))
+        };
+        let mut field = TextEdit::singleline(&mut self.input)
+            .id(id)
+            .hint_text(lyric_hint.unwrap_or("시각 또는 박"));
+        if invalid {
+            let mut margin = egui::Margin::from(ui.spacing().button_padding);
+            margin.right = 18;
+            field = field.margin(margin).layouter(&mut layouter);
         }
         let edit = ui
-            .add_sized(
-                [width, ui.spacing().interact_size.y],
-                TextEdit::singleline(&mut self.input).hint_text(hint),
-            )
+            .add_sized([width, ui.spacing().interact_size.y], field)
             .labelled_by(label);
+        if invalid && !edit.changed() {
+            formula_input::error_icon(ui, &edit);
+        }
         if edit.changed() {
+            self.source = None;
             self.beat_preview = convert(&self.input).map(|value| (edit.id, value));
         }
         let preview = self
@@ -68,7 +107,7 @@ fn valid_time(value: &str) -> bool {
 fn beat_timestamp(input: &str, clock: &SongTime) -> Option<String> {
     let input = input.trim();
     let number = input.strip_suffix('박').unwrap_or(input).trim_end();
-    let beat = number.parse::<f64>().ok()?;
+    let beat = expression::evaluate(number).ok()?;
     if !beat.is_finite() || beat < 0.0 {
         return None;
     }
@@ -78,8 +117,21 @@ fn beat_timestamp(input: &str, clock: &SongTime) -> Option<String> {
         .then(|| format_timestamp_ms(ms as u64))
 }
 
-/// 한 칸에 직접 적은 LRC 시각과 박 위치를 섞을 수 있다. 박이 없으면 표기를 그대로 둔다.
+fn is_beat_expression(input: &str) -> bool {
+    !input.contains([':', '<', '>'])
+        && input.contains([
+            '+', '-', '−', '*', '/', '×', '÷', '(', ')', '=', ',', '_', 'x', 'X', 'b', 'B', 'o',
+            'O',
+        ])
+}
+
+/// 공백으로 구분한 여러 시각은 유지한다. 연산자가 있는 단일 수식은 공백까지 함께 읽는다.
 fn convert_beats(input: &str, clock: &SongTime) -> Option<String> {
+    if is_beat_expression(input)
+        && let Some(stamp) = beat_timestamp(input, clock)
+    {
+        return Some(stamp);
+    }
     let mut entries = input.split_whitespace().peekable();
     let mut stamps = Vec::new();
     let mut has_beat = false;
@@ -307,7 +359,7 @@ impl LyricsEditor {
                 ui.push_id(i, |ui| {
                     ui.horizontal(|ui| {
                         let (time, stamps) = row.times.edit(
-                            ui, time_width, time_label, "시각 또는 박",
+                            ui, time_width, time_label, None,
                             |s| convert_beats(s, clock),
                         );
                         changed |= time.on_hover_text(
@@ -318,7 +370,7 @@ impl LyricsEditor {
                         }
                         let clear = row.clears_lyrics();
                         let (lyric, words) = row.text.edit(
-                            ui, text_width, lyric_label, if clear { "" } else { "가사 입력" },
+                            ui, text_width, lyric_label, Some(if clear { "" } else { "가사 입력" }),
                             |s| convert_inline_beats(s, clock),
                         );
                         changed |= lyric.on_hover_text(if clear {
@@ -454,6 +506,9 @@ mod tests {
         let clock = song_clock();
         for (input, expected) in [
             ("8", "00:06.000"),
+            ("(2 + 2) * 2", "00:06.000"),
+            ("0x10 / 2=", "00:06.000"),
+            ("=0b10 * 0o4", "00:06.000"),
             ("6.5", "00:04.500"),
             ("6.5박", "00:04.500"),
             (".5", "00:00.250"),
