@@ -305,7 +305,22 @@ node tools/test-guide.cjs build/musician-guide
 node tools/test-instrument-surface.cjs
 ```
 
-[사이트 빌드 도구](tools/build-guide.py)는 배포할 예제를 목록에서 골라 복사합니다. 기본 출력 폴더는 `build/musician-guide/`입니다. 이 폴더에 목록에 없는 파일이나 심볼릭 링크가 있으면 빌드를 중단합니다. GitHub Pages에서 공개하려면 **Settings → Pages → Source**에서 **GitHub Actions**를 선택하고 [Publish Musician handbook](.github/workflows/musician-guide.yml)을 수동 실행합니다. 공개 주소가 정해지면 앱 정보의 공통 링크 목록에 추가하세요.
+[사이트 빌드 도구](tools/build-guide.py)는 배포할 예제를 목록에서 골라 복사합니다. 기본 출력 폴더는 `build/musician-guide/`입니다. 이 폴더에 목록에 없는 파일이나 심볼릭 링크가 있으면 빌드를 중단합니다.
+
+### 릴리스와 GitHub Pages
+
+정식 릴리스나 프리릴리스를 공개하면 [Request handbook for release](.github/workflows/release-guide.yml)가 공개된 태그와 커밋을 [Publish Musician handbook](.github/workflows/musician-guide.yml)에 전달합니다. 배포 작업은 `main`에서 실행하되 문서와 예제는 그 태그에서 가져옵니다. 공개 후 태그가 다른 커밋을 가리키거나 빌드 검증이 실패하면 기존 사이트를 유지합니다. 태그 푸시, 초안 저장, 릴리스 설명 수정만으로는 배포하지 않습니다.
+
+- **최초 설정** · Settings → Pages → Source에서 GitHub Actions를 선택합니다. `github-pages` 환경은 `main`에서만 배포하도록 유지하고 저장소 Actions 비밀 값에 `AMIGO_SUPPORT_EMAIL`을 등록합니다.
+- **확인** · Actions에서 요청 작업과 실제 배포 작업을 차례로 확인한 다음 [매뉴얼](https://baram-infotech.github.io/Amigo_Musician/)과 [튜토리얼](https://baram-infotech.github.io/Amigo_Musician/tutorial.html)을 엽니다. 요청 작업이 성공해도 배포가 끝나기까지 시간이 걸립니다.
+- **재배포** · 공개한 버전을 다시 올릴 때는 아래 명령을 사용합니다. 문서만 긴급 수정한 경우에는 Publish Musician handbook을 `main`에서 입력값 없이 직접 실행할 수도 있습니다.
+
+```sh
+gh workflow run release-guide.yml --ref main -f release_tag=0.1.4-alpha
+```
+
+GitHub 웹이나 개인 인증으로 실행한 CLI에서 공개하면 [release.published](https://docs.github.com/en/actions/reference/workflows-and-actions/events-that-trigger-workflows#release) 이벤트가 발생합니다. 나중에 Actions의 기본 `GITHUB_TOKEN`으로 릴리스까지 자동화한다면 [후속 실행 제한](https://docs.github.com/en/actions/how-tos/write-workflows/choose-when-workflows-run/trigger-a-workflow#triggering-a-workflow-from-a-workflow)이 있으므로 공개 직후 위 재배포 명령도 호출해야 합니다.
+
 
 ## 공개 파일 규격과 가져오기
 

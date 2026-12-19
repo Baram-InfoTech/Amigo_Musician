@@ -1,6 +1,14 @@
 name: Publish Musician handbook
+run-name: Publish handbook · ${{ inputs.release_tag || github.ref_name }}
 on:
   workflow_dispatch:
+    inputs:
+      release_tag:
+        description: "릴리스 태그 (비우면 main의 현재 문서)"
+        type: string
+      release_sha:
+        description: "공개 시점 커밋 (자동 배포에서 전달)"
+        type: string
 
 permissions:
   contents: read
@@ -11,9 +19,21 @@ concurrency:
 
 jobs:
   build:
+    if: github.ref == 'refs/heads/main'
     runs-on: ubuntu-latest
     steps:
       - uses: actions/checkout@v6
+        with:
+          ref: ${{ inputs.release_tag && format('refs/tags/{0}', inputs.release_tag) || github.sha }}
+          persist-credentials: false
+      - name: Verify release source
+        env:
+          EXPECTED_SHA: ${{ inputs.release_sha }}
+        run: |
+          # 공개 후 태그가 이동했다면 다른 버전을 배포하지 않는다.
+          actual=$(git rev-parse HEAD)
+          echo "Handbook source: $actual"
+          test -z "$EXPECTED_SHA" || test "$actual" = "$EXPECTED_SHA"
       - run: python3 tools/build-guide.py --publish
         env:
           AMIGO_SUPPORT_EMAIL: ${{ secrets.AMIGO_SUPPORT_EMAIL }}
