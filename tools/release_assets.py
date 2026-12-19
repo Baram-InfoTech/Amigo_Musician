@@ -1,0 +1,110 @@
+"""GitHub 릴리스에 넣을 파일을 명시하고, 누락되거나 뒤섞인 빌드를 차단한다."""
+import hashlib
+import json
+from pathlib import Path
+import re
+import sys
+import tarfile
+import zipfile
+
+from amm_engine_targets import ANDROID_ABI, APPLE, TARGETS, godot_file, unity_file, unreal_files
+from release_version import ROOT, check
+
+DIST = ROOT / "dist"
+SIGNATURES = ("SHA256SUMS", "SHA256SUMS.asc", "amigo-release-public.asc")
+
+
+def packages(v, signed):
+    return (
+        f"amigo-suite_{v}-1_amd64.deb",
+        f"amigo-suite-{v}-x86_64.flatpak",
+        f"amigo-suite-{v}-x64.msi",
+        f"amigo-suite-{v}-windows-x64-portable.zip",
+        f"amigo-godot-addon-{v}.zip",
+        f"com.amigo.audio-{v}.tgz",
+        f"AmigoAudio-Unreal-{v}.zip",
+        "amigo-handbook.zip",
+        f"amigo-suite-{v}-{'release' if signed else 'unsigned'}.apk",
+    )
+
+
+def require(condition, message):
+    if not condition:
+        raise ValueError(message)
+
+
+def check_files(folder, names):
+    actual = {f.name for f in folder.iterdir()}
+    require(actual == set(names), f"누락 또는 예상 외 파일: {actual ^ set(names)}")
+    for name in names:
+        path = folder / name
+        require(not path.is_symlink() and path.is_file() and 0 < path.stat().st_size < 2**31, name)
+
+
+def digest(path):
+    with path.open("rb") as f:
+        return hashlib.file_digest(f, "sha256").hexdigest()
+
+
+def checksums(folder, names):
+    return "".join(f"{digest(folder / name)}  {name}\n" for name in names)
+
+
+def linux_abi(data, limit):
+    versions = [tuple(map(int, v)) for v in re.findall(rb"GLIBC_(\d+)\.(\d+)", data)]
+    require(versions and max(versions) <= (2, limit), f"GLIBC 요구 버전 확인 필요: {set(versions)}")
+
+
+def verify_packages(folder, v, signed=False):
+    names = packages(v, signed)
+    check_files(folder, names)
+    deb, flatpak, msi, portable, godot, unity, unreal, guide, apk = (folder / n for n in names)
+    for path, magic in [(deb, b"!<arch>\n"), (msi, bytes.fromhex("d0cf11e0a1b11ae1"))]:
+        with path.open("rb") as f:
+            require(f.read(len(magic)) == magic, path)
+    require(flatpak.stat().st_size > 1024**2, flatpak)
+    for path in (portable, guide, apk, godot, unreal):
+        with zipfile.ZipFile(path) as z:
+            require(z.testzip() is None and len(set(z.namelist())) == len(z.namelist()), path)
+    with zipfile.ZipFile(portable) as z:
+        for app in ("musician", "player", "instrument", "mcp"):
+            z.getinfo(f"Amigo Suite/amigo-{app}.exe")
+    with zipfile.ZipFile(guide) as z:
+        for page in ("index", "tutorial", "instruments", "privacy"):
+            z.getinfo(f"musician-guide/{page}.html")
+    with zipfile.ZipFile(apk) as z:
+        for abi in ANDROID_ABI.values():
+            for lib in ("amigo_player", "openmpt"):
+                z.getinfo(f"lib/{abi}/lib{lib}.so")
+    with zipfile.ZipFile(godot) as g, zipfile.ZipFile(unreal) as u, tarfile.open(unity) as t:
+        require(g.read("addons/amm/VERSION").decode().strip() == v, godot)
+        require(json.load(t.extractfile("package/package.json"))["version"] == v, unity)
+        require(json.loads(u.read("AmigoAudio/AmigoAudio.uplugin"))["VersionName"] == v, unreal)
+        # 대상별 ZIP이 통째로 빠져도 패키저 자체는 부분 패키지를 만들 수 있어 따로 대조한다.
+        for target in TARGETS.values():
+            if target.os in APPLE:
+                continue
+            for variant in ("debug", "release"):
+                p = godot_file(target, variant).relative_to("godot").as_posix()
+                require(g.getinfo(p).file_size > 0, p)
+                if target.os == "linux":
+                    linux_abi(g.read(p), 31)
+            if "unity" in target.engines:
+                p = "package/Runtime/" + unity_file(target).relative_to("unity/Assets").as_posix()
+                require(t.getmember(p).size > 0, p)
+                if target.os == "linux":
+                    linux_abi(t.extractfile(p).read(), 28)
+            if "unreal" in target.engines:
+                for path in unreal_files(target):
+                    p = path.relative_to("unreal/Plugins").as_posix()
+                    require(u.getinfo(p).file_size > 0, p)
+
+
+if __name__ == "__main__":
+    version = check(ROOT)
+    if sys.argv[1:] != ["verify"]:
+        sys.exit("usage: release_assets.py verify")
+    verify_packages(DIST, version)
+    print("### Verified packages\n\n```text")
+    print(checksums(DIST, packages(version, False)), end="")
+    print("```")
