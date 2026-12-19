@@ -60,9 +60,12 @@ sed "s/^Icon=.*/Icon=$id.Player/" packaging/linux/amigo-enqueue.desktop > "$shar
 desktop-file-validate "$share/applications/"*.desktop
 install -m644 assets/libFLAC-LICENSE.txt assets/FluidR3-LICENSE.txt assets/Korean-font-LICENSE.txt assets/fonts/Unifont-OFL.txt assets/fonts/Bravura-LICENSE.txt "$share/licenses/$id/"
 # build-bundle은 MetaInfo 원본과 별도로 이 경로의 카탈로그와 아이콘을 번들에 넣는다.
-appstreamcli compose --no-net --components="$id" --origin="$id" --prefix=/ \
-  --result-root="$app/files" --data-dir="$share/app-info/xmls" \
-  --icons-dir="$share/app-info/icons/flatpak" "$app/files"
+# 호스트의 AppStream 버전과 이미지 로더에 의존하지 않고 빌드에 사용한 SDK에서 아이콘을 처리한다.
+flatpak build "$app" appstreamcli compose --no-net --components="$id" --origin="$id" --prefix=/ \
+  --print-report=full --result-root=/app --data-dir=/app/share/app-info/xmls \
+  --icons-dir=/app/share/app-info/icons/flatpak /app
+test -s "$share/app-info/xmls/$id.xml.gz"
+test -s "$share/app-info/icons/flatpak/64x64/$id.png"
 # AML 옆의 곡과 연결된 AMI를 읽는다. 홈 밖으로 옮긴 XDG 폴더도 읽기 전용으로 연다.
 # 로컬 번들은 기존의 홈 읽기 동작을 유지한다. 스토어 검토용은 지정한 미디어 경로만 연다.
 permissions=(--filesystem=xdg-download:ro --filesystem=xdg-music:ro --filesystem=xdg-documents:ro)

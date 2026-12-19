@@ -31,7 +31,7 @@ case "$target" in
         fi
         exit ;;
     flatpak)
-        apt_install flatpak appstream-compose desktop-file-utils
+        apt_install flatpak desktop-file-utils
         flatpak remote-add --user --if-not-exists flathub https://dl.flathub.org/repo/flathub.flatpakrepo
         flatpak install --user -y --noninteractive flathub org.freedesktop.{Platform,Sdk,Sdk.Extension.rust-stable}//25.08
         make flatpak

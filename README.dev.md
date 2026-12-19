@@ -166,7 +166,7 @@ dpkg-deb --info dist/amigo-suite_*.deb
 
 ### Linux Flatpak
 
-Linux에서 `make flatpak`을 실행하기 전에 다음 SDK와 런타임을 준비합니다. 빌드는 SDK 안에서 잠긴 Cargo 의존성으로 진행됩니다. 단일 설치 파일에 소프트웨어 센터용 이름과 아이콘을 넣기 위해 호스트에 `appstreamcli compose`도 설치합니다. Ubuntu에서는 `appstream-compose` 패키지가 이 명령을 제공합니다.
+Linux에서 `make flatpak`을 실행하기 전에 다음 SDK와 런타임을 준비합니다. 빌드는 SDK 안에서 잠긴 Cargo 의존성으로 진행됩니다. 설치 파일에 들어갈 소프트웨어 센터용 이름과 아이콘도 SDK에 포함된 `appstreamcli compose`로 만듭니다.
 
 ```sh
 flatpak install flathub org.freedesktop.Platform//25.08 org.freedesktop.Sdk//25.08 org.freedesktop.Sdk.Extension.rust-stable//25.08
@@ -426,6 +426,47 @@ GitHub 릴리스 본문 상단에 다음 크레딧을 넣고 미리보기에서 
 
 > 선택형 로컬 작곡 / Optional local composition with [ACE Music](https://acemusic.ai) V1 Flash. 모델은 이용 조건에 동의한 뒤 별도로 내려받습니다. Models are downloaded separately after consent.
 
+### 태그 푸시부터 승인과 초안까지
+
+공식 저장소의 [태그 요청](.github/workflows/release-tag.yml)이 [릴리스 준비](.github/workflows/release-draft.yml)를 `main`에서 시작합니다. 태그·빌드·서명·초안은 권한을 나눠 실행합니다. 서명 승인과 최종 공개는 별도의 결정입니다.
+
+**처음 한 번 하는 설정**
+
+1. GitHub의 **Settings → Environments → release-signing**에서 승인자를 `Baram-InfoTech` 한 명으로 지정합니다. 배포 대상은 브랜치 `main`만 허용하고 관리자의 보호 규칙 우회도 끕니다. 혼자 운영할 때는 본인 실행 승인 금지를 끕니다. 운영자가 늘면 별도 승인자를 지정하고 등록 스크립트의 확인 조건도 함께 조정하세요.
+2. 빌드에는 기존 저장소 Secret `AMIGO_SUPPORT_EMAIL`을 사용합니다. 서명용 값은 반드시 `release-signing`의 **Environment secrets**에만 등록합니다. 등록하면 GitHub가 키와 암호를 보관하고 승인된 작업에서 둘 다 사용할 수 있으므로, 승인 전 해당 커밋의 워크플로와 서명 코드를 검토하세요. 암호나 키를 소스, 로그, 채팅에 붙이지 마세요.
+3. 신뢰할 수 있는 관리 PC에서 공식 저장소 루트를 열고 다음을 실행합니다. [등록 도구](tools/ci/register-signing.sh)는 계정과 환경을 조회하고 `YES`를 입력한 경우에만 진행합니다. PKCS12의 `amigo` 별칭, 키와 저장소의 동일한 암호, [고정한 지문](tools/release_sign.py)에 해당하는 GPG 비밀키와 암호가 필요합니다. 네 값은 순서대로 갱신하므로 전송 도중 실패하면 모두 다시 등록합니다.
+
+```bash
+gh api user --jq .login
+gh repo view --json nameWithOwner --jq .nameWithOwner
+bash tools/ci/register-signing.sh /path/to/amigo-android-release.p12
+```
+
+`ANDROID_KEYSTORE_BASE64`는 줄바꿈 없는 PKCS12 Base64, `ANDROID_STORE_PASSWORD`는 저장소 암호, `GPG_PRIVATE_KEY`는 ASCII armor 형식의 릴리스 전용 비밀키, `GPG_PASSPHRASE`는 그 암호입니다. PC의 다른 개인 키를 함께 내보내지 마세요. 인증서 교체 시 새 지문과 기존 설치본의 업데이트 가능 여부를 먼저 확인하세요.
+
+**실행과 검토**
+
+- 무서명 시험은 `gh workflow run release-draft.yml --ref main`으로 실행합니다. 입력을 모두 비우면 [공통 빌드](.github/workflows/release-build.yml)와 검증까지만 수행합니다.
+- 다음 릴리스는 앱과 플러그인의 공통 버전을 먼저 확정하고 `main`에 반영합니다. 제품 버전과 일치하는 새 태그를 해당 `main` 커밋에 붙여 하나씩 직접 푸시하세요. `X.Y.Z`와 `vX.Y.Z`는 정식판이며 `-alpha`, `-beta`, `-rc` 및 `-rc.1` 같은 번호 접미사는 프리릴리스입니다. 이미 공개한 태그를 재사용하지 않습니다.
+
+```bash
+# 예시. 다음 알파 버전을 공개 준비할 때만 실행합니다.
+v=$(python3 tools/release_version.py check)
+tag="${v}-alpha"
+git fetch origin main
+test "$(git rev-parse HEAD)" = "$(git rev-parse origin/main)" &&
+  git tag -a "$tag" -m "Amigo Suite $tag" &&
+  git push origin "refs/tags/$tag"
+```
+
+- Actions의 **Prepare Amigo release** 실행에서 커밋과 `verify` 요약의 9개 파일을 확인하고 **Review deployments → release-signing → Approve and deploy**를 선택하세요. 승인 대기 중 패키지 보관 기간은 3일입니다. 만료되면 새 빌드로 다시 검토합니다. 태그와 커밋 불일치, 이미 있는 릴리스, 파일 변경, 키 누락 또는 인증서 불일치 시 중단합니다.
+- APK에 정식 서명을 적용하고 9개 최종 파일의 `SHA256SUMS`에 GPG 서명합니다. Windows Authenticode, APT·Flatpak 저장소 서명은 포함하지 않습니다. 공개 저장소의 Actions 아티팩트는 로그인한 읽기 권한자도 내려받을 수 있습니다. 서명본은 작업 간 전달에 2일간 보관합니다.
+- 공개키로 검증한 앱 5개, 플러그인 3개, 오프라인 설명서, 체크섬·서명·공개키까지 12개 파일을 초안에 첨부하고 서버의 크기와 SHA-256을 대조합니다. [기본 안내](tools/ci/release-notes.md)와 자동 생성된 변경 내역을 검토하고 설치·업데이트를 확인한 뒤 사람이 **Publish release**를 누르면 Pages가 갱신됩니다.
+- 같은 태그에서 일시적으로 실패하면 해당 실행의 **Re-run all jobs**를 사용하세요. 일부 파일만 붙은 초안은 자동으로 덮어쓰지 않습니다. 기존 초안을 검토하고 누락된 파일과 체크섬을 확인하기 전에는 공개하지 마세요. 태그를 다른 커밋으로 강제 이동하지 마세요.
+
+아래는 자동화 대신 직접 작업할 때의 절차입니다. 태그를 푸시하면 자동 빌드도 시작하므로 수동 배포 시에는 해당 실행을 취소하고 초안을 중복 생성하지 마세요.
+
+
 ### Windows 서명 순서
 
 현재 [MSI 제작 스크립트](tools/package-msi.sh)에는 자동 서명 단계가 없습니다. 서명 담당자가 패키징 중간 단계에 참여할 수 있도록 별도 빌드 절차를 준비하세요. 완성된 MSI에만 서명하면 설치되는 EXE와 포터블 프로그램은 서명되지 않습니다.
@@ -445,7 +486,7 @@ if ($LASTEXITCODE -ne 0) { throw "Verification failed" }
 
 - Windows는 설치·제거와 포터블 실행을 각각 확인합니다. Android는 `apksigner verify --verbose --print-certs 파일.apk`로 배포 인증서 지문을 대조하고 신규 설치와 업데이트를 확인합니다. `-local.apk`, `-unsigned.apk`, AAB, 서명키는 올리지 않습니다.
 - Linux 설치본은 깨끗한 환경에서 설치하고 엔진 플러그인은 새 프로젝트에서 데모와 내보내기를 시험합니다. 아래의 체크섬 서명은 다운로드 파일을 검증하기 위한 것입니다. Windows 코드 서명, Android 앱 서명, APT·Flatpak 저장소 서명과 구분합니다.
-- 모든 서명과 압축을 마친 **최종 파일만** 저장소 밖의 빈 폴더에 모읍니다. 아래 예시는 앱 5개와 엔진 3개입니다. 파일을 바꾸면 체크섬과 서명도 다시 만듭니다. GPG 공개키와 지문은 사용자가 대조할 수 있게 별도 신뢰 경로에도 게시합니다.
+- 모든 서명과 압축을 마친 **최종 파일만** 저장소 밖의 빈 폴더에 모읍니다. 아래 예시는 앱 5개, 엔진 3개와 오프라인 설명서입니다. 파일을 바꾸면 체크섬과 서명도 다시 만듭니다. GPG 공개키와 지문은 사용자가 대조할 수 있게 별도 신뢰 경로에도 게시합니다.
 
 아래 명령은 **공개 저장소에 소스를 커밋한 뒤**, 공개 저장소 루트의 같은 Bash 세션에서 단계별로 실행합니다. `ASSET_DIR`에는 최종 파일 폴더의 절대 경로를, `SIGNING_KEY`에는 서명할 GPG 키 지문을 설정합니다.
 
@@ -464,10 +505,12 @@ assets=(
   "amigo-godot-addon-$v.zip"
   "com.amigo.audio-$v.tgz"
   "AmigoAudio-Unreal-$v.zip"
+  "amigo-handbook.zip"
 )
 (
   cd "${ASSET_DIR:?}"
   for f in "${assets[@]}"; do test -s "$f" && test ! -L "$f" || exit 1; done
+  gpg --armor --export "${SIGNING_KEY:?}" > amigo-release-public.asc
   sha256sum -- "${assets[@]}" > SHA256SUMS
   gpg --local-user "${SIGNING_KEY:?}" --armor --detach-sign --output SHA256SUMS.asc SHA256SUMS
   gpg --verify SHA256SUMS.asc SHA256SUMS
@@ -495,7 +538,7 @@ gh release create "$tag" --repo "$repo" --verify-tag --draft \
   --title "Amigo Suite $v" --notes-file "${RELEASE_NOTES:?릴리스 노트 경로}"
 (
   cd "$ASSET_DIR"
-  gh release upload "$tag" --repo "$repo" "${assets[@]}" SHA256SUMS SHA256SUMS.asc
+  gh release upload "$tag" --repo "$repo" "${assets[@]}" SHA256SUMS SHA256SUMS.asc amigo-release-public.asc
 )
 gh release view "$tag" --repo "$repo" --json tagName,isDraft,assets,url
 ```
