@@ -52,7 +52,10 @@ public final class InstrumentActivity extends Activity {
         super.onCreate(state);
         web = new WebView(this);
         imports = new InstrumentImports(this,web);
-        setContentView(web);
+        android.widget.FrameLayout root = new android.widget.FrameLayout(this);
+        StudioTheme.insetContent(this, root);
+        root.addView(web);
+        setContentView(root);
         web.getSettings().setJavaScriptEnabled(true);
         web.getSettings().setDomStorageEnabled(true);
         web.getSettings().setAllowFileAccess(false);
@@ -138,9 +141,18 @@ public final class InstrumentActivity extends Activity {
         super.onWindowFocusChanged(focused);
         if (focused && playing) updateSystemBars();
     }
+    @Override public void onConfigurationChanged(android.content.res.Configuration configuration) {
+        super.onConfigurationChanged(configuration);
+        js("window.applyTone && applyTone()");
+    }
+
     public final class Bridge{
+        @JavascriptInterface public boolean systemDark() { return StudioTheme.systemDark(InstrumentActivity.this); }
+        @JavascriptInterface public void setDark(boolean dark) {
+            runOnUiThread(() -> (dark ? StudioTheme.DARK : StudioTheme.LIGHT).applyWindow(InstrumentActivity.this));
+        }
         @JavascriptInterface public boolean autoRotateSurface() { return true; }
-        @JavascriptInterface public void showAbout(){runOnUiThread(() -> AboutDialog.show(InstrumentActivity.this, "instrument"));}
+        @JavascriptInterface public void showAbout(String code){runOnUiThread(() -> AboutDialog.show(InstrumentActivity.this, "instrument", new Languages(InstrumentActivity.this, code)));}
         @JavascriptInterface public void setPlaying(boolean active) {
             runOnUiThread(() -> {
                 if (playing == active) return;

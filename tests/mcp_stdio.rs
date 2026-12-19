@@ -6,6 +6,19 @@ use std::{
 };
 
 #[test]
+#[cfg(feature = "ace-flash")]
+fn mcp_credit_is_available_without_a_session() -> anyhow::Result<()> {
+    for flag in ["--help", "--version"] {
+        let result = Command::new(env!("CARGO_BIN_EXE_amigo-mcp"))
+            .arg(flag)
+            .output()?;
+        assert!(result.status.success());
+        assert!(String::from_utf8(result.stdout)?.contains("ACE Music https://acemusic.ai"));
+    }
+    Ok(())
+}
+
+#[test]
 fn mcp_stdio_contract() -> anyhow::Result<()> {
     let dir = tempfile::tempdir()?;
     let mut child = Command::new(env!("CARGO_BIN_EXE_amigo-mcp"))
@@ -39,7 +52,13 @@ fn mcp_stdio_contract() -> anyhow::Result<()> {
     send(0, "notifications/initialized", json!({}))?;
     let tools = send(2, "tools/list", json!({}))?;
     let tools = tools["tools"].as_array().unwrap();
-    assert_eq!(tools.len(), 8);
+    assert_eq!(tools.len(), 10);
+    let ace = tools.iter().find(|t| t["name"] == "compose_by_ai").unwrap();
+    assert_eq!(
+        ace["inputSchema"]["properties"]["prompt"]["maxLength"],
+        1000
+    );
+    assert!(tools.iter().any(|t| t["name"] == "get_ai_status"));
     assert!(tools.iter().all(|t| t["inputSchema"]["type"] == "object"
         && t["inputSchema"]["additionalProperties"] == false));
     assert_eq!(
@@ -55,6 +74,23 @@ fn mcp_stdio_contract() -> anyhow::Result<()> {
         json!({"name":"get_project","arguments":{}}),
     )?;
     assert_eq!(disabled["isError"], true);
+    let result = send(
+        5,
+        "tools/call",
+        json!({"name":"compose_by_ai","arguments":{"prompt":"test"}}),
+    )?;
+    assert_eq!(result["isError"], true);
+    let status = send(
+        6,
+        "tools/call",
+        json!({"name":"get_ai_status","arguments":{}}),
+    )?;
+    assert_ne!(status["isError"], true);
+    for response in [result, status] {
+        let body: Value = serde_json::from_str(response["content"][0]["text"].as_str().unwrap())?;
+        assert_eq!(body["ready"], false);
+        assert!(body["reason"].as_str().unwrap().contains("현재 곡 연결"));
+    }
     drop(tx);
     assert!(child.wait()?.success());
     Ok(())

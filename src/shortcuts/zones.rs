@@ -55,7 +55,7 @@ pub(super) fn label(d: Device) -> String {
         DeviceKind::Midi => "MIDI",
         DeviceKind::Phone => "인스트루먼트",
     };
-    format!("{name} {}", d.number)
+    format!("{} {}", crate::i18n::tr(name), d.number)
 }
 pub(super) fn physical(name: &str) -> &str {
     // 연결마다 달라지는 세션 번호와 장치에 저장한 임의 식별자를 분리한다.
@@ -447,7 +447,7 @@ impl Studio {
             for &t in &z.targets {
                 if let Some((i, j)) = target(&self.p, t, self.track, r.audition) {
                     let name = if t == Target::Selected {
-                        format!("{} · 대표", z.name)
+                        format!("{} · {}", z.name, crate::i18n::tr("대표"))
                     } else {
                         z.name.clone()
                     };
@@ -460,7 +460,12 @@ impl Studio {
             }
         }
         if !assigned {
-            routes.push((self.track, self.current_patch(), "대표".into(), None));
+            routes.push((
+                self.track,
+                self.current_patch(),
+                crate::i18n::tr("대표").into(),
+                None,
+            ));
         }
         routes
     }

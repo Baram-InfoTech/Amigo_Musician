@@ -28,6 +28,7 @@ mod fonts;
 mod formula_input;
 mod freeze;
 mod gpu_device;
+mod i18n;
 mod import;
 mod input;
 mod instrument_surface;
@@ -71,6 +72,7 @@ mod wave_tools;
 #[path = "player/wayland_drop.rs"]
 mod wayland_drop;
 fn main() -> eframe::Result {
+    i18n::init("musician");
     #[cfg(feature = "ace-flash")]
     if std::env::args_os().nth(1).as_deref() == Some("--ace-worker".as_ref()) {
         if let Err(error) = ace_worker::run() {
@@ -121,10 +123,10 @@ fn main() -> eframe::Result {
     });
     #[cfg(target_os = "linux")]
     {
-        let mut app = eframe::create_native("아미고 뮤지션", opts, create, &event_loop);
+        let mut app = eframe::create_native(i18n::tr("아미고 뮤지션"), opts, create, &event_loop);
         event_loop.run_app(&mut app)?;
         Ok(())
     }
     #[cfg(not(target_os = "linux"))]
-    eframe::run_native("아미고 뮤지션", opts, create)
+    eframe::run_native(i18n::tr("아미고 뮤지션"), opts, create)
 }

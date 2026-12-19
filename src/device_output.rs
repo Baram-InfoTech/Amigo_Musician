@@ -1,10 +1,15 @@
 //! 데스크톱 두 앱의 출력 장치 선택과 입출력 샘플 형식 변환을 한 곳에서 관리한다.
+#[path = "device_output/mix.rs"]
+mod mix;
+#[path = "device_output/routes.rs"]
+mod routes;
 use amm_runtime::spatial::Layout;
 use anyhow::{Context, Result};
 use cpal::{
     Device, SampleFormat, SupportedStreamConfig,
     traits::{DeviceTrait, HostTrait},
 };
+pub use routes::Streams;
 
 // 스트림을 열 때 한 번만 정수·실수 형식을 분기한다. 장치 콜백 안에서는 정적 타입을 쓴다.
 macro_rules! with_sample_type {
@@ -56,7 +61,11 @@ fn precision(format: SampleFormat) -> String {
     } else {
         "정수"
     };
-    format!("{}비트 {kind}", format.sample_size() * 8)
+    format!(
+        "{} bit · {}",
+        format.sample_size() * 8,
+        crate::i18n::tr(kind)
+    )
 }
 
 #[derive(Clone, Copy, Debug, PartialEq, Eq)]
@@ -246,112 +255,221 @@ impl Capabilities {
     }
 }
 
-pub struct DeviceOutput {
-    pub device: Device,
-    pub config: SupportedStreamConfig,
-    pub layout: Layout,
-}
 fn device() -> Result<Device> {
     cpal::default_host()
         .default_output_device()
         .context("출력 장치 없음")
 }
-pub fn select(request: Option<Settings>) -> Result<DeviceOutput> {
-    let device = device()?;
-    let caps = Capabilities::query(&device)?;
-    let s = request.unwrap_or(caps.default);
-    let config = caps
-        .config(s)
-        .context("장치가 선택한 출력 조합을 지원하지 않습니다")?;
-    Ok(DeviceOutput {
-        device,
-        config,
-        layout: s.layout,
-    })
+
+#[derive(Clone, Debug, PartialEq)]
+pub struct Request {
+    pub settings: Settings,
+    // 빈 목록은 OS의 기본 출력을 하나만 따라간다. 장치 이름은 노래에 저장하지 않는다.
+    pub devices: Vec<String>,
+}
+impl Request {
+    pub fn read(dir: &Path) -> Option<Self> {
+        let settings = Settings::read(dir)?;
+        let devices = std::fs::read_to_string(dir.join("output-devices.json5"))
+            .ok()
+            .and_then(|s| json5::from_str(&s).ok())
+            .unwrap_or_default();
+        Some(Self { settings, devices })
+    }
+    // 헤드폰처럼 다음 실행 때 빠질 수 있는 장치만 건너뛴다.
+    // 저장된 원본 목록은 사용자가 설정을 다시 적용할 때만 바꾼다.
+    pub fn startup(dir: &Path) -> Option<Self> {
+        let mut request = Self::read(dir)?;
+        if !request.devices.is_empty()
+            && let Ok(list) = routes::choices()
+        {
+            request.retain_available(&list);
+        }
+        Some(request)
+    }
+    fn retain_available(&mut self, list: &[routes::Choice]) {
+        self.devices
+            .retain(|key| list.iter().any(|c| &c.key == key));
+    }
+    pub fn save(&self, dir: &Path) -> std::io::Result<()> {
+        self.settings.save(dir)?;
+        std::fs::write(
+            dir.join("output-devices.json5"),
+            serde_json::to_vec(&self.devices)?,
+        )
+    }
+    pub fn resolve(request: Option<&Self>) -> Result<Settings> {
+        let caps = Capabilities::query(&device()?)?;
+        let s = request.map_or(caps.default, |r| r.settings);
+        caps.config(s)
+            .context("장치가 선택한 출력 조합을 지원하지 않습니다")?;
+        Ok(s)
+    }
+}
+
+struct Catalog {
+    caps: Capabilities,
+    choices: Vec<routes::Choice>,
 }
 
 #[derive(Default)]
 pub struct Dialog {
-    task: Option<crate::busy::Task<Capabilities>>,
-    result: Option<Result<Capabilities>>,
+    task: Option<crate::busy::Task<Catalog>>,
+    result: Option<Result<Catalog>>,
     draft: Option<Settings>,
+    selected: Vec<String>,
+    initial: Vec<String>,
+    default_route: bool,
 }
 
 impl Dialog {
-    pub fn open(&mut self, active: Option<Settings>) {
+    pub fn open(&mut self, active: Option<Settings>, streams: Option<&Streams>) {
         self.draft = active;
+        self.selected = streams.map(Streams::selected).unwrap_or_default();
+        self.default_route = self.selected.is_empty();
+        self.refresh();
+    }
+    fn refresh(&mut self) {
         self.result = None;
         match crate::busy::Task::start("output-formats", || {
-            let device = device()?;
-            let mut caps = Capabilities::query(&device)?;
-            // 가상 오디오 서버는 실제 스피커보다 많은 채널을 광고하기도 한다.
-            caps.speakers = Some(caps.default.layout.channels());
-            if cfg!(target_os = "linux")
-                && let Ok(n) = crate::output::speaker_channels()
-            {
-                caps.speakers = Some(n);
-            }
-            Ok(caps)
+            let caps = Capabilities::query(&device()?)?;
+            let choices = routes::choices().unwrap_or_default();
+            Ok(Catalog { caps, choices })
         }) {
             Ok(job) => self.task = Some(job),
             Err(e) => self.result = Some(Err(e)),
         }
     }
-    pub fn show(&mut self, ctx: &egui::Context, enabled: bool) -> Option<Settings> {
+
+    pub fn show(&mut self, ctx: &egui::Context, format_enabled: bool) -> Option<Request> {
+        use crate::i18n::tr;
         if self.result.is_none() {
             self.result = self.task.as_ref()?.poll();
             if self.result.is_some() {
                 self.task = None;
+                if let Some(Ok(catalog)) = &self.result {
+                    if self.default_route {
+                        self.initial = catalog
+                            .choices
+                            .iter()
+                            .find(|c| c.current)
+                            .map(|c| vec![c.key.clone()])
+                            .unwrap_or_default();
+                        self.selected.clone_from(&self.initial);
+                    } else {
+                        self.selected
+                            .retain(|key| catalog.choices.iter().any(|c| &c.key == key));
+                    }
+                }
+            } else {
+                ctx.request_repaint_after(std::time::Duration::from_millis(40));
             }
         }
         let mut apply = None;
         let mut close = false;
+        let mut refresh = false;
         let dismissed = crate::dialogs::modal(ctx, "재생 출력 설정", |ui| {
-            ui.strong("재생 출력 설정");
-            match &self.result {
+            let area = ctx.content_rect();
+            ui.set_width((area.width() - 40.).clamp(120., 390.));
+            ui.strong(tr("재생 출력 설정"));
+            match &mut self.result {
                 None => {
                     ui.spinner();
                 }
                 Some(Err(e)) => {
                     ui.label(e.to_string());
-                    let mut s = self.draft.unwrap_or(Settings {
-                        layout: Layout::Stereo,
-                        rate: 48000,
-                        format: SampleFormat::F32,
-                    });
-                    Capabilities {
-                        default: s,
-                        ranges: vec![],
-                        speakers: None,
-                    }
-                    .fields(ui, &mut s);
                 }
-                Some(Ok(caps)) => {
+                Some(Ok(Catalog { caps, choices })) => {
                     let s = self.draft.get_or_insert(caps.default);
-                    caps.fields(ui, s);
+                    ui.horizontal_wrapped(|ui| {
+                        ui.strong(tr("동시 출력"));
+                        ui.weak(format!(
+                            "× {}",
+                            if choices.is_empty() {
+                                1
+                            } else {
+                                self.selected.len()
+                            }
+                        ));
+                        refresh = ui.small_button(tr("새로 고침")).clicked();
+                    });
+                    egui::ScrollArea::vertical()
+                        .max_height((area.height() - 155.).max(72.))
+                        .show(ui, |ui| {
+                            ui.set_width(ui.available_width());
+                            for choice in choices.iter() {
+                                let mut checked = self.selected.contains(&choice.key);
+                                if ui
+                                    .checkbox(&mut checked, &choice.label)
+                                    .on_hover_text(&choice.key)
+                                    .changed()
+                                {
+                                    if checked {
+                                        self.selected.push(choice.key.clone());
+                                    } else {
+                                        self.selected.retain(|key| key != &choice.key);
+                                    }
+                                }
+                            }
+                            if choices.is_empty() {
+                                ui.weak(tr("장치 기본값"));
+                            }
+                            caps.speakers = choices
+                                .iter()
+                                .filter(|c| self.selected.contains(&c.key))
+                                .filter_map(|c| c.speakers)
+                                .min()
+                                .or(Some(caps.default.layout.channels()));
+                            ui.separator();
+                            ui.add_enabled_ui(format_enabled, |ui| caps.fields(ui, s));
+                            if !format_enabled {
+                                ui.weak(tr("연주를 멈춘 뒤 변경할 수 있습니다."));
+                            }
+                        });
                     ui.separator();
-                    ui.horizontal(|ui| {
-                        if ui.button("장치 기본값").clicked() {
-                            *s = caps.default;
+                    ui.horizontal_wrapped(|ui| {
+                        if ui.button(tr("장치 기본값")).clicked() {
+                            if format_enabled {
+                                *s = caps.default;
+                            }
+                            self.default_route = true;
+                            self.initial = choices
+                                .iter()
+                                .find(|c| c.current)
+                                .map(|c| vec![c.key.clone()])
+                                .unwrap_or_default();
+                            self.selected.clone_from(&self.initial);
                         }
+                        let follow = self.default_route && self.selected == self.initial;
+                        let valid = follow || !self.selected.is_empty();
                         if ui
                             .add_enabled(
-                                enabled && caps.config(*s).is_some(),
-                                egui::Button::new("적용"),
+                                valid && caps.config(*s).is_some(),
+                                egui::Button::new(tr("적용")),
                             )
                             .clicked()
                         {
-                            apply = Some(*s);
+                            apply = Some(Request {
+                                settings: *s,
+                                devices: if follow {
+                                    vec![]
+                                } else {
+                                    self.selected.clone()
+                                },
+                            });
                         }
-                        close = ui.button("취소").clicked();
+                        close = ui.button(tr("취소")).clicked();
                     });
                     return;
                 }
             }
-            close = ui.button("닫기").clicked();
+            close = ui.button(tr("닫기")).clicked();
         });
         if close || dismissed || apply.is_some() {
             *self = Self::default();
+        } else if refresh {
+            self.default_route = self.default_route && self.selected == self.initial;
+            self.refresh();
         }
         apply
     }
@@ -364,7 +482,7 @@ fn field<T: Copy + PartialEq>(
     label: impl Fn(T) -> String,
     warning: impl Fn(T) -> Option<&'static str>,
 ) {
-    ui.label(name);
+    ui.label(crate::i18n::tr(name));
     let text = |value, reason: Option<&str>| {
         let mut text = label(value);
         if reason.is_some() {
@@ -453,6 +571,61 @@ mod tests {
             })
             .is_none()
         );
+    }
+
+    #[test]
+    fn device_preferences_are_independent_from_the_song() {
+        let dir = tempfile::tempdir().unwrap();
+        let r = Request {
+            settings: Settings {
+                layout: Layout::Stereo,
+                rate: 48000,
+                format: F32,
+            },
+            devices: vec!["pulse:모니터".into(), "cpal:1:USB \"Headphones\"".into()],
+        };
+        r.save(dir.path()).unwrap();
+        let mut loaded = Request::read(dir.path()).unwrap();
+        assert_eq!(loaded, r);
+        loaded.retain_available(&[routes::Choice {
+            key: r.devices[1].clone(),
+            label: "USB".into(),
+            current: false,
+            speakers: Some(2),
+        }]);
+        assert_eq!(loaded.devices, &r.devices[1..]);
+        assert_eq!(Request::read(dir.path()), Some(r));
+    }
+    #[test]
+    fn multilingual_device_picker() {
+        let ctx = egui::Context::default();
+        ctx.set_fonts(crate::fonts::definitions());
+        let settings = Settings {
+            layout: Layout::Stereo,
+            rate: 48000,
+            format: F32,
+        };
+        let mut dialog = Dialog {
+            result: Some(Ok(Catalog {
+                caps: Capabilities {
+                    default: settings,
+                    speakers: Some(2),
+                    ranges: vec![],
+                },
+                choices: (0..5)
+                    .map(|i| routes::Choice {
+                        key: format!("cpal:{i}"),
+                        label: format!("USB Headphones {i} (High Definition Audio Controller)"),
+                        speakers: Some(2),
+                        current: i == 0,
+                    })
+                    .collect(),
+            })),
+            ..Default::default()
+        };
+        crate::i18n::check_layouts(&ctx, &[(480., 280.), (760., 510.)], |ui| {
+            dialog.show(ui.ctx(), true);
+        });
     }
 
     #[test]

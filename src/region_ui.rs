@@ -137,10 +137,13 @@ pub fn show(app: &mut Studio, ui: &mut Ui, view: &View, root: usize) {
     let mut files = None;
     ui.horizontal_wrapped(|ui| {
         if ui
-            .add_enabled(enabled, egui::Button::new("음원 여러 개 추가…"))
+            .add_enabled(
+                enabled,
+                egui::Button::new(crate::i18n::tr("음원 여러 개 추가…")),
+            )
             .clicked()
         {
-            files = crate::sample_import::dialog(app.file_dialog.clone()).pick_files();
+            files = app.sample_dialog().pick_files();
         }
         let names = &mut app.p.patches[root].techniques;
         let mut next = usize::from(tech).min(names.len().saturating_sub(1));
@@ -149,7 +152,7 @@ pub fn show(app: &mut Studio, ui: &mut Ui, view: &View, root: usize) {
             .selected_text(names.get(next).map_or("기본", String::as_str))
             .show_ui(ui, |ui| {
                 if names.is_empty() {
-                    ui.selectable_value(&mut next, 0, "기본");
+                    ui.selectable_value(&mut next, 0, crate::i18n::tr("기본"));
                 }
                 for (i, n) in names.iter().enumerate() {
                     ui.selectable_value(&mut next, i, n);
@@ -164,7 +167,10 @@ pub fn show(app: &mut Studio, ui: &mut Ui, view: &View, root: usize) {
             );
         }
         if ui
-            .add_enabled(enabled && names.len() < 101, egui::Button::new("+ 주법"))
+            .add_enabled(
+                enabled && names.len() < 101,
+                egui::Button::new(crate::i18n::tr("+ 주법")),
+            )
             .clicked()
         {
             if names.is_empty() {
@@ -198,7 +204,9 @@ pub fn show(app: &mut Studio, ui: &mut Ui, view: &View, root: usize) {
         let mut key =
             current.unwrap_or_else(|| (0..=127).find(|n| !switches.contains_key(n)).unwrap_or(0));
         ui.horizontal_wrapped(|ui| {
-            let toggled = ui.checkbox(&mut assign, "주법 전환 건반").changed();
+            let toggled = ui
+                .checkbox(&mut assign, crate::i18n::tr("주법 전환 건반"))
+                .changed();
             let changed = assign
                 && ui
                     .add(Number::new(&mut key).id_salt((root, tech)).range(0..=127))
@@ -425,19 +433,19 @@ pub fn show(app: &mut Studio, ui: &mut Ui, view: &View, root: usize) {
                             });
                     }
                     let [low, high] = &mut r.keys;
-                    ui.label("음역");
+                    ui.label(crate::i18n::tr("음역"));
                     ui.add(Number::new(low).range(0..=*high));
                     ui.add(Number::new(high).range(*low..=127));
                     let [low, high] = &mut r.strength;
-                    ui.label("강도");
+                    ui.label(crate::i18n::tr("강도"));
                     ui.add(Number::new(low).range(0.0..=*high).speed(0.005));
                     ui.add(Number::new(high).range(*low..=1.0).speed(0.005));
-                    ui.label("반복 개수 / 순번");
+                    ui.label(crate::i18n::tr("반복 개수 / 순번"));
                     let [pos, len] = &mut r.sequence;
                     ui.add(Number::new(len).range(1..=128));
                     *pos = (*pos).min(*len);
                     ui.add(Number::new(pos).range(1..=*len));
-                    ui.label("마이크 음량");
+                    ui.label(crate::i18n::tr("마이크 음량"));
                     ui.add(Number::new(&mut r.gain).range(0.0..=4.0).speed(0.01));
                     ComboBox::from_id_salt("trigger")
                         .selected_text(r.trigger.label())
@@ -453,7 +461,10 @@ pub fn show(app: &mut Studio, ui: &mut Ui, view: &View, root: usize) {
                         });
                     if r.trigger == Trigger::Legato {
                         let mut fixed = r.interval.is_some();
-                        if ui.checkbox(&mut fixed, "전환 음정").changed() {
+                        if ui
+                            .checkbox(&mut fixed, crate::i18n::tr("전환 음정"))
+                            .changed()
+                        {
                             r.interval = fixed.then_some(0)
                         }
                         if let Some(d) = &mut r.interval {
@@ -461,16 +472,19 @@ pub fn show(app: &mut Studio, ui: &mut Ui, view: &View, root: usize) {
                         }
                     }
                     let mut dynamic = r.dynamic.is_some();
-                    if ui.checkbox(&mut dynamic, "강약 교차").changed() {
+                    if ui
+                        .checkbox(&mut dynamic, crate::i18n::tr("강약 교차"))
+                        .changed()
+                    {
                         r.dynamic = dynamic.then_some([0., 1., 1.]);
                     }
                     if let Some([a, b, c]) = &mut r.dynamic {
-                        ui.label("시작·최대·끝");
+                        ui.label(crate::i18n::tr("시작·최대·끝"));
                         ui.add(Number::new(a).range(0.0..=*b).speed(0.01));
                         ui.add(Number::new(b).range(*a..=*c).speed(0.01));
                         ui.add(Number::new(c).range(*b..=1.0).speed(0.01));
                     }
-                    remove = ui.button("영역 제외").clicked();
+                    remove = ui.button(crate::i18n::tr("영역 제외")).clicked();
                 });
             },
         );

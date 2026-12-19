@@ -72,11 +72,13 @@ pub fn show(ui: &mut Ui, note: &mut Note, cursor: f64, snap: f64) -> bool {
     let current = note.pitch_curve.clone();
     let old = current.as_deref().map_or(&[][..], Vec::as_slice);
     let title = if old.is_empty() {
-        "음높이 곡선".to_owned()
+        crate::i18n::tr("음높이 곡선").to_owned()
     } else {
         format!(
-            "음높이 곡선 · {}점 · 시작 {}",
+            "{} · {} · {} {}",
+            crate::i18n::tr("음높이 곡선"),
             old.len(),
+            crate::i18n::tr("시작"),
             note_name(note.key)
         )
     };
@@ -122,13 +124,13 @@ fn edit_curve(ui: &mut Ui, note: &mut Note, old: &[Point], cursor: f64, snap: f6
                 selected = number - 1;
             }
             ui.weak(format!("/ {}", points.len()));
-            delete = ui.small_button("지점 삭제").clicked();
+            delete = ui.small_button(crate::i18n::tr("지점 삭제")).clicked();
         }
         if ui
             .button("＋ 지점")
-            .on_hover_text(
+            .on_hover_text(crate::i18n::tr(
                 "끝에 같은 음높이로 지점을 추가합니다. 박과 도착음을 직접 바꿀 수 있습니다.",
-            )
+            ))
             .clicked()
         {
             let (beat, offset) = points
@@ -137,8 +139,13 @@ fn edit_curve(ui: &mut Ui, note: &mut Note, old: &[Point], cursor: f64, snap: f6
             selected = insert(&mut points, beat, offset);
         }
         if ui
-            .add_enabled(local > 1e-8, egui::Button::new("＋ 현재 박"))
-            .on_hover_text("타임라인 커서 위치에 앞 지점의 음높이를 유지합니다.")
+            .add_enabled(
+                local > 1e-8,
+                egui::Button::new(crate::i18n::tr("＋ 현재 박")),
+            )
+            .on_hover_text(crate::i18n::tr(
+                "타임라인 커서 위치에 앞 지점의 음높이를 유지합니다.",
+            ))
             .clicked()
         {
             let offset = points
@@ -171,13 +178,13 @@ fn edit_curve(ui: &mut Ui, note: &mut Note, old: &[Point], cursor: f64, snap: f6
                             .clamp_existing_to_range(false)
                             .max_decimals(6)
                             .prefix("+")
-                            .suffix(" 박"),
+                            .suffix(crate::i18n::tr(" 박")),
                     )
-                    .on_hover_text("음표의 시작에서 지난 박 수");
+                    .on_hover_text(crate::i18n::tr("음표의 시작에서 지난 박 수"));
                 } else {
                     ui.label(format!("+{} 박", p.beat));
                 }
-                ui.label("도착음");
+                ui.label(crate::i18n::tr("도착음"));
                 let mut target = key + p.semitones;
                 if ui
                     .add(
@@ -190,18 +197,19 @@ fn edit_curve(ui: &mut Ui, note: &mut Note, old: &[Point], cursor: f64, snap: f6
                             .custom_formatter(|k, _| name(k as i16))
                             .custom_parser(parse_key),
                     )
-                    .on_hover_text("E4, F#4 또는 0~127의 음 번호")
+                    .on_hover_text(crate::i18n::tr("E4, F#4 또는 0~127의 음 번호"))
                     .changed()
                 {
                     p.semitones = target - key;
                 }
-                ui.weak(format!("{:+} 반음", p.semitones));
+                ui.weak(format!("{:+}{}", p.semitones, crate::i18n::tr(" 반음")));
             });
             crate::command_ui::curve_picker(ui, &mut p.easing);
             if p.beat > note.len {
-                ui.weak(
+                ui.weak(crate::i18n::paragraph(
+                    ui,
                     "음표 길이 이후의 지점입니다. 소리가 끝나면 이후의 변화는 들리지 않습니다.",
-                );
+                ));
             }
         });
         if delete {
@@ -209,9 +217,10 @@ fn edit_curve(ui: &mut Ui, note: &mut Note, old: &[Point], cursor: f64, snap: f6
             selected = selected.saturating_sub(1);
         }
     } else {
-        ui.weak(
+        ui.weak(crate::i18n::paragraph(
+            ui,
             "그래프를 클릭해 지점을 추가하세요. 마지막 음높이는 소리가 끝날 때까지 유지됩니다.",
-        );
+        ));
     }
     ui.data_mut(|d| d.insert_temp(id, selected));
     if points != old && (points.is_empty() || pitch::valid(&points)) {
@@ -337,9 +346,9 @@ fn plot(
             }
         }
     }
-    response.on_hover_text(
+    response.on_hover_text(crate::i18n::tr(
         "가로는 음표 시작부터 지난 박, 세로는 음높이입니다. 빈 곳을 클릭하면 지점이 추가됩니다.",
-    );
+    ));
 }
 
 #[cfg(test)]

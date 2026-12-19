@@ -331,10 +331,10 @@ impl LyricsEditor {
                     egui::Layout::top_down(egui::Align::Min),
                     |ui| {
                         ui.set_width(time_width);
-                        ui.label("시간 / 박").id
+                        ui.label(crate::i18n::tr("시간 / 박")).id
                     },
                 );
-                let lyric = ui.label("가사");
+                let lyric = ui.label(crate::i18n::tr("가사"));
                 let mut preview_rect = ui.available_rect_before_wrap();
                 preview_rect.set_top(lyric.rect.top());
                 preview_rect.set_bottom(lyric.rect.bottom());
@@ -363,7 +363,7 @@ impl LyricsEditor {
                             |s| convert_beats(s, clock),
                         );
                         changed |= time.on_hover_text(
-                            "곡 시작은 0박입니다. 8이나 8.5처럼 숫자만 적어도 박 위치로 계산합니다. Enter로 시각을 확정합니다. 여러 위치는 공백으로 구분하고, 시간이 없는 가사는 비워 두세요.",
+                            crate::i18n::tr("곡 시작은 0박입니다. 8이나 8.5처럼 숫자만 적어도 박 위치로 계산합니다. Enter로 시각을 확정합니다. 여러 위치는 공백으로 구분하고, 시간이 없는 가사는 비워 두세요."),
                         ).changed();
                         if let Some(stamps) = stamps {
                             preview = Some(format!("{}행 변환 시각  {stamps}", i + 1));
@@ -383,13 +383,13 @@ impl LyricsEditor {
                         }
                         if ui
                             .add_sized([insert_width, height], egui::Button::new("＋").small())
-                            .on_hover_text("이 행 아래에 가사 삽입")
+                            .on_hover_text(crate::i18n::tr("이 행 아래에 가사 삽입"))
                             .clicked()
                         {
                             insert = Some(i + 1);
                         }
                         if ui
-                            .add_sized([delete_width, height], egui::Button::new("삭제").small())
+                            .add_sized([delete_width, height], egui::Button::new(crate::i18n::tr("삭제")).small())
                             .on_hover_text(format!("{}행 삭제", i + 1))
                             .clicked()
                         {
@@ -421,7 +421,7 @@ impl LyricsEditor {
         }
         if let Some(error) = self.error() {
             ui.colored_label(ui.visuals().error_fg_color, error);
-            if ui.button("유효한 가사로 복원").clicked() {
+            if ui.button(crate::i18n::tr("유효한 가사로 복원")).clicked() {
                 *self = Self::default();
             }
         }

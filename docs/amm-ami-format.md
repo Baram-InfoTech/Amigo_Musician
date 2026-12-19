@@ -598,7 +598,7 @@ For either fixture, pack the four-frame PCM payload above and the corresponding 
 
 **재생 검증용 예제 / Playback fixtures**
 
-- 내장형 1판 예제인 새벽의 분기선과 시차 엽서는 채널별 음표와 FLAC 악기를 한 파일에 담는다. 사계의 12악장 해설은 `song_info.lyrics`에 들어 있고, `details.movements`는 이 편곡의 악장 정보다. [새벽의 분기선](../samples/modules/switchyard-at-dawn.amm) · [시차 엽서](../samples/modules/parallax-postcard.amm) · [비발디 사계](../samples/modules/vivaldi-four-seasons.amm)
+- [새벽의 분기선](../samples/modules/switchyard-at-dawn.amm)과 [시차 엽서](../samples/modules/parallax-postcard.amm)는 채널별 음표와 FLAC 악기를 한 파일에 담는다. [징글벨](../samples/modules/jingle-bells-banjo-steel.amm)의 `song_info.lyrics`에는 한 시각에 영어와 한국어 두 줄이, [사탕요정의 춤](../samples/modules/sugar-plum-fairy.amm)에는 구절별 해설이 들어 있다.
 - First Light의 내장형과 연결형, Cello Study 악기 모음은 모두 공개 규격 1을 사용한다. 연결형은 같은 폴더의 악기 모음과 함께 연다. [내장형 AMM](../examples/first-light.amm) · [AMI](../examples/cello-study.ami) · [연결형 AMM](../examples/linked/first-light.amm) · [동반 AMI](../examples/linked/first-light.ami)
 
-**English.** Switchyard at Dawn and Parallax Postcard are self-contained v1 songs with FLAC instruments. The Four Seasons uses timed lyrics for movement commentary. First Light (both variants) and Cello Study use public version 1. Keep the linked song and its bank together.
+**English.** Switchyard at Dawn and Parallax Postcard are self-contained v1 songs with FLAC instruments. Jingle Bells pairs English and Korean lyrics at the same timestamps. Dance of the Sugar Plum Fairy uses the same field for timed commentary. First Light (both variants) and Cello Study use public version 1. Keep the linked song and its bank together.

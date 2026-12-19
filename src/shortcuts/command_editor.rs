@@ -52,22 +52,22 @@ impl Editor {
                     }
                 });
             if s.action.channel() {
-                ui.label("채널");
+                ui.label(crate::i18n::tr("채널"));
                 ui.add(Number::new(&mut s.track).range(0..=65535))
-                    .on_hover_text("0은 현재 선택한 채널입니다.");
+                    .on_hover_text(crate::i18n::tr("0은 현재 선택한 채널입니다."));
                 if s.track == 0 {
-                    ui.weak("현재 선택");
+                    ui.weak(crate::i18n::tr("현재 선택"));
                 }
             }
             if s.action.continuous() {
-                ui.label(if macro_step { "값" } else { "버튼 값" });
+                ui.label(crate::i18n::tr(if macro_step { "입력값" } else { "버튼 값" }));
                 ui.add(
                     Number::new(&mut s.value)
                         .range(0..=100)
                         .suffix("%"),
                 )
                 .on_hover_text(
-                    "슬라이더 전체 범위에 대한 위치입니다. 음량의 50% 위치는 원래 음량과 같습니다.",
+                    crate::i18n::tr("슬라이더 전체 범위에 대한 위치입니다. 음량의 50% 위치는 원래 음량과 같습니다."),
                 );
             }
         });
@@ -92,7 +92,10 @@ impl Editor {
     fn picker(&mut self, ui: &mut Ui) {
         ui.horizontal_wrapped(|ui| {
             if ui
-                .selectable_label(matches!(self.target, Target::Function(_)), "기능별 설정")
+                .selectable_label(
+                    matches!(self.target, Target::Function(_)),
+                    crate::i18n::tr("기능별 설정"),
+                )
                 .clicked()
             {
                 self.select(Target::Function(Step::new(A::Save)));
@@ -116,7 +119,7 @@ impl Editor {
                     self.select(target);
                 }
             }
-            if ui.button("＋ 새 매크로").clicked() {
+            if ui.button(crate::i18n::tr("＋ 새 매크로")).clicked() {
                 self.create_macro();
             }
         });
@@ -125,9 +128,10 @@ impl Editor {
             Target::Function(step) => {
                 Self::step(ui, step, false);
                 if step.action.continuous() {
-                    ui.weak(
+                    ui.weak(crate::i18n::paragraph(
+                        ui,
                         "페이더·축·CC는 입력값을 그대로 사용합니다. 버튼 값은 슬라이더 위치입니다.",
-                    );
+                    ));
                 }
             }
             Target::Macro(id) => {
@@ -135,9 +139,9 @@ impl Editor {
                 let seq = self.draft.macros.iter_mut().find(|s| s.id == id).unwrap();
                 let mut delete = false;
                 ui.horizontal_wrapped(|ui| {
-                    ui.label("이름");
+                    ui.label(crate::i18n::tr("이름"));
                     ui.text_edit_singleline(&mut seq.name);
-                    delete = ui.button("매크로 삭제").clicked();
+                    delete = ui.button(crate::i18n::tr("매크로 삭제")).clicked();
                 });
                 let count = seq.steps.len();
                 let mut change = None;
@@ -163,10 +167,13 @@ impl Editor {
                         seq.steps.swap(i, i.checked_add_signed(delta).unwrap());
                     }
                 }
-                if ui.button("＋ 동작 추가").clicked() {
+                if ui.button(crate::i18n::tr("＋ 동작 추가")).clicked() {
                     seq.steps.push(Step::new(A::First));
                 }
-                ui.weak("위에서부터 실행합니다. 새 곡·열기·저장은 마지막에만 넣을 수 있습니다.");
+                ui.weak(crate::i18n::paragraph(
+                    ui,
+                    "위에서부터 실행합니다. 새 곡·열기·저장은 마지막에만 넣을 수 있습니다.",
+                ));
                 if delete {
                     self.draft.macros.retain(|m| m.id != id);
                     self.draft.entries_mut().retain(|a| a.target != self.target);
@@ -177,7 +184,7 @@ impl Editor {
     }
     fn list(&mut self, ui: &mut Ui, config: &Config) {
         ui.separator();
-        ui.strong("연결된 입력");
+        ui.strong(crate::i18n::tr("연결된 입력"));
         let target = self.target;
         let mut found = false;
         self.draft.entries_mut().retain_mut(|a| {
@@ -190,12 +197,12 @@ impl Editor {
             }
             found = true;
             ui.horizontal_wrapped(|ui| {
-                let keep = !ui.small_button("해제").clicked();
+                let keep = !ui.small_button(crate::i18n::tr("해제")).clicked();
                 if let Target::Function(s) = a.target
                     && s.action.channel()
                 {
                     if s.track == 0 {
-                        ui.weak("현재 선택");
+                        ui.weak(crate::i18n::tr("현재 선택"));
                     } else {
                         ui.weak(format!("채널 {:02}", s.track));
                     }
@@ -213,15 +220,15 @@ impl Editor {
             .inner
         });
         if !found {
-            ui.weak("등록된 단축키가 없습니다.");
+            ui.weak(crate::i18n::tr("등록된 단축키가 없습니다."));
         }
         if ui
             .selectable_label(
                 self.listening,
                 if self.listening {
-                    "입력 대기 취소"
+                    crate::i18n::tr("입력 대기 취소")
                 } else {
-                    "＋ 입력 학습"
+                    crate::i18n::tr("＋ 입력 학습")
                 },
             )
             .clicked()
@@ -230,7 +237,9 @@ impl Editor {
             self.candidate = None;
         }
         if self.listening {
-            ui.strong("키 조합, MIDI, 게임패드 또는 인스트루먼트의 조작부를 사용하세요.");
+            ui.strong(crate::i18n::tr(
+                "키 조합, MIDI, 게임패드 또는 인스트루먼트의 조작부를 사용하세요.",
+            ));
         }
         if let Some(t) = &self.candidate {
             ui.label(t.label(config));
@@ -272,7 +281,7 @@ impl Editor {
                 if ui.button(if conflict { "교체" } else { "추가" }).clicked() {
                     self.draft.assign(self.candidate.take().unwrap(), target);
                 }
-                if ui.button("무시").clicked() {
+                if ui.button(crate::i18n::tr("무시")).clicked() {
                     self.candidate = None;
                 }
             });
@@ -306,7 +315,7 @@ impl Studio {
         let mut cancel = false;
         let dismiss = crate::dialogs::modal(ctx, "function-shortcuts", |ui| {
             ui.set_width((ctx.content_rect().width() - 52.).clamp(260., 575.));
-            ui.heading("단축키·매크로");
+            ui.heading(crate::i18n::tr("단축키·매크로"));
             ui.weak(
                 if self.shortcuts.config.separate && !self.shortcuts.separate() {
                     "개별 키보드를 감지하지 못해 공통 키로 학습합니다."
@@ -333,10 +342,10 @@ impl Studio {
                 apply = ui
                     .add_enabled(
                         !editor.listening && editor.candidate.is_none() && editor.valid(),
-                        Button::new("적용"),
+                        Button::new(crate::i18n::tr("적용")),
                     )
                     .clicked();
-                cancel = ui.button("취소").clicked();
+                cancel = ui.button(crate::i18n::tr("취소")).clicked();
                 ui.label(&editor.message);
             });
         });

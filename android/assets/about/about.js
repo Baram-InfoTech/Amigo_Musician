@@ -1,6 +1,8 @@
 'use strict';
+const tr = window.amigoText;
 const byId = id => document.getElementById(id);
 const params = new URLSearchParams(location.search);
+document.documentElement.dataset.tone = params.get('tone') || 'system';
 let notices, selection = 0;
 async function read(path, json = false) {
     const res = await fetch(path);
@@ -37,10 +39,10 @@ async function showProduct() {
         frame.src = frame.dataset.src;
     }
     byId('icon').src = '/amigo-' + app + '.svg';
-    byId('name').textContent = product.name;
+    byId('name').textContent = tr(product.name);
     const version = params.get('version') || (await read('version')).trim();
-    byId('version').textContent = '버전 ' + version + '  ·  MIT';
-    byId('description').textContent = product.description;
+    byId('version').textContent = tr('버전') + ' ' + version + '  ·  MIT';
+    byId('description').textContent = tr(product.description);
     byId('developer').textContent = catalog.developer.ko + ' / ' + catalog.developer.en;
     const contact = byId('contact');
     if (catalog.developer.contact_email) {
@@ -53,7 +55,7 @@ async function showProduct() {
         const url = item.url?.trim();
         if (!url) continue;
         const el = document.createElement('a');
-        el.textContent = item.label;
+        el.textContent = tr(item.label);
         link(el, url);
         links.append(el);
         links.hidden = false;

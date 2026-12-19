@@ -687,6 +687,39 @@ impl Album {
 mod tests {
     use super::*;
 
+    #[cfg(all(unix, feature = "ace-flash"))]
+    #[test]
+    fn flash_setup_calls_the_selected_cli_only_for_flash() -> Result<()> {
+        use std::os::unix::fs::PermissionsExt;
+        // 모의 CLI만 실행해 실제 모델 요청 없이 환경 확인과 다운로드를 구분한다.
+        let dir = tempfile::tempdir()?;
+        let cli = dir.path().join("ace cli");
+        fs::write(
+            &cli,
+            r#"#!/bin/sh
+echo "$*" >> "$0.log"
+echo '{"running":false,"remaining_bytes":1}'
+"#,
+        )?;
+        fs::set_permissions(&cli, fs::Permissions::from_mode(0o700))?;
+        let mut env = Environment {
+            cli: Some(cli.clone()),
+            ..Default::default()
+        };
+        env.detect_flash(cli)?;
+        let log = dir.path().join("ace cli.log");
+        assert_eq!(
+            fs::read_to_string(&log)?.lines().collect::<Vec<_>>(),
+            ["--version", "hardware --json", "ps --json"]
+        );
+        env.setup()?;
+        assert!(
+            fs::read_to_string(log)?
+                .ends_with("setup --model flash --json\ndownload --model flash --json\n")
+        );
+        Ok(())
+    }
+
     #[test]
     #[cfg(target_os = "linux")]
     fn lego_uses_private_rocm_libraries_for_the_child_only() -> Result<()> {

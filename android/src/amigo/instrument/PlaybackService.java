@@ -50,6 +50,8 @@ public final class PlaybackService extends Service {
     private Controls controls;
     private String title = "";
     private boolean foreground, focused, resumeOnGain, publishedPlaying;
+    private Languages lang;
+    private String publishedLanguage;
     private long publishedDuration;
     private final BroadcastReceiver unplug = new BroadcastReceiver() {
         @Override public void onReceive(Context context, Intent intent) {
@@ -59,8 +61,9 @@ public final class PlaybackService extends Service {
 
     @Override public void onCreate() {
         super.onCreate();
+        lang = Languages.player(this);
         getSystemService(NotificationManager.class).createNotificationChannel(
-                new NotificationChannel(CHANNEL, "아미고 플레이어", NotificationManager.IMPORTANCE_LOW));
+                new NotificationChannel(CHANNEL, lang.tr("아미고 플레이어"), NotificationManager.IMPORTANCE_LOW));
         wake = getSystemService(PowerManager.class).newWakeLock(
                 PowerManager.PARTIAL_WAKE_LOCK, "amigo:playback");
         audio = getSystemService(AudioManager.class);
@@ -176,15 +179,16 @@ public final class PlaybackService extends Service {
     }
 
     void update(String name, long duration, long position, boolean playing) {
-        boolean changed = !session.isActive() || !name.equals(title)
+        boolean changed = !lang.code().equals(publishedLanguage) || !session.isActive() || !name.equals(title)
                 || publishedDuration != duration || publishedPlaying != playing;
+        publishedLanguage = lang.code();
         publishedPlaying = playing;
         publishedDuration = duration;
         title = name;
         if (changed) {
             MediaMetadata.Builder metadata = new MediaMetadata.Builder()
                     .putString(MediaMetadata.METADATA_KEY_TITLE, name)
-                    .putString(MediaMetadata.METADATA_KEY_ARTIST, "아미고 플레이어");
+                    .putString(MediaMetadata.METADATA_KEY_ARTIST, lang.tr("아미고 플레이어"));
             if (duration > 0) metadata.putLong(MediaMetadata.METADATA_KEY_DURATION, duration);
             session.setMetadata(metadata.build());
         }
@@ -195,7 +199,7 @@ public final class PlaybackService extends Service {
         // 재생/일시정지는 시스템이 그린다. 나머지 네 칸을 순서대로 채운다.
         for (Command command : Command.buttons(playing)) {
             if (command != Command.PLAY && command != Command.PAUSE)
-                state.addCustomAction(command.name(), command.label, command.icon);
+                state.addCustomAction(command.name(), lang.tr(command.label), command.icon);
         }
         session.setPlaybackState(state.build());
         session.setActive(true);
@@ -205,13 +209,13 @@ public final class PlaybackService extends Service {
     private Notification notification(boolean active) {
         Notification.Builder builder = new Notification.Builder(this, CHANNEL)
                 .setSmallIcon(android.R.drawable.ic_media_play)
-                .setContentTitle(title.isEmpty() ? "아미고 플레이어" : title)
+                .setContentTitle(title.isEmpty() ? lang.tr("아미고 플레이어") : title)
                 .setContentIntent(open).setOnlyAlertOnce(true).setShowWhen(false)
                 .setCategory(Notification.CATEGORY_TRANSPORT).setOngoing(active);
         for (Command command : Command.buttons(active)) {
             PendingIntent intent = PendingIntent.getService(this, 0, new Intent(this, PlaybackService.class)
                     .setAction(command.name()), PendingIntent.FLAG_IMMUTABLE);
-            builder.addAction(new Notification.Action.Builder(command.icon, command.label, intent).build());
+            builder.addAction(new Notification.Action.Builder(command.icon, lang.tr(command.label), intent).build());
         }
         return builder.setStyle(new Notification.MediaStyle().setMediaSession(session.getSessionToken())
                 .setShowActionsInCompactView(0, 1, 2)).build();

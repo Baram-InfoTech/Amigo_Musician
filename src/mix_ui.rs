@@ -11,7 +11,7 @@ fn control(
     suffix: &str,
     speed: f32,
 ) {
-    let label = ui.label(name);
+    let label = ui.label(crate::i18n::tr(name));
     ui.add(
         Number::new(value)
             .range(range)
@@ -32,7 +32,12 @@ pub(crate) fn stage_controls(ui: &mut Ui, chain: &mut Chain, stage: Stage) {
     match stage {
         Stage::Eq => {
             ui.horizontal_wrapped(|ui| bands(ui, &mut chain.eq));
-            ui.weak("저역 200 Hz · 중역 1 kHz · 고역 5 kHz");
+            ui.weak(format!(
+                "{} 200 Hz · {} 1 kHz · {} 5 kHz",
+                crate::i18n::tr("저역"),
+                crate::i18n::tr("중역"),
+                crate::i18n::tr("고역")
+            ));
         }
         Stage::Compressor => {
             ui.horizontal_wrapped(|ui| {
@@ -44,8 +49,8 @@ pub(crate) fn stage_controls(ui: &mut Ui, chain: &mut Chain, stage: Stage) {
                     " dB",
                     0.1,
                 );
-                control(ui, "비율", &mut chain.ratio, 1.0..=20., ":1", 0.1);
-                control(ui, "보상", &mut chain.makeup_db, 0.0..=18., " dB", 0.1);
+                control(ui, "압축비", &mut chain.ratio, 1.0..=20., ":1", 0.1);
+                control(ui, "보상 게인", &mut chain.makeup_db, 0.0..=18., " dB", 0.1);
             });
             ui.horizontal_wrapped(|ui| {
                 control(ui, "어택", &mut chain.attack_ms, 0.1..=200., " ms", 0.2);
@@ -54,13 +59,20 @@ pub(crate) fn stage_controls(ui: &mut Ui, chain: &mut Chain, stage: Stage) {
         }
         Stage::Delay => {
             ui.horizontal_wrapped(|ui| {
-                control(ui, "시간", &mut chain.delay_ms, 1.0..=1000., " ms", 1.);
+                control(
+                    ui,
+                    "딜레이 시간",
+                    &mut chain.delay_ms,
+                    1.0..=1000.,
+                    " ms",
+                    1.,
+                );
                 for (label, value, max) in [
                     ("피드백", &mut chain.feedback, 85.),
-                    ("효과음", &mut chain.wet, 100.),
+                    ("효과음 비율", &mut chain.wet, 100.),
                 ] {
                     let mut percent = *value * 100.;
-                    ui.label(label);
+                    ui.label(crate::i18n::tr(label));
                     if ui
                         .add(
                             Number::new(&mut percent)
@@ -90,18 +102,18 @@ fn edit_chain(ui: &mut Ui, chain: &mut Chain) {
                         Stage::Compressor => ("컴프레서", &mut chain.compressor),
                         Stage::Delay => ("딜레이", &mut chain.delay),
                     };
-                    ui.checkbox(enabled, label);
+                    ui.checkbox(enabled, crate::i18n::tr(label));
                     ui.with_layout(egui::Layout::right_to_left(egui::Align::Center), |ui| {
                         if ui
                             .add_enabled(index < 2, Button::new("↓"))
-                            .on_hover_text("아래로 이동")
+                            .on_hover_text(crate::i18n::tr("아래로 이동"))
                             .clicked()
                         {
                             chain.order.swap(index, index + 1);
                         }
                         if ui
                             .add_enabled(index > 0, Button::new("↑"))
-                            .on_hover_text("위로 이동")
+                            .on_hover_text(crate::i18n::tr("위로 이동"))
                             .clicked()
                         {
                             chain.order.swap(index, index - 1);
@@ -130,13 +142,13 @@ impl Studio {
             .show(ctx, |ui| {
                 let name = |i: usize| {
                     if i == 0 {
-                        "마스터".to_owned()
+                        crate::i18n::tr("마스터").to_owned()
                     } else {
                         format!("{i:02} · {}", self.p.tracks[i - 1].name)
                     }
                 };
                 ui.horizontal(|ui| {
-                    ui.label("대상");
+                    ui.label(crate::i18n::tr("대상"));
                     egui::ComboBox::from_id_salt("fx-target")
                         .width(ui.available_width())
                         .truncate()
@@ -227,13 +239,13 @@ impl Studio {
         let end = self.p.playback_end();
         let dismissed = crate::dialogs::modal(ctx, "export-audio", |ui| {
             ui.set_width(405.);
-            ui.heading("오디오 내보내기");
+            ui.heading(crate::i18n::tr("오디오 내보내기"));
 
             ui.separator();
             egui::Grid::new("export-fields")
                 .spacing([18., 12.])
                 .show(ui, |ui| {
-                    ui.label("형식");
+                    ui.label(crate::i18n::tr("형식"));
                     ui.horizontal(|ui| {
                         for (f, name) in [
                             (Format::Wav, "WAV"),
@@ -253,7 +265,7 @@ impl Studio {
                         } else {
                             &mut dialog.flac
                         };
-                        ui.label("품질");
+                        ui.label(crate::i18n::tr("품질"));
                         ui.horizontal(|ui| {
                             for (name, rate, bits) in [
                                 ("CD", 44100, 16),
@@ -277,7 +289,7 @@ impl Studio {
                             }
                         });
                         ui.end_row();
-                        ui.label("샘플레이트");
+                        ui.label(crate::i18n::tr("샘플레이트"));
                         ui.horizontal(|ui| {
                             for hz in [44100, 48000, 88200, 96000, 176400, 192000] {
                                 ui.selectable_value(
@@ -289,7 +301,7 @@ impl Studio {
                             ui.weak("kHz");
                         });
                         ui.end_row();
-                        ui.label("정밀도");
+                        ui.label(crate::i18n::tr("정밀도"));
                         ui.horizontal(|ui| {
                             ui.selectable_value(&mut q.bits, 16, "16 bit");
                             ui.selectable_value(&mut q.bits, 24, "24 bit");
@@ -298,7 +310,7 @@ impl Studio {
                             }
                         });
                         ui.end_row();
-                        ui.label("채널");
+                        ui.label(crate::i18n::tr("채널"));
                         ui.horizontal(|ui| {
                             for layout in [
                                 Layout::Mono,
@@ -312,7 +324,7 @@ impl Studio {
                         });
                         ui.end_row();
                         if !wav {
-                            ui.label("무손실 압축");
+                            ui.label(crate::i18n::tr("무손실 압축"));
                             ui.horizontal(|ui| {
                                 for (value, label) in [
                                     (Compression::Fast, "빠르게"),
@@ -325,7 +337,7 @@ impl Studio {
                             ui.end_row();
                         }
                     } else if dialog.format == Format::Mp3 {
-                        ui.label("비트레이트");
+                        ui.label(crate::i18n::tr("비트레이트"));
                         ui.horizontal(|ui| {
                             for kbps in MP3_RATES {
                                 ui.selectable_value(
@@ -338,33 +350,45 @@ impl Studio {
                         });
                         ui.end_row();
                     }
-                    ui.label("범위");
+                    ui.label(crate::i18n::tr("범위"));
                     ui.horizontal(|ui| {
-                        ui.selectable_value(&mut dialog.selection, false, "전체 곡");
-                        ui.selectable_value(&mut dialog.selection, true, "선택 구간");
+                        ui.selectable_value(
+                            &mut dialog.selection,
+                            false,
+                            crate::i18n::tr("전체 곡"),
+                        );
+                        ui.selectable_value(
+                            &mut dialog.selection,
+                            true,
+                            crate::i18n::tr("선택 구간"),
+                        );
                     });
                     ui.end_row();
                     if dialog.selection {
-                        ui.label("박 위치");
+                        ui.label(crate::i18n::tr("박 위치"));
                         ui.horizontal(|ui| {
                             for (name, value) in ["시작", "끝"].into_iter().zip(&mut dialog.range)
                             {
-                                ui.label(name);
+                                ui.label(crate::i18n::tr(name));
                                 ui.add(
                                     Number::new(value)
                                         .speed(0.05)
                                         .range(0.0..=end)
                                         .max_decimals(6)
-                                        .suffix(" 박"),
+                                        .suffix(crate::i18n::tr(" 박")),
                                 );
                             }
                         });
                         ui.end_row();
                     }
-                    ui.label("출력");
+                    ui.label(crate::i18n::tr("출력"));
                     ui.horizontal(|ui| {
-                        ui.selectable_value(&mut dialog.stems, false, "전체 믹스");
-                        ui.selectable_value(&mut dialog.stems, true, "트랙별 스템");
+                        ui.selectable_value(&mut dialog.stems, false, crate::i18n::tr("전체 믹스"));
+                        ui.selectable_value(
+                            &mut dialog.stems,
+                            true,
+                            crate::i18n::tr("트랙별 스템"),
+                        );
                     });
                     ui.end_row();
                 });
@@ -381,10 +405,13 @@ impl Studio {
                 Format::Ogg => "OGG Vorbis · 48 kHz 스테레오 · 품질 6 · 내장 인코더".to_owned(),
             });
             if dialog.selection {
-                ui.weak("선택한 박 범위를 반복·점프 없이 한 번 저장합니다.");
+                ui.weak(crate::i18n::paragraph(
+                    ui,
+                    "선택한 박 범위를 반복·점프 없이 한 번 저장합니다.",
+                ));
             }
             if dialog.stems {
-                ui.weak("새 폴더에 트랙 효과를 적용한 파일을 각각 저장합니다. 음소거·솔로, 그룹·리턴·외부 검출 신호와 마스터 처리는 제외합니다.");
+                ui.weak(crate::i18n::paragraph(ui, "새 폴더에 트랙 효과를 적용한 파일을 각각 저장합니다. 음소거·솔로, 그룹·리턴·외부 검출 신호와 마스터 처리는 제외합니다."));
             } else {
                 ui.weak(format!(
                     "음소거·솔로와 마스터 효과, 메인 볼륨 {}%를 적용합니다.",
@@ -393,7 +420,10 @@ impl Studio {
             }
             let valid = !dialog.selection || dialog.range[0] < dialog.range[1];
             if !valid {
-                ui.label("끝 박은 시작 박보다 커야 합니다.");
+                ui.label(crate::i18n::paragraph(
+                    ui,
+                    "끝 박은 시작 박보다 커야 합니다.",
+                ));
             }
             ui.horizontal(|ui| {
                 let action = if dialog.stems {
@@ -402,7 +432,7 @@ impl Studio {
                     "내보내기…"
                 };
                 save = ui.add_enabled(valid, Button::new(action)).clicked();
-                close = ui.button("취소").clicked();
+                close = ui.button(crate::i18n::tr("취소")).clicked();
             });
         });
         if close || dismissed {

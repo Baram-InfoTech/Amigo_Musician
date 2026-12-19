@@ -140,7 +140,7 @@ pub(crate) fn position_action(track: usize, xyz: Option<[f32; 3]>) -> Action {
 }
 
 fn kind(action: &Action) -> &'static str {
-    match action {
+    crate::i18n::tr(match action {
         Action::Tempo(_) => "템포",
         Action::Jump { .. } => "반복 / 점프",
         Action::Ensemble { .. } => "채널 앙상블",
@@ -149,7 +149,7 @@ fn kind(action: &Action) -> &'static str {
         Action::Compressor { .. } => "채널 컴프레서",
         Action::Delay { .. } => "채널 딜레이",
         Action::Mix { parameter, .. } => parameter.label(),
-    }
+    })
 }
 
 fn channel_numbers(tracks: &[usize]) -> String {
@@ -421,14 +421,16 @@ fn curve_preview(ui: &mut Ui, curve: Easing, restart: bool) {
         y - 7.0..=y + 7.0,
         (3f32.min(width * 0.25), colors.accent),
     );
-    response.on_hover_text("변화 미리보기 · 양쪽 긴 눈금은 이전 값과 목표 값입니다.");
+    response.on_hover_text(crate::i18n::tr(
+        "변화 미리보기 · 양쪽 긴 눈금은 이전 값과 목표 값입니다.",
+    ));
     ui.ctx()
         .request_repaint_after(std::time::Duration::from_millis(16));
 }
 
 pub(crate) fn curve_picker(ui: &mut Ui, easing: &mut Easing) {
     ui.horizontal_wrapped(|ui| {
-        let label = ui.label("변화 방식");
+        let label = ui.label(crate::i18n::tr("변화 방식"));
         let dialog = ui.layer_id();
         let mut restart = false;
         egui::ComboBox::from_id_salt("easing")
@@ -446,24 +448,26 @@ pub(crate) fn curve_picker(ui: &mut Ui, easing: &mut Easing) {
             })
             .response
             .labelled_by(label.id)
-            .on_hover_text("이전 설정에서 이 박까지 변화합니다. Jump는 이 박에서 즉시 전환합니다.");
+            .on_hover_text(crate::i18n::tr(
+                "이전 설정에서 이 박까지 변화합니다. Jump는 이 박에서 즉시 전환합니다.",
+            ));
         curve_preview(ui, *easing, restart);
     });
 }
 
 fn fields(ui: &mut Ui, scope: CommandScope, control: &mut Control) {
     ui.horizontal_wrapped(|ui| {
-        ui.label("위치");
+        ui.label(crate::i18n::tr("위치"));
         if scope == CommandScope::Timeline {
             ui.add(
                 Number::new(&mut control.beat)
                     .range(0.0..=f64::MAX)
                     .speed(0.025)
                     .max_decimals(6)
-                    .suffix(" 박"),
+                    .suffix(crate::i18n::tr(" 박")),
             );
         } else {
-            ui.label("0박 · 곡 시작");
+            ui.label(crate::i18n::tr("0박 · 곡 시작"));
         }
     });
     if let Action::Ensemble {
@@ -482,21 +486,21 @@ fn fields(ui: &mut Ui, scope: CommandScope, control: &mut Control) {
         let mut chain = Chain::default();
         let easing = match &mut control.action {
             Action::Equalizer { eq, easing, .. } => {
-                ui.checkbox(&mut eq.enabled, "EQ 사용");
+                ui.checkbox(&mut eq.enabled, crate::i18n::tr("EQ 사용"));
                 ui.horizontal_wrapped(|ui| crate::mix_ui::bands(ui, eq));
                 easing
             }
             Action::Compressor {
                 compressor, easing, ..
             } => {
-                ui.checkbox(&mut compressor.enabled, "컴프레서 사용");
+                ui.checkbox(&mut compressor.enabled, crate::i18n::tr("컴프레서 사용"));
                 chain.set_compression(*compressor);
                 crate::mix_ui::stage_controls(ui, &mut chain, Stage::Compressor);
                 *compressor = chain.compression();
                 easing
             }
             Action::Delay { delay, easing, .. } => {
-                ui.checkbox(&mut delay.enabled, "딜레이 사용");
+                ui.checkbox(&mut delay.enabled, crate::i18n::tr("딜레이 사용"));
                 chain.set_echo(*delay);
                 crate::mix_ui::stage_controls(ui, &mut chain, Stage::Delay);
                 *delay = chain.echo();
@@ -511,36 +515,36 @@ fn fields(ui: &mut Ui, scope: CommandScope, control: &mut Control) {
     }
     ui.horizontal_wrapped(|ui| match &mut control.action {
         Action::Tempo(bpm) => {
-            ui.label("템포");
+            ui.label(crate::i18n::tr("템포"));
             ui.add(Number::new(bpm).range(10.0..=999.).suffix(" BPM"));
         }
         Action::Jump { target, times } => {
-            ui.label("이동할 위치");
+            ui.label(crate::i18n::tr("이동할 위치"));
             ui.add(
                 Number::new(target)
                     .range(0.0..=f64::MAX)
                     .speed(0.025)
                     .max_decimals(6)
-                    .suffix(" 박"),
+                    .suffix(crate::i18n::tr(" 박")),
             );
-            ui.label("횟수");
-            ui.add(Number::new(times).suffix(" 회"));
+            ui.label(crate::i18n::tr("횟수"));
+            ui.add(Number::new(times).suffix(crate::i18n::tr(" 회")));
         }
         Action::Mix {
             parameter, percent, ..
         } => {
             match parameter {
                 MixParameter::MidiCc(cc) => {
-                    ui.label("CC 번호");
+                    ui.label(crate::i18n::tr("CC 번호"));
                     ui.add(Number::new(cc).range(0..=127));
                 }
                 MixParameter::KeyPressure(key) => {
-                    ui.label("음 번호");
+                    ui.label(crate::i18n::tr("음 번호"));
                     ui.add(Number::new(key).range(0..=127));
                 }
                 _ => {}
             }
-            ui.label("입력값");
+            ui.label(crate::i18n::tr("입력값"));
             let suffix = if *parameter == MixParameter::Technique {
                 ""
             } else {
@@ -559,15 +563,27 @@ fn fields(ui: &mut Ui, scope: CommandScope, control: &mut Control) {
         | Action::Delay { .. } => unreachable!(),
         Action::Position { position, .. } => {
             for (name, value, range, speed, suffix) in [
-                ("방위각", &mut position.azimuth, -180. ..=180., 1., "°"),
                 (
-                    "거리",
+                    crate::i18n::tr("방위각"),
+                    &mut position.azimuth,
+                    -180. ..=180.,
+                    1.,
+                    "°",
+                ),
+                (
+                    crate::i18n::tr("거리"),
                     &mut position.distance,
                     0. ..=Position::MAX_DISTANCE,
                     0.01,
                     "",
                 ),
-                ("높이", &mut position.height, -1. ..=1., 0.01, ""),
+                (
+                    crate::i18n::tr("높이"),
+                    &mut position.height,
+                    -1. ..=1.,
+                    0.01,
+                    "",
+                ),
             ] {
                 let label = ui.label(name);
                 ui.add(
@@ -698,7 +714,7 @@ impl Studio {
                         self.command_editor = Some(CommandEditor::new(scope, beat, action));
                     }
                 }
-                ui.menu_button("＋ 다른 명령", |ui| {
+                ui.menu_button(crate::i18n::tr("＋ 다른 명령"), |ui| {
                     for action in kind_choices(track, self.p.bpm, xyz).skip(8) {
                         if ui.button(kind(&action)).clicked() {
                             self.command_editor = Some(CommandEditor::new(scope, beat, action));
@@ -774,7 +790,9 @@ impl Studio {
                         page += 1;
                     }
                 }
-                if scope == CommandScope::Timeline && ui.button("현재 위치").clicked() {
+                if scope == CommandScope::Timeline
+                    && ui.button(crate::i18n::tr("현재 위치")).clicked()
+                {
                     page = ids
                         .partition_point(|&id| self.p.controls[id].beat < beat)
                         .min(ids.len() - 1)
@@ -789,9 +807,9 @@ impl Studio {
                 cells(
                     ui,
                     None,
-                    (scope == CommandScope::Timeline).then_some("위치"),
-                    "종류",
-                    "입력값",
+                    (scope == CommandScope::Timeline).then_some(crate::i18n::tr("위치")),
+                    crate::i18n::tr("종류"),
+                    crate::i18n::tr("입력값"),
                 )
             });
         ui.separator();
@@ -932,7 +950,7 @@ impl Studio {
                     "곡 제어 명령 추가"
                 });
                 let dialog = ui.layer_id();
-                egui::ComboBox::from_label("종류")
+                egui::ComboBox::from_label(crate::i18n::tr("종류"))
                     .selected_text(kind(&draft.action))
                     .show_ui(ui, |ui| {
                         if dialog.order == ui.layer_id().order {
@@ -970,7 +988,7 @@ impl Studio {
                         .startup_order
                         .get_or_insert_with(|| id.map_or(last, |i| i + 1));
                     ui.horizontal(|ui| {
-                        ui.label("실행 순서");
+                        ui.label(crate::i18n::tr("실행 순서"));
                         ui.add(Number::new(order).range(1..=last));
                         ui.label(format!("/ {last}"));
                     });
@@ -1004,7 +1022,10 @@ impl Studio {
                 ui.separator();
                 ui.horizontal_wrapped(|ui| {
                     if ui
-                        .add_enabled(draft.action.valid(self.p.tracks.len()), Button::new("적용"))
+                        .add_enabled(
+                            draft.action.valid(self.p.tracks.len()),
+                            Button::new(crate::i18n::tr("적용")),
+                        )
                         .clicked()
                     {
                         let index = scope.save(
@@ -1017,18 +1038,20 @@ impl Studio {
                         changed = true;
                         close = true;
                     }
-                    if ui.button("취소").clicked() {
+                    if ui.button(crate::i18n::tr("취소")).clicked() {
                         close = true;
                     }
                     if let Some(index) = *id
-                        && ui.button("삭제").clicked()
+                        && ui.button(crate::i18n::tr("삭제")).clicked()
                     {
                         scope.remove(&mut self.p, index);
                         changed = true;
                         close = true;
                     }
                 });
-                if editor.choices.len() > 1 && ui.small_button("명령 목록으로").clicked() {
+                if editor.choices.len() > 1
+                    && ui.small_button(crate::i18n::tr("명령 목록으로")).clicked()
+                {
                     editor.draft = None;
                 }
             } else {
@@ -1043,7 +1066,7 @@ impl Studio {
                             }
                         }
                     });
-                if ui.button("닫기").clicked() {
+                if ui.button(crate::i18n::tr("닫기")).clicked() {
                     close = true;
                 }
             }

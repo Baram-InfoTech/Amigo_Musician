@@ -6,6 +6,32 @@
 
 [앱별 빌드](#앱별-빌드) · [플랫폼별 설치본](#패키지-만들기) · [엔진별 패키징](#엔진별-패키징) · [서명과 GitHub 릴리스](#서명과-github-릴리스)
 
+## 데스크톱 AI 연동과 배포
+
+[ACE Music](https://acemusic.ai) V1 Flash와 ACE-Step 1.5 Base의 Lego 연동은 기본 Cargo 기능입니다. `ace-flash`가 `ace-lego`를 포함합니다. DEB, Flatpak, Windows MSI·포터블, Steam Linux의 뮤지션과 MCP는 같은 설정을 사용합니다. Android에는 뮤지션이 없습니다.
+
+- 기본 빌드는 `cargo build --locked --bins`입니다. 패키징은 두 기능을 명시하고 실행 파일에서 두 연동을 확인합니다.
+- 연동 없는 개발 빌드는 `cargo build --locked --bins --no-default-features`, Lego만 쓸 때는 여기에 `--features ace-lego`를 붙입니다. 패키지 스크립트에서 각각 `AMIGO_ACE_FLASH=0`, `AMIGO_ACE_FLASH=0 AMIGO_ACE_LEGO=1`을 사용하면 `build/local-packages/` 아래로 분리합니다. Flatpak store 프로필은 전체 연동만 허용합니다.
+- 공식 CLI, 모델, 외부 Python 환경을 동봉하지 마세요. [설치 절차](docs/ai-integration.md)는 사용자 동의와 직접 다운로드를 전제로 합니다. Flatpak 안에서 실행할 수 있는 도구와 쓰기 가능한 경로가 필요합니다. 호스트의 CLI나 GPU가 자동으로 보인다고 가정하지 마세요.
+- `python3 tools/public_source.py --check-payload 경로`로 패키지 트리를 검사하고, 커밋 후 `python3 tools/public_source.py 공개본.zip`으로 공개 소스를 검사합니다. 파일명 검사와 별개로 배포 파일 목록과 외부 의존성을 검토하세요.
+- [Flash 약관 제3조](https://huggingface.co/ACE-Music/ACE-Music-V1-Flash/blob/main/LICENSE)에 따라 생성·재생 화면과 앱 정보, README, 다운로드·스토어 페이지에 [ACE Music](https://acemusic.ai)을 표시합니다. 링크를 지원하지 않는 곳에는 전체 주소를 적습니다. 주소도 금지된 스토어는 허용되는 표기 방식을 서면으로 확인한 후 공개하세요.
+
+## 공통 언어팩
+
+번역을 추가할 때 [음악 용어 기준과 언어별 참고 자료](docs/music-terminology.md)를 확인하세요.
+
+[언어팩](android/assets/languages.js)은 웹 화면에서 직접 읽고 Rust와 Android에서도 파싱합니다. `window.AmigoPacks = ` 뒤에는 표준 JSON 객체와 마지막 세미콜론만 둡니다. `languages` 첫 항목은 한국어, 다음은 영어입니다. `strings`의 키는 한국어 원문이며 배열은 영어부터 같은 순서로 넣습니다. 모든 언어 열에 비어 있지 않은 문자열을 넣습니다. 누락된 값은 실행 중 영어로 대체되지만 검증 단계에서 오류가 납니다. 키가 없으면 원문을 표시합니다. 악기 이름과 단축키처럼 사용자 입력과 조합하는 문구는 고정된 부분만 번역합니다.
+
+새 언어는 목록 끝에 추가하고 전체 번역 행의 마지막 열도 채우세요. 오른쪽에서 왼쪽으로 쓰는 언어는 `rtl`에도 등록합니다. 곡이나 악기 이름처럼 사용자가 편집한 값은 번역 함수에 넘기지 않습니다.
+
+```sh
+cargo test -p amigo-musician --bin amigo-musician i18n::
+cargo test -p amigo-musician --bin amigo-musician --bin amigo-player language_layouts -- --ignored
+node tools/test-languages.cjs
+```
+
+실제 앱을 초기화하는 두 번째 검사는 별도 테스트 사용자 환경에서 실행하세요. 마지막 검사는 Playwright와 Chromium이 필요합니다.
+
 ## 로컬 개발
 
 Rust와 Cargo, Python 3.11 이상을 준비합니다. Ubuntu의 네이티브 의존성은 [Ubuntu 빌드](#ubuntu) 절을 참고하세요.
@@ -236,20 +262,30 @@ install -Dm755 "$(flatpak info --show-location it.baram.suite.Amigo)/files/share
 
 ## 매뉴얼 빌드와 검사
 
-[사용 설명서 원본](docs/guide/index.html)과 [튜토리얼 원본](docs/guide/tutorial.html)은 각각 한 HTML 안에 화면 SVG, 글꼴, CSS, JavaScript를 담습니다. 브라우저에서 바로 열 수 있고, 외부 파일 요청과 스크립트를 차단한 미리보기에서는 정적 화면 모음을 볼 수 있습니다. 다른 문서로 이동하거나 연습곡을 받으려면 해당 파일도 있어야 합니다.
+[사용 설명서](docs/guide/index.html)와 [튜토리얼](docs/guide/tutorial.html)은 각각 한 HTML 안에 화면 SVG, 글꼴, CSS, JavaScript를 담습니다. 브라우저에서 바로 열 수 있고, 외부 파일 요청과 스크립트를 차단한 미리보기에서는 정적 화면 모음을 볼 수 있습니다. 다른 문서로 이동하거나 연습곡을 받으려면 해당 파일도 있어야 합니다.
 
 문서를 편집할 때는 `docs/guide/` 아래의 `*.html.in`과 CSS, JavaScript를 수정하세요. 화면은 [screens](docs/guide/screens)의 SVG를 두 문서에서 공유합니다. 번호 표시는 [screens.js](docs/guide/screens.js)의 1230×800 좌표를 사용합니다. SVG의 메뉴와 건반 글자는 `<text>`로 유지하세요. PNG는 원본 캡처와 README용입니다.
 
-Windows 연주 영상은 [videos](docs/guide/videos)의 웹용 MP4와 WebP 미리보기를 사용합니다. 영상을 교체하면 `tools/build-guide.py`의 `VIDEOS`에서 미리보기 높이와 재생 시간을 갱신하고 한·영 README의 시간과 용량을 확인하세요. `--refresh`로 HTML과 플레이어의 정적 SVG를 함께 생성합니다. 미리보기는 HTML에 포함되며, 로컬에서 재생하려면 `index.html` 옆에 `videos/` 폴더와 플레이어 MP4가 필요합니다. Pages 공개 후에는 `https://baram-infotech.github.io/Amigo_Musician/?lang=ko#demo-player`와 영어판의 `?lang=en#demo-player`가 실제 영상으로 이동하는지 확인한 뒤 두 README에 온라인 재생 링크를 추가하세요.
+SVG 문구는 앱 언어팩을 우선 사용합니다. 그림에서만 쓰는 용어와 복합 문구는 [그림 번역](docs/guide/screen-labels.json)의 `terms`와 `patterns`에 넣습니다. 예를 들어 `{채널} 1`은 선택한 언어의 채널 명칭 뒤에 번호를 붙입니다. 버튼 폭에 맞출 때는 `screens.js`의 `slots`에 원본 좌표 단위로 가용 폭을 지정합니다. 같은 문구라도 특정 장면만 폭이 다르면 해당 `<text>`에 `data-slot`을 지정하세요. 확대 화면은 본문과 동일한 글자 배치와 안내 번호를 사용합니다.
 
-한·영 README는 마크다운 이미지 문법으로 4초씩 반복되는 두 WebP를 직접 표시합니다. 뮤지션은 공개곡 [시차 엽서](samples/modules/parallax-postcard.amm)를 세로 연주 모드에서 재생한 화면이고, 플레이어는 Windows 연주 영상의 일부입니다. 매뉴얼에 내장한 정적 이미지와 구분하세요.
+한국어 원문은 `manual.js`, `workshop.js`, `tutorial.js`, `screens.js`에 있습니다. [본문 번역](docs/guide/prose.json)은 한국어 원문 전체를 키로 삼습니다. 소제목, 본문, 튜토리얼의 각 단계와 확인 방법, 화면 번호별 설명을 바꿀 때 해당 키와 25개 언어의 문장을 함께 수정하세요. 화면 번호는 SVG의 위치 순서와 일치해야 합니다. 번역은 로컬 기계 번역과 수작업을 병행했습니다. 민남어, 아이누어, 퀘냐는 실험 번역으로 영어 대조문을 열 수 있습니다. 특히 아이누어에는 일본어 설명을, 퀘냐에는 현대 기술 용어를 함께 사용합니다.
 
-미리보기를 교체할 때만 아래 명령을 사용합니다. 뮤지션은 12 fps로 녹화해 공개 가능한 4초 구간을 고릅니다. 화면에 개인 정보나 비공개 자료가 없는지 확인한 뒤 [미디어 목록](packaging/public-media.sha256)에서 변경된 파일의 SHA-256만 갱신하세요.
+각 항목의 `args`에는 문장별로 보존해야 할 메뉴 이름·수치·단축키·예시 파일명을 순서대로 넣습니다. 번역할 때는 `{0}`, `{1}` 등을 각각 한 번씩 사용하고 어순에 따라 위치를 바꿀 수 있습니다. 예를 들어 `args`의 `"{파일} → {새 곡}"`은 앱의 언어팩에서 두 메뉴명을 찾아 조합합니다. 앱에 없는 예시는 `labels`에 추가하세요. 원문과 다른 키, 빠진 언어와 잘못된 치환 번호는 빌드 오류로 처리합니다.
+
+추가 언어의 접이식 조작 목록은 [상세 절차](docs/guide/details.json)와 [언어별 동작 표현](docs/guide/actions.json)을 조합합니다. [문서 제목](docs/guide/lessons.json)의 첫 두 값은 매뉴얼과 튜토리얼 제목입니다. 본문 수정 후 아래의 빌드 검사와 브라우저 검사를 모두 실행하세요.
+
+[샘플 번역](docs/guide/songs.json)의 파일명으로 안내서와 README의 곡 목록을 함께 만듭니다. 신규 곡은 출처와 이용 조건을 [MUSIC.md](MUSIC.md)에 적고, 배포할 AMM의 SHA-256을 `packaging/public-media.sha256`에 등록하세요. 26개 언어의 설명을 채운 뒤 `--refresh`로 한·영 README의 곡 목록과 [다국어 빠른 시작](docs/readme/README.md)을 갱신합니다. 용어 파일 `docs/guide/terms.json`에는 0.1.4 설명서에 쓰이는 앱 용어를 담습니다. 앱 언어팩이 없는 소스에서도 같은 문서를 만들 수 있습니다. 영어로 남은 일부 전문어는 [문서 용어집](docs/guide/glossary.json)에서 보충합니다.
+
+Linux에서 녹화한 뮤지션과 플레이어 연주 영상은 [videos](docs/guide/videos)의 웹용 MP4와 WebP 미리보기를 사용합니다. 영상을 교체하면 `tools/build-guide.py`의 `VIDEOS`에서 미리보기 높이와 재생 시간을 갱신하고 한·영 README의 시간과 용량을 확인하세요. `--refresh`로 HTML과 README용 SVG를 함께 생성합니다. 미리보기는 HTML에 포함되며, 로컬에서 재생하려면 `index.html` 옆에 `videos/` 폴더와 두 MP4가 필요합니다. Pages 주소를 바꾸면 두 README의 `#demo-musician`, `#demo-player` 링크도 갱신하세요.
+
+뮤지션의 `AmigoTimeline.mp4`는 〈징글벨〉의 여섯 채널을 보여 줍니다. J. Pierpont의 [1876년 악보](https://urresearch.rochester.edu/institutionalPublicationPublicView.action?institutionalItemVersionId=24941)를 바탕으로 새로 편곡한 밴조·스틸 드럼 연주이며 [FluidR3 GM](assets/FluidR3-LICENSE.txt) 음색을 사용합니다. 사용자가 제공한 한영 가사가 보입니다. 긴 한국어 가사도 읽을 수 있도록 브라우저에서 켤 수 있는 [한국어 자막](docs/guide/videos/Timeline.ko.vtt)을 HTML에 내장합니다. 영상의 시작 시각을 바꾸면 자막도 함께 맞추세요. AMM 원본은 포함하지 않습니다. 플레이어 영상은 〈밤 열 시의 해안선〉입니다.
+
+두 README는 4초간 반복되는 `*-preview.webp`를 공유합니다. 동작 줄이기를 켠 환경에서는 정적 SVG를 표시합니다. 영상 교체 시에만 다음 명령으로 애니메이션을 다시 만드세요. 매뉴얼의 정적 WebP와는 별도 파일입니다.
 
 ```sh
 cd docs/guide/videos
-ffmpeg -ss 20.75 -i /path/to/perform.mkv -frames:v 48 -vf 'fps=12,scale=880:-2:flags=lanczos,format=bgra' -c:v libwebp_anim -lossless 1 -compression_level 4 -loop 0 AmigoMusician-preview.webp
-ffmpeg -ss 36 -i AmigoPlayer.mp4 -t 4 -an -vf 'fps=12,scale=610:-2:flags=lanczos,format=yuv420p' -c:v libwebp_anim -quality 70 -loop 0 Player-preview.webp
+ffmpeg -ss 11 -i AmigoTimeline.mp4 -t 4 -an -vf 'fps=12,scale=840:-2:flags=lanczos,format=yuv420p' -c:v libwebp_anim -quality 70 -loop 0 Timeline-preview.webp
+ffmpeg -ss 72 -i AmigoPlayer.mp4 -t 4 -an -vf 'fps=12,scale=610:-2:flags=lanczos,format=yuv420p' -c:v libwebp_anim -quality 70 -loop 0 Player-preview.webp
 ```
 
 [fonts](docs/guide/fonts)에는 Noto Sans CJK KR, Ubuntu Light, Hack에서 화면에 쓰는 문자만 추린 WOFF2와 라이선스가 있습니다. 새로운 글자를 넣을 때는 해당 글꼴에 글리프가 있는지 확인하고 필요하면 부분 글꼴과 고지를 갱신하세요. 일반적인 문서 빌드에는 시스템 글꼴이나 별도 변환기가 필요 없습니다.
@@ -261,7 +297,7 @@ python3 tools/build-guide.py --refresh
 python3 tools/build-guide.py --check
 ```
 
-Python으로 정적 사이트를 만들고 Playwright와 Chromium으로 한국어·영어 화면, 글꼴 로드, 확대, 튜토리얼 단계와 악기 터치를 점검합니다. 연주면 테스트는 로컬에서 가상 장치를 사용합니다.
+Python으로 정적 사이트를 만들고 Playwright와 Chromium으로 26개 언어의 좁은 화면과 샘플 링크, 글꼴 로드, 확대, 튜토리얼 단계와 악기 터치를 점검합니다. 연주면 테스트는 로컬에서 가상 장치를 사용합니다.
 
 ```sh
 python3 tools/build-guide.py
@@ -269,14 +305,7 @@ node tools/test-guide.cjs build/musician-guide
 node tools/test-instrument-surface.cjs
 ```
 
-[사이트 빌드 도구](tools/build-guide.py)는 배포할 예제를 목록에서 골라 복사합니다. 기본 출력 폴더는 `build/musician-guide/`입니다. 이 폴더에 목록에 없는 파일이나 심볼릭 링크가 있으면 빌드를 중단합니다.
-### GitHub Pages 배포
-
-1. [Pages 설정](https://github.com/Baram-InfoTech/Amigo_Musician/settings/pages)에서 **Source**를 **GitHub Actions**로 지정합니다. 기존 [배포 워크플로](.github/workflows/musician-guide.yml)를 사용하며 별도 템플릿은 필요 없습니다.
-2. **Settings → Secrets and variables → Actions**에서 저장소 시크릿 `AMIGO_SUPPORT_EMAIL`에 공개할 문의 주소를 등록합니다. 주소는 빌드 결과에서 누구나 복원할 수 있습니다. 비공개 계정이나 인증 정보를 넣지 마세요.
-3. `docs/guide/privacy.html`에서 실제 문의 처리 방식, 적용일과 양쪽 언어의 내용을 검토합니다. 운영 기준이 바뀌면 검토 중에는 `data-policy-status="draft"`를 사용하고 확정한 뒤에만 `approved`로 변경합니다.
-4. `main`에 반영한 뒤 [Publish Musician handbook](https://github.com/Baram-InfoTech/Amigo_Musician/actions/workflows/musician-guide.yml)에서 **Run workflow**를 누르고 `main`을 선택합니다. 수동 실행이므로 다음 수정 때도 다시 실행하세요.
-5. 배포 후 [사용 설명서](https://baram-infotech.github.io/Amigo_Musician/), [튜토리얼](https://baram-infotech.github.io/Amigo_Musician/tutorial.html), [악기 검색](https://baram-infotech.github.io/Amigo_Musician/instruments.html), [개인정보 처리방침](https://baram-infotech.github.io/Amigo_Musician/privacy.html)을 엽니다. 언어 전환, 연습곡과 AMI 다운로드, 문의 주소를 확인합니다. 이전에 배포한 오프라인 파일은 자동으로 갱신되지 않습니다.
+[사이트 빌드 도구](tools/build-guide.py)는 배포할 예제를 목록에서 골라 복사합니다. 기본 출력 폴더는 `build/musician-guide/`입니다. 이 폴더에 목록에 없는 파일이나 심볼릭 링크가 있으면 빌드를 중단합니다. GitHub Pages에서 공개하려면 **Settings → Pages → Source**에서 **GitHub Actions**를 선택하고 [Publish Musician handbook](.github/workflows/musician-guide.yml)을 수동 실행합니다. 공개 주소가 정해지면 앱 정보의 공통 링크 목록에 추가하세요.
 
 ## 공개 파일 규격과 가져오기
 
@@ -377,6 +406,10 @@ python3 -m zipfile -t build/amigo-handbook.zip
 압축을 풀고 네트워크를 끈 상태에서 `musician-guide/index.html`을 열어 영상 재생, 예제 받기, 튜토리얼 이동을 확인하세요. 릴리스에 `amigo-handbook.zip`을 같은 이름으로 계속 첨부하는 경우에만 두 README에 `https://github.com/Baram-InfoTech/Amigo_Musician/releases/latest/download/amigo-handbook.zip`을 추가합니다.
 
 ## 서명과 GitHub 릴리스
+
+GitHub 릴리스 본문 상단에 다음 크레딧을 넣고 미리보기에서 링크를 확인하세요.
+
+> 선택형 로컬 작곡 / Optional local composition with [ACE Music](https://acemusic.ai) V1 Flash. 모델은 이용 조건에 동의한 뒤 별도로 내려받습니다. Models are downloaded separately after consent.
 
 ### Windows 서명 순서
 

@@ -42,5 +42,6 @@ done
 install -m644 LICENSE assets/licenses/*.txt assets/*LICENSE.txt assets/fonts/*.txt \
     android/assets/vendor/{zip,fzstd}-LICENSE.txt "$notices/"
 bash tools/stage-ai.sh "$depot/share/amigo-suite"
+python3 tools/public_source.py --check-payload "$depot"
 python3 tools/release_version.py check --expect "$version" >/dev/null
 echo "Steam Linux depot: $depot"

@@ -38,13 +38,13 @@ function keyboard(first, count, depth = 0.58, x = 0, y = 0, w = 1, h = 1) {
 function stockKeypad() {
     const zones = ['재생', '정지', '녹음', '저장', '이전 마디', '다음 마디', '반복', '메트로놈'].map(
         (label, i) => ({ ...region('rect', 0.03 + (i % 4) * 0.185, 0.12 + Math.floor(i / 4) * 0.405,
-            0.167, 0.36, i + 1, i >= 6 ? 'toggle' : 'press'), label }),
+            0.167, 0.36, i + 1, i >= 6 ? 'toggle' : 'press'), labelKey: label }),
     );
-    zones.push({ ...region('rect', 0.79, 0.12, 0.17, 0.765, 9, 'fader'), label: '볼륨' });
+    zones.push({ ...region('rect', 0.79, 0.12, 0.17, 0.765, 9, 'fader'), labelKey: '볼륨' });
     const tiles = zones.map((r) => '<rect x="' + r.x * 800 + '" y="' + r.y * 450 +
         '" width="' + r.w * 800 + '" height="' + r.h * 450 + '" rx="14" fill="' +
-        (r.role === 'press' ? '#344558' : '#16786e') + '"/>').join('');
-    const svg = '<svg xmlns="http://www.w3.org/2000/svg" width="800" height="450"><rect width="800" height="450" fill="#101923"/>' + tiles + '</svg>';
+        (r.role === 'press' ? '#594466' : '#b66620') + '"/>').join('');
+    const svg = '<svg xmlns="http://www.w3.org/2000/svg" width="800" height="450"><rect width="800" height="450" fill="#191220"/>' + tiles + '</svg>';
     return { id: 'keypad', name: labels.keypad, kind: 'keypad', tone: 'keypad',
         img: 'data:image/svg+xml,' + encodeURIComponent(svg), zones };
 }
@@ -59,6 +59,10 @@ function fader(r, x, y) {
     const value = r.w > r.h ? (x - r.x) / r.w : 1 - (y - r.y) / r.h;
     sendPad(r, Math.round(clip(value) * 1000) / 1000);
 }
+// 기본 키패드 문구만 번역하고 직접 붙인 이름은 그대로 둔다.
+function padCaption(r) {
+    return r.labelKey ? tr(r.labelKey) : r.label || '';
+}
 function drawKeypad(w, h) {
     if (current.kind !== 'keypad') return;
     ctx.save();
@@ -69,14 +73,14 @@ function drawKeypad(w, h) {
         ctx.beginPath();
         if (r.shape === 'ellipse') ctx.ellipse(x + width/2, y + height/2, width/2, height/2, 0, 0, Math.PI*2);
         else ctx.roundRect(x, y, width, height, Math.min(width, height) * 0.1);
-        ctx.fillStyle = v && r.role !== 'fader' ? '#108373' : '#243445f2';
+        ctx.fillStyle = v && r.role !== 'fader' ? '#854205' : '#3b2d48f5';
         ctx.fill();
-        ctx.strokeStyle = v ? '#71ffe0' : '#638196';
+        ctx.strokeStyle = v ? '#ffb451' : '#796388';
         ctx.lineWidth = 2 * devicePixelRatio;
         ctx.stroke();
         ctx.clip();
         if (r.role === 'fader') {
-            ctx.fillStyle = '#16786e';
+            ctx.fillStyle = '#b66620';
             if (r.w > r.h) ctx.fillRect(x, y, width * v, height);
             else ctx.fillRect(x, y + height * (1 - v), width, height * v);
         }
@@ -84,10 +88,10 @@ function drawKeypad(w, h) {
         ctx.font = 'bold ' + size + 'px ' + padFontFamily;
         ctx.textAlign = 'center';
         ctx.fillStyle = '#fff';
-        ctx.fillText(r.label || '키 ' + r.key, x+width/2, y+height*0.47, width*0.88);
+        ctx.fillText(padCaption(r) || tr('키 번호') + ' ' + r.key, x+width/2, y+height*0.47, width*0.88);
         ctx.font = size * 0.75 + 'px ' + padFontFamily;
-        ctx.fillStyle = '#a0e9dd';
-        const state = r.role === 'fader' ? Math.round(v * 100) + '%' : r.role === 'toggle' ? (v ? 'ON' : 'OFF') : 'PUSH';
+        ctx.fillStyle = '#ffce90';
+        const state = r.role === 'fader' ? Math.round(v * 100) + '%' : r.role === 'toggle' ? (v ? '●' : '○') : tr('누름 · 뗌');
         ctx.fillText('#' + r.key + ' · ' + state, x+width/2, y+height*0.47+size*1.3, width*0.85);
         ctx.restore();
     }
@@ -158,10 +162,12 @@ let audio,
     windKey = null,
     noticeTimer;
 function notice(s, duration = 2600) {
-    $('message').textContent = s;
+    $('message').textContent = tr(s);
     clearTimeout(noticeTimer);
     noticeTimer = setTimeout(() => ($('message').textContent = ''), duration);
 }
+const tr = window.amigoText;
+const displayName = p => p.id === p.kind ? tr(p.name) : p.name;
 function list() {
     const cards = $('cards');
     cards.replaceChildren();
@@ -172,13 +178,13 @@ function list() {
             sub = document.createElement('small');
         im.src = p.img;
         im.alt = '';
-        t.textContent = p.name;
+        t.textContent = displayName(p);
         sub.textContent =
             p.id === p.kind
-                ? '기본 악기'
+                ? tr('기본 악기')
                 : p.bankId
-                  ? [families[p.kind], p.bankFile].filter(Boolean).join(' · ')
-                  : labels[p.kind];
+                  ? [tr(families[p.kind]), p.bankFile].filter(Boolean).join(' · ')
+                  : tr(labels[p.kind]);
         b.append(im, t, sub);
         b.onclick = () => open(p);
         cards.append(b);
@@ -190,14 +196,15 @@ function toolbar() {
     window.Amigo?.setPlaying(performing);
     $('tools').hidden = !editing || trial;
     $('edit').hidden = !performing;
-    $('title').textContent = current?.name || '';
+    $('title').textContent = current ? displayName(current) : '';
     const keypad = current?.kind === 'keypad';
     for (const id of ['toneLabel', 'layerLabel', 'roleLabel', 'noteLabel', 'template']) $(id).hidden = keypad;
     $('padSettings').hidden = !keypad;
-    $('soundlabel').textContent = keypad ? '뮤지션 → 설정 → 단축키·매크로에서 각 키를 연결하세요.' : connected
-        ? 'PC 트랙 출력 · ' + connName
-        : '단독 연주 · ' + (current?.tone === 'ami' ? current.bankName : labels[current?.tone || 'keys']);
-    $('link').textContent = connected ? '● ' + connName : reconnecting ? '재연결 중…' : '뮤지션에 연결';
+    $('soundlabel').textContent = keypad ? tr('뮤지션 → 설정 → 단축키·매크로에서 각 키를 연결하세요.') : connected
+        ? tr('PC 트랙 출력') + ' · ' + connName
+        : tr('단독 연주') + ' · ' + (current?.tone === 'ami' ? current.bankName : tr(labels[current?.tone || 'keys']));
+    $('link').classList.toggle('connected', connected);
+    $('peer').textContent = $('editorLink').textContent = connected ? '● ' + connName : reconnecting ? tr('재연결 중…') : tr('뮤지션에 연결');
 }
 const octaveAction = (role) => (role === 'octave-up' ? 1 : role === 'octave-down' ? -1 : 0);
 let supportsSurface = false;
@@ -244,7 +251,7 @@ function open(p, edit = false) {
     dirty = edit;
     $('gallery').hidden = true;
     $('player').hidden = false;
-    $('name').value = p.name;
+    $('name').value = displayName(p);
     const tone = $('tone');
     tone.querySelector('option[value="ami"]')?.remove();
     if (p.bankId) tone.add(new Option(p.bankName, 'ami'));
@@ -286,7 +293,7 @@ function resize() {
 new ResizeObserver(resize).observe($('surface'));
 function paintBackdrop(ctx, W, H) {
     ctx.clearRect(0, 0, W, H);
-    if (current.img === stockKeypadImage) { ctx.fillStyle = '#101923'; ctx.fillRect(0, 0, W, H); }
+    if (current.img === stockKeypadImage) { ctx.fillStyle = '#191220'; ctx.fillRect(0, 0, W, H); }
     else if (current.tiers === 2) {
         ctx.fillStyle = '#181416';
         ctx.fillRect(0, 0, W, H);
@@ -301,12 +308,14 @@ function paintBackdrop(ctx, W, H) {
             w = zone.w * W,
             h = zone.h * H;
         const enabled = octave + step >= octaveBounds[0] && octave + step <= octaveBounds[1];
-        ctx.fillStyle = enabled ? '#192524ee' : '#242827aa';
-        ctx.fillRect(x, y, w, h);
+        ctx.fillStyle = enabled ? '#291e34e8' : '#291e34b0';
+        ctx.beginPath();
+        ctx.roundRect(x,y,w,h, Math.min(w,h)*.15);
+        ctx.fill();
         ctx.font = 'bold ' + Math.min(w * 0.48, h * 0.56) + 'px ' + padFontFamily;
         ctx.textAlign = 'center';
         ctx.textBaseline = 'middle';
-        ctx.fillStyle = enabled ? '#fff3cd' : '#b5aaa0';
+        ctx.fillStyle = enabled ? '#ffb451' : '#b5aaa0';
         ctx.fillText(step > 0 ? '8▲' : '8▼', x + w / 2, y + h / 2);
         ctx.textBaseline = 'alphabetic';
     }
@@ -331,6 +340,14 @@ function glowAt(t, alpha, w, h, radius) {
         r = radius * (1.35 - 0.35 * alpha);
     ctx.globalAlpha = alpha;
     ctx.drawImage(halo, x - r, y - r, 2 * r, 2 * r);
+    ctx.strokeStyle = '#ffca74';
+    ctx.lineWidth = 1.4 * devicePixelRatio;
+    for (const scale of [1.35, 1.95]) {
+        ctx.globalAlpha *= 0.65;
+        ctx.beginPath();
+        ctx.arc(x, y, r * scale, 0, 2 * Math.PI);
+        ctx.stroke();
+    }
 }
 // 잔광이 사라지는 동안에는 터치 레이어만 다시 그린다. 음계 정렬과 DOM 갱신은 입력 처리에 맡긴다.
 function animateTouches() {
@@ -372,7 +389,7 @@ function draw() {
         [...keys]
             .sort((a, b) => a - b)
             .map(pitch)
-            .join(' · ') || (heldOctave ? '옥타브 ' + (octave > 0 ? '+' : '') + octave : '');
+            .join(' · ') || (heldOctave ? tr('옥타브') + ' ' + (octave > 0 ? '+' : '') + octave : '');
     if ($('playedNotes').textContent !== text) $('playedNotes').textContent = text;
     if (!current || !img?.naturalWidth) return;
     const W = pad.width,
@@ -399,9 +416,9 @@ function draw() {
         ctx.beginPath();
         if (r.shape === 'ellipse') ctx.ellipse(x + w / 2, y + h / 2, w / 2, h / 2, 0, 0, Math.PI * 2);
         else ctx.rect(x, y, w, h);
-        ctx.fillStyle = sel === i ? '#53d5ad6b' : '#554d3917';
+        ctx.fillStyle = sel === i ? '#ffb4516b' : '#554d3917';
         ctx.fill();
-        ctx.strokeStyle = sel === i ? '#66ffc6' : '#ffffff78';
+        ctx.strokeStyle = sel === i ? '#ffb451' : '#ffffff78';
         ctx.lineWidth = devicePixelRatio;
         ctx.stroke();
         if (current.kind !== 'keypad' && w > 18 * devicePixelRatio && h > 13 * devicePixelRatio) {
@@ -412,17 +429,17 @@ function draw() {
                 padFontFamily;
             ctx.textAlign = 'center';
             const label = octaveAction(r.role)
-                ? '옥타브'
+                ? tr('옥타브')
                 : r.role === 'breath'
-                  ? '호흡'
+                  ? tr('호흡')
                   : r.role === 'pedal'
-                    ? '페달'
+                    ? tr('페달')
                     : pitch(r.key);
             ctx.strokeStyle = '#172018';
             ctx.lineWidth = 3 * devicePixelRatio;
-            ctx.strokeText(label, x + w / 2, y + h * 0.83);
+            ctx.strokeText(label, x + w / 2, y + h * 0.83, w * 0.95);
             ctx.fillStyle = '#fff';
-            ctx.fillText(label, x + w / 2, y + h * 0.83);
+            ctx.fillText(label, x + w / 2, y + h * 0.83, w * 0.95);
         }
     });
 }
@@ -465,12 +482,12 @@ async function prepareTone() {
         for (const [cc, value] of localControls) applyLocalControl(cc, value);
         for (const [id, note] of pendingNotes) startLocal(id, note.key, note.velocity, note.sampleKey);
         pendingNotes.clear();
-        if ($('message').textContent === loading) notice('');
+        if ($('message').textContent === tr(loading)) notice('');
     } catch (e) {
         if (token === preparingBank && current === profile) {
             pendingNotes.clear();
             toneFailed = true;
-            notice('악기 음원 준비 실패 · ' + e.message);
+            notice(tr('악기 음원 준비 실패') + ' · ' + tr(e.message));
         }
     } finally {
         clearTimeout(hint);
@@ -643,7 +660,7 @@ function select(i) {
     if (r) {
         $('padNumber').value = r.key;
         $('padRole').value = r.role;
-        $('padLabel').value = r.label || '';
+        $('padLabel').value = padCaption(r);
         $('note').value = r.key;
         $('role').value = r.role;
         $('width').value = r.w;
@@ -722,7 +739,10 @@ for (const id of ['padNumber', 'padRole', 'padLabel']) {
         }
         r.key = n;
         r.role = role;
-        r.label = $('padLabel').value.trim();
+        if (id === 'padLabel') {
+            delete r.labelKey;
+            r.label = $('padLabel').value.trim();
+        }
         dirty = true;
         draw();
     };
@@ -906,7 +926,7 @@ function goBack() {
         return true;
     }
     if (!current) return false;
-    if (dirty && !confirm('저장하지 않은 변경을 닫을까요?')) return true;
+    if (dirty && !confirm(tr('저장하지 않은 변경을 닫을까요?'))) return true;
     cancelTouches();
     current = null;
     syncSurface();
@@ -925,7 +945,7 @@ const exitWindowMs = 2000;
 let exitDeadline = 0;
 function resetExitPrompt() {
     exitDeadline = 0;
-    if ($('message').textContent === exitHint) {
+    if ($('message').textContent === tr(exitHint)) {
         clearTimeout(noticeTimer);
         $('message').textContent = '';
     }
@@ -971,7 +991,7 @@ const openBankFile = setupBankPicker({
         profiles.push(...items);
         list();
         if (active && items.length === 1) open(items[0]);
-        else if (active) notice('보관함에 악기 ' + items.length + '개를 추가했습니다');
+        else if (active) notice(tr('보관함에 추가') + ' · ' + items.length);
     },
 });
 function photoPicked(path) {
@@ -994,7 +1014,7 @@ async function processIncoming() {
         let file = item;
         if (!(item instanceof File)) {
             const response = await fetch(item.url);
-            if (!response.ok) throw Error('파일을 열 수 없습니다 · ' + item.name);
+            if (!response.ok) throw Error(tr('파일 읽기 오류') + ' · ' + item.name);
             file = new File([await response.blob()], item.name, { type: item.type || '' });
         }
         if (dirty || document.querySelector('dialog[open]')) {
@@ -1011,7 +1031,7 @@ async function processIncoming() {
             const data = await new Promise((resolve, reject) => {
                 const reader = new FileReader();
                 reader.onload = () => resolve(reader.result);
-                reader.onerror = () => reject(Error('사진 읽기 실패 · ' + file.name));
+                reader.onerror = () => reject(Error(tr('사진 읽기 실패') + ' · ' + file.name));
                 const ext = file.name.split('.').pop().toLowerCase();
                 const mime =
                     { jpg: 'jpeg', jpe: 'jpeg', jfif: 'jpeg', svg: 'svg+xml', ico: 'vnd.microsoft.icon' }[
@@ -1031,7 +1051,7 @@ async function processIncoming() {
             cancelTouches();
             photoPicked(data);
         } else {
-            throw Error('가져올 수 없는 파일 · ' + file.name);
+            throw Error(tr('지원하지 않는 파일입니다') + ' · ' + file.name);
         }
     } catch (error) {
         notice(error.message);
@@ -1079,7 +1099,7 @@ $('make').onclick = () => {
     open(
         {
             id: crypto.randomUUID(),
-            name: $('newname').value || '나의 악기',
+            name: $('newname').value || tr('나의 악기'),
             kind,
             tone: kind,
             img: pending,
@@ -1089,36 +1109,38 @@ $('make').onclick = () => {
     );
 };
 let requesting = false;
+// 네이티브 오류는 단계와 원인이 구분된 고정 문구다. 장치 이름과 코드는 변환하지 않는다.
+const issueText = message => message.split(' · ').map(tr).join(' · ');
 function pairingView(message = '') {
     $('linkPeer').hidden = !peerAddress;
     $('linkPeer').textContent = 'PC · ' + peerAddress;
     $('linkIssue').hidden = !lastIssue;
-    $('linkIssue').textContent = '마지막 연결 문제 · ' + lastIssue;
+    $('linkIssue').textContent = tr('마지막 연결 문제') + ' · ' + issueText(lastIssue);
     $('nearby').hidden = connected || requesting || reconnecting;
     $('manual').hidden = connected || requesting || reconnecting;
     $('unpair').hidden = !connected && !reconnecting;
     $('approvalStatus').hidden = !connected && !requesting && !reconnecting;
     $('approvalStatus').textContent = connected
-        ? '연결됨 · ' + connName
+        ? tr('연결됨') + ' · ' + connName
         : reconnecting
-          ? '재연결 중' + (retryCount ? ' · ' + retryCount + '차 시도' : '') + ' · 연결 해제로 취소할 수 있습니다.'
-          : message;
-    $('closePair').textContent = requesting ? '요청 취소' : '닫기';
+          ? tr('재연결 중') + (retryCount ? ' · ' + tr('다시 시도') + ' ' + retryCount : '') + ' · ' + tr('연결 해제로 취소할 수 있습니다.')
+          : tr(message);
+    $('closePair').textContent = requesting ? tr('요청 취소') : tr('닫기');
 }
 function studiosFound(studios, error) {
     if (!$('pair').open) return;
     $('discoveryStatus').textContent =
-        error ||
+        tr(error) ||
         (studios.length
-            ? '연결할 PC를 선택하세요.'
-            : '검색 중… PC 입력 장치에서 ‘연결 열기’를 눌러 주세요.');
+            ? tr('연결할 PC를 선택하세요.')
+            : tr('검색 중… PC 입력 장치에서 ‘연결 열기’를 눌러 주세요.'));
     const list = $('studios');
     list.replaceChildren();
     for (const studio of studios) {
         const button = document.createElement('button'),
             detail = document.createElement('small');
         button.type = 'button';
-        button.textContent = studio.name + ' · 연결 요청';
+        button.textContent = studio.name + ' · ' + tr('연결 요청');
         detail.textContent = studio.address;
         button.append(detail);
         button.onclick = () => {
@@ -1138,7 +1160,7 @@ function resumeDiscovery() {
     window.Amigo?.discover(true);
 }
 function waitForApproval(code) {
-    if (requesting && $('pair').open) pairingView('PC에서 확인 번호 ' + code + '를 비교하고 승인하세요.');
+    if (requesting && $('pair').open) pairingView(tr('폰에 표시된 번호와 일치하면 승인하세요.') + ' · ' + code + ' · ' + tr('PC 승인'));
 }
 function linkRetry(reason = '뮤지션과 연결이 끊겼습니다.', attempt = 0) {
     lastIssue = reason;
@@ -1153,7 +1175,7 @@ function linkRetry(reason = '뮤지션과 연결이 끊겼습니다.', attempt =
         toolbar();
     }
     $('linkAlert').hidden = false;
-    $('linkAlert').textContent = '재연결 중 · ' + reason;
+    $('linkAlert').textContent = tr('재연결 중') + ' · ' + issueText(reason);
     pairingView();
 }
 function linkState(on, text, failed = !on) {
@@ -1162,7 +1184,7 @@ function linkState(on, text, failed = !on) {
     reconnecting = false;
     if (failed) lastIssue = text;
     $('linkAlert').hidden = !failed;
-    $('linkAlert').textContent = '연결 끊김 · ' + text;
+    $('linkAlert').textContent = tr('연결 끊김') + ' · ' + issueText(text);
     const changed = connected !== on;
     cancelTouches();
     padValues.clear();
@@ -1176,12 +1198,13 @@ function linkState(on, text, failed = !on) {
     }
     toolbar();
     pairingView();
-    if (!failed) notice(on ? 'PC 연결 · ' + text : text);
+    if (!failed) notice(on ? tr('PC 접속') + ' · ' + text : text);
     if (on && $('pair').open) $('pair').close();
     else if (!on && $('pair').open) {
         resumeDiscovery();
     }
 }
+$('editorLink').onclick = () => $('link').click();
 $('link').onclick = () => {
     $('linkAlert').hidden = true;
     pairingView();
@@ -1218,8 +1241,37 @@ $('unpair').onclick = () => {
     $('pair').close();
 };
 $('address').value = localStorage.getItem('address') || '';
+// Android WebView의 prefers-color-scheme은 호스트 앱 테마에 고정될 수 있어 시스템 값을 직접 받는다.
+const systemTone = matchMedia('(prefers-color-scheme: dark)');
+const toneKey = 'amigo.instrument.theme';
+function applyTone() {
+    const choice = localStorage.getItem(toneKey) || 'system';
+    const dark = typeof window.Amigo?.systemDark === 'function' ? Amigo.systemDark() : systemTone.matches;
+    document.documentElement.dataset.tone = choice === 'system' ? (dark ? 'dark' : 'light') : choice;
+    window.Amigo?.setDark?.(document.documentElement.dataset.tone === 'dark');
+    for (const button of document.querySelectorAll('button[data-theme]'))
+        button.setAttribute('aria-pressed', button.dataset.theme === choice);
+}
+for (const button of document.querySelectorAll('button[data-theme]')) {
+    button.onclick = () => {
+        localStorage.setItem(toneKey, button.dataset.theme);
+        applyTone();
+    };
+}
+systemTone.addEventListener('change', applyTone);
+window.addEventListener('storage', e => { if (e.key === toneKey) applyTone(); });
+applyTone();
 window.addEventListener('resize', resize);
 window.addEventListener('blur', cancelTouches);
+window.addEventListener('amigo-language', () => {
+    document.title = tr('아미고 인스트루먼트');
+    list();
+    toolbar();
+    if (current) draw();
+    if (!$('linkAlert').hidden) $('linkAlert').textContent =
+        tr(reconnecting ? '재연결 중' : '연결 끊김') + ' · ' + issueText(lastIssue);
+});
+document.title = tr('아미고 인스트루먼트');
 list();
 
 InstrumentBank.profiles()
@@ -1234,11 +1286,11 @@ InstrumentBank.profiles()
 
 $('aboutButton').onclick = () => {
     if (typeof window.Amigo?.showAbout === 'function') {
-        window.Amigo.showAbout();
+        window.Amigo.showAbout(document.documentElement.lang);
         return;
     }
     const modal = $('aboutWindow');
     const frame = modal.querySelector('iframe');
-    frame.src = 'about/index.html?app=instrument';
+    frame.src = 'about/index.html?app=instrument&tone=' + document.documentElement.dataset.tone + '&lang=' + document.documentElement.lang;
     modal.showModal();
 };

@@ -1,4 +1,4 @@
-use crate::ui_theme::Palette;
+use crate::ui_theme::{AMBER, PLUM, Palette};
 use eframe::egui::*;
 
 #[derive(Clone, Copy)]
@@ -10,6 +10,7 @@ pub(super) enum Icon {
     Playlist(bool),
     Warning,
     Stage,
+    Output,
     Start,
     Back,
     Play,
@@ -21,6 +22,10 @@ pub(super) enum Icon {
 impl Icon {
     fn primary(self) -> bool {
         matches!(self, Self::Play | Self::Pause)
+    }
+
+    fn navigation(self) -> bool {
+        matches!(self, Self::Start | Self::Back | Self::Forward | Self::End)
     }
 
     fn paint(self, painter: &Painter, center: Pos2, ink: Color32, scale: f32) {
@@ -41,6 +46,22 @@ impl Icon {
         };
         let stroke = Stroke::new(1.55 * scale, ink);
         match self {
+            Self::Output => {
+                let arc: Vec<_> = (0..=16)
+                    .map(|i| {
+                        let a = std::f32::consts::PI * i as f32 / 16.;
+                        point(-3. - 7. * a.cos(), 1. - 7. * a.sin())
+                    })
+                    .collect();
+                painter.add(Shape::line(arc, stroke));
+                bar(-11., 0., 3.5, 6.);
+                bar(1.5, 0., 3.5, 6.);
+                painter.add(Shape::convex_polygon(
+                    vec![point(8., -1.), point(14., -1.), point(11., 2.)],
+                    ink,
+                    Stroke::NONE,
+                ));
+            }
             Self::Play => triangle(-4., 1., 11., 13.),
             Self::Pause => {
                 bar(-4.8, -6., 3.4, 12.);
@@ -136,8 +157,31 @@ impl Icon {
     }
 }
 
+pub(super) const BUTTON_ROW_HEIGHT: f32 = 52.;
+const PLAY_MARGIN: f32 = 3.;
+
+/// 캡슐은 배경만 그린다. 버튼의 클릭 영역은 위아래로 돌출된 부분까지 포함한다.
+pub(super) fn transport_capsule(ui: &Ui, group: Rect, primary_width: f32) {
+    let palette = Palette::of(ui);
+    let height = primary_width - 2. * (PLAY_MARGIN + 5.);
+    let rect = Rect::from_center_size(group.center(), vec2(group.width() + 8., height));
+    let fill = if ui.visuals().dark_mode {
+        palette.control
+    } else {
+        palette.surface
+    };
+    ui.painter().rect(
+        rect,
+        height / 2.,
+        fill,
+        Stroke::new(1., palette.line),
+        StrokeKind::Inside,
+    );
+}
+
 pub(super) fn button(ui: &mut Ui, icon: Icon, tip: &str, width: f32, enabled: bool) -> bool {
-    sized_button(ui, icon, tip, vec2(width, 36.), enabled)
+    let height = if icon.primary() { width } else { 36. };
+    sized_button(ui, icon, tip, vec2(width, height), enabled)
 }
 
 pub(super) const HEADER_BUTTON_SIZE: f32 = 24.;
@@ -147,6 +191,7 @@ pub(super) fn header_button(ui: &mut Ui, icon: Icon, tip: &str) -> bool {
 }
 
 fn sized_button(ui: &mut Ui, icon: Icon, tip: &str, size: Vec2, enabled: bool) -> bool {
+    let tip = crate::i18n::tr(tip);
     ui.add_enabled(enabled, |ui: &mut Ui| {
         let (rect, response) = ui.allocate_exact_size(size, Sense::click());
         response.widget_info(|| match icon {
@@ -160,54 +205,61 @@ fn sized_button(ui: &mut Ui, icon: Icon, tip: &str, size: Vec2, enabled: bool) -
         let center = rect.center();
         let down = response.is_pointer_button_down_on();
         let hover = response.hovered() && ui.is_enabled();
-        let radius = (size.x.min(size.y) * 0.5 - 1.).min(16.) - if down { 1. } else { 0. };
-        let mut ink = palette.muted;
-        if icon.primary() {
-            let face = if down {
-                palette.accent.lerp_to_gamma(palette.background, 0.13)
-            } else if hover {
-                palette.accent.lerp_to_gamma(palette.text, 0.15)
-            } else {
-                palette.accent
-            };
-            p.circle_filled(center, radius + 1.5, palette.accent.gamma_multiply(0.22));
-            p.circle_filled(center, radius, face);
-            ink = palette.background;
-        } else if hover || down {
-            p.circle_filled(
-                center,
-                radius,
-                if down {
-                    palette.selected
-                } else {
-                    palette.hover
-                },
-            );
-            ink = palette.text;
-        }
-        if matches!(
+        let face = rect.shrink2(vec2(1., if down { 4. } else { 2. }));
+        let on = matches!(
             icon,
             Icon::Repeat(true) | Icon::Shuffle(true) | Icon::Playlist(true)
-        ) {
-            p.circle_filled(
-                center,
-                radius,
-                if hover {
+        );
+        let mut ink = if matches!(icon, Icon::Start | Icon::End) {
+            palette.muted
+        } else {
+            palette.text
+        };
+        let amber = if hover {
+            AMBER.lerp_to_gamma(Color32::WHITE, 0.15)
+        } else {
+            AMBER
+        };
+        let mut scale = 1.;
+        if icon.primary() {
+            let radius = size.x / 2. - PLAY_MARGIN - if down { 1. } else { 0. };
+            p.circle_filled(center, radius + 2.5, AMBER.gamma_multiply(0.22));
+            p.circle_filled(center, radius, amber);
+            if response.has_focus() {
+                p.circle_stroke(center, radius + 1.5, (1.5, palette.text));
+            }
+            scale = radius / 16.;
+            ink = PLUM;
+        } else if icon.navigation() {
+            let radius = (size.x * 0.5 - 1.).min(15.);
+            if hover || down {
+                p.circle_filled(center, radius, palette.hover);
+            }
+            if response.has_focus() {
+                p.circle_stroke(center, radius, (1.5, palette.text));
+            }
+            scale = (size.x / 30.).clamp(0.9, 1.2);
+        } else if on {
+            p.rect_filled(face, 7, amber);
+            ink = PLUM;
+        } else if hover || down || matches!(icon, Icon::Output) {
+            p.rect_filled(
+                face,
+                6,
+                if hover || down {
                     palette.hover
                 } else {
-                    palette.selected
+                    palette.control
                 },
             );
-            ink = palette.accent;
-            p.circle_filled(center + vec2(0., 9.), 1.4, ink);
         }
-        if response.has_focus() {
-            p.circle_stroke(center, radius + 1., Stroke::new(1.5, palette.text));
+        if response.has_focus() && !icon.primary() && !icon.navigation() {
+            p.rect_stroke(face, 7, Stroke::new(1.5, palette.text), StrokeKind::Inside);
         }
         if matches!(icon, Icon::Warning) {
             ink = palette.warning;
         }
-        icon.paint(p, center, ink, if down { 0.9 } else { 1. });
+        icon.paint(p, center, ink, scale * if down { 0.9 } else { 1. });
         response
     })
     .on_hover_text(tip)

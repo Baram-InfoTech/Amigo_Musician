@@ -1,0 +1,242 @@
+{
+  "ja": [
+    "Melody に音符が8つあれば準備完了です。音源を求められたら内蔵版を開きます。",
+    "鍵盤が動かない場合は入力欄の外をクリックします。無音なら出力先とマスター音量を確認します。",
+    "01 Melody の下に空の02があることを確認し、録音前に02を選びます。",
+    "0、1、2拍目に合わせて半拍ずつ押します。ずれは記録モードで直せます。",
+    "G4 の終わりは3.5拍です。ドラッグしづらい場合は開始に2.5、長さに1を入力します。",
+    "元の練習曲を残し、次の手順までウィンドウを開いたままにします。",
+    "拡張子の前の名前を揃えます。AMM を開き直して編集履歴を確認します。",
+    "WAV で両パートを聴きます。片方が聞こえない場合はソロとミュートを解除し、再度書き出します。"
+  ],
+  "zh-Hans": [
+    "Melody 应有八个音符。若提示选择音色库，请改用内置音色的版本。",
+    "琴键不动时，单击输入框外部。若无声，请检查输出设备和主音量。",
+    "01 Melody 下应有空白的 02 通道。录音前选中 02。",
+    "在第 0、1、2 拍各按半拍。可在编辑模式下校正时间。",
+    "G4 应在第 3.5 拍结束。若不易拖动，直接输入起点 2.5、时长 1。",
+    "确认原练习曲仍在，保持窗口打开以便保存历史记录。",
+    "两个文件的主文件名要一致。重新打开 AMM，查看之前的编辑记录。",
+    "播放 WAV，听听两个声部。若缺少一个，请取消独奏和静音后重新导出。"
+  ],
+  "zh-Hant": [
+    "Melody 應有八個音符。若提示選擇音色庫，請開啟內建音色的版本。",
+    "琴鍵不動時，按一下輸入框外部。若無聲，請檢查輸出裝置和主音量。",
+    "01 Melody 下應有空白的 02 聲道。錄音前選取 02。",
+    "在第 0、1、2 拍各按半拍。可在編輯模式校正時間。",
+    "G4 應在第 3.5 拍結束。若不易拖曳，直接輸入起點 2.5、長度 1。",
+    "確認原練習曲仍在，保持視窗開啟以便儲存歷程。",
+    "兩個檔案的主檔名要一致。重新開啟 AMM，查看先前的編輯紀錄。",
+    "播放 WAV，聽聽兩個聲部。若少了一個，請取消獨奏和靜音後重新匯出。"
+  ],
+  "es": [
+    "Busca ocho notas en Melody. Si te pide un banco, abre la versión con instrumentos incluidos.",
+    "Si no se mueven las teclas, haz clic fuera del campo de texto. Si no suenan, comprueba la salida y el volumen principal.",
+    "Debajo de 01 Melody debe aparecer el canal 02 vacío. Selecciónalo antes de grabar.",
+    "Mantén cada tecla medio tiempo en los pulsos 0, 1 y 2. Puedes corregir el ritmo al editar.",
+    "G4 debe terminar en 3.5. Si cuesta arrastrar, escribe 2.5 en el inicio y 1 en la duración.",
+    "Comprueba que conservas el original y deja la ventana abierta para guardar el historial.",
+    "Usa el mismo nombre antes de la extensión. Vuelve a abrir el AMM y revisa el historial.",
+    "Escucha las dos partes del WAV. Si falta una, desactiva solo y silencio y vuelve a exportar."
+  ],
+  "vi": [
+    "Melody phải có tám nốt. Nếu được hỏi về bộ nhạc cụ, hãy mở bản có sẵn nhạc cụ.",
+    "Nếu phím không chuyển động, hãy nhấp ra ngoài ô nhập. Nếu không có tiếng, kiểm tra đầu ra và âm lượng tổng.",
+    "Chọn kênh trống 02 bên dưới 01 Melody trước khi thu.",
+    "Nhấn từng phím nửa phách ở phách 0, 1 và 2. Bạn có thể chỉnh nhịp sau khi thu.",
+    "G4 kết thúc ở phách 3.5. Nếu khó kéo, nhập điểm đầu 2.5 và độ dài 1.",
+    "Kiểm tra tệp gốc và giữ cửa sổ mở để lưu lịch sử.",
+    "Hai tệp cần trùng tên trước phần mở rộng. Mở lại AMM để xem lịch sử chỉnh sửa.",
+    "Nghe cả hai bè trong WAV. Nếu thiếu một bè, tắt chế độ độc tấu và tắt tiếng rồi xuất lại."
+  ],
+  "id": [
+    "Cari delapan not di Melody. Jika diminta memilih bank, buka versi dengan instrumen tertanam.",
+    "Jika tuts diam, klik di luar kolom teks. Jika tidak bersuara, periksa keluaran dan volume utama.",
+    "Pilih kanal 02 yang kosong di bawah 01 Melody sebelum merekam.",
+    "Tahan tiap tuts setengah ketuk pada ketukan 0, 1 dan 2. Koreksi waktunya saat menyunting.",
+    "G4 berakhir pada ketukan 3.5. Jika sulit menyeret, isi awal 2.5 dan durasi 1.",
+    "Pastikan berkas asli masih ada dan biarkan jendela terbuka untuk menyimpan riwayat.",
+    "Gunakan nama yang sama sebelum ekstensi. Buka lagi AMM dan periksa riwayat penyuntingan.",
+    "Dengarkan kedua bagian di WAV. Jika satu hilang, matikan solo dan bisu lalu ekspor ulang."
+  ],
+  "de": [
+    "Melody sollte acht Noten enthalten. Wird eine Bank verlangt, öffne die Fassung mit eingebetteten Instrumenten.",
+    "Reagieren die Tasten nicht, klicke außerhalb des Textfelds. Bleiben sie stumm, prüfe Ausgang und Gesamtlautstärke.",
+    "Wähle vor der Aufnahme den leeren Kanal 02 unter 01 Melody.",
+    "Halte jede Taste auf den Schlägen 0, 1 und 2 einen halben Schlag lang. Das Timing lässt sich später korrigieren.",
+    "G4 endet bei 3.5. Alternativ zum Ziehen gib 2.5 als Start und 1 als Länge ein.",
+    "Prüfe, ob die Originaldatei erhalten ist. Lass das Fenster für den nächsten Schritt offen.",
+    "Die Namen vor der Endung müssen übereinstimmen. Öffne die AMM erneut und prüfe den Bearbeitungsverlauf.",
+    "Höre beide Stimmen in der WAV an. Fehlt eine, deaktiviere Solo und Stumm und exportiere erneut."
+  ],
+  "fr": [
+    "Melody doit contenir huit notes. Si une banque est demandée, ouvrez la version avec instruments intégrés.",
+    "Si les touches restent immobiles, cliquez hors du champ de texte. Si elles sont muettes, vérifiez la sortie et le volume général.",
+    "Sous 01 Melody, sélectionnez le canal vide 02 avant d’enregistrer.",
+    "Maintenez chaque touche un demi-temps aux temps 0, 1 et 2. Vous pourrez corriger le rythme dans l’éditeur.",
+    "G4 doit finir à 3.5. Si le glisser est difficile, saisissez 2.5 pour le début et 1 pour la durée.",
+    "Vérifiez que l’original existe toujours et gardez la fenêtre ouverte pour enregistrer l’historique.",
+    "Les noms avant l’extension doivent être identiques. Rouvrez le fichier AMM et consultez l’historique.",
+    "Écoutez les deux parties du WAV. S’il en manque une, désactivez Solo et Muet puis exportez à nouveau."
+  ],
+  "ar": [
+    "تأكد من وجود ثماني نغمات في Melody. إذا طُلب بنك آلات فافتح النسخة التي تتضمن الآلات.",
+    "إن لم تتحرك المفاتيح فانقر خارج حقل النص. إن لم تسمع صوتًا فتحقق من المخرج ومستوى الصوت الرئيسي.",
+    "اختر القناة الفارغة 02 تحت 01 Melody قبل التسجيل.",
+    "اضغط كل مفتاح نصف نبضة عند النبضات 0 و1 و2. يمكنك تصحيح التوقيت عند التحرير.",
+    "تنتهي G4 عند 3.5. إن صعب السحب فأدخل 2.5 للبداية و1 للمدة.",
+    "تأكد من بقاء الملف الأصلي واترك النافذة مفتوحة لحفظ السجل.",
+    "وحّد الاسمين قبل الامتداد. أعد فتح ملف AMM وراجع سجل التعديلات.",
+    "استمع إلى الجزأين في ملف WAV. إن غاب أحدهما فألغِ العزف المنفرد والكتم ثم أعد التصدير."
+  ],
+  "he": [
+    "ב־Melody צריכים להופיע שמונה תווים. אם נדרש מאגר, פתחו את הגרסה עם הכלים המובנים.",
+    "אם הקלידים לא זזים, לחצו מחוץ לשדה הטקסט. אם אין צליל, בדקו את הפלט ואת העוצמה הראשית.",
+    "לפני ההקלטה בחרו בערוץ הריק 02 מתחת ל־01 Melody.",
+    "החזיקו כל קליד חצי פעמה בפעמות 0, 1 ו־2. אפשר לתקן את התזמון בעריכה.",
+    "התו G4 מסתיים בפעמה 3.5. אם קשה לגרור, הזינו 2.5 בהתחלה ו־1 במשך.",
+    "ודאו שהמקור נשמר והשאירו את החלון פתוח לשמירת ההיסטוריה.",
+    "השתמשו באותו שם לפני הסיומת. פתחו שוב את קובץ AMM ובדקו את היסטוריית העריכה.",
+    "האזינו לשני התפקידים בקובץ WAV. אם חסר אחד, בטלו סולו והשתקה וייצאו שוב."
+  ],
+  "ca": [
+    "Melody ha de tenir vuit notes. Si et demana un banc, obre la versió amb instruments integrats.",
+    "Si les tecles no es mouen, fes clic fora del camp de text. Si no sonen, comprova la sortida i el volum general.",
+    "Tria el canal buit 02 sota 01 Melody abans de gravar.",
+    "Mantén cada tecla mig temps als temps 0, 1 i 2. Pots corregir el ritme en editar.",
+    "G4 acaba a 3.5. Si costa arrossegar, escriu 2.5 a l’inici i 1 a la durada.",
+    "Comprova que conserves l’original i deixa la finestra oberta per desar l’historial.",
+    "Els noms abans de l’extensió han de coincidir. Torna a obrir l’AMM i revisa l’historial.",
+    "Escolta les dues parts del WAV. Si en falta una, desactiva el solo i el silenci i torna a exportar."
+  ],
+  "cy": [
+    "Chwiliwch am wyth nodyn yn Melody. Os gofynnir am fanc, agorwch y fersiwn â’r offerynnau ynddi.",
+    "Os nad yw’r bysellau’n symud, cliciwch y tu allan i’r maes testun. Os nad oes sain, gwiriwch yr allbwn a’r brif lefel sain.",
+    "Dewiswch sianel wag 02 o dan 01 Melody cyn recordio.",
+    "Daliwch bob bysell am hanner curiad ar guriadau 0, 1 a 2. Gallwch gywiro’r amseru wrth olygu.",
+    "Dylai G4 orffen ar 3.5. Os yw llusgo’n anodd, rhowch 2.5 fel dechrau ac 1 fel hyd.",
+    "Gwiriwch fod y ffeil wreiddiol yno a chadwch y ffenestr ar agor i gadw’r hanes.",
+    "Defnyddiwch yr un enw cyn yr estyniad. Ailagorwch yr AMM a gwiriwch yr hanes golygu.",
+    "Gwrandewch ar y ddwy ran yn y WAV. Os oes un ar goll, diffoddwch unawd a distewi ac allforiwch eto."
+  ],
+  "eu": [
+    "Bilatu zortzi nota Melody kanalean. Bankua eskatuz gero, ireki instrumentuak barruan dituen bertsioa.",
+    "Teklak ez badira mugitzen, egin klik testu-eremutik kanpo. Soinurik ez badago, egiaztatu irteera eta bolumen nagusia.",
+    "Grabatu aurretik, hautatu 01 Melody azpiko 02 kanal hutsa.",
+    "Sakatu tekla bakoitza pultsu erdiz 0, 1 eta 2 pultsuetan. Editatzean zuzendu dezakezu erritmoa.",
+    "G4 nota 3.5ean amaitzen da. Arrastatzea zaila bada, idatzi 2.5 hasieran eta 1 iraupenean.",
+    "Egiaztatu jatorrizko fitxategia hor dagoela eta utzi leihoa irekita historia gordetzeko.",
+    "Erabili izen bera luzapenaren aurretik. Ireki berriz AMM eta begiratu edizio-historia.",
+    "Entzun bi atalak WAV fitxategian. Bat falta bada, kendu bakarkako modua eta isiltasuna, eta esportatu berriz."
+  ],
+  "is": [
+    "Leitaðu að átta nótum í Melody. Ef beðið er um hljóðfærabanka skaltu opna útgáfuna með innbyggðum hljóðfærum.",
+    "Ef lyklarnir hreyfast ekki skaltu smella utan textareitsins. Ef ekkert heyrist skaltu athuga úttak og aðalstyrk.",
+    "Veldu tóma rás 02 undir 01 Melody fyrir upptöku.",
+    "Haltu hverjum lykli í hálft slag á slögum 0, 1 og 2. Þú getur leiðrétt tímasetninguna síðar.",
+    "G4 endar á slagi 3.5. Ef erfitt er að draga skaltu slá inn 2.5 sem byrjun og 1 sem lengd.",
+    "Athugaðu að frumskráin sé enn til og hafðu gluggann opinn til að vista ferilinn.",
+    "Notaðu sama nafn fyrir framan skráarendinguna. Opnaðu AMM aftur og skoðaðu breytingaferilinn.",
+    "Hlustaðu á báða hluta WAV-skrárinnar. Ef annan vantar skaltu slökkva á sóló og þöggun og flytja út aftur."
+  ],
+  "mi": [
+    "Rapua ngā oro e waru ki Melody. Ki te pātai mai mō te pēke, huakina te kōnae kei roto kē ngā taonga puoro.",
+    "Ki te kore ngā pātuhi e neke, pāwhiria ki waho o te pouaka tuhi. Ki te wahangū, tirohia te putanga me te kaha oro matua.",
+    "Kōwhiria te hongere wātea 02 i raro i te 01 Melody i mua i te hopu.",
+    "Puritia ia pātuhi mō te haurua taki i ngā taki 0, 1 me te 2. Ka taea te whakatika ā muri ake.",
+    "Ka mutu te G4 i te 3.5. Ki te uaua te tō, tāurua te 2.5 hei tīmatanga me te 1 hei roa.",
+    "Tirohia te kōnae taketake, ā, waiho te matapihi kia tuwhera hei tiaki i te hītori.",
+    "Kia ōrite te ingoa i mua i te toronga. Huakina anō te AMM kia kite i te hītori.",
+    "Whakarongo ki ngā wāhanga e rua o te WAV. Ki te ngaro tētahi, whakawetohia te tīwharawhara takitahi me te whakangū, ka kaweake anō."
+  ],
+  "yue": [
+    "Melody 應該有八粒音符。如果要揀音色庫，就開內置音色嗰個版本。",
+    "琴鍵唔郁就撳輸入框出面。冇聲就睇吓輸出裝置同主音量。",
+    "錄音之前，揀 01 Melody 下面嗰條空白嘅 02 聲道。",
+    "喺第 0、1、2 拍各撳半拍。拍子唔準可以喺編輯模式改。",
+    "G4 要喺第 3.5 拍完。難拖嘅話，直接輸入起點 2.5、長度 1。",
+    "睇吓原本個檔案仲喺唔喺度，留住個視窗嚟儲存紀錄。",
+    "兩個檔案嘅主檔名要一樣。再開 AMM 睇返編輯紀錄。",
+    "聽吓 WAV 兩個聲部齊唔齊。少咗一個就取消獨奏同靜音，再匯出。"
+  ],
+  "nan": [
+    "Melody 內底愛有八个音符。若欲揀音色庫，請開內建音色的版本。",
+    "琴鍵若袂動，揤輸入框外口。若無聲，檢查輸出裝置佮主音量。",
+    "錄音進前，揀 01 Melody 下跤空的 02 聲道。",
+    "第 0、1、2 拍逐擺揤半拍。拍若無準，會當閣編輯。",
+    "G4 愛佇第 3.5 拍煞。若歹拖，直接拍起點 2.5、長度 1。",
+    "看原本的檔案敢猶佇咧，視窗莫關，才會當儲存紀錄。",
+    "兩个檔案的主檔名愛仝款。閣開 AMM 看編輯紀錄。",
+    "聽 WAV 兩个聲部。若欠一个，取消獨奏佮靜音閣匯出。"
+  ],
+  "ain": [
+    "Melody オッタ 音符 8 個。楽器バンクを求められたら内蔵版を選択。",
+    "鍵盤が動かない場合は入力欄の外をクリック。無音なら出力と主音量を確認。",
+    "01 Melody の下の空きチャンネル 02 を録音前に選択。",
+    "0、1、2 拍で半拍ずつ押す。後から編集画面で調整。",
+    "G4 の終わりは 3.5 拍。数値なら開始 2.5、長さ 1 を入力。",
+    "元のファイルを残し、次の手順まで画面を開いておく。",
+    "拡張子の前は同じ名前。AMM をもう一度開いて履歴を確認。",
+    "WAV の両パートを確認。片方が聞こえなければソロとミュートを解除し、再度書き出す。"
+  ],
+  "ceb": [
+    "Pangitaa ang walo ka nota sa Melody. Kon mangayo og bangko, ablihi ang bersiyon nga adunay mga instrumento.",
+    "Kon dili molihok ang mga yawe, i-klik gawas sa kahon sa teksto. Kon walay tingog, susiha ang output ug pangunang bolyum.",
+    "Pilia ang bakanteng kanal 02 ubos sa 01 Melody sa dili pa magrekord.",
+    "Pislita ang matag yawe sulod sa tunga sa kumpas sa 0, 1 ug 2. Matul-id ang oras sa pag-edit.",
+    "Ang G4 matapos sa 3.5. Kon lisod ibira, isulod ang 2.5 sa pagsugod ug 1 sa gidugayon.",
+    "Susiha nga anaa pa ang orihinal ug ayaw una isira ang bintana aron matipigan ang kasaysayan.",
+    "Kinahanglang pareho ang ngalan sa wala pa ang ekstensiyon. Ablihi pag-usab ang AMM ug susiha ang kasaysayan.",
+    "Paminawa ang duha ka bahin sa WAV. Kon adunay kulang, tangtanga ang solo ug mute ug i-export pag-usab."
+  ],
+  "ug": [
+    "Melody دا سەككىز نوتا بولۇشى كېرەك. چالغۇ ئامبىرى سورالسا چالغۇلارنى ئۆز ئىچىگە ئالغان نۇسخىنى ئېچىڭ.",
+    "كۇنۇپكىلار مىدىرلىمىسا تېكىست رامكىسىنىڭ سىرتىنى چېكىڭ. ئاۋاز بولمىسا چىقىرىش ئۈسكۈنىسى ۋە ئاساسىي ئاۋازنى تەكشۈرۈڭ.",
+    "ئۈن ئېلىشتىن بۇرۇن 01 Melody نىڭ ئاستىدىكى بوش 02 يولنى تاللاڭ.",
+    "0، 1 ۋە 2 سوقۇمدا ھەر بىر كۇنۇپكىنى يېرىم سوقۇم بېسىڭ. كېيىن ۋاقتىنى تەھرىرلىيەلەيسىز.",
+    "G4 نىڭ ئاخىرى 3.5 بولسۇن. سۆرەش قىيىن بولسا باشلىنىشقا 2.5، ئۇزۇنلۇققا 1 كىرگۈزۈڭ.",
+    "ئەسلى ھۆججەتنىڭ بارلىقىنى تەكشۈرۈپ، تارىخنى ساقلاش ئۈچۈن كۆزنەكنى ئوچۇق قويۇڭ.",
+    "كېڭەيتىلمىدىن بۇرۇنقى ئىسىم ئوخشاش بولسۇن. AMM نى قايتا ئېچىپ تەھرىرلەش تارىخىنى كۆرۈڭ.",
+    "WAV دىكى ئىككى بۆلەكنى ئاڭلاڭ. بىرى كەم بولسا يالغۇز چېلىش ۋە ئۈنسىزلەشنى بىكار قىلىپ قايتا چىقىرىڭ."
+  ],
+  "ur": [
+    "Melody میں آٹھ نوٹ دیکھیں۔ اگر سازوں کا بینک مانگا جائے تو سازوں والا نسخہ کھولیں۔",
+    "اگر کلیدیں نہ ہلیں تو متن کے خانے سے باہر کلک کریں۔ آواز نہ آئے تو آؤٹ پٹ اور مرکزی آواز دیکھیں۔",
+    "ریکارڈنگ سے پہلے 01 Melody کے نیچے خالی چینل 02 منتخب کریں۔",
+    "ضرب 0، 1 اور 2 پر ہر کلید آدھی ضرب تک دبائیں۔ وقت بعد میں درست کر سکتے ہیں۔",
+    "G4 ضرب 3.5 پر ختم ہو۔ اگر گھسیٹنا مشکل ہو تو آغاز 2.5 اور دورانیہ 1 درج کریں۔",
+    "دیکھیں کہ اصل فائل موجود ہے اور تاریخ محفوظ کرنے کے لیے کھڑکی کھلی رکھیں۔",
+    "توسیع سے پہلے دونوں نام ایک جیسے ہوں۔ AMM دوبارہ کھول کر تبدیلیوں کی تاریخ دیکھیں۔",
+    "WAV کے دونوں حصے سنیں۔ ایک غائب ہو تو سولو اور خاموشی بند کر کے دوبارہ برآمد کریں۔"
+  ],
+  "sd": [
+    "Melody ۾ اٺ نوٽ ڏسو. جيڪڏهن سازن جو بئنڪ گهريو وڃي ته سازن سميت نسخو کوليو.",
+    "جيڪڏهن ڪنجون نه چُرن ته لکڻيءَ جي خاني کان ٻاهر ڪلڪ ڪريو. آواز نه اچي ته آئوٽ پٽ ۽ مکيه آواز ڏسو.",
+    "رڪارڊ ڪرڻ کان اڳ 01 Melody هيٺان خالي چينل 02 چونڊيو.",
+    "ڌڪ 0، 1 ۽ 2 تي هر ڪنجي اڌ ڌڪ تائين دٻايو. وقت پوءِ به سنواري سگهو ٿا.",
+    "G4 ڌڪ 3.5 تي ختم ٿئي. ڇڪڻ ڏکيو هجي ته شروعات 2.5 ۽ مدو 1 لکو.",
+    "اصل فائل موجود هجي ۽ تاريخ محفوظ ڪرڻ لاءِ دري کليل رکو.",
+    "واڌاري کان اڳ ٻنهي جا نالا ساڳيا هجن. AMM ٻيهر کولي تبديلين جي تاريخ ڏسو.",
+    "WAV جا ٻئي حصا ٻڌو. هڪ نه ٻڌجي ته سولو ۽ خاموشي بند ڪري وري برآمد ڪريو."
+  ],
+  "la": [
+    "In Melody octo notas quaere. Si thesaurus instrumentorum poscitur, aperi exemplar quod instrumenta continet.",
+    "Si claves non moventur, preme extra campum textus. Si silent, inspice exitum et vim soni communem.",
+    "Antequam canas, elige canalem vacuum 02 sub 01 Melody.",
+    "Quamque clavem dimidium ictum tene ab ictibus 0, 1 et 2. Tempora postea corrigere potes.",
+    "G4 in ictu 3.5 finitur. Si trahere difficile est, scribe 2.5 pro initio et 1 pro spatio.",
+    "Vide num exemplar primum maneat. Fenestram apertam relinque ut historiam serves.",
+    "Nomina ante punctum congruant. Aperi iterum AMM et inspice historiam mutationum.",
+    "Audi ambas partes in WAV. Si altera deest, solve modos Solo et Silentium et iterum exporta."
+  ],
+  "qya": [
+    "Á cena tolto noti mi Melody. Qui AMI, á panta First Light (AMM).",
+    "Á appa arca i tengwi. Qui lá lamma, á cena Output ar Volume.",
+    "Á cila 02 nu 01 Melody epë i lindalë.",
+    "Á himya Q, E, T an ½ beat. Yesta 0, 1, 2.",
+    "Metta G4 mi 3.5. Á tecë 2.5 ar 1.",
+    "Á hepa i minya parma. Áva holya i fenestra.",
+    "Imya essë, AMM ar AMR. Á ata panta AMM ar cena i quentalë.",
+    "Á lasta i atta tiër mi WAV. Qui er tië, á pusta Solo ar Mute."
+  ]
+}

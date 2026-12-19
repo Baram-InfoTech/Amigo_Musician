@@ -25,15 +25,17 @@ pub(crate) fn label(s: Sum) -> &'static str {
 
 pub(crate) fn settings(ui: &mut Ui, s: &mut Settings) {
     ui.horizontal_wrapped(|ui| {
-        if ui.button("독주").clicked() {
+        if ui.button(crate::i18n::tr("독주")).clicked() {
             *s = Settings::solo();
         }
-        if ui.button("4인 합주").clicked() {
+        if ui.button(crate::i18n::tr("4인 합주")).clicked() {
             *s = Settings::default();
         }
         if ui
-            .button("섹션 더블링")
-            .on_hover_text("이미 합주를 녹음한 음원에 작은 편차만 더합니다.")
+            .button(crate::i18n::tr("섹션 더블링"))
+            .on_hover_text(crate::i18n::tr(
+                "이미 합주를 녹음한 음원에 작은 편차만 더합니다.",
+            ))
             .clicked()
         {
             *s = Settings {
@@ -54,8 +56,10 @@ pub(crate) fn settings(ui: &mut Ui, s: &mut Settings) {
             .num_columns(2)
             .spacing([9., 5.])
             .show(ui, |ui| {
-                ui.label("연주자");
-                ui.add(Number::slider(&mut s.players, 1..=MAX_PLAYERS).suffix(" 명"));
+                ui.label(crate::i18n::tr("연주자"));
+                ui.add(
+                    Number::slider(&mut s.players, 1..=MAX_PLAYERS).suffix(crate::i18n::tr(" 명")),
+                );
                 ui.end_row();
                 for (name, v, max, unit, tip) in [
                     (
@@ -101,7 +105,7 @@ pub(crate) fn settings(ui: &mut Ui, s: &mut Settings) {
                     );
                     ui.end_row();
                 }
-                ui.label("합산 방식");
+                ui.label(crate::i18n::tr("합산 방식"));
                 let parent = ui.layer_id();
                 ComboBox::from_id_salt("sum")
                     .selected_text(label(s.sum))
@@ -122,12 +126,14 @@ pub(crate) fn settings(ui: &mut Ui, s: &mut Settings) {
         Sum::Matched => "자연 합산 후 한 명의 음량에 가깝게 낮춥니다.",
     });
     ui.horizontal_wrapped(|ui| {
-        ui.checkbox(&mut s.alternate, "다른 샘플 우선")
-            .on_hover_text("같은 음역·강약·주법의 순환 샘플이 있으면 연주자별로 순번을 나눕니다.");
-        ui.checkbox(&mut s.stable, "연주자 특성 유지")
-            .on_hover_text(
+        ui.checkbox(&mut s.alternate, crate::i18n::tr("다른 샘플 우선"))
+            .on_hover_text(crate::i18n::tr(
+                "같은 음역·강약·주법의 순환 샘플이 있으면 연주자별로 순번을 나눕니다.",
+            ));
+        ui.checkbox(&mut s.stable, crate::i18n::tr("연주자 특성 유지"))
+            .on_hover_text(crate::i18n::tr(
                 "끄면 음표마다 편차가 달라집니다. 같은 곡을 다시 재생하면 같은 결과가 나옵니다.",
-            );
+            ));
     });
 }
 
@@ -145,7 +151,7 @@ impl Studio {
         let (local, inherited) = self.ensemble_base(target);
         let current = local.or(inherited);
         let title = current.map_or_else(
-            || "앙상블…".to_string(),
+            || crate::i18n::tr("앙상블…").to_string(),
             |s| format!("앙상블 · {}명", s.players),
         );
         if ui
@@ -187,8 +193,8 @@ impl Studio {
             ui.add_enabled_ui(editor.custom, |ui| settings(ui, &mut editor.draft));
             ui.separator();
             ui.horizontal(|ui| {
-                apply = ui.button("적용").clicked();
-                close = ui.button("취소").clicked();
+                apply = ui.button(crate::i18n::tr("적용")).clicked();
+                close = ui.button(crate::i18n::tr("취소")).clicked();
             });
         });
         if apply {

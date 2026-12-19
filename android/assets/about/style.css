@@ -1,4 +1,10 @@
 :root { color-scheme:dark light; font:15px/1.5 system-ui,sans-serif; color:#e8efef; background:#1c242c; --muted:#acb8be; --link:#74ddc7; --well:#121b22; --border:#45545f; }
 @media(prefers-color-scheme:light) { :root {color:#202c33;background:#f6f8f8;--muted:#52646d;--link:#116854;--well:white;--border:#a4b3ba} }
+:root[data-tone=light] {color-scheme:light;color:#302534;background:#e5ddcf;--muted:#60535c;--link:#854205;--well:#d8cebf;--border:#bcb1a3}
+:root[data-tone=dark] {color-scheme:dark;color:#f6edf9;background:#291e34;--muted:#c3b5cf;--link:#ffb451;--well:#21182c;--border:#4c3a59}
 * {box-sizing:border-box} body {margin:0} main {max-width:38rem;margin:auto;padding:18px} header {display:flex;align-items:center;gap:14px} h1,h2,h3 {line-height:1.3;margin:0.45em 0;overflow-wrap:anywhere} h1 {font-size:1.42rem} h2,h3 {font-size:1.05rem}
 small {color:var(--muted)} nav {display:grid;gap:5px;margin:9px 0 18px} a {color:var(--link);overflow-wrap:anywhere} input,button,select {font:inherit;background:var(--well);color:inherit;border:1px solid var(--border);border-radius:6px;padding:6px 10px} button {cursor:pointer} input,select {width:100%;margin-bottom:6px} pre {white-space:pre-wrap;overflow-wrap:anywhere;font:0.85rem/1.6 ui-monospace,monospace} [hidden]{display:none}
+
+/* 좁은 앱 정보 창에서도 긴 라이선스 이름을 창 안에 표시한다. */
+header > div { min-width:0; }
+button, summary, p { max-width:100%; overflow-wrap:anywhere; }

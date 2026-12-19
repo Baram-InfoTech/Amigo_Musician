@@ -22,5 +22,9 @@ pub fn show(ui: &mut Ui, percent: &mut u8) -> Response {
         *percent = 100;
         response.mark_changed();
     }
-    response.on_hover_text(format!("음량 {percent}% · 더블클릭하면 100%"))
+    response.on_hover_text(format!(
+        "{} {percent}% · {}",
+        crate::i18n::tr("음량"),
+        crate::i18n::tr("더블클릭하면 100%")
+    ))
 }

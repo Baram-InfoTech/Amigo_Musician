@@ -1,7 +1,23 @@
 <!doctype html><html lang="ko"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1,maximum-scale=1,user-scalable=no,viewport-fit=cover"><title>아미고 인스트루먼트</title><link rel="icon" type="image/svg+xml" href="amigo-instrument.svg"><link rel="stylesheet" href="app.css"></head><body>
-<header><b>AMIGO <span>INSTRUMENT</span></b><div class="row"><button id="link">뮤지션에 연결</button><button type="button" id="aboutButton" aria-label="앱 정보" title="앱 정보">?</button></div></header>
-<main id="gallery"><div class="heading"><h1>악기 보관함</h1><div class="row"><button id="importBank">AMI 가져오기…</button><button class="accent" id="add">＋ 새 악기</button></div></div><div id="cards"></div></main>
-<main id="player" hidden><div class="heading"><button id="back">‹ 보관함</button><h2 id="title"></h2><button id="done">편집 종료</button></div>
+<header>
+  <div class="brand" dir="ltr"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M2 9v6M7 5v14M12 1v22M17 5v14M22 9v6"/></svg>AMIGO INSTRUMENT</div>
+  <label class="locale">
+    <svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="9"/><ellipse cx="12" cy="12" rx="4" ry="9"/><path d="M3 12h18"/></svg>
+    <select id="language" aria-label="언어" dir="auto"></select>
+  </label>
+  <button type="button" id="aboutButton" aria-label="앱 정보" title="앱 정보">?</button>
+</header>
+<main id="gallery">
+  <button id="link"><svg viewBox="0 0 24 24" aria-hidden="true"><rect x="2" y="4" width="20" height="13" rx="2"/><path d="M12 17v4M7 21h10"/></svg><span id="peer">뮤지션에 연결</span><svg viewBox="0 0 24 24" aria-hidden="true"><path d="m9 5 7 7-7 7"/></svg></button>
+  <div class="heading"><h1>악기 보관함</h1><div class="row"><button id="importBank">AMI 가져오기…</button><button class="accent" id="add">＋ 새 악기</button></div></div>
+  <div id="cards"></div>
+  <footer aria-label="보기">
+    <button data-theme="system"><svg viewBox="0 0 24 24" aria-hidden="true"><rect x="2" y="4" width="20" height="13" rx="2"/><path d="M12 17v4M7 21h10"/></svg>시스템</button>
+    <button data-theme="light"><svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="4"/><path d="M12 1v3m0 16v3M1 12h3m16 0h3M4 4l2 2m12 12 2 2M4 20l2-2M18 6l2-2"/></svg>라이트 테마</button>
+    <button data-theme="dark"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M21 14A9.3 9.3 0 0 1 10 3a9.2 9.2 0 1 0 11 11Z"/></svg>다크 테마</button>
+  </footer>
+</main>
+<main id="player" hidden><div class="heading"><button id="back">‹ 보관함</button><h2 id="title"></h2><button id="editorLink">뮤지션에 연결</button><button id="done">편집 종료</button></div>
 <div id="surface"><div id="photoFrame">
 <canvas id="padBase" aria-hidden="true"></canvas>
 <canvas id="pad" aria-label="악기 터치면"></canvas>
@@ -30,7 +46,7 @@
   </fieldset>
   <div class="row"><button type="button" id="bankCancel">취소</button><button type="button" id="bankCreate" class="accent" disabled>보관함에 추가</button></div>
 </dialog>
-<dialog id="create"><form method="dialog"><h2>새 악기</h2><label>악기 이름 <input id="newname" value="나의 악기"></label><label>종류 <select id="kind"><option value="keys">건반</option><option value="drums">드럼</option><option value="strings">현악기</option><option value="wind">관악기</option><option value="keypad">키패드</option></select></label><div class="row"><button>취소</button><button type="button" id="make" class="accent">터치면 만들기</button></div></form></dialog>
+<dialog id="create"><form method="dialog"><h2>새 악기</h2><label>악기 이름 <input id="newname" placeholder="나의 악기"></label><label>종류 <select id="kind"><option value="keys">건반</option><option value="drums">드럼</option><option value="strings">현악기</option><option value="wind">관악기</option><option value="keypad">키패드</option></select></label><div class="row"><button>취소</button><button type="button" id="make" class="accent">터치면 만들기</button></div></form></dialog>
 <button type="button" id="linkAlert" hidden></button>
 <dialog id="pair"><form method="dialog">
 <h2>PC에 연결</h2>
@@ -45,4 +61,4 @@
 </form></dialog>
 <dialog id="grid"><form method="dialog"><h2>건반 묶음</h2><label>첫 흰건반 MIDI 번호 <input id="firstkey" type="number" value="60"></label><label>흰건반 수 <input id="count" type="number" value="7" min="1" max="28"></label><label>검은건반 깊이 <input id="depth" type="range" min="0.2" max="0.85" step=".01" value=".58"></label><div class="row"><button>취소</button><button type="button" id="place" class="accent">배치</button></div></form></dialog>
 <dialog id="aboutWindow" aria-label="앱 정보"><iframe title="앱 정보"></iframe><form method="dialog"><button>닫기</button></form></dialog>
-<div id="message" role="status"></div><input hidden id="browserPhoto" type="file" accept="image/*"><script src="vendor/zip-core-2.25.1.min.js"></script><script src="vendor/fzstd-0.1.1.js"></script><script src="ami-flac.js"></script><script src="instrument-bank.js"></script><script src="bank-picker.js"></script><script src="app.js"></script></body></html>
+<div id="message" role="status"></div><input hidden id="browserPhoto" type="file" accept="image/*"><script src="languages.js"></script><script src="i18n.js"></script><script src="vendor/zip-core-2.25.1.min.js"></script><script src="vendor/fzstd-0.1.1.js"></script><script src="ami-flac.js"></script><script src="instrument-bank.js"></script><script src="bank-picker.js"></script><script src="app.js"></script></body></html>

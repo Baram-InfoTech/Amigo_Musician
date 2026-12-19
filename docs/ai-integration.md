@@ -2,6 +2,8 @@
 
 데스크톱 뮤지션에서 연 곡을 대상으로 한다. AI가 만드는 시안은 검토 단계까지 사본에만 존재한다. 승인하면 **기록 → 편집 기록** 그래프에서 현재 시점을 부모로 하는 새 가지가 생긴다. 한 시안에 포함된 음표와 자동화는 한 번에 되돌릴 수 있다.
 
+[ACE Music](https://acemusic.ai) V1 Flash · ACE-Step 1.5 Base (Lego) · 선택형 로컬 작곡 / Optional local composition
+
 ## 설치 패키지에서 연결하기
 
 Linux와 Windows용 아미고 제품군에 서버, 스킬, 이 문서를 함께 설치한다. AI 연결은 기본으로 꺼져 있다. 설치 프로그램은 사용자의 MCP 설정이나 기존 스킬을 수정하지 않는다. 아래에서 설치한 패키지 하나에 해당하는 명령을 사용한다. 이미 등록한 경우에는 기존 경로를 먼저 확인한다.
@@ -80,6 +82,35 @@ codex mcp get amigo-musician
 
 ## English
 
+Desktop releases include the [ACE Music](https://acemusic.ai) V1 Flash and Lego integrations. No external CLI, Python environment or model is bundled. The Amigo integration is MIT-licensed. Third-party terms apply separately.
+
+1. Open **AI → Setup and connection**. For Flash, install the [official CLI](https://github.com/ACE-Music/ACE-Music-V1-Flash/releases), review and accept the [Community License](https://huggingface.co/ACE-Music/ACE-Music-V1-Flash/blob/main/LICENSE), including Section 5 and Exhibit A, then authorize installation. The CLI fetches Flash directly. Start the local service. Flash arrangement also needs Python 3.14+, NumPy, abc2midi and FFmpeg. Select an AMI bank for a new song.
+2. For Lego, choose a device and folder, review the [code](https://github.com/ACE-Music/ACE-Step-1.5/blob/main/LICENSE), [Base](https://huggingface.co/ACE-Music/acestep-v15-base) and [shared model](https://huggingface.co/ACE-Music/Ace-Step1.5) terms, accept them and authorize the download. The installer fetches and verifies the files. You can also connect an existing installation. A sandbox may limit which tools and devices are available.
+3. Close setup, allow access to the current song, then call `get_ai_status`. Check each model’s `modes` and `reason`. Use `compose_by_ai` with the current revision to request `song` (Flash), `add` or `rewrite`. The user starts generation and reviews results in Musician. MCP cannot accept licenses, download models or approve results.
+
 Build both desktop binaries, register the absolute path of `amigo-mcp` as a stdio server and install the [companion skill](../skills/amigo-musician/SKILL.md). Use the same OS user and data directory. Open a song and choose **AI → 현재 곡 연결 허용** to enable access for that project. Local processes with access to the session file can query it. An AI client may forward the results to a remote service.
 
 Read the current revision and track IDs before staging edits. Use beats from zero. Compare the same interval with and without a preview ID. The offline WAV is limited to 30 seconds and excludes repeat jumps. The server retains up to eight drafts and eight temporary files per session. **apply_preview** only requests review. Audition the alternatives and choose **새 AI 브랜치에 적용** to create a separate purple-ringed history node, or **거절** to reject. Return to the parent before accepting another alternative. Save the song and matching AMR separately to reopen the branches. Disconnect or change songs to end access.
+
+## MCP로 작곡 요청하기
+
+정식 데스크톱 배포판에는 두 연동이 들어 있습니다. 직접 빌드할 때는 `cargo build --locked --bin amigo-musician --bin amigo-mcp`를 사용합니다. 모델 설치와 현재 곡 접근 승인은 서로 독립적입니다. 일반 MCP 악보 편집에는 모델이 필요 없습니다.
+
+- **Flash** — 뮤지션의 **AI → 설치 및 연결…** 메뉴에서 [공식 CLI](https://github.com/ACE-Music/ACE-Music-V1-Flash/releases)를 지정합니다. [Community License](https://huggingface.co/ACE-Music/ACE-Music-V1-Flash/blob/main/LICENSE)의 제5조와 부록 A를 포함한 약관을 수락하고 다운로드에 동의한 후 설치합니다. 공식 CLI가 사용자 기기에 직접 내려받습니다. 로컬 서비스를 시작하세요. Flash 편곡에는 Python 3.14 이상, NumPy, abc2midi와 FFmpeg가 필요하며 새 곡에는 AMI도 필요합니다.
+- **Lego** — [코드](https://github.com/ACE-Music/ACE-Step-1.5/blob/main/LICENSE), [Base](https://huggingface.co/ACE-Music/acestep-v15-base), [VAE·Qwen](https://huggingface.co/ACE-Music/Ace-Step1.5)의 조건을 확인하세요. 장치와 설치 위치를 고르고 약관과 다운로드에 동의한 후 설치를 시작하면 공식 배포처에서 내려받은 모델의 SHA-256을 확인합니다. 기존 설치 폴더를 연결해도 됩니다. Flatpak에서는 샌드박스 안에서 실행 가능한 도구와 저장 위치가 필요합니다.
+
+아미고 연동 코드의 MIT 라이선스와 외부 도구·모델의 라이선스는 별개입니다. 설정 창을 닫고 현재 곡 연결을 허용하세요.
+
+두 명령은 모든 빌드에서 등록됩니다. 뮤지션 미연결, 작곡 기능이 없는 빌드, 모델 연결 실패, 사용 중인 편집기에서는 `status="unavailable"`, `ready=false`와 `reason`을 확인하세요. 상태 조회는 정상 응답으로, 실행할 수 없는 작곡은 MCP 도구 오류(`isError=true`)로 반환됩니다. 현재 곡에 연결하지 못하면 빌드 및 모델 정보는 생략합니다.
+
+1. `get_ai_status`에서 현재 `revision`과 `ready`를 확인합니다. `models`에서 제공자(`provider`), 모델(`id`), 가능한 작업 목록(`modes`)과 모델별 `reason`을 확인합니다. Flash 연결, 약관 동의, 편곡 도구와 AMI가 준비되면 `song`을 사용할 수 있습니다. 그렇지 않으면 `song_reason`에 이유가 표시됩니다. `list_tracks`와 `list_instruments`에서 같은 시점의 채널과 악기 ID를 확인합니다.
+2. `compose_by_ai`에 아래와 같이 요청합니다. `revision`을 실제 조회값으로 교체하세요. 시작과 끝은 0부터 센 박이며 끝 박은 제외합니다. 기존 채널의 경계에 걸친 음은 보존합니다.
+
+```json
+{"revision":"REV","prompt":"현악기에 답하는 조용한 선율","seed":42,"target":{"mode":"rewrite","engine":"lego","track":"T1","start":0,"end":4}}
+```
+
+새 채널에는 `{"mode":"add","engine":"flash","instrument":"I1"}`, 새 기악곡에는 `{"mode":"song","seconds":60,"jazz_quartet":true}`를 target으로 사용합니다. 새 곡은 30~180초이며 false는 목관과 어쿠스틱 기타입니다. 타악기는 파트 대상에서 제외됩니다.
+
+3. `awaiting_generation`이면 뮤지션에서 설정을 확인하고 생성 버튼을 누르세요. 중간에 취소하려면 생성 전에 창을 닫습니다. MCP는 설치나 약관 동의, 작업 경로 지정, 생성 버튼 클릭, 최종 확정을 대신하지 않습니다.
+4. `get_ai_status`는 패널 전체의 상태입니다. `busy`는 작업 중, `comparison_available`은 기존 결과를 포함한 비교 가능 여부입니다. 오류 상세는 로컬 창에서 확인하고 직접 비교·확정한 뒤 `get_project`로 새 시점을 읽으세요.

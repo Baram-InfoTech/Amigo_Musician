@@ -79,8 +79,11 @@ impl Studio {
         self.recovery.due = None;
     }
     pub(super) fn recovery_menu(&mut self, ui: &mut Ui) {
-        ui.menu_button("자동 복구본 열기", |ui| {
-            ui.weak("수정 후 3분 간격으로 대기 중 저장 · 최근 2개");
+        ui.menu_button(crate::i18n::tr("자동 복구본 열기"), |ui| {
+            ui.weak(crate::i18n::paragraph(
+                ui,
+                "수정 후 3분 간격으로 대기 중 저장 · 최근 2개",
+            ));
             let mut found = false;
             for path in slots(&folder()).into_iter().rev() {
                 let Ok(time) = path.metadata().and_then(|m| m.modified()) else {
@@ -97,7 +100,7 @@ impl Studio {
                 }
             }
             if !found {
-                ui.weak("저장된 복구본 없음");
+                ui.weak(crate::i18n::tr("저장된 복구본 없음"));
             }
         });
     }

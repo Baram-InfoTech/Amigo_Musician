@@ -71,7 +71,16 @@ class PublicReleaseTests(unittest.TestCase):
                            ("model.safetensors", b""), ("docs/ace-review.md", b""),
                            ("README.md", b"--features ace-flash"),
                            ("docs/guide/index.html", b"ACEMUSIC.AI"),
+                           ("docs/unrelated.md", b"[ACE Music](https://acemusic.ai)"),
+                           ("README.md", b"[ACE Music](https://acemusic.ai) --features ace-flash"),
+                           ("docs/guide/terms.json", b"ACEMUSIC_HOST"),
+                           ("docs/guide/manual.js", b'href="https://acemusic.ai" --ace-worker'),
                            ("packaging/store.txt", b"AMIGO_ACE_LEGO"),
+                           ("AGENTS.override.md", b""),
+                           ("README.md", b"ACE Music without link"),
+                           ("bin/acemusic", b""), ("weights.PT", b""),
+                           ("checkpoints/vae/config.json", b""),
+                           (".venv/python", b""), ("model.onnx", b""),
                            ("README", b"-----BEGIN " + b"PRIVATE KEY-----")):
             with self.subTest(name=name):
                 with zipfile.ZipFile(archive, "w") as bundle:
@@ -81,6 +90,26 @@ class PublicReleaseTests(unittest.TestCase):
                     bundle.writestr(name, data)
                 with self.assertRaises(ValueError):
                     public_source.validate(archive)
+
+    def test_public_integration_without_models(self):
+        archive = self.path / "source.zip"
+        with zipfile.ZipFile(archive, "w") as bundle:
+            bundle.writestr(public_source.LOCK, "")
+            for name in ("README.md", "README.en.md", "docs/ai-integration.md",
+                         "skills/amigo-musician/SKILL.md", "docs/guide/manual.js"):
+                text = (ROOT / name).read_text()
+                self.assertIn("https://acemusic.ai", text)
+                bundle.writestr(name, text)
+        public_source.validate(archive)
+        stage = self.path / "stage"
+        subprocess.run(["bash", "tools/stage-ai.sh", stage], cwd=ROOT, check=True)
+        public_source.validate_payload(stage)
+        for name in ("model.safetensors", "runtime.whl", "acemusic.exe", "model.gguf"):
+            file = stage / name
+            file.touch()
+            with self.assertRaises(ValueError):
+                public_source.validate_payload(stage)
+            file.unlink()
 
     @unittest.skipUnless(sys.platform.startswith("linux"), "Linux desktop packaging")
     def test_desktop_package_isolation(self):
@@ -94,9 +123,9 @@ printf '%s\\n' "$dist" "${amigo_features[@]}"
 check_musician_build "$1"
 '''
         modes = [
-            ({}, b"standard", None),
-            ({"AMIGO_ACE_LEGO": "1"}, b"AMIGO_LEGO_HOME", "ace-lego"),
-            ({"AMIGO_ACE_FLASH": "1"}, b"ACEMUSIC_HOST\\0AMIGO_LEGO_HOME", "ace-flash"),
+            ({"AMIGO_ACE_FLASH": "0"}, b"standard", None),
+            ({"AMIGO_ACE_FLASH": "0", "AMIGO_ACE_LEGO": "1"}, b"AMIGO_LEGO_HOME", "ace-lego"),
+            ({}, b"ACEMUSIC_HOST\\0AMIGO_LEGO_HOME", "ace-flash"),
         ]
         def check(flags):
             return subprocess.run(["bash", "-c", script, "test", binary], cwd=ROOT,
@@ -108,26 +137,36 @@ check_musician_build "$1"
                     binary.write_bytes(content)
                     result = check(flags)
                     self.assertEqual(result.returncode == 0, built == feature)
-                    dest = ROOT / "build/local-packages" / feature if feature else self.path / "release"
+                    dest = (self.path / "release" if feature == "ace-flash"
+                            else ROOT / "build/local-packages" / (feature or "minimal"))
                     args = ["--features", feature] if feature else []
                     self.assertEqual(result.stdout.splitlines(), [str(dest), "--no-default-features", *args])
-            if feature:
-                self.assertEqual(check(flags | {"AMIGO_FLATPAK_PROFILE": "store"}).returncode, 2)
+            self.assertEqual(check(flags | {"AMIGO_FLATPAK_PROFILE": "store"}).returncode,
+                             0 if feature == "ace-flash" else 2)
         self.assertEqual(check({"AMIGO_ACE_FLASH": "yes"}).returncode, 2)
 
     def test_guide_release_and_rebuild(self):
         support = "reader@example.org"
         store = "publisher@example.org"
         self.env.update(AMIGO_SUPPORT_EMAIL=support, AMIGO_STORE_EMAIL=store)
-        self.tool("build-guide.py", "--output", self.path)
+        self.tool("build-guide.py", "--publish", "--output", self.path)
+        catalog = json.loads((ROOT / "docs/guide/songs.json").read_text())
+        approved = public_source.read_approvals((ROOT / public_source.LOCK).read_text())
+        songs = {p.name for p in (self.path / "samples/modules").glob("*.amm")}
+        self.assertEqual(songs, set(catalog["titles"]))
+        self.assertEqual(songs, {Path(name).name for name in approved if name.startswith("samples/modules/")})
+        # APK와 웹 설명서가 같은 승인본을 쓰는지 연락처를 넣은 최종 문서로 비교한다.
+        android_policy = self.path / "privacy-android.html"
+        self.tool("release_contacts.py", "privacy", android_policy)
+        self.assertEqual(android_policy.read_bytes(), (self.path / "privacy.html").read_bytes())
+        android_policy.unlink()
         policy = RobotFileParser()
         policy.parse((self.path / "robots.txt").read_text().splitlines())
         for agent in ("Googlebot", "bingbot", "Yeti", "DuckDuckBot", "Qwantbot",
                       "MojeekBot", "Baiduspider", "YandexBot"):
             for page in ("index.html", "tutorial.html", "instruments.html", "guide.js", "guide.css"):
                 self.assertTrue(policy.can_fetch(agent, "/" + page), (agent, page))
-            for download in ("examples/first-light.amm", "samples/modules/switchyard-at-dawn.amm",
-                             "samples/modules/parallax-postcard.amm"):
+            for download in ["examples/first-light.amm", *(f"samples/modules/{s}" for s in songs)]:
                 self.assertFalse(policy.can_fetch(agent, "/" + download), (agent, download))
         for agent in ("GPTBot", "UnknownBot"):
             self.assertFalse(policy.can_fetch(agent, "/index.html"))
@@ -152,7 +191,14 @@ check_musician_build "$1"
         for b in banks:
             self.assertEqual((self.path / b["path"]).stat().st_size, b["size"])
         self.assertNotIn("studio-catalog", (self.path / "index.html").read_text())
-        self.assertNotIn("AmigoMusician.mp4", (self.path / "index.html").read_text())
+        # 이전 녹화본은 제외하고 새 타임라인과 플레이어 영상만 배포한다.
+        videos = {"AmigoTimeline.mp4", "AmigoPlayer.mp4"}
+        self.assertEqual({p.name for p in (self.path / "videos").iterdir()}, videos)
+        for page in ("index.html", "tutorial.html"):
+            document = (self.path / page).read_text()
+            self.assertNotIn("AmigoMusician.mp4", document)
+            for video in videos:
+                self.assertIn(f'src="videos/{video}"', document)
         for b in banks:
             for name, family, techniques, ranges in b["rows"]:
                 self.assertTrue(name and family and techniques and all(ranges))

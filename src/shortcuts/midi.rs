@@ -42,7 +42,7 @@ macro_rules! choices {
         pub(crate) enum $name { $($key),+ }
         impl $name {
             pub(crate) const ALL:&'static [Self]=&[$(Self::$key),+];
-            pub(crate) fn label(self)->&'static str {match self {$(Self::$key=>$title),+}}
+            pub(crate) fn label(self)->&'static str {crate::i18n::tr(match self {$(Self::$key=>$title),+})}
         }
     }
 }
@@ -133,7 +133,7 @@ impl Assignment {
         if !self.action.channel() {
             self.action.label().into()
         } else if self.track == 0 {
-            format!("선택 · {}", self.action.label())
+            format!("{} · {}", crate::i18n::tr("선택"), self.action.label())
         } else {
             format!("{:02} · {}", self.track, self.action.label())
         }

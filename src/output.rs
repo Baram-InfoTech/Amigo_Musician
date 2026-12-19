@@ -87,41 +87,68 @@ fn belongs_to_app(properties: &Properties) -> bool {
         .any(|key| properties.get(*key).and_then(number) == Some(std::process::id()))
 }
 
-fn app_stream() -> Result<Stream> {
+fn app_streams() -> Result<Vec<Stream>> {
     let streams: Vec<Stream> =
         serde_json::from_slice(&pactl(&["-f", "json", "list", "sink-inputs"])?)?;
     let clients: Vec<Client> = serde_json::from_slice(&pactl(&["-f", "json", "list", "clients"])?)?;
-    streams
+    Ok(streams
         .into_iter()
-        .find(|s| {
+        .filter(|s| {
             belongs_to_app(&s.properties)
                 || clients
                     .iter()
                     .any(|c| Some(c.index) == s.client && belongs_to_app(&c.properties))
         })
-        .context("이 앱의 스트림을 찾을 수 없습니다. 시스템 소리 설정에서 ALSA 출력을 확인하세요.")
+        .collect())
 }
 
-// Pulse의 스트림 채널 수가 아닌 실제 연결된 싱크의 스피커 구성을 사용한다.
-pub fn speaker_channels() -> Result<usize> {
-    let current = app_stream()?.sink;
+// 같은 프로세스의 다른 장치나 이전 출력 형식의 스트림을 옮기지 않도록
+// 새 CPAL 스트림을 열기 전과 후의 차집합만 사용한다.
+pub fn stream_ids() -> Result<Vec<u32>> {
+    Ok(app_streams()?.iter().map(|s| s.index).collect())
+}
+
+pub fn route_new(before: &[u32], sink: &str) -> Result<()> {
     let sinks: Vec<Sink> = serde_json::from_slice(&pactl(&["-f", "json", "list", "sinks"])?)?;
-    sinks
+    let target = sinks
         .iter()
-        .find(|sink| sink.index == current)
-        .map(|sink| {
-            sink.channel_map
-                .split(',')
-                .filter(|s| !s.trim().is_empty())
-                .count()
-        })
-        .filter(|count| *count > 0)
-        .context("스피커 구성을 확인할 수 없습니다")
+        .find(|s| s.name == sink)
+        .context("Output disconnected")?
+        .index;
+    let mut moved = false;
+    for _ in 0..10 {
+        let streams = app_streams()?;
+        let mut new = streams.iter().filter(|s| !before.contains(&s.index));
+        if let Some(stream) = new.next() {
+            ensure!(new.next().is_none(), "Ambiguous audio stream");
+            // 일부 서버는 이동 명령을 먼저 승인하고 실제 연결을 나중에 바꾼다.
+            if stream.sink == target && moved {
+                return Ok(());
+            }
+            if !moved {
+                pactl(&["move-sink-input", &stream.index.to_string(), sink])?;
+                moved = true;
+            }
+        }
+        std::thread::sleep(std::time::Duration::from_millis(10));
+    }
+    anyhow::bail!("PulseAudio route not confirmed")
+}
+
+impl Sink {
+    pub fn channels(&self) -> Option<usize> {
+        let n = self
+            .channel_map
+            .split(',')
+            .filter(|s| !s.trim().is_empty())
+            .count();
+        (n > 0).then_some(n)
+    }
 }
 
 pub struct OutputRoutes {
     pub sinks: Vec<Sink>,
-    pub current: u32,
+    pub current: Option<u32>,
 }
 
 impl OutputRoutes {
@@ -146,16 +173,16 @@ impl OutputRoutes {
                     .map(str::to_owned);
             }
         }
-        Ok(Self {
-            sinks,
-            current: app_stream()?.sink,
-        })
-    }
-
-    pub fn select(name: &str) -> Result<Self> {
-        let stream = app_stream()?;
-        pactl(&["move-sink-input", &stream.index.to_string(), name])?;
-        Self::read()
+        let current = pactl(&["get-default-sink"])
+            .ok()
+            .and_then(|bytes| String::from_utf8(bytes).ok())
+            .and_then(|default| {
+                sinks
+                    .iter()
+                    .find(|s| s.name == default.trim())
+                    .map(|s| s.index)
+            });
+        Ok(Self { sinks, current })
     }
 }
 

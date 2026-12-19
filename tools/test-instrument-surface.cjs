@@ -58,7 +58,7 @@ async function checkRotation(browser, mobile) {
     try {
         await checkRotation(browser, false);
         await checkRotation(browser, true);
-        const page = await browser.newPage({ viewport: { width: 820, height: 420 } });
+        const page = await browser.newPage({ locale: "ko-KR", viewport: { width: 820, height: 420 } });
         page.setDefaultTimeout(5000);
         const errors = [];
         page.on('pageerror', (e) => errors.push(e.message));
@@ -148,7 +148,7 @@ async function checkRotation(browser, mobile) {
             linkRetry('연결 확인 · 응답 시간 초과', 2);
         });
         await page.click('#linkAlert');
-        assert.match(await page.textContent('#approvalStatus'), /2차 시도/);
+        assert.match(await page.textContent('#approvalStatus'), /다시 시도 2/);
         await page.evaluate(() => linkState(false, '재연결 시간 초과 · PC 접속 실패'));
         await page.click('#closePair');
         await page.click('#linkAlert');

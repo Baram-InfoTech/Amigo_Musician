@@ -203,7 +203,10 @@ pub fn fixed(
                 (1., p.line),
                 egui::StrokeKind::Inside,
             );
-            let content = card.shrink(if side_title || card.width() < 170. {
+            let timeline = l.tabs.len() == 1 && l.tabs[0].kind == Panel::Timeline;
+            let content = card.shrink(if timeline {
+                4.
+            } else if side_title || card.width() < 170. {
                 5.
             } else {
                 ui_theme::PAD as f32
@@ -214,7 +217,10 @@ pub fn fixed(
             let mut child = ui.new_child(UiBuilder::new().id_salt(index.0).max_rect(content));
             child.set_clip_rect(content.intersect(ui.clip_rect()));
             // 낮은 창에서는 제목을 옆에 두어 파형과 두 줄 가사에 세로 공간을 돌려준다.
-            let body_rect = if side_title {
+            let body_rect = if timeline {
+                // 배치 선택 도구가 패널 제목을 겸한다.
+                content
+            } else if side_title {
                 child.spacing_mut().item_spacing.y = 2.;
                 let title = child.selectable_label(true, viewer.title(&mut l.tabs[0]).small());
                 Rect::from_min_max(
@@ -266,15 +272,14 @@ pub fn fixed(
                 let mut y = rect.top() + rect.height() * f;
                 // 작은 창에서도 기본 피아노와 폰 패드를 함께 보여 준다.
                 // 저장된 분할 비율은 유지하고, 위쪽 패널의 절반 이상은 남겨 둔다.
-                if assigned
-                    && let Node::Leaf(lower) = &tree[index.right()]
+                if let Node::Leaf(lower) = &tree[index.right()]
                     && lower
                         .tabs
                         .get(lower.active.0)
                         .is_some_and(|t| t.kind == Panel::Instrument)
                 {
-                    let two_rows = 216.0_f32.min(rect.height() * 0.5);
-                    y = y.min(rect.bottom() - two_rows);
+                    let minimum = if assigned { 216.0_f32 } else { 121. };
+                    y = y.min(rect.bottom() - minimum.min(rect.height() * 0.5));
                 }
                 a.max.y = y - 2.;
                 b.min.y = y + 2.;

@@ -47,7 +47,9 @@ fn thaw(p: &mut Project, source: usize, dest: usize) {
     p.tracks[dest].mute = true;
 }
 pub fn show(app: &mut Studio, ui: &mut Ui) {
-    ui.collapsing("채널 고정 렌더링", |ui| controls(app, ui));
+    ui.collapsing(crate::i18n::tr("채널 고정 렌더링"), |ui| {
+        controls(app, ui)
+    });
 }
 
 fn controls(app: &mut Studio, ui: &mut Ui) {
@@ -65,9 +67,9 @@ fn controls(app: &mut Studio, ui: &mut Ui) {
         if ui
             .add_enabled(
                 app.idle(),
-                eframe::egui::Button::new("고정 해제 · 원본으로 전환"),
+                eframe::egui::Button::new(crate::i18n::tr("고정 해제 · 원본으로 전환")),
             )
-            .on_hover_text("고정한 소리는 음소거된 트랙에 남습니다.")
+            .on_hover_text(crate::i18n::tr("고정한 소리는 음소거된 트랙에 남습니다."))
             .clicked()
         {
             thaw(&mut app.p, source, dest);
@@ -79,7 +81,7 @@ fn controls(app: &mut Studio, ui: &mut Ui) {
     }
     crate::plugin::show(app, ui);
     if app.p.tracks[track].notes.is_empty() {
-        ui.weak("음표가 있는 채널을 선택하세요.");
+        ui.weak(crate::i18n::tr("음표가 있는 채널을 선택하세요."));
         return;
     }
     if app
@@ -95,21 +97,27 @@ fn controls(app: &mut Studio, ui: &mut Ui) {
             .enumerate()
             .any(|(i, r)| r.sidechain == Some(track) || i == track && r.sidechain.is_some())
     {
-        ui.weak("점프나 해당 채널의 사이드체인 연결이 있는 곡은 고정할 수 없습니다.");
+        ui.weak(crate::i18n::paragraph(
+            ui,
+            "점프나 해당 채널의 사이드체인 연결이 있는 곡은 고정할 수 없습니다.",
+        ));
         return;
     }
-    ui.weak("원본을 음소거하고 스테레오 트랙을 추가합니다. 고정을 해제하면 원본으로 돌아갑니다.");
+    ui.weak(crate::i18n::paragraph(
+        ui,
+        "원본을 음소거하고 스테레오 트랙을 추가합니다. 고정을 해제하면 원본으로 돌아갑니다.",
+    ));
     let session = app.audio.plugin.as_ref().filter(|s| s.track == track);
     let mut plugin = None;
     let mut plain = false;
     ui.add_enabled_ui(app.idle(), |ui| {
         ui.horizontal_wrapped(|ui| {
             plain = ui
-                .button("이 채널 고정")
-                .on_hover_text("CLAP을 제외한 원래 채널을 고정합니다.")
+                .button(crate::i18n::tr("이 채널 고정"))
+                .on_hover_text(crate::i18n::tr("CLAP을 제외한 원래 채널을 고정합니다."))
                 .clicked();
             if let Some(s) = session
-                && ui.button("CLAP 설정으로 고정").clicked()
+                && ui.button(crate::i18n::tr("CLAP 설정으로 고정")).clicked()
             {
                 plugin = Some((s.rate, s.renderer()));
             }

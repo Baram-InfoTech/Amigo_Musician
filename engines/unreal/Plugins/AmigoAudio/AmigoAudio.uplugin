@@ -1,7 +1,7 @@
 {
   "FileVersion": 3,
-  "Version": 3,
-  "VersionName": "0.1.2",
+  "Version": 5,
+  "VersionName": "0.1.4",
   "CreatedBy": "Baram InfoTech LLC.",
   "FriendlyName": "Amigo Audio",
   "Description": "Play AMM songs from C++ or Blueprints.",

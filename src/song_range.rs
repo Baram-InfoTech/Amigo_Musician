@@ -296,10 +296,13 @@ impl Clip {
 
 impl Studio {
     pub(super) fn range_menu(&mut self, ui: &mut Ui) {
-        ui.menu_button("구간", |ui| {
+        ui.menu_button(crate::i18n::tr("구간"), |ui| {
             ui.set_max_width(330.);
-            ui.strong("모든 채널 · 구간 편집");
-            ui.label("기록 타임라인의 마디 눈금을 드래그하거나 박을 입력하세요.");
+            ui.strong(crate::i18n::tr("모든 채널 · 구간 편집"));
+            ui.label(crate::i18n::paragraph(
+                ui,
+                "기록 타임라인의 마디 눈금을 드래그하거나 박을 입력하세요.",
+            ));
             let max = end(&self.p).max(4.);
             let selected = self.selected_note_span();
             let span = &mut self.song_range.span;
@@ -311,24 +314,27 @@ impl Studio {
                             .speed(0.25)
                             .range(0.0..=max)
                             .max_decimals(6)
-                            .suffix(" 박"),
+                            .suffix(crate::i18n::tr(" 박")),
                     );
-                    if ui.button("현재 박으로").clicked() {
+                    if ui.button(crate::i18n::tr("현재 박으로")).clicked() {
                         *beat = self.tr.beat.min(max);
                     }
                 });
             }
             ui.horizontal_wrapped(|ui| {
                 if ui
-                    .add_enabled(selected.is_some(), egui::Button::new("선택 음표 범위"))
+                    .add_enabled(
+                        selected.is_some(),
+                        egui::Button::new(crate::i18n::tr("선택 음표 범위")),
+                    )
                     .clicked()
                 {
                     *span = selected.unwrap();
                 }
-                if ui.button("곡 전체").clicked() {
+                if ui.button(crate::i18n::tr("곡 전체")).clicked() {
                     *span = [0., max];
                 }
-                if ui.button("해제").clicked() {
+                if ui.button(crate::i18n::tr("해제")).clicked() {
                     *span = [0.; 2];
                 }
             });
@@ -343,13 +349,13 @@ impl Studio {
                 .add_enabled(ready && a < b && b <= max, egui::Button::new(label))
                 .clicked();
             ui.horizontal(|ui| {
-                ui.label("끼워넣을 위치");
+                ui.label(crate::i18n::tr("끼워넣을 위치"));
                 ui.add_enabled(
                     ready,
                     Number::new(&mut self.tr.beat)
                         .speed(0.25)
                         .range(0.0..=1e6)
-                        .suffix(" 박"),
+                        .suffix(crate::i18n::tr(" 박")),
                 );
             });
             let clip = self
@@ -364,10 +370,14 @@ impl Studio {
             let paste = ui
                 .add_enabled(ready && clip.is_some(), egui::Button::new(label))
                 .clicked();
-            ui.weak("잘라낸 뒤 다른 편집 전에 위치를 정하세요.");
-            ui.weak(
+            ui.weak(crate::i18n::paragraph(
+                ui,
+                "잘라낸 뒤 다른 편집 전에 위치를 정하세요.",
+            ));
+            ui.weak(crate::i18n::paragraph(
+                ui,
                 "경계에 걸친 음은 나누고 잘린 구절의 연결은 해제합니다. 가사 시각은 유지됩니다.",
-            );
+            ));
             if remove || paste {
                 if let Err(e) = self.edit_range(remove) {
                     self.status = super::Status::Error(e.to_string());

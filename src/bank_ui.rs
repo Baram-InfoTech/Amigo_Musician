@@ -144,14 +144,14 @@ impl Studio {
         let mut cancel = false;
         let mut save = false;
         let dismiss = crate::dialogs::modal(ui.ctx(), "export-instrument-bank", |ui| {
-            ui.heading("악기 모음 내보내기");
+            ui.heading(crate::i18n::tr("악기 모음 내보내기"));
             ui.horizontal(|ui| {
-                if ui.button("전체 선택").clicked() {
+                if ui.button(crate::i18n::tr("전체 선택")).clicked() {
                     for (selected, p) in selection.iter_mut().zip(&self.p.patches) {
                         *selected = !p.auxiliary;
                     }
                 }
-                if ui.button("선택 해제").clicked() {
+                if ui.button(crate::i18n::tr("선택 해제")).clicked() {
                     selection.fill(false);
                 }
             });
@@ -168,9 +168,12 @@ impl Studio {
             let count = selection.iter().filter(|v| **v).count();
             ui.label(format!("선택한 악기 {count}개 · 연결 샘플 자동 포함"));
             ui.horizontal(|ui| {
-                cancel = ui.button("취소").clicked();
+                cancel = ui.button(crate::i18n::tr("취소")).clicked();
                 save = ui
-                    .add_enabled(count > 0, egui::Button::new("파일로 저장…"))
+                    .add_enabled(
+                        count > 0,
+                        egui::Button::new(crate::i18n::tr("파일로 저장…")),
+                    )
                     .clicked();
             });
         });
@@ -235,7 +238,7 @@ impl Studio {
         let dismiss = crate::dialogs::modal(parent.ctx(), "import-instrument-bank", |ui| {
             let bounds = ui.ctx().content_rect();
             ui.set_width((bounds.width() - 48.).clamp(150., 360.));
-            ui.heading("가져올 악기 선택");
+            ui.heading(crate::i18n::tr("가져올 악기 선택"));
             ui.label(
                 path.file_name()
                     .unwrap_or_default()
@@ -244,7 +247,7 @@ impl Studio {
             );
             ui.add(
                 egui::TextEdit::singleline(query)
-                    .hint_text("악기 이름 검색")
+                    .hint_text(crate::i18n::tr("악기 이름 검색"))
                     .desired_width(f32::INFINITY),
             );
             let needle = query.trim().to_lowercase();
@@ -274,7 +277,7 @@ impl Studio {
                             ui.horizontal(|ui| {
                                 if ui
                                     .small_button("▶")
-                                    .on_hover_text("이 악기만 미리듣기")
+                                    .on_hover_text(crate::i18n::tr("이 악기만 미리듣기"))
                                     .clicked()
                                 {
                                     preview = Some(index);
@@ -293,9 +296,12 @@ impl Studio {
                 ui.colored_label(ui.visuals().error_fg_color, message);
             }
             ui.horizontal(|ui| {
-                cancel = ui.button("취소").clicked();
+                cancel = ui.button(crate::i18n::tr("취소")).clicked();
                 add = ui
-                    .add_enabled(count > 0, egui::Button::new("선택한 악기 추가"))
+                    .add_enabled(
+                        count > 0,
+                        egui::Button::new(crate::i18n::tr("선택한 악기 추가")),
+                    )
                     .clicked();
             });
         });

@@ -18,7 +18,7 @@ final class AboutDialog {
     private static final String ORIGIN = "amigo-about.local";
     private AboutDialog() {}
 
-    static void show(Activity activity, String app) {
+    static void show(Activity activity, String app, Languages lang) {
         WebView page = new WebView(activity);
         page.getSettings().setJavaScriptEnabled(true);
         page.getSettings().setAllowFileAccess(false);
@@ -75,9 +75,11 @@ final class AboutDialog {
         String version;
         try { version = activity.getPackageManager().getPackageInfo(activity.getPackageName(), 0).versionName; }
         catch (android.content.pm.PackageManager.NameNotFoundException e) { throw new IllegalStateException(e); }
-        page.loadUrl("https://" + ORIGIN + "/about/index.html?native=1&app=" + app + "&version=" + Uri.encode(version));
-        AlertDialog dialog = new AlertDialog.Builder(activity).setTitle("앱 정보").setView(page)
-            .setPositiveButton("닫기", null).create();
+        android.util.TypedValue light = new android.util.TypedValue();
+        activity.getTheme().resolveAttribute(android.R.attr.isLightTheme, light, true);
+        page.loadUrl("https://" + ORIGIN + "/about/index.html?native=1&lang=" + lang.code() + "&app=" + app + "&tone=" + (light.data == 0 ? "dark" : "light") + "&version=" + Uri.encode(version));
+        AlertDialog dialog = new AlertDialog.Builder(activity).setTitle(lang.tr("앱 정보")).setView(page)
+            .setPositiveButton(lang.tr("닫기"), null).create();
         dialog.setOnDismissListener(d -> page.destroy());
         dialog.show();
     }

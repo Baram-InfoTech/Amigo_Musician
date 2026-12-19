@@ -76,14 +76,14 @@ pub(super) struct Editor {
 }
 fn target_name(p: &Project, t: Target) -> String {
     match t {
-        Target::Selected => "대표 · 현재 선택".into(),
+        Target::Selected => crate::i18n::tr("대표 · 현재 선택").into(),
         Target::Track(i) => format!(
             "{:02} · {}  /  {}",
             i + 1,
             p.tracks[i].name,
             p.patches[p.tracks[i].patch].name
         ),
-        Target::Patch(i) => format!("악기 · {}", p.patches[i].name),
+        Target::Patch(i) => format!("{} · {}", crate::i18n::tr("악기"), p.patches[i].name),
     }
 }
 fn target_picker(ui: &mut Ui, p: &Project, t: &mut Target) {
@@ -95,35 +95,39 @@ fn target_picker(ui: &mut Ui, p: &Project, t: &mut Target) {
         .height(190.)
         .show_ui(ui, |ui| {
             ui.ctx().set_sublayer(dialog, ui.layer_id());
-            ui.selectable_value(t, Target::Selected, "대표 · 현재 선택");
+            ui.selectable_value(t, Target::Selected, crate::i18n::tr("대표 · 현재 선택"));
             ui.separator();
             for i in 0..p.tracks.len() {
                 ui.selectable_value(t, Target::Track(i), target_name(p, Target::Track(i)));
             }
             ui.separator();
             for (i, patch) in p.patches.iter().enumerate().filter(|(_, p)| !p.auxiliary) {
-                ui.selectable_value(t, Target::Patch(i), format!("악기 · {}", patch.name));
+                ui.selectable_value(
+                    t,
+                    Target::Patch(i),
+                    format!("{} · {}", crate::i18n::tr("악기"), patch.name),
+                );
             }
         });
 }
 fn layout_name(layout: Layout) -> &'static str {
-    match layout {
+    crate::i18n::tr(match layout {
         Layout::Piano => "피아노",
         Layout::Drums => "드럼 패드",
         Layout::Chromatic => "반음계",
         Layout::Custom => "사용자 지정",
         Layout::Shortcuts => "기능 전용",
-    }
+    })
 }
 fn surface_name(surface: &Surface) -> &'static str {
-    match surface {
+    crate::i18n::tr(match surface {
         Surface::Keys => "피아노",
         Surface::Drums(_) => "드럼 패드",
         Surface::Strings => "현악기",
         Surface::Wind => "관악기",
         Surface::Keypad => "키패드",
         Surface::Gallery => "보관함",
-    }
+    })
 }
 fn key_label(key: &str) -> &str {
     key.strip_prefix("Num").unwrap_or(key)
@@ -244,17 +248,17 @@ impl Editor {
             }
             if let Some(name) = devices.get(&self.device) {
                 let key = physical(name).to_owned();
-                ui.label("별명");
+                ui.label(crate::i18n::tr("별명"));
                 ui.add(
                     egui::TextEdit::singleline(self.aliases.entry(key.clone()).or_default())
                         .desired_width(108.)
-                        .hint_text("장치 별명"),
+                        .hint_text(crate::i18n::tr("장치 별명")),
                 );
                 if name == GENERIC {
-                    ui.weak("기본 입력");
+                    ui.weak(crate::i18n::tr("기본 입력"));
                     return;
                 }
-                ui.label("번호");
+                ui.label(crate::i18n::tr("번호"));
                 let mut num = self.device.number;
                 if ui.add(Number::new(&mut num).range(1..=u64::MAX)).changed() {
                     let old = self.device;
@@ -270,18 +274,21 @@ impl Editor {
                     });
                 }
             } else {
-                ui.weak("미연결 · 연결 전에 미리 설정할 수 있습니다.");
+                ui.weak(crate::i18n::paragraph(
+                    ui,
+                    "미연결 · 연결 전에 미리 설정할 수 있습니다.",
+                ));
             }
         });
         if let Some(name) = devices.get(&self.device) {
             ui.horizontal_wrapped(|ui| {
-                ui.label("녹음 지연 보정");
+                ui.label(crate::i18n::tr("녹음 지연 보정"));
                 let delay = self
                     .latency_ms
                     .entry(physical(name).to_owned())
                     .or_default();
                 ui.add(Number::new(delay).range(0..=500).suffix(" ms"))
-                    .on_hover_text("음표와 제어 명령을 앞당겨 기록합니다.");
+                    .on_hover_text(crate::i18n::tr("음표와 제어 명령을 앞당겨 기록합니다."));
                 let text = RichText::new(display(name)).small().weak();
                 ui.add(egui::Label::new(text).truncate())
                     .on_hover_text(display(name));
@@ -312,13 +319,15 @@ impl Editor {
             if d.kind == DeviceKind::Midi
                 && !self.zones.iter().any(|z| z.device == d)
                 && ui
-                    .button("건반 1 + 패드 10")
-                    .on_hover_text("장치에서도 건반은 MIDI 1번, 패드는 10번으로 설정하세요.")
+                    .button(crate::i18n::tr("건반 1 + 패드 10"))
+                    .on_hover_text(crate::i18n::tr(
+                        "장치에서도 건반은 MIDI 1번, 패드는 10번으로 설정하세요.",
+                    ))
                     .clicked()
             {
                 self.add_midi_split(p);
             }
-            if ui.button("+ 영역").clicked() {
+            if ui.button(crate::i18n::tr("+ 영역")).clicked() {
                 let mut zone = default_zone(d, false);
                 zone.name = format!(
                     "영역 {}",
@@ -434,7 +443,10 @@ impl Editor {
                 z.notes.remove(&key);
             }
         }
-        ui.weak("클릭 또는 드래그로 키를 추가·제외합니다. 영역을 겹치면 함께 울립니다.");
+        ui.weak(crate::i18n::paragraph(
+            ui,
+            "클릭 또는 드래그로 키를 추가·제외합니다. 영역을 겹치면 함께 울립니다.",
+        ));
     }
     fn fields(
         &mut self,
@@ -448,14 +460,17 @@ impl Editor {
             .get(self.index)
             .is_none_or(|z| z.device != self.device)
         {
-            ui.label("영역이 없으면 현재 선택한 악기나 채널을 연주합니다.");
+            ui.label(crate::i18n::paragraph(
+                ui,
+                "영역이 없으면 현재 선택한 악기나 채널을 연주합니다.",
+            ));
             return;
         }
         let i = self.index;
-        ui.horizontal(|ui| {
-            ui.label("영역 이름");
+        ui.horizontal_wrapped(|ui| {
+            ui.label(crate::i18n::tr("영역 이름"));
             ui.add(egui::TextEdit::singleline(&mut self.zones[i].name).desired_width(156.));
-            if ui.button("영역 삭제").clicked() {
+            if ui.button(crate::i18n::tr("영역 삭제")).clicked() {
                 self.zones.remove(i);
                 self.select(self.device);
             }
@@ -467,8 +482,12 @@ impl Editor {
         let mut remove = None;
         for (j, t) in z.targets.iter_mut().enumerate() {
             ui.push_id(j, |ui| {
-                ui.horizontal(|ui| {
-                    ui.label(if j == 0 { "연주 대상" } else { "레이어" });
+                ui.horizontal_wrapped(|ui| {
+                    ui.label(crate::i18n::tr(if j == 0 {
+                        "연주 대상"
+                    } else {
+                        "선택 층"
+                    }));
                     let previous = *t;
                     target_picker(ui, p, t);
                     if j == 0
@@ -481,10 +500,10 @@ impl Editor {
                     {
                         z.layout = Layout::Drums;
                     }
-                    if j > 0 && ui.small_button("제거").clicked() {
+                    if j > 0 && ui.small_button(crate::i18n::tr("제거")).clicked() {
                         remove = Some(j);
                     }
-                    if j == 0 && ui.small_button("+ 레이어").clicked() {
+                    if j == 0 && ui.small_button(crate::i18n::tr("+ 레이어")).clicked() {
                         remove = Some(usize::MAX);
                     }
                 })
@@ -494,7 +513,10 @@ impl Editor {
             .iter()
             .any(|t| matches!(*t,Target::Patch(patch) if !p.tracks.iter().any(|t|t.patch==patch)))
         {
-            ui.weak("채널이 없는 악기입니다. 녹음하려면 ‘채널 자동 생성 및 적용’을 선택하세요.");
+            ui.weak(crate::i18n::paragraph(
+                ui,
+                "채널이 없는 악기입니다. 녹음하려면 ‘채널 자동 생성 및 적용’을 선택하세요.",
+            ));
         }
         if let Some(j) = remove {
             if j == usize::MAX {
@@ -505,25 +527,29 @@ impl Editor {
         }
         ui.horizontal_wrapped(|ui| {
             if z.device.kind == DeviceKind::Midi {
-                ui.label("MIDI 채널");
+                ui.label(crate::i18n::tr("MIDI 채널"));
                 ComboBox::from_id_salt("midi-channel")
                     .width(60.)
                     .selected_text(
                         z.midi_channel
-                            .map_or_else(|| "전체".into(), |n| n.to_string()),
+                            .map_or_else(|| crate::i18n::tr("전체").into(), |n| n.to_string()),
                     )
                     .show_ui(ui, |ui| {
-                        ui.selectable_value(&mut z.midi_channel, None, "전체");
+                        ui.selectable_value(&mut z.midi_channel, None, crate::i18n::tr("전체"));
                         for n in 1..=16 {
                             ui.selectable_value(&mut z.midi_channel, Some(n), n.to_string());
                         }
                     });
             }
-            ui.label("배치");
+            ui.label(crate::i18n::tr("배치"));
             let before = z.layout;
             let auto = z.follows_surface();
             let selection = if auto {
-                format!("자동 · {}", surface.map_or("대기", surface_name))
+                format!(
+                    "{} · {}",
+                    crate::i18n::tr("자동"),
+                    surface.map_or("…", surface_name)
+                )
             } else {
                 layout_name(z.layout).into()
             };
@@ -531,7 +557,10 @@ impl Editor {
                 .selected_text(selection)
                 .show_ui(ui, |ui| {
                     if z.device.kind == DeviceKind::Phone {
-                        if ui.selectable_label(auto, "자동 · 인스트루먼트").clicked() {
+                        if ui
+                            .selectable_label(auto, crate::i18n::tr("자동 · 인스트루먼트"))
+                            .clicked()
+                        {
                             if !matches!(z.layout, Layout::Piano | Layout::Drums) {
                                 z.layout = Layout::Piano;
                             }
@@ -569,30 +598,37 @@ impl Editor {
             if z.layout == Layout::Chromatic
                 || (z.layout == Layout::Piano && named_keys(z.device.kind))
             {
-                ui.label("기준음");
+                ui.label(crate::i18n::tr("첫 음"));
                 note_picker(ui, &mut z.base);
             }
             if z.layout != Layout::Shortcuts {
-                ui.label("전조");
+                ui.label(crate::i18n::tr("전조"));
                 ui.add(
                     Number::new(&mut z.transpose)
                         .range(-127..=127)
-                        .suffix(" 반음"),
+                        .suffix(&format!(" {}", crate::i18n::tr("반음"))),
                 );
             }
         });
         if z.layout == Layout::Shortcuts {
-            ui.weak("이 영역은 연주하지 않습니다. 기능은 이 PC의 단축키 설정에서 지정하세요.");
+            ui.weak(crate::i18n::paragraph(
+                ui,
+                "이 영역은 연주하지 않습니다. 기능은 이 PC의 단축키 설정에서 지정하세요.",
+            ));
         } else {
             ui.horizontal_wrapped(|ui| {
-                ui.label("세기 배율");
+                ui.label(crate::i18n::tr("세기 배율"));
                 ui.add(Number::slider(&mut z.strength, 0.0..=1.0).fixed_decimals(2));
                 if z.follows_surface() && surface.is_none() {
-                    ui.weak(format!("악기 선택 전 · {} 사용", layout_name(z.layout)));
+                    ui.weak(format!(
+                        "{} · {}",
+                        crate::i18n::tr("악기 선택 전"),
+                        layout_name(z.layout)
+                    ));
                 } else if z.follows_surface() && matches!(surface, Some(Surface::Drums(_))) {
-                    ui.weak("같은 음 우선, 없으면 패드 순서로 배정");
+                    ui.weak(crate::i18n::tr("같은 음 우선, 없으면 패드 순서로 배정"));
                 } else if z.follows_surface() {
-                    ui.weak("인스트루먼트의 음높이 사용");
+                    ui.weak(crate::i18n::tr("인스트루먼트의 음높이 사용"));
                 } else if z.layout == Layout::Drums {
                     ui.weak(if z.device.kind == DeviceKind::Phone {
                         "같은 음 우선, 없으면 순서대로 배정"
@@ -604,17 +640,20 @@ impl Editor {
         }
         if named_keys(z.device.kind) {
             if z.keys.is_empty() {
-                ui.colored_label(Palette::of(ui).warning, "사용할 키를 선택하세요.");
+                ui.colored_label(
+                    Palette::of(ui).warning,
+                    crate::i18n::tr("사용할 키를 선택하세요."),
+                );
             }
             self.key_grid(ui, extra);
         } else {
-            ui.horizontal(|ui| {
-                ui.label("입력 음역");
+            ui.horizontal_wrapped(|ui| {
+                ui.label(crate::i18n::tr("입력 음역"));
                 note_picker(ui, &mut z.range[0]);
                 ui.label("~");
                 note_picker(ui, &mut z.range[1]);
                 if z.range[0] > z.range[1] {
-                    ui.colored_label(Palette::of(ui).warning, "음역 확인");
+                    ui.colored_label(Palette::of(ui).warning, crate::i18n::tr("음역 확인"));
                 }
             });
         }
@@ -634,7 +673,7 @@ impl Editor {
             return;
         }
         ui.horizontal_wrapped(|ui| {
-            ui.label("개별 키");
+            ui.label(crate::i18n::tr("개별 키"));
             ComboBox::from_id_salt("custom-key")
                 .selected_text(key_label(&self.key))
                 .height(130.)
@@ -648,7 +687,10 @@ impl Editor {
                     }
                 });
             let mut override_note = z.notes.contains_key(&self.key);
-            if ui.checkbox(&mut override_note, "출력 지정").changed() {
+            if ui
+                .checkbox(&mut override_note, crate::i18n::tr("출력 지정"))
+                .changed()
+            {
                 if override_note {
                     z.notes.insert(self.key.clone(), z.base);
                 } else {
@@ -662,13 +704,13 @@ impl Editor {
     }
     fn preset_bar(&mut self, ui: &mut Ui, p: &Project, config: &mut Config) {
         ui.horizontal_wrapped(|ui|{
-            ui.add(egui::TextEdit::singleline(&mut self.preset).hint_text("프리셋 이름").desired_width(116.));
+            ui.add(egui::TextEdit::singleline(&mut self.preset).hint_text(crate::i18n::tr("프리셋 이름")).desired_width(116.));
             if ui.add_enabled(!self.preset.trim().is_empty(),Button::new(if config.presets.contains_key(&self.preset){"덮어쓰기"}else{"프리셋 저장"})).clicked(){
                 config.presets.insert(self.preset.clone(),Preset::capture(p,&self.zones));
                 self.message=match config.save(){Ok(())=>"이 PC에 프리셋을 저장했습니다.".into(),Err(e)=>e.to_string()};
             }
-            ComboBox::from_id_salt("preset").selected_text("불러오기").show_ui(ui,|ui|{
-                if config.presets.is_empty(){ui.weak("저장된 프리셋 없음");}
+            ComboBox::from_id_salt("preset").selected_text(crate::i18n::tr("불러오기")).show_ui(ui,|ui|{
+                if config.presets.is_empty(){ui.weak(crate::i18n::tr("저장된 프리셋 없음"));}
                 for (name,preset) in &config.presets {
                     if ui.selectable_label(false,name).clicked(){
                         let (zones,missing)=preset.restore(p);
@@ -703,27 +745,27 @@ impl Studio {
         let devices = self.input_devices();
         ui.add_enabled_ui(idle, |ui| {
             ui.horizontal_wrapped(|ui| {
-                if ui.button("영역 편집…").clicked() {
+                if ui.button(crate::i18n::tr("영역 편집…")).clicked() {
                     self.open_zones(Device::default());
                 }
-                if ui.button("MIDI 매핑…").clicked() {
+                if ui.button(crate::i18n::tr("MIDI 매핑…")).clicked() {
                     self.shortcuts.open_midi(None);
                 }
-                if ui.button("단축키·매크로…").clicked() {
+                if ui.button(crate::i18n::tr("단축키·매크로…")).clicked() {
                     self.shortcuts.open_commands(midi::Action::Save, 0);
                 }
-                if ui.button("장치별 설정…").clicked() {
+                if ui.button(crate::i18n::tr("장치별 설정…")).clicked() {
                     self.open_shortcuts();
                 }
                 if ui
-                    .selectable_label(self.shortcuts.identify, "장치 식별")
+                    .selectable_label(self.shortcuts.identify, crate::i18n::tr("장치 식별"))
                     .clicked()
                 {
                     self.shortcuts.identify ^= true;
                 }
             });
             if self.shortcuts.identify {
-                ui.weak("확인할 키나 버튼을 누르세요.");
+                ui.weak(crate::i18n::paragraph(ui, "확인할 키나 버튼을 누르세요."));
             }
         });
         self.zone_mode(ui);
@@ -774,7 +816,11 @@ impl Studio {
                     .on_hover_text(display(&name));
             }
             if let Some(surface) = self.shortcuts.phone_surfaces.get(&name) {
-                ui.small(format!("연주면 · {}", surface_name(surface)));
+                ui.small(format!(
+                    "{} · {}",
+                    crate::i18n::tr("악기 연주면"),
+                    surface_name(surface)
+                ));
             }
             if let Some(&(key, hit)) = self.shortcuts.phone_input.get(&d) {
                 let input = format!("수신 {} ({key})", note_name(key));
@@ -835,7 +881,7 @@ impl Studio {
                 .on_hover_text(text);
             }
             if !assigned {
-                ui.small("대표 · 현재 선택");
+                ui.small(crate::i18n::tr("대표 · 현재 선택"));
             }
             if d.kind == DeviceKind::Phone {
                 self.phone_actions(ui, d, physical(&name), true);
@@ -887,17 +933,22 @@ impl Studio {
             ui.horizontal_wrapped(|ui| {
                 if connected
                     && ui
-                        .small_button("연결 끊기")
-                        .on_hover_text(
+                        .small_button(crate::i18n::tr("연결 끊기"))
+                        .on_hover_text(crate::i18n::tr(
                             "이 기기의 연결과 자동 재접속을 중지합니다. 배정은 유지합니다.",
-                        )
+                        ))
                         .clicked()
                 {
                     self.disconnect_phone(device, id);
                 }
                 if ui
-                    .add_enabled(self.idle(), Button::new("설정 제거…").small())
-                    .on_disabled_hover_text("연주를 정지한 뒤 설정을 제거할 수 있습니다.")
+                    .add_enabled(
+                        self.idle(),
+                        Button::new(crate::i18n::tr("설정 제거…")).small(),
+                    )
+                    .on_disabled_hover_text(crate::i18n::tr(
+                        "연주를 정지한 뒤 설정을 제거할 수 있습니다.",
+                    ))
                     .clicked()
                 {
                     self.shortcuts.forget_phone = Some((device, id.into()));
@@ -914,14 +965,17 @@ impl Studio {
         let mut cancel = false;
         let dismiss = crate::dialogs::modal(ctx, "forget-phone", |ui| {
             ui.set_width(325f32.min(ctx.content_rect().width() - 42.));
-            ui.heading("인스트루먼트 설정 제거");
+            ui.heading(crate::i18n::tr("인스트루먼트 설정 제거"));
             ui.strong(self.device_title(device, &id));
-            ui.label("이 기기의 연결을 끊고 PC에 저장한 장치 번호, 별명, 지연 보정과 현재 곡의 연주 영역을 제거합니다.");
-            ui.weak("녹음한 음표와 저장한 프리셋, 기기의 악기는 유지됩니다.");
+            ui.label(crate::i18n::paragraph(ui, "이 기기의 연결을 끊고 PC에 저장한 장치 번호, 별명, 지연 보정과 현재 곡의 연주 영역을 제거합니다."));
+            ui.weak(crate::i18n::paragraph(
+                ui,
+                "녹음한 음표와 저장한 프리셋, 기기의 악기는 유지됩니다.",
+            ));
             ui.horizontal(|ui| {
-                cancel = ui.button("취소").clicked();
+                cancel = ui.button(crate::i18n::tr("취소")).clicked();
                 remove = ui
-                    .add_enabled(self.idle(), Button::new("설정 제거"))
+                    .add_enabled(self.idle(), Button::new(crate::i18n::tr("설정 제거")))
                     .clicked();
             });
         });
@@ -953,8 +1007,8 @@ impl Studio {
             _ => return,
         };
         ui.horizontal_wrapped(|ui| {
-            ui.selectable_value(single, true, "선택 악기");
-            ui.selectable_value(single, false, "전체 배정 악기");
+            ui.selectable_value(single, true, crate::i18n::tr("선택 악기"));
+            ui.selectable_value(single, false, crate::i18n::tr("전체 배정 악기"));
         });
     }
     pub(crate) fn zone_dialog(&mut self, ctx: &egui::Context) {
@@ -977,7 +1031,7 @@ impl Studio {
             .collect();
         let dismiss = crate::dialogs::modal(ctx, "input-zones", |ui| {
             ui.set_width(560f32.min(ctx.content_rect().width() - 42.));
-            ui.heading("연주 영역");
+            ui.heading(crate::i18n::tr("연주 영역"));
             editor.picker(ui, &devices);
             ui.separator();
             editor.zone_tabs(ui, &self.p);
@@ -1015,7 +1069,10 @@ impl Studio {
                 .iter()
                 .all(|z| z.valid(self.p.tracks.len(), self.p.patches.len()));
             ui.horizontal_wrapped(|ui| {
-                if ui.add_enabled(valid, Button::new("적용")).clicked() {
+                if ui
+                    .add_enabled(valid, Button::new(crate::i18n::tr("적용")))
+                    .clicked()
+                {
                     apply = true;
                 }
                 if editor
@@ -1023,13 +1080,16 @@ impl Studio {
                     .iter()
                     .any(|z| z.targets.iter().any(|t| matches!(t, Target::Patch(_))))
                     && ui
-                        .add_enabled(valid, Button::new("채널 자동 생성 및 적용"))
+                        .add_enabled(
+                            valid,
+                            Button::new(crate::i18n::tr("채널 자동 생성 및 적용")),
+                        )
                         .clicked()
                 {
                     apply = true;
                     create = true;
                 }
-                if ui.button("취소").clicked() {
+                if ui.button(crate::i18n::tr("취소")).clicked() {
                     close = true;
                 }
             });
@@ -1173,7 +1233,10 @@ impl Studio {
             }
         }
         if rows.is_empty() {
-            ui.weak("연결한 장치의 연주 영역이 없습니다.");
+            ui.weak(crate::i18n::paragraph(
+                ui,
+                "연결한 장치의 연주 영역이 없습니다.",
+            ));
             return;
         }
         let per_row = ui.available_height() / rows.len() as f32;

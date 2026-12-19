@@ -53,8 +53,13 @@ fn analyze(p: Project, volume: u8) -> Result<String> {
 pub fn show(app: &mut Studio, ui: &mut Ui) {
     ui.horizontal_wrapped(|ui| {
         if ui
-            .add_enabled(app.idle(), egui::Button::new("전체 곡 분석"))
-            .on_hover_text("메인 볼륨을 포함한 스테레오 믹스의 통합 음량과 트루 피크를 측정합니다.")
+            .add_enabled(
+                app.idle(),
+                egui::Button::new(crate::i18n::tr("전체 곡 분석")),
+            )
+            .on_hover_text(crate::i18n::tr(
+                "메인 볼륨을 포함한 스테레오 믹스의 통합 음량과 트루 피크를 측정합니다.",
+            ))
             .clicked()
         {
             let p = app.p.clone();

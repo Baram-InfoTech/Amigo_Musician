@@ -1,0 +1,346 @@
+{
+  "titles": {
+    "jingle-bells-banjo-steel.amm": [
+      "징글벨",
+      "Jingle Bells"
+    ],
+    "bayshore-2200.amm": [
+      "밤 열 시의 해안선",
+      "Bayshore, 22:00"
+    ],
+    "saui-chanmi.amm": [
+      "사의 찬미",
+      "Hymn of Death"
+    ],
+    "sugar-plum-fairy.amm": [
+      "사탕요정의 춤",
+      "Dance of the Sugar Plum Fairy"
+    ],
+    "swan-lake-scene.amm": [
+      "백조의 호수 · 제2막 정경",
+      "Swan Lake · Scene from Act II"
+    ],
+    "switchyard-at-dawn.amm": [
+      "새벽의 분기선",
+      "Switchyard at Dawn"
+    ],
+    "parallax-postcard.amm": [
+      "시차 엽서",
+      "Parallax Postcard"
+    ]
+  },
+  "locales": {
+    "ko": {
+      "heading": "샘플 곡 듣기",
+      "intro": "악기가 모두 들어 있어 AMM 파일 하나만으로 플레이어에서 듣거나 뮤지션에서 편집할 수 있습니다.",
+      "credits": "곡별 출처와 이용 조건",
+      "jingle-bells-banjo-steel.amm": "밴조와 스틸 드럼이 주고받는 캐럴입니다. 영어와 한국어 가사가 함께 나옵니다.",
+      "bayshore-2200.amm": "베이스와 신시사이저가 이끄는 시티팝으로 밤바다를 달려 보세요.",
+      "saui-chanmi.amm": "클라리넷이 노래하고 피아노가 왈츠를 연주합니다. 가사는 음절마다 색이 바뀝니다.",
+      "sugar-plum-fairy.amm": "〈호두까기 인형〉에서 첼레스타와 손가락으로 뜯는 현악기 소리를 들어 보세요. 구절마다 해설이 나옵니다.",
+      "swan-lake-scene.amm": "하프 위로 오보에가 주제를 연주합니다. 제2막 정경을 25개 채널로 나눴습니다.",
+      "switchyard-at-dawn.amm": "당김음으로 연주하는 베이스에 신시사이저가 답합니다.",
+      "parallax-postcard.amm": "엇박으로 울리는 오르간에 스테레오 패드가 겹칩니다."
+    },
+    "en": {
+      "heading": "Listen to the sample songs",
+      "intro": "Each AMM includes its instruments. Download a single file to listen in Player or edit in Musician.",
+      "credits": "Sources and terms for each song",
+      "jingle-bells-banjo-steel.amm": "Banjo and steel drums trade phrases in this carol. Follow the lyrics in English and Korean.",
+      "bayshore-2200.amm": "Take a night drive by the sea with the bass and synths of this city pop track.",
+      "saui-chanmi.amm": "A clarinet sings over a piano waltz. The lyrics light up one syllable at a time.",
+      "sugar-plum-fairy.amm": "Listen for the celesta and plucked strings in this dance from The Nutcracker. Commentary appears with each phrase.",
+      "swan-lake-scene.amm": "The oboe plays the theme over the harp. Explore the scene from Act II across 25 tracks.",
+      "switchyard-at-dawn.amm": "A synth answers a syncopated bass line.",
+      "parallax-postcard.amm": "An offbeat organ plays over a stereo pad."
+    },
+    "ja": {
+      "heading": "サンプル曲を聴く",
+      "intro": "楽器はすべてAMMに内蔵されています。ファイルを1つダウンロードするだけで、Playerで聴いたりMusicianで編集したりできます。",
+      "credits": "各曲の出典と利用条件",
+      "jingle-bells-banjo-steel.amm": "バンジョーとスチールドラムが掛け合うクリスマスソング。英語と韓国語の歌詞が同時に表示されます。",
+      "bayshore-2200.amm": "ベースとシンセが奏でるシティポップで、夜の海沿いをドライブ。",
+      "saui-chanmi.amm": "ピアノのワルツに乗ってクラリネットが歌います。歌詞の色が音節ごとに変わります。",
+      "sugar-plum-fairy.amm": "『くるみ割り人形』のチェレスタと弦のピチカートを、演奏に合わせて表示される解説とともにお楽しみください。",
+      "swan-lake-scene.amm": "ハープの伴奏に乗ってオーボエが主題を奏でます。第2幕の情景を25トラックで聴き比べられます。",
+      "switchyard-at-dawn.amm": "シンコペーションを刻むベースにシンセが応えます。",
+      "parallax-postcard.amm": "ステレオのパッドに裏拍のオルガンが重なります。"
+    },
+    "zh-Hans": {
+      "heading": "试听示例曲目",
+      "intro": "每个 AMM 文件都内置了乐器。只需下载一个文件，即可用 Player 播放或用 Musician 编辑。",
+      "credits": "曲目来源与使用条款",
+      "jingle-bells-banjo-steel.amm": "班卓琴与钢鼓交替演奏这首圣诞歌曲，英文和韩文歌词同步显示。",
+      "bayshore-2200.amm": "跟随贝斯与合成器的城市流行乐节奏，沿着夜色中的海岸兜风。",
+      "saui-chanmi.amm": "单簧管在钢琴圆舞曲的伴奏下奏出歌声般的旋律，歌词逐音节变色。",
+      "sugar-plum-fairy.amm": "跟随乐曲解说，聆听《胡桃夹子》中钢片琴与弦乐拨奏的呼应。",
+      "swan-lake-scene.amm": "双簧管在竖琴伴奏下奏出主题。可分轨聆听第二幕场景的 25 条音轨。",
+      "switchyard-at-dawn.amm": "合成器回应着贝斯的切分节奏。",
+      "parallax-postcard.amm": "管风琴在反拍上奏响，与立体声铺底音色交织。"
+    },
+    "zh-Hant": {
+      "heading": "試聽範例曲目",
+      "intro": "每個 AMM 檔案都內含樂器。只要下載一個檔案，就能用 Player 播放或用 Musician 編輯。",
+      "credits": "各曲目來源與使用條款",
+      "jingle-bells-banjo-steel.amm": "斑鳩琴和鋼鼓交替演奏這首耶誕歌曲，英文與韓文歌詞同步顯示。",
+      "bayshore-2200.amm": "跟著貝斯和合成器的城市流行樂節奏，沿著夜色中的海岸兜風。",
+      "saui-chanmi.amm": "單簧管在鋼琴圓舞曲的伴奏下奏出歌唱般的旋律，歌詞逐音節變色。",
+      "sugar-plum-fairy.amm": "搭配隨樂曲顯示的解說，聽聽《胡桃鉗》裡的鋼片琴和弦樂撥奏。",
+      "swan-lake-scene.amm": "雙簧管在豎琴伴奏下奏出主題。試著分軌聆聽第二幕場景的 25 條音軌。",
+      "switchyard-at-dawn.amm": "合成器回應著貝斯的切分節奏。",
+      "parallax-postcard.amm": "管風琴在反拍上響起，與立體聲鋪底音色交織。"
+    },
+    "es": {
+      "heading": "Escucha las canciones de ejemplo",
+      "intro": "Cada AMM incluye sus instrumentos. Descarga un solo archivo para escucharlo en Player o editarlo en Musician.",
+      "credits": "Fuentes y condiciones de uso de cada pieza",
+      "jingle-bells-banjo-steel.amm": "El banjo y los tambores metálicos se alternan en este villancico. Sigue la letra en inglés y coreano a la vez.",
+      "bayshore-2200.amm": "Recorre la costa de noche al ritmo del bajo y los sintetizadores de este tema de city pop.",
+      "saui-chanmi.amm": "El clarinete canta sobre un vals de piano. La letra cambia de color sílaba a sílaba.",
+      "sugar-plum-fairy.amm": "Sigue los comentarios a medida que suenan la celesta y las cuerdas en pizzicato del ballet El cascanueces.",
+      "swan-lake-scene.amm": "El oboe presenta el tema sobre el arpa. Explora las 25 pistas de la escena del segundo acto.",
+      "switchyard-at-dawn.amm": "El sintetizador responde a un bajo sincopado.",
+      "parallax-postcard.amm": "El órgano toca a contratiempo sobre un colchón estéreo."
+    },
+    "vi": {
+      "heading": "Nghe các bản nhạc mẫu",
+      "intro": "Mỗi tệp AMM đã có sẵn nhạc cụ. Chỉ cần tải một tệp để nghe bằng Player hoặc chỉnh sửa bằng Musician.",
+      "credits": "Nguồn và điều kiện sử dụng từng bản nhạc",
+      "jingle-bells-banjo-steel.amm": "Đàn banjo và trống thép đối đáp trong khúc nhạc Giáng sinh. Lời tiếng Anh và tiếng Hàn hiện cùng lúc.",
+      "bayshore-2200.amm": "Dạo một vòng ven biển về đêm theo tiếng bass và synth của bản city pop này.",
+      "saui-chanmi.amm": "Kèn clarinet ngân nga trên nền điệu valse của piano. Lời bài hát đổi màu theo từng âm tiết.",
+      "sugar-plum-fairy.amm": "Nghe tiếng celesta và tiếng gảy dây trong Kẹp hạt dẻ cùng lời chú giải hiện theo từng đoạn nhạc.",
+      "swan-lake-scene.amm": "Kèn oboe chơi chủ đề trên nền đàn hạc. Khám phá 25 đường tiếng của cảnh trong màn II.",
+      "switchyard-at-dawn.amm": "Tiếng synth đáp lại câu bass đảo phách.",
+      "parallax-postcard.amm": "Tiếng organ nhấn phách yếu trên nền pad stereo."
+    },
+    "id": {
+      "heading": "Dengarkan lagu contoh",
+      "intro": "Setiap berkas AMM sudah memuat instrumennya. Unduh satu berkas untuk mendengarkannya di Player atau menyuntingnya di Musician.",
+      "credits": "Sumber dan ketentuan penggunaan tiap lagu",
+      "jingle-bells-banjo-steel.amm": "Banjo dan drum baja bersahutan dalam lagu Natal ini. Lirik bahasa Inggris dan Korea tampil bersamaan.",
+      "bayshore-2200.amm": "Susuri pesisir pada malam hari diiringi bas dan synth dalam lagu city pop ini.",
+      "saui-chanmi.amm": "Klarinet bernyanyi diiringi waltz piano. Warna lirik berubah per suku kata.",
+      "sugar-plum-fairy.amm": "Ikuti penjelasan yang muncul seiring bunyi celesta dan petikan dawai dalam The Nutcracker.",
+      "swan-lake-scene.amm": "Obo memainkan tema diiringi harpa. Jelajahi 25 trek untuk adegan babak kedua.",
+      "switchyard-at-dawn.amm": "Synth menjawab alunan bas bersinkopasi.",
+      "parallax-postcard.amm": "Organ berbunyi pada ketukan lemah di atas pad stereo."
+    },
+    "de": {
+      "heading": "Beispielstücke anhören",
+      "intro": "Jede AMM-Datei enthält alle Instrumente. Eine einzige Datei genügt zum Anhören in Player oder zum Bearbeiten in Musician.",
+      "credits": "Quellen und Nutzungsbedingungen je Stück",
+      "jingle-bells-banjo-steel.amm": "Banjo und Steeldrums wechseln sich in diesem Weihnachtslied ab. Der englische und der koreanische Text erscheinen gleichzeitig.",
+      "bayshore-2200.amm": "Bass und Synthesizer begleiten die nächtliche Fahrt an der Küste in diesem City-Pop-Stück.",
+      "saui-chanmi.amm": "Die Klarinette singt zu einem Klavierwalzer. Der Liedtext wechselt Silbe für Silbe die Farbe.",
+      "sugar-plum-fairy.amm": "Hören Sie Celesta und gezupfte Streicher aus dem Nussknacker. Erläuterungen erscheinen passend zur Musik.",
+      "swan-lake-scene.amm": "Die Oboe spielt das Thema zur Harfe. Entdecken Sie die 25 Spuren der Szene aus dem zweiten Akt.",
+      "switchyard-at-dawn.amm": "Der Synthesizer antwortet auf die synkopierte Basslinie.",
+      "parallax-postcard.amm": "Die Orgel spielt auf den Zwischenzählzeiten über einer breiten Stereofläche."
+    },
+    "fr": {
+      "heading": "Écouter les morceaux d’exemple",
+      "intro": "Chaque fichier AMM contient ses instruments. Un seul fichier suffit pour écouter le morceau dans Player ou le modifier dans Musician.",
+      "credits": "Sources et conditions d’utilisation par morceau",
+      "jingle-bells-banjo-steel.amm": "Le banjo et les steel drums se répondent dans ce chant de Noël. Les paroles s’affichent en anglais et en coréen simultanément.",
+      "bayshore-2200.amm": "Longez la côte de nuit au son de la basse et des synthés de ce morceau de city pop.",
+      "saui-chanmi.amm": "La clarinette chante sur une valse au piano. Les paroles changent de couleur syllabe par syllabe.",
+      "sugar-plum-fairy.amm": "Découvrez le célesta et les pizzicatos des cordes de Casse-Noisette au fil des commentaires synchronisés.",
+      "swan-lake-scene.amm": "Le hautbois expose le thème sur un accompagnement de harpe. Explorez les 25 pistes de la scène du deuxième acte.",
+      "switchyard-at-dawn.amm": "Le synthé répond à la ligne de basse syncopée.",
+      "parallax-postcard.amm": "L’orgue joue à contretemps sur une nappe stéréo."
+    },
+    "ar": {
+      "heading": "استمع إلى المقطوعات التجريبية",
+      "intro": "يضم كل ملف AMM آلاته الموسيقية. نزّل ملفًا واحدًا للاستماع إليه في Player أو تعديله في Musician.",
+      "credits": "مصادر كل مقطوعة وشروط استخدامها",
+      "jingle-bells-banjo-steel.amm": "يتناوب البانجو والطبول الفولاذية في ترنيمة الميلاد هذه. تظهر الكلمات بالإنجليزية والكورية معًا.",
+      "bayshore-2200.amm": "انطلق في جولة ليلية على الساحل مع إيقاع الباس وأصوات المُركِّب في مقطوعة سيتي بوب.",
+      "saui-chanmi.amm": "يصدح الكلارينيت على أنغام فالس البيانو. يتغير لون الكلمات مقطعًا صوتيًا تلو الآخر.",
+      "sugar-plum-fairy.amm": "استمع إلى السيليستا ونقر الأوتار في كسارة البندق وتابع الشرح المتزامن مع الموسيقى.",
+      "swan-lake-scene.amm": "يعزف الأوبوا اللحن الرئيسي بمصاحبة الهارب. استكشف مشهد الفصل الثاني عبر 25 مسارًا.",
+      "switchyard-at-dawn.amm": "يردّ المُركِّب على إيقاع الباص المتزامن خارج النبضات القوية.",
+      "parallax-postcard.amm": "يعزف الأرغن بين النبضات فوق خلفية ستيريو ممتدة."
+    },
+    "he": {
+      "heading": "האזנה לקטעים לדוגמה",
+      "intro": "כל קובץ AMM כולל את כלי הנגינה שלו. די להוריד קובץ אחד כדי להאזין לו ב־Player או לערוך אותו ב־Musician.",
+      "credits": "מקורות ותנאי שימוש לכל קטע",
+      "jingle-bells-banjo-steel.amm": "הבנג׳ו ותופי הפלדה עונים זה לזה בשיר חג המולד. המילים מוצגות באנגלית ובקוריאנית יחד.",
+      "bayshore-2200.amm": "צאו לנסיעת לילה לאורך החוף לצלילי הבס והסינתיסייזרים של קטע הסיטי פופ הזה.",
+      "saui-chanmi.amm": "הקלרינט שר בליווי ואלס בפסנתר. המילים משנות צבע הברה אחר הברה.",
+      "sugar-plum-fairy.amm": "האזינו לצ׳לסטה ולפריטה על כלי הקשת במפצח האגוזים וקראו את ההסברים שמופיעים בתיאום עם המוזיקה.",
+      "swan-lake-scene.amm": "האבוב מנגן את הנושא בליווי נבל. גלו את 25 הערוצים של הסצנה מהמערכה השנייה.",
+      "switchyard-at-dawn.amm": "הסינתיסייזר עונה לקו בס מסונקף.",
+      "parallax-postcard.amm": "האורגן מנגן בין הפעימות על רקע צליל סטריאו מתמשך."
+    },
+    "ca": {
+      "heading": "Escolta les peces d’exemple",
+      "intro": "Cada AMM inclou els instruments. Amb un sol fitxer pots escoltar la peça al Player o editar-la al Musician.",
+      "credits": "Fonts i condicions d’ús de cada peça",
+      "jingle-bells-banjo-steel.amm": "El banjo i els tambors d’acer dialoguen en aquesta nadala. Segueix la lletra en anglès i en coreà.",
+      "bayshore-2200.amm": "Recorre la costa de nit al ritme del baix i els sintetitzadors d’aquest tema de city pop.",
+      "saui-chanmi.amm": "El clarinet canta sobre un vals de piano. La lletra s’il·lumina síl·laba a síl·laba.",
+      "sugar-plum-fairy.amm": "Escolta la celesta i les cordes en pizzicato en aquesta dansa d’El trencanous. Els comentaris acompanyen cada frase.",
+      "swan-lake-scene.amm": "L’oboè toca el tema amb l’acompanyament de l’arpa. Explora els 25 canals de l’escena del segon acte.",
+      "switchyard-at-dawn.amm": "Un sintetitzador respon a la línia de baix sincopada.",
+      "parallax-postcard.amm": "L’orgue toca a contratemps sobre un fons de sintetitzador en estèreo."
+    },
+    "cy": {
+      "heading": "Gwrandewch ar y caneuon enghreifftiol",
+      "intro": "Mae’r offerynnau ym mhob ffeil AMM. Un ffeil sydd ei hangen i wrando yn Player neu olygu yn Musician.",
+      "credits": "Ffynonellau a thelerau defnyddio pob cân",
+      "jingle-bells-banjo-steel.amm": "Mae’r banjo a’r drymiau dur yn ateb ei gilydd yn y garol hon. Dilynwch y geiriau yn Saesneg ac yn Coreaeg.",
+      "bayshore-2200.amm": "Ewch am dro ar hyd yr arfordir liw nos i sain bas a syntheseisyddion y trac city pop hwn.",
+      "saui-chanmi.amm": "Mae’r clarinét yn canu dros wals ar y piano. Mae’r geiriau’n goleuo fesul sillaf.",
+      "sugar-plum-fairy.amm": "Gwrandewch ar y selesta a’r tannau wedi’u plycio yn y ddawns hon o’r bale The Nutcracker. Mae’r esboniadau’n dilyn yr ymadroddion cerddorol.",
+      "swan-lake-scene.amm": "Mae’r obo yn canu’r thema i gyfeiliant y delyn. Archwiliwch 25 sianel yr olygfa o’r ail act.",
+      "switchyard-at-dawn.amm": "Mae syntheseisydd yn ateb llinell fas drawsacennog.",
+      "parallax-postcard.amm": "Mae’r organ yn chwarae ar y curiadau gwan dros bad stereo."
+    },
+    "eu": {
+      "heading": "Entzun adibideko abestiak",
+      "intro": "AMM fitxategi bakoitzak bere tresnak dakartza. Fitxategi bakarra behar duzu Player-en entzuteko edo Musician-en editatzeko.",
+      "credits": "Abesti bakoitzaren iturriak eta erabilera-baldintzak",
+      "jingle-bells-banjo-steel.amm": "Banjoak eta altzairuzko danborrek elkarri erantzuten diote gabon-kanta honetan. Jarraitu letra ingelesez eta koreeraz.",
+      "bayshore-2200.amm": "Egin gaueko ibilaldia itsasertzetik, city pop doinu honen baxua eta sintetizadoreak lagun.",
+      "saui-chanmi.amm": "Klarineteak pianoaren balsaren gainean abesten du. Letra silabaz silaba argitzen da.",
+      "sugar-plum-fairy.amm": "Entzun Intxaur-hauskailua balleteko dantza honen zelesta eta harien pizzicatoa. Azalpenak musika-esaldi bakoitzarekin agertuko dira.",
+      "swan-lake-scene.amm": "Oboeak gaia jotzen du harparen laguntzaz. Arakatu bigarren ekitaldiko eszenaren 25 kanalak.",
+      "switchyard-at-dawn.amm": "Sintetizadore batek baxuaren lerro sinkopatuari erantzuten dio.",
+      "parallax-postcard.amm": "Organoak kontradenboran jotzen du pad estereo baten gainean."
+    },
+    "is": {
+      "heading": "Hlustaðu á sýnishornin",
+      "intro": "Öll hljóðfæri fylgja hverri AMM-skrá. Ein skrá nægir til að hlusta í Player eða breyta laginu í Musician.",
+      "credits": "Heimildir og notkunarskilmálar hvers lags",
+      "jingle-bells-banjo-steel.amm": "Banjó og stáltrommur kallast á í þessu jólalagi. Fylgstu með textanum á ensku og kóresku.",
+      "bayshore-2200.amm": "Aktu meðfram ströndinni að næturlagi við bassa og hljóðgervla þessa borgarpopplags.",
+      "saui-chanmi.amm": "Klarínettan syngur yfir píanóvalsi. Textinn lýsist upp eitt atkvæði í einu.",
+      "sugar-plum-fairy.amm": "Hlustaðu á selestu og plokkaða strengi í þessum dansi úr Hnotubrjótnum. Skýringar birtast við hverja hendingu.",
+      "swan-lake-scene.amm": "Óbóið leikur stefið við undirleik hörpu. Kannaðu allar 25 rásirnar í atriðinu úr öðrum þætti.",
+      "switchyard-at-dawn.amm": "Hljóðgervill svarar synkóperaðri bassalínu.",
+      "parallax-postcard.amm": "Orgel leikur á veiku slögunum yfir mjúkum hljómum í víðómi."
+    },
+    "mi": {
+      "heading": "Whakarongo ki ngā waiata tauira",
+      "intro": "Kei ia kōnae AMM ngā taonga puoro katoa. Kia kotahi noa te kōnae hei whakarongo mā Player, hei whakatika rānei mā Musician.",
+      "credits": "Ngā pūtake me ngā tikanga whakamahi mō ia waiata",
+      "jingle-bells-banjo-steel.amm": "Ka tauutuutu te whakatangi o te banjo me ngā pahū maitai i tēnei waiata Kirihimete. Whāia ngā kupu i te reo Ingarihi me te reo Kōrea.",
+      "bayshore-2200.amm": "Haere mā runga motokā i te takutai i te pō, me te tangi o te panguru me ngā whakatangi hiko o tēnei waiata city pop.",
+      "saui-chanmi.amm": "Ka waiata te karanete ki te manawataki o te wāra piana. Ka tīaho ngā kupu, kia kotahi te kūoro i ia wā.",
+      "sugar-plum-fairy.amm": "Whakarongo ki te celesta me ngā aho ka tīkaria i tēnei kanikani nō The Nutcracker. Ka puta he whakamārama mō ia wāhanga.",
+      "swan-lake-scene.amm": "Ka whakatangi te oboe i te rangi matua, ko te hapa hei hoa. Tūhuratia ngā hongere 25 o te whakaaturanga tuarua.",
+      "switchyard-at-dawn.amm": "Ka whakautu te whakatangi hiko ki ngā taki kōaro o te panguru.",
+      "parallax-postcard.amm": "Ka rangona te ōkana i waenga i ngā taki, i runga i te paparanga oro tīwharawhara."
+    },
+    "yue": {
+      "heading": "試聽示範樂曲",
+      "intro": "每個 AMM 檔都包埋樂器。下載一個檔，就可以用 Player 聽，或者用 Musician 編輯。",
+      "credits": "各首樂曲嘅來源同使用條款",
+      "jingle-bells-banjo-steel.amm": "呢首聖誕歌入面，班祖琴同鋼鼓一唱一和，仲有英文同韓文歌詞。",
+      "bayshore-2200.amm": "跟住呢首 City Pop 嘅低音結他同合成器節奏，夜晚揸車沿住海邊兜風。",
+      "saui-chanmi.amm": "單簧管伴住鋼琴圓舞曲唱出旋律，歌詞會逐個音節轉色。",
+      "sugar-plum-fairy.amm": "聽吓《胡桃夾子》呢段舞曲嘅鋼片琴同弦樂撥奏，每個樂句都有同步解說。",
+      "swan-lake-scene.amm": "雙簧管喺豎琴伴奏下奏出主題。第二幕嘅場景分咗做 25 個聲道，可以逐個細聽。",
+      "switchyard-at-dawn.amm": "低音結他彈出切分節奏，合成器跟住回應。",
+      "parallax-postcard.amm": "風琴喺弱拍響起，同立體聲鋪底音色疊埋一齊。"
+    },
+    "nan": {
+      "heading": "試聽範例樂曲",
+      "intro": "逐个 AMM 檔案攏有附樂器。下載一个檔案，就會當用 Player 聽，抑是用 Musician 編輯。",
+      "credits": "逐首樂曲的來源佮使用條件",
+      "jingle-bells-banjo-steel.amm": "這首聖誕歌內底，斑鳩琴佮鋼鼓一來一往，歌詞有英文佮韓文。",
+      "bayshore-2200.amm": "綴這首 City Pop 的貝斯佮合成器的節奏，暗時佇海墘駛車兜風。",
+      "saui-chanmi.amm": "單簧管綴鋼琴的圓舞曲唱出旋律。歌詞會逐个音節變色。",
+      "sugar-plum-fairy.amm": "聽看覓《胡桃鉗》這段舞曲的鋼片琴佮弦樂撥奏，逐个樂句攏有解說。",
+      "swan-lake-scene.amm": "雙簧管綴豎琴的伴奏奏出主題。第二幕的場景分做 25 个聲道。",
+      "switchyard-at-dawn.amm": "貝斯彈出切分節奏，合成器隨咧應。",
+      "parallax-postcard.amm": "風琴佇弱拍響起，佮立體聲的襯底音疊做伙。"
+    },
+    "ain": {
+      "heading": "ウポポ アヌ",
+      "intro": "AMM ファイル オㇿ タ イェイェㇷ゚ オカ。シネ ファイル Player アニ アヌ、Musician アニ アカㇻ。",
+      "credits": "ウポポ ウパㇱクマ、利用条件",
+      "jingle-bells-banjo-steel.amm": "クリスマス ウポポ タ バンジョー ウタㇻ スチールドラム ウコイタㇰ。イギリス イタㇰ、カンコㇰ イタㇰ アニ アエウタㇻ。",
+      "bayshore-2200.amm": "アンチカㇻ アトゥイ サモロ アラパ。シティポップ オㇿ タ ベース、シンセ アヌ。",
+      "saui-chanmi.amm": "ピアノ ワルツ オㇿ タ クラリネット シノッチャ。イタㇰ シネ シネ ヘネ シリ アシㇼ。",
+      "sugar-plum-fairy.amm": "「くるみ割り人形」オㇿ タ チェレスタ、ピチカート アヌ。ウポポ トゥラ 解説 アヌカㇻ。",
+      "swan-lake-scene.amm": "ハープ トゥラ オーボエ シノッチャ。第2幕「情景」オㇿ タ 25 チャンネル アヌ。",
+      "switchyard-at-dawn.amm": "ベース シンコペーション オㇿ タ シンセ エイタㇰ。",
+      "parallax-postcard.amm": "オルガン ウラハ ポン タㇷ゚、ステレオ パッド トゥラ アヌ。"
+    },
+    "ceb": {
+      "heading": "Paminawa ang mga sampol nga kanta",
+      "intro": "Apil na ang mga instrumento sa matag AMM. Usa ra ka file ang kinahanglan aron maminaw sa Player o mag-edit sa Musician.",
+      "credits": "Mga tinubdan ug kondisyon sa paggamit sa matag kanta",
+      "jingle-bells-banjo-steel.amm": "Magbalosbalos ang banjo ug mga tambol nga puthaw niining awit sa Pasko. Sunda ang mga pulong sa Iningles ug Koreano.",
+      "bayshore-2200.amm": "Pagdrayb sa daplin sa dagat inig gabii duyog sa baho ug mga synthesizer niining kantang city pop.",
+      "saui-chanmi.amm": "Mokanta ang klarinete duyog sa waltz sa piyano. Mosiga ang mga pulong sa kanta matag silaba.",
+      "sugar-plum-fairy.amm": "Paminawa ang celesta ug ang kinutlo nga mga kuwerdas sa sayaw gikan sa The Nutcracker. Adunay pasabot sa matag hugpong sa musika.",
+      "swan-lake-scene.amm": "Ang oboe motukar sa tema duyog sa harpa. Susihon ang 25 ka channel sa talan-awon sa ikaduhang yugto.",
+      "switchyard-at-dawn.amm": "Motubag ang synthesizer sa sininkopang linya sa baho.",
+      "parallax-postcard.amm": "Magdungan ang organ sa huyang nga mga kumpas ug ang stereo pad."
+    },
+    "ug": {
+      "heading": "ئۈلگە مۇزىكىلارنى ئاڭلاڭ",
+      "intro": "ھەر بىر AMM ھۆججىتىدە چالغۇلار تولۇق بار. بىرلا ھۆججەتنى چۈشۈرۈپ Player دا ئاڭلىيالايسىز ياكى Musician دا تەھرىرلىيەلەيسىز.",
+      "credits": "ھەر بىر ئەسەرنىڭ مەنبەسى ۋە ئىشلىتىش شەرتلىرى",
+      "jingle-bells-banjo-steel.amm": "بۇ روژدېستۋو ناخشىسىدا بانجو بىلەن پولات دۇمباق بىر-بىرىگە جاۋاب قايتۇرىدۇ. تېكىستنى ئىنگلىزچە ۋە كورېيەچە كۆرەلەيسىز.",
+      "bayshore-2200.amm": "بۇ شەھەر مودا مۇزىكىسىنىڭ باس ۋە سىنتېزاتور ئاۋازىغا ئەگىشىپ، كېچىدە دېڭىز بويىنى ماشىنىدا كېزىڭ.",
+      "saui-chanmi.amm": "كلارنېت پىيانىنو ۋالسىغا جور بولۇپ كۈيلەيدۇ. ناخشا تېكىستىدىكى بوغۇملار بىر-بىرلەپ رەڭ ئۆزگەرتىدۇ.",
+      "sugar-plum-fairy.amm": "«ياڭاق چاققۇچ» تىكى بۇ ئۇسسۇلدا چېلېستا بىلەن چېكىپ چېلىنغان تارلىق چالغۇلارنى ئاڭلاڭ. ھەر بىر مۇزىكا جۈملىسىگە چۈشەندۈرۈش بېرىلىدۇ.",
+      "swan-lake-scene.amm": "ئوبوي ئارفا تەڭكەشلىكىدە ئاساسىي مېلودىيەنى چالىدۇ. ئىككىنچى پەردىدىكى بۇ كۆرۈنۈش 25 قانالغا ئايرىلغان.",
+      "switchyard-at-dawn.amm": "سىنتېزاتور باسنىڭ سىنكوپىلىق رىتىمىغا جاۋاب قايتۇرىدۇ.",
+      "parallax-postcard.amm": "ئورگاننىڭ ئاجىز زەربىدىكى ئاۋازى ستېرېئو پەد ئاۋازىغا قوشۇلىدۇ."
+    },
+    "ur": {
+      "heading": "نمونے کے گیت سنیں",
+      "intro": "ہر AMM فائل میں تمام ساز شامل ہیں۔ ایک ہی فائل سے Player میں گیت سنیں یا Musician میں اس کی تدوین کریں۔",
+      "credits": "ہر گیت کے ماخذ اور استعمال کی شرائط",
+      "jingle-bells-banjo-steel.amm": "کرسمس کے اس گیت میں بینجو اور اسٹیل ڈرم ایک دوسرے کو سُروں میں جواب دیتے ہیں۔ بول انگریزی اور کوریائی دونوں زبانوں میں پڑھیں۔",
+      "bayshore-2200.amm": "سٹی پاپ کے اس گیت میں بیس اور سنتھیسائزر کی دُھن پر رات کو ساحل کے ساتھ ساتھ گاڑی چلانے کا لطف اٹھائیں۔",
+      "saui-chanmi.amm": "پیانو کے والٹز پر کلیرنیٹ کی دھن گونجتی ہے۔ بولوں کا ہر ہجا اپنی باری پر رنگ بدلتا ہے۔",
+      "sugar-plum-fairy.amm": "دی نٹ کریکر کے اس رقص میں سیلیسٹا اور انگلیوں سے چھیڑے گئے تاروں کی آواز سنیں۔ ہر حصے کے ساتھ تشریح ظاہر ہوتی ہے۔",
+      "swan-lake-scene.amm": "ہارپ کی سنگت میں اوبو مرکزی دھن بجاتا ہے۔ دوسرے ایکٹ کے اس منظر کو 25 چینلوں میں سنیں۔",
+      "switchyard-at-dawn.amm": "سنتھیسائزر بیس کی سنکوپیٹڈ لے کا جواب دیتا ہے۔",
+      "parallax-postcard.amm": "اسٹیریو پیڈ کے ساتھ ہلکی ضربوں پر آرگن بجتا ہے۔"
+    },
+    "sd": {
+      "heading": "نموني وارا گيت ٻڌو",
+      "intro": "هر AMM فائل ۾ سڀ ساز شامل آهن. هڪ ئي فائل سان Player ۾ گيت ٻڌو يا Musician ۾ ان کي سنواريو.",
+      "credits": "هر گيت جا ماخذ ۽ استعمال جا شرط",
+      "jingle-bells-banjo-steel.amm": "ڪرسمس جي هن گيت ۾ بينجو ۽ فولادي دهل هڪ ٻئي کي سُرن ۾ ورندي ڏين ٿا. ٻول انگريزي ۽ ڪوريائي ۾ پڙهو.",
+      "bayshore-2200.amm": "هن سٽي پاپ گيت جي بيس ۽ سنٿيسائزر جي ڌُن سان رات جو سمنڊ جي ڪناري تي گاڏي هلائڻ جو مزو وٺو.",
+      "saui-chanmi.amm": "پيانو جي والٽز سان ڪلارينيٽ جي ڌُن گونجي ٿي. ٻولن جو هر پد واري وٽيءَ سان رنگ بدلائي ٿو.",
+      "sugar-plum-fairy.amm": "دي نٽ ڪريڪر جي هن ناچ ۾ سيليسٽا ۽ آڱرين سان ڇيڙيل تارن جو آواز ٻڌو. هر حصي سان وضاحت ڏيکاري وڃي ٿي.",
+      "swan-lake-scene.amm": "هارپ جي سنگت ۾ اوبو مک ڌُن وڄائي ٿو. ٻئي ايڪٽ جو هي منظر 25 چينلن ۾ ورهايل آهي.",
+      "switchyard-at-dawn.amm": "سنٿيسائزر بيس جي ابتڙ تال جو جواب ڏئي ٿو.",
+      "parallax-postcard.amm": "اسٽيريو پيڊ سان گڏ ڪمزور ضربن تي آرگن وڄي ٿو."
+    },
+    "la": {
+      "heading": "Audi carmina ad exemplum data",
+      "intro": "Singula documenta AMM omnia instrumenta continent. Unum recipe ut carmen in Player audias aut in Musician emendes.",
+      "credits": "Fontes et condiciones usus singulorum carminum",
+      "jingle-bells-banjo-steel.amm": "In hoc cantico natalicio banjo et tympana chalybea alternis sonant. Verba Anglice et Coreane legere potes.",
+      "bayshore-2200.amm": "Noctu secundum litus veheris ad sonos graves et electronicos huius cantionis urbanae.",
+      "saui-chanmi.amm": "Clarinetum canit dum clavicymbalum malleatum modum triplicem pulsat. Singulae syllabae ordine suo illustrantur.",
+      "sugar-plum-fairy.amm": "Audi caelestam et chordas digitis pulsatas in hac saltatione ex Nucifrangibulo. Singulas partes comitantur explanationes.",
+      "swan-lake-scene.amm": "Tibia oboa cantum praecipuum canit cithara comitante. Scaena actus secundi in 25 canales divisa est.",
+      "switchyard-at-dawn.amm": "Instrumentum electronicum pulsibus syncopatis vocis gravis respondet.",
+      "parallax-postcard.amm": "Organum in partibus infirmis mensurae sonat super sonum continuum stereophonicum."
+    },
+    "qya": {
+      "heading": "Á lasta i tengwi lindelion",
+      "intro": "Ilya AMM file samë ilyë tyalmar. Er file farya lastien mi Player hya vistien i lindë mi Musician.",
+      "credits": "Lindelion etyelar ar hanyar yúmava",
+      "jingle-bells-banjo-steel.amm": "Mi sina Yesta lindë banjo ar anga tompor quetir ar nanquetir. Á henta i quettar mi English ar Korean.",
+      "bayshore-2200.amm": "Á lelya lómissë i falas ara, as i núra óma ar synth lammar sina city pop lindëo.",
+      "saui-chanmi.amm": "Clarinet linda or piano waltz. I quettar calar, er óma lúmessë.",
+      "sugar-plum-fairy.amm": "Á lasta celesta ar i taltainë lingar mi sina lilta et The Nutcracker. Quettar tulir as ilya ranta.",
+      "swan-lake-scene.amm": "Oboe linda i héra lírë as nandë. I attëa metta samë 25 tiër.",
+      "switchyard-at-dawn.amm": "I synth nanquetë i núra óman imbi i palpi.",
+      "parallax-postcard.amm": "Organ ar stereo pad ólamir, organ mi i milyë palpi."
+    }
+  }
+}

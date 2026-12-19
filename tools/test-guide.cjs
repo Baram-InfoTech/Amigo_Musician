@@ -25,6 +25,52 @@ async function checkImages(page, count) {
     });
 }
 
+// 원본 SVG 좌표로 비교해 화면 크기, 확대 배율, RTL 페이지의 영향을 분리한다.
+function checkScreenGeometry(time) {
+    if (time !== undefined) {
+        const seek = document.querySelector('#seek');
+        seek.value = time;
+        seek.dispatchEvent(new Event('input'));
+    }
+    const lang = document.documentElement.lang;
+    const images = document.querySelectorAll('svg[data-screen]');
+    if (images.length !== (time === undefined ? 11 : 1)) throw Error('missing screens');
+    for (const image of images) {
+        const trigger = image.closest('button');
+        const name = lang + ' / ' + image.dataset.screen;
+        if (image.getAttribute('lang') !== lang) throw Error('language ' + name);
+        const labels = [...image.querySelectorAll('text')];
+        const boxes = labels.map(t => t.getBBox());
+        for (const [i, box] of boxes.entries()) {
+            const node = labels[i];
+            if (box.x < -.1 || box.x + box.width > 1230.1 || !box.width)
+                throw Error('bounds ' + name + ' ' + node.textContent);
+            for (let j = 0; j < i; j++) {
+                if (Math.abs(node.y.baseVal[0].value - labels[j].y.baseVal[0].value) > 7) continue;
+                const other = boxes[j];
+                if (Math.min(box.x + box.width, other.x + other.width) - Math.max(box.x, other.x) > 1)
+                    throw Error('overlap ' + name + ' ' + node.textContent + ' / ' + labels[j].textContent);
+            }
+        }
+        trigger.click();
+        const modal = document.querySelector('dialog.shot-zoom[open]');
+        const copy = modal.querySelector('.shot-image');
+        const markers = button => [...button.querySelectorAll('span')].map(pin => pin.style.cssText).join('|');
+        if (!markers(trigger) || markers(trigger) !== markers(copy)) throw Error('markers ' + name);
+        copy.click();
+        const enlarged = copy.querySelectorAll('text');
+        if (labels.length !== enlarged.length) throw Error('label count ' + name);
+        for (const [i, label] of enlarged.entries()) {
+            const box = label.getBBox();
+            if (label.textContent !== labels[i].textContent ||
+                ['x','y','width','height'].some(k => Math.abs(box[k] - boxes[i][k]) > .05))
+                throw Error('zoom ' + name + ' ' + label.textContent);
+        }
+        modal.close();
+        modal.remove();
+    }
+}
+
 async function checkZoom(page, trigger) {
     const modal = page.locator('dialog.shot-zoom');
     await page.locator(trigger).first().click();
@@ -34,6 +80,11 @@ async function checkZoom(page, trigger) {
     await image.click();
     assert.ok((await image.boundingBox()).width > initial.width);
     assert.equal(await image.locator('[id]').count(), 0);
+    const pins = modal.locator('button[aria-pressed]').first();
+    await pins.click();
+    assert.equal(await modal.locator('.shot-image span:visible').count(), 0);
+    await pins.click();
+    assert.equal(await modal.locator('.shot-image span:visible').count(), 3);
     await page.keyboard.press('Escape');
     await modal.waitFor({ state: 'detached' });
 }
@@ -86,16 +137,18 @@ async function verifyVideos(browser) {
     await page.goto(url('index') + '?lang=en#demo-player');
     await page.evaluate(() => document.fonts.ready);
     await page.locator('#demo-player h3').waitFor();
-    assert.equal(await page.locator('#demos video').count(), 1);
+    assert.equal(await page.locator('#demos video').count(), 2);
     assert.match(await page.locator('#demo-player h3').textContent(), /Amigo Player/);
     assert.ok(Math.abs((await page.locator('#demo-player').boundingBox()).y) < 60);
     assert.deepEqual(requests, []);
     const playable = await page.evaluate(() =>
         !!document.createElement('video').canPlayType('video/mp4; codecs="avc1.640032, mp4a.40.2"'));
-    for (const app of ['Player']) {
+    for (const [app, file, length] of [['Musician', 'Timeline', 63], ['Player', 'Player', 219]]) {
         const article = page.locator('#demo-' + app.toLowerCase());
         const video = article.locator('video');
-        const src = 'videos/Amigo' + app + '.mp4';
+        const src = 'videos/Amigo' + file + '.mp4';
+        assert.ok((await article.locator('h3').textContent()).includes('Amigo ' + app));
+        assert.equal(await video.getAttribute('data-duration'), Math.floor(length / 60) + ':' + String(length % 60).padStart(2, '0'));
         assert.equal(await video.getAttribute('src'), src);
         const link = article.locator('.film-info a');
         assert.equal(await link.getAttribute('href'), src);
@@ -106,19 +159,28 @@ async function verifyVideos(browser) {
         }
         assert.equal(await video.getAttribute('preload'), 'none');
         assert.match(await video.getAttribute('poster'), /^data:image\/webp;base64,/);
+        if (app === 'Musician') {
+            const track = video.locator('track[srclang="ko"]');
+            await track.evaluate(el => { el.track.mode = 'hidden'; });
+            await page.waitForFunction(() => document.querySelector('#demo-musician track').readyState === 2);
+            assert.equal(await track.evaluate(el => el.track.cues.length), 15);
+        }
         if (!playable) continue;
         await video.evaluate(v => { v.muted = true; });
         await article.locator('button').click();
         await page.waitForFunction(name => {
             const v = document.querySelector('video[data-app="' + name + '"]');
+            if (v.error) throw Error(v.error.message);
             return v.currentTime > 0 && v.videoWidth > 0;
-        }, app);
+        }, app, {timeout: 20000});
         assert.equal(await page.locator('#demos video').evaluateAll(vs => vs.filter(v => !v.paused).length), 1);
+        assert.ok(await video.evaluate((v, seconds) => Math.abs(v.duration - seconds) < .1, length));
         await video.evaluate(v => { v.currentTime = v.duration - 10; });
         await page.waitForFunction(name => {
             const v = document.querySelector('video[data-app="' + name + '"]');
+            if (v.error) throw Error(v.error.message);
             return !v.seeking && v.currentTime > v.duration - 11;
-        }, app);
+        }, app, {timeout: 20000});
     }
     console.log('Video links and posters OK. H.264 playback and seeking:', playable ? 'OK' : 'skipped (codec unavailable)');
     await page.close();
@@ -220,9 +282,123 @@ async function verify(browser, lang, width) {
     console.log(lang, width, 'OK');
     await page.close();
 }
+// 한 파일만 열어도 두 화면을 오갈 수 있고 언어 변경 때 각 실습 화면이 다시 구성되어야 한다.
+async function verifyLanguages(browser) {
+    const page = await browser.newPage({ viewport: { width: 360, height: 800 }, locale: 'zh-TW' });
+    const errors = [];
+    const catalog = JSON.parse(readFileSync(resolve(__dirname, '../docs/guide/songs.json'), 'utf8'));
+    page.on('pageerror', e => errors.push(e.message));
+    await page.goto(url('index'));
+    assert.equal(await page.locator('html').getAttribute('lang'), 'zh-Hant');
+    const languages = await page.locator('.language option').evaluateAll(list =>
+        list.slice(1).map(option => option.value));
+    assert.equal(languages.length, 26);
+    for (const screen of ['manual', 'tutorial']) {
+        assert.equal(new URL(page.url()).pathname, new URL(url('index')).pathname);
+        assert.equal(await page.locator('body').getAttribute('data-page'), screen);
+        for (const lang of languages) {
+            await page.selectOption('.language select', lang);
+            const metrics = await page.evaluate(() => ({
+                lang: document.documentElement.lang,
+                autoLabel: document.querySelector('.language option[value="auto"]').label,
+                rtl: document.documentElement.dir === 'rtl',
+                overflow: document.documentElement.scrollWidth - innerWidth,
+                chapters: document.querySelectorAll('.chapter:not(#samples):not(#demos)').length,
+                lessons: document.querySelectorAll('.lesson').length,
+                title: document.querySelector('h1')?.textContent.trim(),
+                korean: [...document.querySelectorAll('.procedure li, .chapter h3, .explanation, .shot li, #directions, #checkpoint, svg text, svg title')]
+                    .filter(el => /[가-힣]/.test(el.textContent)).map(el => el.textContent),
+            }));
+            assert.deepEqual(errors, [], lang);
+            assert.equal(metrics.lang, lang);
+            assert.equal(metrics.autoLabel, 'Auto detect', lang + ' ' + screen);
+            assert.equal(metrics.rtl, ['ar', 'he', 'ug', 'ur', 'sd'].includes(lang));
+            assert.ok(metrics.title, lang);
+            assert.equal(metrics.overflow, 0, lang + ' ' + screen);
+            if (lang !== 'ko') assert.deepEqual(metrics.korean, [], lang);
+            if (screen === 'manual') {
+                assert.equal(metrics.chapters, 14);
+                const cards = page.locator('#song-downloads a[download]');
+                const rows = await cards.evaluateAll(links => links.map(a => [
+                    a.href.split('/').pop(), a.querySelector('small').firstChild.textContent,
+                    a.scrollWidth > a.clientWidth
+                ]));
+                assert.deepEqual(rows, Object.keys(catalog.titles).map(file =>
+                    [file, catalog.locales[lang][file], false]), lang);
+                await checkLayout(page);
+                const credit = page.locator('.hero a[href^="https://"]');
+                assert.ok(await credit.isVisible(), lang);
+                assert.equal(await credit.getAttribute('href'),
+                    await page.locator('#model-setup h4 a').getAttribute('href'), lang);
+                const setup = page.locator('#model-setup');
+                assert.ok(await setup.isVisible(), lang);
+                assert.equal(await setup.locator('ol').count(), 2);
+                assert.equal(await setup.locator('a[href$="/LICENSE"]').count(), 2);
+                assert.doesNotMatch(await setup.textContent(), /undefined|null/);
+                await page.evaluate(checkScreenGeometry);
+                const prose = await page.locator('.explanation').allTextContents();
+                assert.equal(prose.length, 75, lang);
+                assert.ok(prose.every(s => s && !/[{}]|undefined/.test(s)), lang);
+                // 요약이나 캡션 대신 본문 자체에 수치와 실습 예시가 남아 있어야 한다.
+                const body = prose.join(' ');
+                for (const token of ['44,100 /* Hz */ / 2', '0b100', '0x10', 'Ctrl+Shift+S',
+                    '<8>', '<8.5>', '4.250', 'get_ai_status', 'compose_by_ai', 'dBTP', '128'])
+                    assert.ok(body.includes(token), lang + ' ' + token);
+                assert.ok((await page.locator('#song .shot li').last().textContent()).includes('<8.5>'), lang);
+                if (!['ko','en'].includes(lang)) {
+                    const sections = await page.locator('.procedure').allTextContents();
+                    assert.equal(sections.length, 75, lang);
+                    assert.ok(sections.every(s => s && !/[{}@]|undefined|\$\w+/.test(s)), lang);
+                    const companions = page.locator('.chapter .explanation ~ details.parallel');
+                    if (['ain', 'qya', 'nan'].includes(lang)) {
+                        assert.ok(await companions.count() >= 75);
+                        await companions.first().locator('summary').click();
+                        assert.ok(await companions.first().locator('p').isVisible());
+                    } else assert.equal(await companions.count(), 0);
+                }
+            }
+            else {
+                assert.equal(metrics.lessons, 8);
+                // 녹음 대기와 편집 전 화면은 실습에서만 나온다.
+                for (const time of [21, 30]) await page.evaluate(checkScreenGeometry, time);
+                // 각 언어의 여덟 단계가 바뀔 때마다 지시문·캡처·확인 문구를 함께 검증한다.
+                await page.evaluate(() => {
+                    const seek = document.querySelector('#seek');
+                    for (const [step, time] of [3, 8, 15, 21, 30, 39, 45, 56].entries()) {
+                        seek.value = time;
+                        seek.dispatchEvent(new Event('input'));
+                        const directions = document.querySelector('#directions').textContent;
+                        const examples = ['first-light.amm', 'C4', 'Bell keys', 'Q', '2.5',
+                            'my-first-take.amm', 'my-first-take.amr', 'my-first-take.wav'];
+                        const explanations = [directions, document.querySelector('#checkpoint').textContent,
+                            ...Array.from(document.querySelectorAll('#lesson-screen li, #lesson-screen svg text, #lesson-screen svg title, #screen text'), el => el.textContent)];
+                        const companion = document.querySelector('#parallel-step .parallel');
+                        if (['ain', 'nan', 'qya'].includes(document.documentElement.lang)
+                            && !companion?.textContent.includes(examples[step])) throw Error('comparison ' + step);
+                        if (!directions.includes(examples[step]) ||
+                            explanations.some(text => !text || /[{}]|undefined/.test(text)
+                                || (document.documentElement.lang !== 'ko' && /[가-힣]/.test(text)))
+                            || !document.querySelector('#checkpoint').textContent
+                            || document.querySelectorAll('#lesson-screen li').length !== 3
+                            || !document.querySelector('#lesson-screen svg[data-screen]')
+                            || document.documentElement.scrollWidth > innerWidth)
+                            throw Error(document.documentElement.lang + ' step ' + step);
+                    }
+                });
+            }
+        }
+        await page.click('#mast nav a:not([aria-current])');
+        await page.waitForSelector('html[lang=qya] .language select');
+    }
+    await page.selectOption('.language select', 'auto');
+    assert.equal(await page.locator('html').getAttribute('lang'), 'zh-Hant');
+    await page.close();
+    console.log('26 languages × manual/tutorial, 360px, RTL, automatic detection and navigation OK');
+}
 (async () => {
     const browser = await chromium.launch({ executablePath: process.argv[4] });
     try {
+        await verifyLanguages(browser);
         await verifyPreview(browser);
         await verifyVideos(browser);
         for (const lang of ['ko', 'en']) {

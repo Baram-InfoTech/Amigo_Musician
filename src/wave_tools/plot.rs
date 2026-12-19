@@ -7,6 +7,48 @@ use crate::{
 use eframe::egui::*;
 use std::ops::Range;
 
+/// 미리보기와 편집기의 경계 이름을 통일한다. 짧은 루프에서는 선을 남기고
+/// 실제 번역문 폭에 비해 좁은 구간의 글자만 숨긴다.
+pub(crate) fn paint_marker_labels(
+    draw: &Painter,
+    r: Rect,
+    x: [f32; 4],
+    looping: bool,
+    top: bool,
+    color: Color32,
+) {
+    let labels = ["시작", "반복 시작", "반복 끝", "종료"];
+    for (a, b, offset) in [(0, 3, 0.), (1, 2, CAPTION + 4.)] {
+        if a == 1 && (!looping || r.height() < 66.) {
+            continue;
+        }
+        let mut gap = r.left().max(x[a]);
+        let right = r.right().min(x[b]);
+        for i in [a, b] {
+            if !r.x_range().contains(x[i]) {
+                continue;
+            }
+            let text = draw.layout_no_wrap(
+                crate::i18n::tr(labels[i]).to_owned(),
+                FontId::proportional(CAPTION),
+                color,
+            );
+            let size = text.size();
+            let left = if i == a { x[i] } else { x[i] - size.x };
+            if left < gap || left + size.x > right + 0.1 {
+                continue;
+            }
+            let y = if top {
+                r.top() + 2. + offset
+            } else {
+                r.bottom() - 3. - offset - size.y
+            };
+            draw.galley(pos2(left, y), text, color);
+            gap = left + size.x + 4.;
+        }
+    }
+}
+
 pub(crate) fn paint_peaks(
     draw: &Painter,
     r: Rect,
@@ -129,7 +171,9 @@ impl Plot {
         }
         response
             .on_hover_cursor(CursorIcon::Grab)
-            .on_hover_text("전체 파형 · 클릭하거나 드래그해서 확대 위치를 옮깁니다.");
+            .on_hover_text(crate::i18n::tr(
+                "전체 파형 · 클릭하거나 드래그해서 확대 위치를 옮깁니다.",
+            ));
         let peaks = self
             .overview
             .columns(ui.ctx(), s, 0, self.frames, r.width() as usize);
@@ -341,26 +385,16 @@ impl Plot {
             {
                 let xx = x(marker);
                 draw.vline(xx, r.y_range(), (1., c.marker));
-                // 낮은 도크나 짧은 루프에서는 두 이름이 파형과 커서 눈금을 가린다.
-                // 경계선과 음영은 그대로 남겨 둔다.
-                if matches!(i, 1 | 2)
-                    && (r.height() < 66. || x(patch.points[2]) - x(patch.points[1]) < 106.)
-                {
-                    continue;
-                }
-                draw.text(
-                    pos2(xx, r.bottom() - if i == 1 || i == 2 { 20. } else { 3. }),
-                    if i >= 2 {
-                        Align2::RIGHT_BOTTOM
-                    } else {
-                        Align2::LEFT_BOTTOM
-                    },
-                    ["시작", "반복 시작", "반복 끝", "종료"][i],
-                    FontId::proportional(CAPTION),
-                    c.marker,
-                );
             }
         }
+        paint_marker_labels(
+            &draw,
+            r,
+            patch.points.map(x),
+            patch.mode == PlayMode::Loop,
+            false,
+            c.marker,
+        );
         for frame in [self.range.start, self.range.end] {
             if (self.view.start..=self.view.end).contains(&frame) {
                 draw.vline(x(frame), r.y_range(), (1.5, c.playhead));
@@ -396,6 +430,38 @@ impl Plot {
 #[cfg(test)]
 mod tests {
     use super::*;
+
+    #[test]
+    fn marker_labels_fit_and_do_not_overlap() {
+        let ctx = Context::default();
+        ctx.set_fonts(crate::fonts::definitions());
+        let r = Rect::from_min_size(pos2(10., 10.), vec2(640., 100.));
+        for top in [true, false] {
+            for width in [4., 420.] {
+                let mut output = ctx.run_ui(Default::default(), |ui| {
+                    paint_marker_labels(
+                        ui.painter(),
+                        r,
+                        [10., 110., 110. + width, 650.],
+                        true,
+                        top,
+                        Color32::WHITE,
+                    );
+                });
+                output.textures_delta.clear();
+                let mut boxes: Vec<Rect> = Vec::new();
+                for shape in output.shapes {
+                    if let Shape::Text(t) = shape.shape {
+                        let bounds = Rect::from_min_size(t.pos, t.galley.size());
+                        assert!(r.contains_rect(bounds));
+                        assert!(boxes.iter().all(|other| !other.intersects(bounds)));
+                        boxes.push(bounds);
+                    }
+                }
+                assert_eq!(boxes.len(), if width < 10. { 2 } else { 4 });
+            }
+        }
+    }
 
     #[test]
     fn ctrl_wheel_keeps_frame_under_pointer_and_plain_wheel_pans() {

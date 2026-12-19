@@ -1,6 +1,8 @@
 # 아미고 시리즈
 
-**한국어** · [English](README.en.md)
+**한국어** · [English](README.en.md) · [다른 언어 24개](docs/readme/README.md)
+
+이 안내와 화면은 **0.1.4** 기준입니다. 이전 버전에서는 AI 작곡 등 일부 기능을 사용할 수 없습니다.
 
 휴대폰으로 드럼을 치고, 컴퓨터 키보드로 멜로디를 얹어 한 곡을 만들어 보세요. 악기 없이도 시작할 수 있습니다. 음악을 듣고 싶다면 플레이어에서 곡을 바로 열어 보세요.
 
@@ -9,6 +11,8 @@
 [사용 설명서](https://baram-infotech.github.io/Amigo_Musician/index.html?lang=ko) · [튜토리얼](https://baram-infotech.github.io/Amigo_Musician/tutorial.html?lang=ko) · [악기 검색](https://baram-infotech.github.io/Amigo_Musician/instruments.html?lang=ko) · [개인정보 처리방침](https://baram-infotech.github.io/Amigo_Musician/privacy.html?lang=ko#ko)
 
 [코드 라이선스](LICENSE) · [음악과 악기 이용 조건](MUSIC.md) · [글꼴 고지](assets/Korean-font-LICENSE.txt)
+
+[ACE Music](https://acemusic.ai) · 데스크톱 뮤지션에서 선택적으로 사용할 수 있는 로컬 작곡 기능입니다. [설치와 이용 조건](#ai로-곡과-구절-만들기)
 
 ## 어떤 앱을 열까요?
 
@@ -24,19 +28,43 @@
 - **Linux** — Ubuntu에서는 DEB, Flatpak을 사용하는 환경에서는 Flatpak 번들을 받아 소프트웨어 관리자로 여세요. 설치 후 앱 메뉴에서 실행할 수 있습니다.
 - **Android 8 이상** — 휴대폰의 다운로드 폴더에서 APK 파일을 열어 설치하세요. 설치 후 앱 목록에 두 앱이 따로 나타납니다.
 
+## 표시 언어 바꾸기
+
+처음에는 시스템의 언어 설정을 따릅니다. 앱마다 다른 언어를 선택할 수 있고, 변경한 언어는 바로 적용되어 다음 실행에도 유지됩니다.
+
+- **뮤지션** 상단의 **설정 → 언어 / Language** 메뉴를 엽니다.
+- **플레이어** 화면을 오른쪽 클릭하거나 Android에서 길게 눌러 **언어 / Language** 메뉴를 엽니다.
+- **인스트루먼트** 악기 보관함 상단에서 언어를 고릅니다.
+
+자동 선택으로 돌아가려면 목록 첫 항목을 고르세요. 곡 이름, 가사, 직접 지은 악기 이름은 그대로 유지됩니다. 일부 고급 설정과 메시지는 영어 또는 한국어로 나옵니다. 엘프어는 퀘냐(Quenya)를 사용한 실험 번역입니다.
+
 ## 아미고 뮤지션
 
 **Linux · Windows**
 
 손뼉 소리를 녹음해 건반마다 다른 높이로 연주하거나, 내장 피아노로 멜로디를 만들어 보세요. 피아노와 드럼을 각각 다른 **채널**에 녹음하면 피아노는 그대로 두고 드럼만 다시 치거나 음량을 바꿀 수 있습니다.
 
-![아미고 뮤지션에서 시차 엽서를 연주하는 세로 타임라인과 건반](docs/guide/videos/AmigoMusician-preview.webp)
+<a href="https://baram-infotech.github.io/Amigo_Musician/?lang=ko#demo-musician">
+  <picture>
+    <source media="(prefers-reduced-motion: reduce)" srcset="docs/guide/videos/Timeline.svg">
+    <img src="docs/guide/videos/Timeline-preview.webp" width="840" alt="아미고 뮤지션 세로 타임라인에서 징글벨 연주 보기">
+  </picture>
+</a>
 
-[기록 모드 화면 크게 보기](docs/screenshots/linux-musician.png)
+[연주 영상 보기 · 징글벨 (1:03)](https://baram-infotech.github.io/Amigo_Musician/?lang=ko#demo-musician) · [MP4 · 8.2 MiB](docs/guide/videos/AmigoTimeline.mp4)
+
+### AI로 곡과 구절 만들기
+
+데스크톱 뮤지션의 **AI → 설치 및 연결…** 메뉴에서 필요한 모델만 준비하세요. 연동 코드는 기본으로 들어 있습니다. 모델이나 외부 실행 도구는 앱과 함께 설치되지 않습니다. AI를 사용하지 않아도 녹음과 편집, 재생이 가능합니다.
+
+- **ACE Music V1 Flash**로 새 기악곡을 만들거나 파트를 편집할 수 있습니다. [공식 CLI](https://github.com/ACE-Music/ACE-Music-V1-Flash/releases)를 설치하고 [Community License](https://huggingface.co/ACE-Music/ACE-Music-V1-Flash/blob/main/LICENSE)의 제5조와 부록 A까지 확인하세요. 약관과 다운로드에 동의한 뒤 **이 기기에 Flash 설치** → **서비스 시작 / 연결** 순으로 진행하세요.
+- **Lego**로 현재 곡에 선율을 추가하거나 구간을 바꿀 수 있습니다. [ACE-Step 1.5](https://github.com/ACE-Music/ACE-Step-1.5)와 [Base 모델](https://huggingface.co/ACE-Music/acestep-v15-base)의 이용 조건을 확인하고 연산 장치와 설치 위치를 선택하세요. 약관과 설치에 동의한 뒤 설치 버튼을 누르세요. 이미 설치한 환경은 폴더로 연결할 수 있습니다.
+
+모델은 공식 배포처에서 기기로 직접 받습니다. 아미고 연동 코드의 MIT 라이선스는 외부 도구와 모델에 적용되지 않습니다. [필요한 도구와 MCP 사용법](docs/ai-integration.md)을 확인하세요.
 
 ### 첫 연주 녹음하기
 
-[연습곡 First Light 받기](examples/first-light.amm) · [8단계 튜토리얼 받는 법](#오프라인-설명서와-튜토리얼)
+[연습곡 First Light 받기](examples/first-light.amm) · [화면으로 따라 하는 8단계 튜토리얼](https://baram-infotech.github.io/Amigo_Musician/tutorial.html?lang=ko)
 
 1. **연습곡을 여세요.** 받은 파일을 **파일 → 곡 열기 / 가져오기**에서 선택하세요. 연습곡에 악기가 들어 있어 바로 연주할 수 있습니다.
 2. **세 음을 들어 보세요.** **악기**에서 **Bell keys**를 고르고 건반 위 표시가 **Q = C4**인지 확인하세요. 컴퓨터 키보드의 **Q, E, T**를 차례로 누르면 도, 미, 솔이 울립니다.
@@ -77,13 +105,34 @@
 
 [시차 엽서](samples/modules/parallax-postcard.amm)를 받아 폴더 모양의 **곡 열기** 버튼으로 열어 보세요. 음표가 가운데 선을 지날 때마다 밝게 빛납니다. AMM 외에도 MIDI와 MOD, XM, S3M, IT 같은 음악 파일을 들을 수 있습니다.
 
-![아미고 플레이어에서 밤 열 시의 해안선을 재생하는 파형과 채널별 음표](docs/guide/videos/Player-preview.webp)
+<a href="https://baram-infotech.github.io/Amigo_Musician/?lang=ko#demo-player">
+  <picture>
+    <source media="(prefers-reduced-motion: reduce)" srcset="docs/guide/videos/Player.svg">
+    <img src="docs/guide/videos/Player-preview.webp" width="610" alt="아미고 플레이어에서 밤 열 시의 해안선 재생 영상 보기">
+  </picture>
+</a>
 
-[Windows 연주 영상 · 밤 열 시의 해안선 (3:39, MP4, 23.8 MiB)](docs/guide/videos/AmigoPlayer.mp4)
+[연주 영상 보기 · 밤 열 시의 해안선 (3:39)](https://baram-infotech.github.io/Amigo_Musician/?lang=ko#demo-player) · [MP4 · 25.5 MiB](docs/guide/videos/AmigoPlayer.mp4)
 
 - **여러 곡 이어 듣기** — 재생 목록 버튼을 누르고 **+** 버튼으로 곡을 추가하세요. 곡을 끌어 순서를 바꾸거나 목록 반복과 순서 섞기를 켤 수 있습니다.
 - **목록 저장하기** — 컴퓨터에서는 플레이어를 오른쪽 클릭하고, Android에서는 열기 버튼을 길게 눌러 **재생 목록 저장**을 선택하세요. 저장한 목록을 열면 현재 목록이 바뀌고 첫 곡부터 재생됩니다.
 - **휴대폰에서 듣기** — 화면을 잠가도 음악이 이어집니다. 알림이나 잠금 화면에서 재생을 조절할 수 있습니다. 최근 앱에서 플레이어를 닫으면 재생이 끝납니다.
+
+<!-- songs -->
+## 샘플 곡 듣기
+
+악기가 모두 들어 있어 AMM 파일 하나만으로 플레이어에서 듣거나 뮤지션에서 편집할 수 있습니다.
+
+- [징글벨](samples/modules/jingle-bells-banjo-steel.amm) (6.2 MB) — 밴조와 스틸 드럼이 주고받는 캐럴입니다. 영어와 한국어 가사가 함께 나옵니다.
+- [밤 열 시의 해안선](samples/modules/bayshore-2200.amm) (7.5 MB) — 베이스와 신시사이저가 이끄는 시티팝으로 밤바다를 달려 보세요.
+- [사의 찬미](samples/modules/saui-chanmi.amm) (9.6 MB) — 클라리넷이 노래하고 피아노가 왈츠를 연주합니다. 가사는 음절마다 색이 바뀝니다.
+- [사탕요정의 춤](samples/modules/sugar-plum-fairy.amm) (56.7 MB) — 〈호두까기 인형〉에서 첼레스타와 손가락으로 뜯는 현악기 소리를 들어 보세요. 구절마다 해설이 나옵니다.
+- [백조의 호수 · 제2막 정경](samples/modules/swan-lake-scene.amm) (89.2 MB) — 하프 위로 오보에가 주제를 연주합니다. 제2막 정경을 25개 채널로 나눴습니다.
+- [새벽의 분기선](samples/modules/switchyard-at-dawn.amm) (0.7 MB) — 당김음으로 연주하는 베이스에 신시사이저가 답합니다.
+- [시차 엽서](samples/modules/parallax-postcard.amm) (0.8 MB) — 엇박으로 울리는 오르간에 스테레오 패드가 겹칩니다.
+
+[곡별 출처와 이용 조건](MUSIC.md)
+<!-- /songs -->
 
 ## 어떤 파일을 보관해야 하나요?
 

@@ -33,7 +33,7 @@ fn song_clock<'a>(
 }
 
 fn field(ui: &mut Ui, name: &str, value: &mut String, lines: usize) -> bool {
-    let label = ui.strong(name);
+    let label = ui.strong(crate::i18n::tr(name));
     let edit = if lines == 1 {
         TextEdit::singleline(value)
     } else {
@@ -56,7 +56,7 @@ impl Studio {
             .captions
             .get_or_insert_with(|| amm_runtime::lyrics::Lyrics::parse(&self.p.song_info.lyrics));
         if captions.line(0).is_none() {
-            ui.weak("등록된 가사가 없습니다.");
+            ui.weak(crate::i18n::tr("등록된 가사가 없습니다."));
             return;
         }
         let clock = song_clock(&mut editor.clock, &self.p, self.audio.rate);
@@ -100,13 +100,13 @@ impl Studio {
         artwork::cover(ui, self.song_editor.cover.as_ref(), side);
         ui.horizontal_wrapped(|ui| {
             if ui
-                .button("표지 선택…")
-                .on_hover_text("PNG 또는 JPEG")
+                .button(crate::i18n::tr("표지 선택…"))
+                .on_hover_text(crate::i18n::tr("PNG 또는 JPEG"))
                 .clicked()
                 && let Some(path) = self
                     .file_dialog
                     .clone()
-                    .add_filter("표지 이미지", &["png", "jpg", "jpeg"])
+                    .add_filter(crate::i18n::tr("표지 이미지"), &["png", "jpg", "jpeg"])
                     .pick_file()
             {
                 self.read_file(
@@ -123,7 +123,9 @@ impl Studio {
                     },
                 );
             }
-            if !self.p.song_info.cover_png.is_empty() && ui.button("제거").clicked() {
+            if !self.p.song_info.cover_png.is_empty()
+                && ui.button(crate::i18n::tr("제거")).clicked()
+            {
                 self.p.song_info.cover_png.clear();
                 self.song_editor.cover_loaded = false;
                 self.history.mark("표지 변경", None);
@@ -133,7 +135,7 @@ impl Studio {
     }
 
     fn credits(&mut self, ui: &mut Ui) {
-        let label = ui.strong("곡 이름");
+        let label = ui.strong(crate::i18n::tr("곡 이름"));
         if ui
             .add(
                 TextEdit::singleline(&mut self.p.title)
@@ -183,16 +185,19 @@ impl Studio {
                     self.credits(ui);
                 }
                 ui.add_space(12.);
-                ui.heading("시작 곡 제어");
-                ui.weak("0박에서 위에서 아래 순서로 실행합니다.");
+                ui.heading(crate::i18n::tr("시작 곡 제어"));
+                ui.weak(crate::i18n::paragraph(
+                    ui,
+                    "0박에서 위에서 아래 순서로 실행합니다.",
+                ));
                 self.command_table(ui, CommandScope::Startup);
                 ui.add_space(12.);
                 ui.separator();
                 let append = ui
                     .horizontal_wrapped(|ui| {
-                        ui.heading("가사");
-                        let append = ui.button("＋ 가사 행").clicked();
-                        if ui.button("LRC 가져오기…").clicked()
+                        ui.heading(crate::i18n::tr("가사"));
+                        let append = ui.button(crate::i18n::tr("＋ 가사 행")).clicked();
+                        if ui.button(crate::i18n::tr("LRC 가져오기…")).clicked()
                             && let Some(path) = self
                                 .file_dialog
                                 .clone()

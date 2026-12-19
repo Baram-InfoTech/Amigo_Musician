@@ -1,0 +1,67 @@
+{
+  "file": [
+    "open {파일}",
+    "choose {곡 열기 / 가져오기…} → first-light.amm",
+    "check {악기 목록} → Bell keys"
+  ],
+  "keys": [
+    "set Q = C4",
+    "press Q → E → T",
+    "check {파형} → {재생 위치}"
+  ],
+  "channel": [
+    "press {채널 목록} → + {채널}",
+    "choose 02 → Bell keys",
+    "check 02 → {녹음}"
+  ],
+  "armed": [
+    "set {시작 박} = 0",
+    "set {녹음 스냅} = 1/4",
+    "press {녹음} → Q, E, T → {정지}"
+  ],
+  "edit": [
+    "choose 02 → G4",
+    "drag G4 → 2.5",
+    "set {음표 길이} = 1"
+  ],
+  "length": [
+    "check 2.5 + 1 = 3.5",
+    "compare Ctrl+Z → Ctrl+Y",
+    "choose {파일} → {다른 이름으로 저장…}"
+  ],
+  "save": [
+    "save my-first-take.amm",
+    "use {악보 편집 기록 저장…} → my-first-take.amr",
+    "open {오디오 내보내기…}"
+  ],
+  "export": [
+    "choose WAV → {스테레오}",
+    "set {선택 구간} = 0–4",
+    "press {전체 믹스} → {내보내기…}"
+  ],
+  "song": [
+    "enter {곡 이름} · {작곡가}",
+    "check {시작 곡 제어} → 0",
+    "enter {가사 행} → 8 · <8>La<8.5>la"
+  ],
+  "zones": [
+    "open {입력 장치} → {영역 편집…}",
+    "choose {연주 대상} → 02",
+    "set {입력 음역} → {적용}"
+  ],
+  "score": [
+    "choose {악기 채널}",
+    "check A4 → {악보}",
+    "press {PDF 저장…}"
+  ],
+  "mix": [
+    "set 02 → {채널 볼륨}",
+    "compare Linear ↔ Jump",
+    "hear 0–4 → {재생}"
+  ],
+  "space": [
+    "check {청자}",
+    "drag 01 ← L · R → 02",
+    "check {높이} · {출력 방식}"
+  ]
+}

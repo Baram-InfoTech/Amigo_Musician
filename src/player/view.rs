@@ -1,11 +1,10 @@
-use super::buttons::{Icon, button};
+use super::buttons::{BUTTON_ROW_HEIGHT, Icon, button, transport_capsule};
 use super::{App, analyzer, meters};
-use crate::ui_theme::Palette;
+use crate::ui_theme::{AMBER, Appearance, Palette};
 use eframe::egui::*;
 use std::{sync::atomic::Ordering, time::Duration};
 
 const CLOCK_HEIGHT: f32 = 19.;
-const BUTTON_ROW_HEIGHT: f32 = 40.;
 const MIN_METER_HEIGHT: f32 = 52.;
 const CHANNEL_HEIGHT: f32 = 18.;
 
@@ -39,8 +38,13 @@ pub(super) fn show(app: &mut App, ui: &mut Ui) {
             })
     };
     let palette = Palette::of(ui);
+    let compact = ui.available_height() < 280.;
     CentralPanel::default()
-        .frame(Frame::new().fill(palette.background).inner_margin(10))
+        .frame(
+            Frame::new()
+                .fill(palette.background)
+                .inner_margin(if compact { 5 } else { 10 }),
+        )
         .show(ui, |ui| {
             // 자식 위젯의 왼쪽 클릭과 슬라이더 드래그를 그대로 둔다.
             let menu_target = ui.response();
@@ -49,21 +53,31 @@ pub(super) fn show(app: &mut App, ui: &mut Ui) {
                 && !app.show_stage;
             Popup::context_menu(&menu_target)
                 .open_memory(secondary.then_some(SetOpenCommand::Bool(true)))
-                .show(|ui| {
-                    if ui
-                        .add_enabled(!app.filename.is_empty(), Button::new("곡 정보"))
-                        .clicked()
-                    {
-                        app.cover = crate::artwork::texture(ui.ctx(), &app.overview.info.cover_png);
-                        app.show_info = true;
-                        ui.close();
-                    }
-                    app.list_menu(ui);
-                    if ui.button("앱 정보").clicked() {
-                        app.about.open();
-                        ui.close();
-                    }
+                .show(|ui| menu(app, ui));
+            if !compact {
+                ui.horizontal(|ui| {
+                    crate::ui_components::brand_mark(ui);
+                    ui.label(RichText::new("AMIGO PLAYER").size(16.).color(palette.text));
+                    ui.with_layout(Layout::right_to_left(Align::Center), |ui| {
+                        ui.menu_button("•••", |ui| menu(app, ui))
+                            .response
+                            .on_hover_text(crate::i18n::tr("더 보기"));
+                        let label = if ui.visuals().dark_mode { "☾" } else { "☀" };
+                        ui.menu_button(RichText::new(label).size(17.), theme_choices)
+                            .response
+                            .on_hover_text(crate::i18n::tr("보기"));
+                    });
                 });
+                ui.separator();
+            }
+            // 좁은 창에서는 조작부의 폭을 보장하고 넓은 창에서는 목록을 바닥까지 펼친다.
+            let full_side = ui.available_width() >= 760.;
+            if full_side {
+                app.list_panel(ui);
+            }
+            if compact {
+                ui.spacing_mut().interact_size.y = 20.;
+            }
             ui.spacing_mut().item_spacing = vec2(6., 4.);
             let gap = ui.spacing().item_spacing.y;
             let controls =
@@ -72,12 +86,63 @@ pub(super) fn show(app: &mut App, ui: &mut Ui) {
             let (body, _) =
                 ui.allocate_exact_size(vec2(ui.available_width(), height), Sense::hover());
             let mut content = ui.new_child(UiBuilder::new().max_rect(body));
-            app.list_panel(&mut content);
-            show_visuals(app, &mut content, cursor, playing, lyric_time);
+            let list_only = !full_side && app.playlist_open && content.available_width() < 510.;
+            if !full_side {
+                app.list_panel(&mut content);
+            }
+            if !list_only {
+                show_visuals(app, &mut content, cursor, playing, lyric_time);
+            }
             transport(app, ui, position, playing, seconds);
         });
     ui.ctx()
         .request_repaint_after(Duration::from_millis(if playing { 16 } else { 180 }));
+}
+
+fn theme_choices(ui: &mut Ui) {
+    ui.with_layout(Layout::top_down(Align::Min), |ui| {
+        for (tone, name, key) in Appearance::ALL {
+            if ui
+                .selectable_label(Appearance::current(ui.ctx()) == tone, crate::i18n::tr(key))
+                .clicked()
+            {
+                tone.apply(ui.ctx());
+                if let Err(error) = crate::single_instance::directory("player").and_then(|dir| {
+                    std::fs::create_dir_all(&dir)?;
+                    std::fs::write(dir.join("appearance"), name)
+                }) {
+                    eprintln!("player appearance: {error}");
+                }
+                ui.close();
+            }
+        }
+    });
+}
+
+fn menu(app: &mut App, ui: &mut Ui) {
+    let height = (ui.ctx().content_rect().height() - 32.).max(96.);
+    ScrollArea::vertical().max_height(height).show(ui, |ui| {
+        if ui
+            .add_enabled(
+                !app.filename.is_empty(),
+                Button::new(crate::i18n::tr("곡 정보")),
+            )
+            .clicked()
+        {
+            app.cover = crate::artwork::texture(ui.ctx(), &app.overview.info.cover_png);
+            app.show_info = true;
+            ui.close();
+        }
+        if crate::i18n::menu(ui, "player") {
+            app.update_title(ui.ctx());
+        }
+        ui.menu_button(crate::i18n::tr("보기"), theme_choices);
+        app.list_menu(ui);
+        if ui.button(crate::i18n::tr("앱 정보")).clicked() {
+            app.about.open();
+            ui.close();
+        }
+    });
 }
 
 fn show_visuals(
@@ -100,7 +165,11 @@ fn show_visuals(
             return None;
         }
         let mut job = current.map_or_else(text::LayoutJob::default, |f| {
-            crate::lyric_text::layout(ui, f)
+            let mut job = crate::lyric_text::layout(ui, f);
+            for part in &mut job.sections {
+                part.format.font_id.size = (ui.available_width() / 37.).clamp(15., 21.);
+            }
+            job
         });
         job.wrap.max_width = ui.available_width();
         job.halign = Align::Center;
@@ -114,7 +183,8 @@ fn show_visuals(
         }
         (!job.text.is_empty()).then(|| ui.fonts_mut(|fonts| fonts.layout_job(job)))
     });
-    let caption_limit = (available * 0.45).min((available - MIN_METER_HEIGHT - gap).max(0.));
+    let min_meter = MIN_METER_HEIGHT.min(available * 0.50);
+    let caption_limit = (available * 0.38).min((available - min_meter - gap).max(0.));
     if let Some(galley) = &caption {
         app.lyric_height = app.lyric_height.max(galley.size().y.min(caption_limit));
     }
@@ -127,7 +197,7 @@ fn show_visuals(
             0.
         };
     let channel_height =
-        (count as f32 * CHANNEL_HEIGHT).min((space - MIN_METER_HEIGHT).max(space.min(1.)));
+        (count as f32 * CHANNEL_HEIGHT).min((space - min_meter.max(space * 0.38)).max(0.));
     let meter = space - channel_height;
     let pcm = *app.monitor.lock().unwrap();
     let rate = app.output.as_ref().map_or(48000, |o| o.rate);
@@ -158,7 +228,7 @@ fn timeline(app: &mut App, ui: &mut Ui, beat: f64, playing: bool, height: f32) {
     let (r, response) = ui.allocate_exact_size(vec2(ui.available_width(), height), Sense::click());
     let palette = Palette::of(ui);
     let p = ui.painter_at(r);
-    p.rect_filled(r, 5, palette.surface);
+    p.rect_filled(r, 7, palette.canvas(ui.visuals().dark_mode));
     let span = app.overview.span.max(1.);
     let pixel = 1. / ui.ctx().pixels_per_point();
     let step = r.height() / app.overview.lanes.len().max(1) as f32;
@@ -177,6 +247,11 @@ fn timeline(app: &mut App, ui: &mut Ui, beat: f64, playing: bool, height: f32) {
         let y = r.top() + (i as f32 + 0.5) * step;
         let [red, green, blue] = lane.color;
         let ink = Color32::from_rgb(red, green, blue);
+        let ink = if ui.visuals().dark_mode {
+            ink
+        } else {
+            ink.lerp_to_gamma(crate::ui_theme::PLUM, 0.34)
+        };
         block(
             Rect::from_center_size(pos2(r.center().x, y), vec2(r.width(), pixel)),
             0,
@@ -201,9 +276,9 @@ fn timeline(app: &mut App, ui: &mut Ui, beat: f64, playing: bool, height: f32) {
                 rect,
                 1,
                 if active {
-                    ink.lerp_to_gamma(Color32::WHITE, 0.75)
+                    ink.lerp_to_gamma(palette.text, 0.65)
                 } else {
-                    ink.gamma_multiply(0.78)
+                    ink
                 },
             );
         }
@@ -216,6 +291,12 @@ fn timeline(app: &mut App, ui: &mut Ui, beat: f64, playing: bool, height: f32) {
         r.y_range(),
         Stroke::new(pixel, palette.text.gamma_multiply(0.8)),
     );
+    let tip = r.center_top();
+    p.add(Shape::convex_polygon(
+        vec![tip - vec2(5., 0.), tip + vec2(5., 0.), tip + vec2(0., 6.)],
+        palette.text,
+        Stroke::NONE,
+    ));
     if let Some(pos) = response.hover_pos() {
         let i = ((pos.y - r.top()) / step) as usize;
         if let Some(lane) = app.overview.lanes.get(i) {
@@ -234,7 +315,8 @@ fn timeline(app: &mut App, ui: &mut Ui, beat: f64, playing: bool, height: f32) {
                 tip.push_str(&format!(" · {}", amm_runtime::project::note_name(key)));
             }
             if app.overview.format.is_none() {
-                tip.push_str("\n클릭하여 채널 공간 배치");
+                tip.push('\n');
+                tip.push_str(crate::i18n::tr("채널 공간 배치"));
             }
             response.on_hover_text_at_pointer(tip);
         }
@@ -256,12 +338,15 @@ pub(super) fn pick_files(app: &mut App, play: bool) {
     let mut all = vec!["amm", "aml", "mid", "midi"];
     all.extend(modules.iter().map(String::as_str));
     let mut dlg = rfd::FileDialog::new()
-        .add_filter("재생 가능한 음악", &all)
+        .add_filter(crate::i18n::tr("재생 가능한 음악"), &all)
         .add_filter("MIDI", &["mid", "midi"]);
     if !modules.is_empty() {
-        dlg = dlg.add_filter("트래커 모듈", &modules);
+        dlg = dlg.add_filter(crate::i18n::tr("트래커 모듈"), &modules);
     }
-    if let Some(paths) = dlg.add_filter("모든 파일", &["*"]).pick_files() {
+    if let Some(paths) = dlg
+        .add_filter(crate::i18n::tr("모든 파일"), &["*"])
+        .pick_files()
+    {
         app.add_files(paths, usize::MAX, play);
     }
 }
@@ -273,20 +358,23 @@ pub(super) fn playlist_folder(app: &mut App, ctx: &Context) {
     let mut choose = false;
     let close = crate::dialogs::modal(ctx, "playlist-song-folder", |ui| {
         ui.set_max_width(290.);
-        ui.heading("재생 목록의 폴더 연결");
+        ui.heading(crate::i18n::tr("재생 목록의 폴더 연결"));
         if let Some(name) = file.path.file_name() {
             ui.label(RichText::new(name.to_string_lossy()).strong());
         }
-        ui.label("재생 목록의 상대 경로를 읽을 수 있도록 원래 .aml 파일이 있는 폴더를 선택하세요.");
+        ui.label(crate::i18n::paragraph(
+            ui,
+            "재생 목록의 상대 경로를 읽을 수 있도록 원래 .aml 파일이 있는 폴더를 선택하세요.",
+        ));
         if app.playlist_folder_mismatch {
             ui.colored_label(
                 Palette::of(ui).warning,
-                "이 폴더에서 목록에 있는 곡을 찾을 수 없습니다.",
+                crate::i18n::paragraph(ui, "이 폴더에서 목록에 있는 곡을 찾을 수 없습니다."),
             );
         }
         ui.horizontal(|ui| {
-            choose = ui.button("폴더 선택…").clicked();
-            if ui.button("취소").clicked() {
+            choose = ui.button(crate::i18n::tr("폴더 선택…")).clicked();
+            if ui.button(crate::i18n::tr("취소")).clicked() {
                 ui.close();
             }
         });
@@ -295,10 +383,18 @@ pub(super) fn playlist_folder(app: &mut App, ctx: &Context) {
         app.playlist_folder = None;
     } else if choose
         && let Some(folder) = rfd::FileDialog::new()
-            .set_title("재생 목록의 폴더 연결")
+            .set_title(crate::i18n::tr("재생 목록의 폴더 연결"))
             .pick_folder()
     {
         app.connect_playlist_folder(&folder);
+    }
+}
+
+// 진단 접두사만 번역한다. 경로, 곡명과 운영체제의 상세 오류는 원문을 유지한다.
+pub(super) fn localized_error(reason: &str) -> String {
+    match reason.split_once(" · ") {
+        Some((key, detail)) => format!("{} · {detail}", crate::i18n::tr(key)),
+        None => crate::i18n::tr(reason).into(),
     }
 }
 
@@ -343,6 +439,12 @@ fn transport(app: &mut App, ui: &mut Ui, position: f64, playing: bool, (now, tot
     let seekable = loaded && app.overview.end.is_finite();
     let mut value = if seekable { position } else { 0. };
     ui.spacing_mut().slider_width = ui.available_width();
+    ui.visuals_mut().selection.bg_fill = if ui.visuals().dark_mode {
+        AMBER
+    } else {
+        palette.accent
+    };
+    ui.visuals_mut().handle_shape = style::HandleShape::Circle;
     if ui
         .add_enabled(
             seekable,
@@ -353,19 +455,17 @@ fn transport(app: &mut App, ui: &mut Ui, position: f64, playing: bool, (now, tot
             .show_value(false)
             .trailing_fill(true),
         )
-        .on_hover_text("재생 위치")
+        .on_hover_text(crate::i18n::tr("재생 위치"))
         .changed()
     {
         app.seek(value);
     }
+    ui.visuals_mut().selection.bg_fill = palette.selected;
     let (r, _) = ui.allocate_exact_size(
         vec2(ui.available_width(), BUTTON_ROW_HEIGHT),
         Sense::hover(),
     );
-    let narrow = r.width() < 440.;
-    let w = if narrow { 19. } else { 33. };
-    let primary_width = if narrow { 32. } else { 40. };
-    let group = 4. * w + primary_width;
+    let narrow = r.width() < 460.;
     let mut left = ui.new_child(
         UiBuilder::new()
             .max_rect(r)
@@ -375,12 +475,13 @@ fn transport(app: &mut App, ui: &mut Ui, position: f64, playing: bool, (now, tot
     let error = [app.file_error.as_str(), app.audio_error.as_str()]
         .into_iter()
         .filter(|s| !s.is_empty())
+        .map(localized_error)
         .collect::<Vec<_>>()
         .join("\n");
     let hint = if error.is_empty() {
         "곡 열기".into()
     } else {
-        format!("곡 열기\n{error}")
+        format!("{}\n{error}", crate::i18n::tr("곡 열기"))
     };
     if button(
         &mut left,
@@ -432,15 +533,15 @@ fn transport(app: &mut App, ui: &mut Ui, position: f64, playing: bool, (now, tot
     {
         app.show_stage = true
     }
-    let mid = Rect::from_center_size(r.center(), vec2(group, r.height()));
-    let shell = Rect::from_center_size(mid.center(), vec2(group + 8., 38.));
-    ui.painter().rect(
-        shell,
-        19,
-        palette.surface,
-        Stroke::new(1., palette.line),
-        StrokeKind::Inside,
-    );
+    // 양쪽 도구 영역을 대칭으로 비워 두면 공간 배치 버튼이 나타나도 재생 버튼이 중앙에 남는다.
+    let side = if narrow { 104. } else { 122. };
+    let budget = r.width() - 2. * side;
+    // 탐색 버튼 네 개가 최소 폭에 도달한 뒤에만 재생 버튼을 줄인다.
+    const MIN_NAV_WIDTH: f32 = 18.;
+    let primary_width = (budget - 4. * MIN_NAV_WIDTH).clamp(40., BUTTON_ROW_HEIGHT);
+    let w = ((budget - primary_width) / 4.).clamp(MIN_NAV_WIDTH, 48.);
+    let mid = Rect::from_center_size(r.center(), vec2(4. * w + primary_width, r.height()));
+    transport_capsule(ui, mid, primary_width);
     let mut buttons = ui.new_child(
         UiBuilder::new()
             .max_rect(mid)
@@ -458,7 +559,7 @@ fn transport(app: &mut App, ui: &mut Ui, position: f64, playing: bool, (now, tot
     if button(
         &mut buttons,
         Icon::Back,
-        &format!("4{unit} 뒤로"),
+        &format!("{} · 4 {}", crate::i18n::tr("뒤로"), crate::i18n::tr(unit)),
         w,
         loaded,
     ) {
@@ -476,7 +577,11 @@ fn transport(app: &mut App, ui: &mut Ui, position: f64, playing: bool, (now, tot
     if button(
         &mut buttons,
         Icon::Forward,
-        &format!("4{unit} 앞으로"),
+        &format!(
+            "{} · 4 {}",
+            crate::i18n::tr("앞으로"),
+            crate::i18n::tr(unit)
+        ),
         w,
         loaded,
     ) {
@@ -505,18 +610,18 @@ fn transport(app: &mut App, ui: &mut Ui, position: f64, playing: bool, (now, tot
             format: out.format,
         });
     let tip = active.map_or_else(
-        || "출력 다시 연결".to_owned(),
-        |s| format!("재생 출력 설정 · {}", s.label()),
+        || crate::i18n::tr("출력 다시 연결").to_owned(),
+        |s| format!("{} · {}", crate::i18n::tr("재생 출력 설정"), s.label()),
     );
-    if right
-        .add_enabled(
-            app.seeking.is_none(),
-            Button::new("◖◗  ⏷").min_size(vec2(46., 24.)),
-        )
-        .on_hover_text(tip)
-        .clicked()
-    {
-        app.output_dialog.open(active);
+    if button(
+        &mut right,
+        Icon::Output,
+        &tip,
+        if narrow { 32. } else { 42. },
+        app.seeking.is_none(),
+    ) {
+        app.output_dialog
+            .open(active, app.output.as_ref().map(|o| &o.streams));
     }
 }
 
@@ -534,7 +639,7 @@ impl App {
                     ui.horizontal(|ui| {
                         crate::artwork::cover(ui, self.cover.as_ref(), 76.);
                         ui.vertical(|ui| {
-                            ui.strong("곡 정보");
+                            ui.strong(crate::i18n::tr("곡 정보"));
                             ui.heading(&self.overview.title);
                             if !self.overview.info.composer.is_empty() {
                                 ui.label(&self.overview.info.composer);
@@ -546,13 +651,17 @@ impl App {
                     {
                         if !value.trim().is_empty() {
                             ui.separator();
-                            ui.strong(label);
+                            ui.strong(crate::i18n::tr(label));
                             ui.label(value);
                         }
                     }
                     if !info.initial_controls.is_empty() {
                         ui.collapsing(
-                            format!("시작 곡 제어 · {}개", info.initial_controls.len()),
+                            format!(
+                                "{} · {}",
+                                crate::i18n::tr("시작 곡 제어"),
+                                info.initial_controls.len()
+                            ),
                             |ui| {
                                 for action in &info.initial_controls {
                                     ui.monospace(serde_json::to_string(action).unwrap_or_default());
@@ -561,14 +670,28 @@ impl App {
                         );
                     }
                     if info == &Default::default() {
-                        ui.weak("등록된 추가 곡 정보가 없습니다.");
+                        ui.weak(crate::i18n::tr("등록된 추가 곡 정보가 없습니다."));
                     }
                 });
-            if ui.button("닫기").clicked() {
+            if ui.button(crate::i18n::tr("닫기")).clicked() {
                 ui.close();
             }
         }) {
             self.show_info = false;
         }
     }
+}
+
+#[cfg(test)]
+#[test]
+#[ignore = "opens local audio device"]
+fn language_layouts() {
+    let ctx = Context::default();
+    ctx.set_fonts(crate::fonts::definitions());
+    let mut app = App::new(
+        #[cfg(target_os = "linux")]
+        None,
+    );
+    app.playlist_open = true;
+    crate::i18n::check_layouts(&ctx, &[(480., 280.), (880., 490.)], |ui| show(&mut app, ui));
 }

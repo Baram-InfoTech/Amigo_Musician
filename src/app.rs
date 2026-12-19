@@ -174,7 +174,9 @@ pub struct Studio {
     pub export_dialog: Option<crate::mix_ui::ExportDialog>,
     pub effects_target: Option<usize>,
     pub console: crate::console_ui::State,
-    routing: Option<crate::busy::Task<crate::output::OutputRoutes>>,
+    pub(crate) show_inspector: bool,
+    pub(crate) can_fold_inspector: bool,
+    pub(crate) live_grid: crate::pattern_grid::Grid,
     pub pattern_grid: crate::pattern_grid::Grid,
     pub(crate) ensemble_editor: Option<crate::ensemble_ui::Editor>,
     pub command_editor: Option<crate::command_ui::CommandEditor>,
@@ -185,8 +187,8 @@ pub struct Studio {
     pub track: usize,
     pub patch: usize,
     pub mode: usize,
-    pub vertical: bool,
-    pub record_vertical: bool,
+    pub live_direction: crate::timeline::Flow,
+    pub record_direction: crate::timeline::Flow,
     pub selected_note: usize,
     pub(crate) note_selection: BTreeSet<usize>,
     // Shift 범위의 채널, 고정된 시작 박과 마지막 커서 박. 다른 위치에서 시작하면 새 범위를 만든다.
@@ -219,19 +221,15 @@ pub struct Studio {
     confirm_quit: bool,
     allow_quit: bool,
     pub reference: Option<std::process::Child>,
-    output_routes: Option<anyhow::Result<crate::output::OutputRoutes>>,
 }
 impl Studio {
     pub fn new(cc: &eframe::CreationContext<'_>) -> Self {
         let ctx = &cc.egui_ctx;
         ctx.set_fonts(crate::fonts::definitions());
-        let initial =
-            if fs::read_to_string(settings().join("appearance")).is_ok_and(|s| s == "light") {
-                egui::Theme::Light
-            } else {
-                egui::Theme::Dark
-            };
-        crate::ui_theme::install(ctx, initial);
+        let appearance = crate::ui_theme::Appearance::read(
+            &fs::read_to_string(settings().join("appearance")).unwrap_or_default(),
+        );
+        appearance.apply(ctx);
         let docks = fs::read(settings().join("layouts.json"))
             .ok()
             .and_then(|b| serde_json::from_slice::<Workspaces>(&b).ok())
@@ -250,7 +248,7 @@ impl Studio {
         let (tx, rx) = mpsc::channel();
         input::hardware(tx.clone());
         let p = Project::studio();
-        let preferred = crate::device_output::Settings::read(&settings());
+        let preferred = crate::device_output::Request::startup(&settings());
         let audio = Audio::new(preferred);
         if let Ok(saved) = fs::read_to_string(settings().join("audio-engine")) {
             audio.engine.restore(&saved);
@@ -265,6 +263,9 @@ impl Studio {
             recovery: Default::default(),
             shortcuts: shortcuts::Shortcuts::load(),
             export_dialog: None,
+            show_inspector: false,
+            can_fold_inspector: false,
+            live_grid: Default::default(),
             pattern_grid: Default::default(),
             console: Default::default(),
             effects_target: None,
@@ -297,8 +298,8 @@ impl Studio {
             track: 0,
             patch: 0,
             mode: 0,
-            vertical: true,
-            record_vertical: false,
+            live_direction: crate::timeline::Flow::Horizontal,
+            record_direction: crate::timeline::Flow::Horizontal,
             selected_note: 0,
             note_selection: Default::default(),
             selection_origin: None,
@@ -327,15 +328,13 @@ impl Studio {
             confirm_quit: false,
             allow_quit: false,
             reference: None,
-            output_routes: None,
-            routing: None,
         }
     }
     fn workspace(&self) -> usize {
         match self.mode {
             layout::MIX_MODE => layout::MIX_WORKSPACE,
             0 => 0,
-            1 if self.vertical => 1,
+            1 if self.live_direction.vertical() => 1,
             1 => 2,
             2 => 3,
             layout::SCORE_MODE => layout::SCORE_WORKSPACE,
@@ -562,6 +561,17 @@ impl Studio {
             self.held.insert((s, id), voices);
         }
     }
+    // 음원 디코더를 공유하는 명령행 변환기는 UI 언어팩 없이도 빌드할 수 있어야 한다.
+    pub(crate) fn sample_dialog(&self) -> rfd::FileDialog {
+        self.file_dialog
+            .clone()
+            .add_filter(
+                crate::i18n::tr("오디오"),
+                &crate::file_types::extensions(&["sample"]),
+            )
+            .add_filter(crate::i18n::tr("모든 파일"), &["*"])
+    }
+
     fn removal_dialog(&mut self, ui: &Ui) {
         let Some(mut removal) = self.removal else {
             return;
@@ -571,7 +581,7 @@ impl Studio {
             match &mut removal {
                 Removal::Channel(id) => {
                     let t = &self.p.tracks[*id];
-                    ui.heading("채널 삭제");
+                    ui.heading(crate::i18n::tr("채널 삭제"));
                     let commands = self
                         .p
                         .controls
@@ -587,7 +597,10 @@ impl Studio {
                 }
                 Removal::Instrument { id, replacement } => {
                     ui.heading(format!("‘{}’ 악기 삭제", self.p.patches[*id].name));
-                    ui.label("이 악기를 사용하는 채널, 음표, 건반에 대신 연결할 악기");
+                    ui.label(crate::i18n::paragraph(
+                        ui,
+                        "이 악기를 사용하는 채널, 음표, 건반에 대신 연결할 악기",
+                    ));
                     egui::ComboBox::from_id_salt("replacement")
                         .selected_text(&self.p.patches[*replacement].name)
                         .show_ui(ui, |ui| {
@@ -600,10 +613,10 @@ impl Studio {
                 }
             }
             ui.horizontal(|ui| {
-                if ui.button("취소").clicked() {
+                if ui.button(crate::i18n::tr("취소")).clicked() {
                     self.removal = None;
                 }
-                if ui.button("삭제").clicked() {
+                if ui.button(crate::i18n::tr("삭제")).clicked() {
                     confirm = true;
                 }
             });
@@ -777,19 +790,6 @@ impl Studio {
         self.audio.sync_effects(&self.p);
         self.dirty = !self.history.is_saved();
         self.status = "편집 시점 복원됨".into();
-    }
-    pub(crate) fn request_routes(&mut self, name: Option<String>) {
-        if self.routing.is_some() {
-            return;
-        }
-        self.output_routes = None;
-        match crate::busy::Task::start("output-routes", move || match name {
-            Some(name) => crate::output::OutputRoutes::select(&name),
-            None => crate::output::OutputRoutes::read(),
-        }) {
-            Ok(task) => self.routing = Some(task),
-            Err(e) => self.output_routes = Some(Err(e)),
-        }
     }
     fn tick(&mut self, now: Instant) {
         let repeat = self.shortcuts.repeat && self.tr.playing && !self.tr.record;
@@ -994,7 +994,8 @@ impl Studio {
         self.stop();
         self.audio.detach_plugin();
         self.shortcuts.reset_project();
-        self.pattern_grid = Default::default();
+        self.pattern_grid.reset_song();
+        self.live_grid.reset_song();
         self.console = Default::default();
         self.audio.meters = Default::default();
         self.effects_target = None;
@@ -1025,6 +1026,11 @@ impl Studio {
         }
         self.tr.beat = 0.;
         self.timeline_views = crate::timeline::Window::defaults();
+        for (mode, flow) in [(1, self.live_direction), (2, self.record_direction)] {
+            if flow.vertical() {
+                self.timeline_views[mode].swap_axes();
+            }
+        }
         self.mode = if path.is_some() { 2 } else { 0 };
         self.clear_note_selection();
         self.history = history;
@@ -1191,9 +1197,15 @@ impl eframe::App for Studio {
             self.enqueue_files(args);
         }
         self.poll_file();
-        if let Some(result) = self.routing.as_ref().and_then(crate::busy::Task::poll) {
-            self.routing = None;
-            self.output_routes = Some(result);
+        if let Some(streams) = &mut self.audio.streams
+            && let Some(error) = streams.error()
+        {
+            self.status = Status::Error(error);
+            if streams.empty() {
+                self.stop();
+                self.audio.streams = None;
+                self.audio.status = "오디오 출력 없음".into();
+            }
         }
         if let Some(plugin) = &self.audio.plugin {
             ctx.request_repaint_after(std::time::Duration::from_millis(250));
@@ -1281,45 +1293,6 @@ impl eframe::App for Studio {
             self.refresh_idle_tempo();
             self.about.show(ui.ctx(), "musician");
             self.show_output_dialog(ui.ctx());
-            if let Some(routes) = &self.output_routes {
-                let mut open = true;
-                let mut select = None;
-                let mut refresh = false;
-                crate::dialogs::window(ui.ctx(), "출력 장치")
-                    .open(&mut open)
-                    .show(ui.ctx(), |ui| {
-                        match routes {
-                            Ok(routes) => {
-                                for sink in &routes.sinks {
-                                    if ui
-                                        .selectable_label(
-                                            sink.index == routes.current,
-                                            sink.label(),
-                                        )
-                                        .clicked()
-                                    {
-                                        select = Some(sink.name.clone());
-                                    }
-                                }
-                            }
-                            Err(e) => {
-                                crate::ui_components::feedback(
-                                    ui,
-                                    crate::ui_components::Feedback::Error,
-                                    e.to_string(),
-                                );
-                            }
-                        }
-                        if ui.button("새로 고침").clicked() {
-                            refresh = true;
-                        }
-                    });
-                if !open {
-                    self.output_routes = None;
-                } else if select.is_some() || refresh {
-                    self.request_routes(select);
-                }
-            }
             self.shortcut_dialog(ui.ctx());
             self.midi_dialog(ui.ctx());
             self.command_shortcuts_dialog(ui.ctx());
@@ -1336,19 +1309,22 @@ impl eframe::App for Studio {
             {
                 let mut choice = None;
                 let dismiss = crate::dialogs::modal(ui.ctx(), "approve-phone", |ui| {
-                    ui.heading("인스트루먼트 연결 요청");
+                    ui.heading(crate::i18n::tr("인스트루먼트 연결 요청"));
                     ui.label(format!("{} · {}", req.name, req.ip));
-                    ui.label("폰에 표시된 번호와 일치하면 승인하세요.");
+                    ui.label(crate::i18n::paragraph(
+                        ui,
+                        "폰에 표시된 번호와 일치하면 승인하세요.",
+                    ));
                     ui.colored_label(
                         crate::ui_theme::Palette::of(ui).warning,
                         format!("확인 번호  {}", req.code),
                     );
                     ui.push_id(&req.id, |ui| {
                         ui.horizontal(|ui| {
-                            if ui.button("거절").clicked() {
+                            if ui.button(crate::i18n::tr("거절")).clicked() {
                                 choice = Some(false);
                             }
-                            if ui.button("연결 승인").clicked() {
+                            if ui.button(crate::i18n::tr("연결 승인")).clicked() {
                                 choice = Some(true);
                             }
                         })
@@ -1364,9 +1340,12 @@ impl eframe::App for Studio {
                     SongRequest::Open(_) => "저장하지 않고 열기",
                 };
                 if crate::dialogs::modal(ui.ctx(), "replace-project", |ui| {
-                    ui.heading("현재 편집을 닫을까요?");
-                    ui.label("현재 곡에 저장되지 않은 변경이 있습니다.");
-                    if ui.button("편집 계속").clicked() {
+                    ui.heading(crate::i18n::tr("현재 편집을 닫을까요?"));
+                    ui.label(crate::i18n::paragraph(
+                        ui,
+                        "현재 곡에 저장되지 않은 변경이 있습니다.",
+                    ));
+                    if ui.button(crate::i18n::tr("편집 계속")).clicked() {
                         self.pending = None
                     }
                     if ui.button(discard).clicked()
@@ -1381,12 +1360,15 @@ impl eframe::App for Studio {
         }
         if self.confirm_quit
             && crate::dialogs::modal(ui.ctx(), "confirm-quit", |ui| {
-                ui.heading("종료하기");
-                ui.label("저장되지 않은 편집 또는 녹음이 있습니다.");
-                if ui.button("계속 작업").clicked() {
+                ui.heading(crate::i18n::tr("종료하기"));
+                ui.label(crate::i18n::paragraph(
+                    ui,
+                    "저장되지 않은 편집 또는 녹음이 있습니다.",
+                ));
+                if ui.button(crate::i18n::tr("계속 작업")).clicked() {
                     self.confirm_quit = false
                 }
-                if ui.button("저장하지 않고 종료").clicked() {
+                if ui.button(crate::i18n::tr("저장하지 않고 종료")).clicked() {
                     self.allow_quit = true;
                     ui.ctx().send_viewport_cmd(egui::ViewportCommand::Close)
                 }
@@ -1406,9 +1388,7 @@ impl eframe::App for Studio {
         self.ai_update(ui);
         #[cfg(feature = "ace-lego")]
         self.ace_update(ui);
-        if !file_dialog_visible
-            && (self.loading.is_some() || self.routing.is_some() || self.audio.buffering())
-        {
+        if !file_dialog_visible && (self.loading.is_some() || self.audio.buffering()) {
             let percent = match &self.loading {
                 Some(file) => file.progress.percent(),
                 None => self.audio.buffer_percent(),

@@ -27,7 +27,7 @@ bash tools/build-openmpt.sh fetch "$decoder"
 flatpak build --bind-mount="/run/rust=$sdk/files" --bind-mount="/run/cargo=$stage/cargo" \
   --filesystem="$root:ro" --bind-mount="/run/target=$root/build/flatpak-$branch/target" \
   --build-dir="$root" --env=CARGO_HOME=/run/cargo --env=CARGO_TARGET_DIR=/run/target \
-  --env=AMIGO_ACE_LEGO="${AMIGO_ACE_LEGO:-0}" --env=AMIGO_ACE_FLASH="${AMIGO_ACE_FLASH:-0}" --env=AMIGO_SUPPORT_EMAIL="${AMIGO_SUPPORT_EMAIL:-}" --env=PATH=/run/rust/bin:/app/bin:/usr/bin "$app" \
+  --env=AMIGO_ACE_LEGO="${AMIGO_ACE_LEGO:-0}" --env=AMIGO_ACE_FLASH="${AMIGO_ACE_FLASH:-1}" --env=AMIGO_SUPPORT_EMAIL="${AMIGO_SUPPORT_EMAIL:-}" --env=PATH=/run/rust/bin:/app/bin:/usr/bin "$app" \
   bash -ec 'source tools/release-paths.sh
           source tools/desktop-features.sh
           bash tools/build-openmpt.sh linux build/openmpt-0.8.10.tar.gz /run/target/openmpt /app/lib "/app/share/licenses/$1"
@@ -74,6 +74,7 @@ fi
 flatpak build-finish --metadata="X-Amigo=version=$version" --command=amigo-musician --share=ipc --share=network --socket=wayland \
   "${permissions[@]}" \
   --socket=fallback-x11 --socket=pulseaudio "$app"
+python3 tools/public_source.py --check-payload "$app/files"
 flatpak build-export "$stage/repo" "$app" stable
 file="amigo-suite-$version-$arch.flatpak"
 flatpak build-bundle --runtime-repo=https://flathub.org/repo/flathub.flatpakrepo "$stage/repo" "$stage/$file" "$id" stable

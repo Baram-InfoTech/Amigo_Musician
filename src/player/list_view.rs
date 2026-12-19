@@ -97,14 +97,19 @@ impl App {
     pub(super) fn list_menu(&mut self, ui: &mut Ui) {
         if self.wayland_window_menu() {
             if ui
-                .button("항상 위 · 창 메뉴…")
-                .on_hover_text("창 메뉴에서 다른 창 위에 유지를 선택하세요")
+                .button(crate::i18n::tr("항상 위 · 창 메뉴…"))
+                .on_hover_text(crate::i18n::tr(
+                    "창 메뉴에서 다른 창 위에 유지를 선택하세요",
+                ))
                 .clicked()
             {
                 self.window_menu_pos = ui.ctx().pointer_latest_pos();
                 ui.close();
             }
-        } else if ui.checkbox(&mut self.pinned, "항상 위").changed() {
+        } else if ui
+            .checkbox(&mut self.pinned, crate::i18n::tr("항상 위"))
+            .changed()
+        {
             ui.ctx()
                 .send_viewport_cmd(ViewportCommand::WindowLevel(if self.pinned {
                     WindowLevel::AlwaysOnTop
@@ -113,31 +118,34 @@ impl App {
                 }));
         }
         if ui
-            .checkbox(&mut self.list.repeat_all, "전체 목록 반복")
+            .checkbox(&mut self.list.repeat_all, crate::i18n::tr("전체 목록 반복"))
             .changed()
         {
             self.list_repeat_changed();
         }
-        if ui.checkbox(&mut self.list.shuffle, "순서 섞기").changed() {
+        if ui
+            .checkbox(&mut self.list.shuffle, crate::i18n::tr("순서 섞기"))
+            .changed()
+        {
             self.invalidate_plan();
         }
-        if self.list.entries.len() == 1 && ui.button("곡 제거").clicked() {
+        if self.list.entries.len() == 1 && ui.button(crate::i18n::tr("곡 제거")).clicked() {
             self.remove_entry(0);
             ui.close();
         }
-        if ui.button("곡 추가…").clicked() {
+        if ui.button(crate::i18n::tr("곡 추가…")).clicked() {
             super::view::pick_files(self, false);
             ui.close();
         }
         if ui
             .add_enabled(
                 self.saving.is_none() && !self.list.entries.is_empty(),
-                Button::new("목록 저장…"),
+                Button::new(crate::i18n::tr("목록 저장…")),
             )
             .clicked()
         {
             if let Some(mut path) = rfd::FileDialog::new()
-                .add_filter("Amigo 목록", &["aml"])
+                .add_filter(crate::i18n::tr("재생 목록"), &["aml"])
                 .set_file_name("playlist.aml")
                 .save_file()
             {
@@ -164,10 +172,18 @@ impl App {
             return;
         }
         let width = ui.available_width();
-        let limit = (width * 0.60).max(1.);
+        if width < 510. {
+            self.playlist_contents(ui);
+            return;
+        }
+        let limit = if width >= 760. {
+            (width - 470.).min(width * 0.46)
+        } else {
+            width * 0.53
+        };
         Panel::right("player_playlist")
-            .default_size((width * 0.44).min(460.))
-            .size_range(200_f32.min(limit)..=limit)
+            .default_size((width * 0.34).min(390.))
+            .size_range((width * 0.30).clamp(214., 320.).min(limit)..=limit)
             .resizable(true)
             .show(ui, |ui| self.playlist_contents(ui));
     }
@@ -177,7 +193,19 @@ impl App {
             vec2(ui.available_width(), HEADER_BUTTON_SIZE),
             Layout::left_to_right(Align::Center),
             |ui| {
-                ui.strong("재생 목록");
+                let title = crate::i18n::tr("재생 목록");
+                let space = (ui.available_width()
+                    - 3. * (HEADER_BUTTON_SIZE + ui.spacing().item_spacing.x))
+                    .max(1.);
+                ui.allocate_ui_with_layout(
+                    vec2(space, HEADER_BUTTON_SIZE),
+                    Layout::left_to_right(Align::Center),
+                    |ui| {
+                        ui.set_min_width(space);
+                        ui.add(Label::new(RichText::new(title).strong()).truncate())
+                            .on_hover_text(title);
+                    },
+                );
                 ui.with_layout(Layout::right_to_left(Align::Center), |ui| {
                     if header_button(ui, Icon::Add, "곡 추가") {
                         super::view::pick_files(self, false);
@@ -197,14 +225,14 @@ impl App {
         ui.separator();
         self.list_rect = ui.available_rect_before_wrap();
         if self.list.entries.is_empty() {
-            ui.weak("곡을 여기에 놓으세요");
+            ui.weak(crate::i18n::tr("곡을 여기에 놓으세요"));
             return;
         }
 
         let mut select = None;
         let mut remove = None;
         let line_height = ui.text_style_height(&TextStyle::Body);
-        let row_height = 3. * line_height + 8.;
+        let row_height = 3. * line_height + 16.;
         ScrollArea::vertical()
             .id_salt("songs")
             .auto_shrink([false, false])
@@ -229,7 +257,14 @@ impl App {
                         } else {
                             ui.visuals().widgets.hovered.bg_fill
                         };
-                        ui.painter().rect_filled(rect, 4, fill);
+                        ui.painter().rect_filled(rect, 6, fill);
+                        if active {
+                            ui.painter().vline(
+                                rect.left() + 2.,
+                                rect.top() + 5. ..=rect.bottom() - 5.,
+                                (3., crate::ui_theme::Palette::of(ui).accent),
+                            );
+                        }
                     }
                     if response.clicked() {
                         select = Some(entry.id);
@@ -238,7 +273,7 @@ impl App {
                     let mut row = ui.new_child(
                         UiBuilder::new()
                             .id_salt(entry.id)
-                            .max_rect(rect.shrink2(vec2(5., 2.))),
+                            .max_rect(rect.shrink2(vec2(9., 4.))),
                     );
                     row.style_mut().interaction.selectable_labels = false;
                     row.spacing_mut().item_spacing.y = 0.;
@@ -246,24 +281,35 @@ impl App {
                         ui.with_layout(Layout::right_to_left(Align::Center), |ui| {
                             if ui
                                 .small_button("−")
-                                .on_hover_text("목록에서 제거")
+                                .on_hover_text(crate::i18n::tr("목록에서 제거"))
                                 .clicked()
                             {
                                 remove = Some(i);
                             }
                             if let Some(reason) = &entry.error {
-                                ui.label(RichText::new("⚠").color(Color32::GOLD))
-                                    .on_hover_text(reason);
+                                ui.label(
+                                    RichText::new("⚠")
+                                        .color(crate::ui_theme::Palette::of(ui).warning),
+                                )
+                                .on_hover_text(super::view::localized_error(reason));
                             }
                             ui.with_layout(Layout::left_to_right(Align::Center), |ui| {
                                 ui.add(
-                                    Label::new(RichText::new(name.as_ref()).strong()).truncate(),
+                                    Label::new(
+                                        RichText::new(if entry.title.is_empty() {
+                                            name.as_ref()
+                                        } else {
+                                            entry.title.as_str()
+                                        })
+                                        .strong(),
+                                    )
+                                    .truncate(),
                                 );
                             });
                         });
                     });
-                    row.add(Label::new(&entry.title).truncate())
-                        .on_hover_text(&entry.title);
+                    row.add(Label::new(RichText::new(name.as_ref()).weak()).truncate())
+                        .on_hover_text(name.as_ref());
                     let duration = entry
                         .duration
                         .map(super::view::time)

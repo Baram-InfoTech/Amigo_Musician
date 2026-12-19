@@ -24,8 +24,9 @@ final class PlayerMeters extends View {
     private final Matrix shaderMatrix = new Matrix();
     private final RectF plot = new RectF();
     private final float[] grid = new float[10 * 4];
-    private final LinearGradient waveFill = new LinearGradient(
-        0, 0, 0, 1, new int[] {0xaf76dcc3, 0x1376dcc3, 0xaf76dcc3}, null, Shader.TileMode.CLAMP);
+    private LinearGradient waveFill;
+    private StudioTheme tone;
+    private final Path cursor = new Path();
     private final Paint paint = new Paint(Paint.ANTI_ALIAS_FLAG);
     private final RectF wave = new RectF(), spectrum = new RectF(), lanes = new RectF();
     private float[] frame;
@@ -33,14 +34,28 @@ final class PlayerMeters extends View {
     String[] names = new String[0];
     PlayerMeters(Context context) {
         super(context);
+        refreshLanguage();
+        setTone(StudioTheme.player(context));
+    }
+    void setTone(StudioTheme theme) {
+        tone = theme;
+        int ink = tone.accent & 0xffffff;
+        waveFill = new LinearGradient(0,0,0,1,new int[]{0x66000000 | ink, 0x08000000 | ink, 0x66000000 | ink},
+                null, Shader.TileMode.CLAMP);
         for (int i = 0; i < BANDS; i++) {
             float t = i / (float) (BANDS - 1);
-            int rgb = Color.rgb(Math.round(75 + 113 * t), Math.round(213 - 66 * t), Math.round(194 + 55 * t));
+            int rgb = tone.dark ? Color.rgb(255, Math.round(144 + 46*t), 81)
+                                : Color.rgb(221, Math.round(100 + 36*t), 12);
             inks[i] = rgb;
             bandFill[i] =
-                new LinearGradient(0, 0, 0, 1, rgb, (rgb & 0xffffff) | 0x4d000000, Shader.TileMode.CLAMP);
+                new LinearGradient(0, 0, 0, 1, rgb, tone.dark ? 0xffef5065 : 0xffc33543, Shader.TileMode.CLAMP);
         }
-        setContentDescription("출력 파형, 주파수 스펙트럼, 채널 노트");
+        invalidate();
+    }
+    void refreshLanguage() {
+        Languages lang = Languages.player(getContext());
+        setContentDescription(lang.tr("출력 파형") + ", " + lang.tr("주파수 스펙트럼") + ", " + lang.tr("채널 노트"));
+        setTooltipText(null);
     }
     void update(float[] next, boolean active) {
         frame = next;
@@ -70,14 +85,18 @@ final class PlayerMeters extends View {
         drawMeterPanel(c, spectrum, density);
         drawSpectrum(c, density);
         if (channels > 0) {
-            paint.setColor(0xff19232b);
+            paint.setColor(tone.canvas);
             c.drawRoundRect(lanes, 6 * density, 6 * density, paint);
             int offset = LANES;
-            float row = lanes.height() / Math.max(1, channels), half = Math.min(5, row) * .5f;
+            float row = lanes.height() / Math.max(1, channels), half = Math.min(5 * density, row) * .5f;
             c.save();
             c.clipRect(lanes);
             for (int i = 0; i < channels; i++) {
                 int rgb = (int) frame[offset++], count = (int) frame[offset++];
+                if (!tone.dark) {
+                    int r = (rgb >> 16) & 255, g = (rgb >> 8) & 255, b = rgb & 255;
+                    rgb = Color.rgb((2*r+44)/3, (2*g+29)/3, (2*b+49)/3) & 0xffffff;
+                }
                 float y = lanes.top + row * (i + .5f);
                 paint.setColor(0x60000000 | rgb);
                 paint.setStrokeWidth(1);
@@ -90,23 +109,30 @@ final class PlayerMeters extends View {
                         paint.setColor(0x60000000 | rgb);
                         c.drawRect(a - 2, y - half - 2, b + 2, y + half + 2, paint);
                     }
-                    paint.setColor(hit ? 0xfffafafa : 0xd0000000 | rgb);
+                    paint.setColor(hit ? tone.text : 0xff000000 | rgb);
                     c.drawRect(a, y - half, b, y + half, paint);
                 }
             }
             c.restore();
         }
         paint.setStrokeWidth(1);
-        paint.setColor(0xbbe6eeef);
+        if (channels == 0) return;
+        paint.setColor(tone.text);
+        cursor.rewind();
+        cursor.moveTo(w/2 - 5*density, lanes.top);
+        cursor.lineTo(w/2 + 5*density, lanes.top);
+        cursor.lineTo(w/2, lanes.top + 6*density);
+        cursor.close();
+        c.drawPath(cursor, paint);
         c.drawLine(w / 2, lanes.top, w / 2, lanes.bottom, paint);
     }
     // Each panel shares the same plotting inset and subdued amplitude/time grid.
     private void drawMeterPanel(Canvas c, RectF box, float density) {
-        paint.setColor(0xff101a23);
+        paint.setColor(tone.canvas);
         c.drawRoundRect(box, 6 * density, 6 * density, paint);
         plot.set(box);
         plot.inset(Math.min(6 * density, box.width() * .1f), Math.min(6 * density, box.height() * .1f));
-        paint.setColor(0xff23323d);
+        paint.setColor(tone.line);
         paint.setStrokeWidth(1);
         // 파형과 스펙트럼 각각의 격자를 하나의 Canvas 명령으로 전송한다.
         int index = 0;
@@ -128,7 +154,7 @@ final class PlayerMeters extends View {
     }
     private void drawWave(Canvas c, float density) {
         float cy = plot.centerY();
-        paint.setColor(0xff365950);
+        paint.setColor(tone.line);
         c.drawLine(plot.left, cy, plot.right, cy, paint);
         if (frame == null || plot.isEmpty())
             return;
@@ -151,10 +177,10 @@ final class PlayerMeters extends View {
         paint.setStyle(Paint.Style.STROKE);
         paint.setStrokeJoin(Paint.Join.ROUND);
         paint.setStrokeWidth(4 * density);
-        paint.setColor(0x2a76dcc3);
+        paint.setColor(0x2a000000 | (tone.accent & 0xffffff));
         c.drawPath(trace, paint);
         paint.setStrokeWidth(1.35f * density);
-        paint.setColor(0xff76dcc3);
+        paint.setColor(tone.accent);
         c.drawPath(trace, paint);
         paint.setStyle(Paint.Style.FILL);
     }
@@ -188,10 +214,13 @@ final class PlayerMeters extends View {
     @Override
     public boolean onHoverEvent(MotionEvent event) {
         float y = event.getY();
-        String tip = y <= wave.bottom && event.getX() <= wave.right ? "출력 파형" : "주파수 스펙트럼";
+        Languages lang = Languages.player(getContext());
+        String tip = lang.tr(y <= wave.bottom && event.getX() <= wave.right
+                ? "출력 파형 · 현재 오디오 신호"
+                : "주파수 스펙트럼 · 왼쪽 저음 / 오른쪽 고음 · 상단선은 최근 피크");
         if (y >= lanes.top) {
             int i = (int) ((y - lanes.top) * names.length / Math.max(1, lanes.height()));
-            tip = i >= 0 && i < names.length ? names[i] : "채널 노트";
+            tip = i >= 0 && i < names.length ? names[i] : lang.tr("채널 노트");
         }
         if (!tip.contentEquals(getTooltipText() == null ? "" : getTooltipText()))
             setTooltipText(tip);

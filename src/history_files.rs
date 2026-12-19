@@ -135,7 +135,7 @@ impl Studio {
     pub(super) fn record_conflict_dialog(&mut self, ui: &mut Ui) {
         let mut choice = None;
         let dismiss = crate::dialogs::modal(ui.ctx(), "score-history-conflict", |ui| {
-            ui.heading("악보와 편집 기록이 다릅니다");
+            ui.heading(crate::i18n::tr("악보와 편집 기록이 다릅니다"));
             let file = self
                 .path
                 .as_deref()
@@ -145,14 +145,15 @@ impl Studio {
                 "{}에 저장한 시점과 현재 AMM의 악보가 다릅니다.",
                 file.file_name().unwrap_or_default().to_string_lossy()
             ));
-            ui.label(
+            ui.label(crate::i18n::paragraph(
+                ui,
                 "차이를 한 번의 편집으로 추가하면 현재 악보에서 이전 기록을 오갈 수 있습니다.",
-            );
+            ));
             ui.horizontal_wrapped(|ui| {
-                if ui.button("AMM만 열기").clicked() {
+                if ui.button(crate::i18n::tr("AMM만 열기")).clicked() {
                     choice = Some(false);
                 }
-                if ui.button("차이를 기록에 추가").clicked() {
+                if ui.button(crate::i18n::tr("차이를 기록에 추가")).clicked() {
                     choice = Some(true);
                 }
             });

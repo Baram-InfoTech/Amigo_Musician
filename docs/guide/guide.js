@@ -3,7 +3,10 @@ const Guide = (() => {
     const langKey = 'amigo-handbook-language';
     const logo = document.querySelector('#mast svg');
     const url = new URL(location.href);
-    const choices = ['auto', 'ko', 'en'];
+    const { languages, strings, rtl } = handbook;
+    const choices = ['auto', ...languages.map(([code]) => code)];
+    const page = url.searchParams.get('page');
+    if (page === 'manual' || page === 'tutorial') document.body.dataset.page = page;
     let stored;
     try {
         stored = localStorage.getItem(langKey);
@@ -12,19 +15,69 @@ const Guide = (() => {
     }
     const requested = url.searchParams.get('lang');
     let preference = choices.includes(requested) ? requested : choices.includes(stored) ? stored : 'auto';
+    function resolve(tag) {
+        const normalized = tag.toLowerCase().replaceAll('_', '-').split(/[.@]/)[0];
+        const [base, ...parts] = normalized.split('-');
+        if (base === 'zh') {
+            if (parts[0] === 'yue') return 'yue';
+            if (parts[0] === 'nan' || normalized.startsWith('zh-min-nan')) return 'nan';
+            return !parts.includes('hans') && parts.some(t => ['hant','tw','hk','mo'].includes(t))
+                ? 'zh-Hant' : 'zh-Hans';
+        }
+        return choices.find(code => code === (base === 'iw' ? 'he' : base === 'in' ? 'id' : base));
+    }
     function language() {
         if (preference !== 'auto') return preference;
-        const languages = navigator.languages?.length ? navigator.languages : [navigator.language];
-        return (
-            languages
-                .map((tag) => tag.toLowerCase().split('-')[0])
-                .find((tag) => tag === 'ko' || tag === 'en') || 'ko'
-        );
+        const tags = navigator.languages?.length ? navigator.languages : [navigator.language];
+        return tags.map(resolve).find(Boolean) || 'en';
     }
-    // 애니메이션의 매 프레임마다 브라우저 언어 목록을 다시 해석하지 않는다.
     let activeLanguage = language();
-    const tr = (ko, en) => (activeLanguage === 'en' ? en : ko);
+    let column;
+    function word(key, fallback) {
+        if (column < 0) return key;
+        const row = strings[key];
+        return row?.[column] ?? row?.[0] ?? fallback ?? key;
+    }
+    // 도해에서 '연결'은 장치 접속이 아닌 구절 간 연결을 뜻한다.
+    function figureLabel(key) {
+        return column < 0 ? key : handbook.figures[key]?.[column] ?? word(key);
+    }
+    // 긴 설명은 먼저 원문 전체로 조회한다. 짧은 화면 표시는 앱의 용어를 공유한다.
+    function tr(ko, en) {
+        if (activeLanguage === 'ko') return ko;
+        const prose = handbook.prose[ko];
+        if (prose) return prose[column];
+        if (activeLanguage === 'en') return en;
+        return Steps.translate(ko) ?? word(ko, en);
+    }
+    // 실험 번역은 선택한 언어의 전문과 나란히 대조할 수 있도록 한다.
+    // 비교용 문장에도 앱 언어팩의 영어 메뉴명과 원래의 수치를 적용한다.
+    function english(ko, fallback) {
+        return handbook.prose[ko]?.[0] ?? fallback;
+    }
+    function comparison(...texts) {
+        if (!['ain', 'nan', 'qya'].includes(activeLanguage)) return '';
+        const details = document.createElement('details');
+        details.className = 'parallel';
+        details.dir = 'ltr';
+        details.lang = 'en';
+        const summary = document.createElement('summary');
+        summary.textContent = 'English';
+        details.append(summary);
+        for (const text of texts) {
+            const p = document.createElement('p');
+            p.textContent = text;
+            details.append(p);
+        }
+        return details.outerHTML;
+    }
     function link(file, fragment = '') {
+        const target = new URL(location.href);
+        if (file === 'index.html' || file === 'tutorial.html') {
+            target.searchParams.set('page', file === 'index.html' ? 'manual' : 'tutorial');
+            target.searchParams.set('lang', preference);
+            return target.search + fragment;
+        }
         return file + (preference === 'auto' ? '' : '?lang=' + preference) + fragment;
     }
     const paths = {
@@ -84,11 +137,12 @@ const Guide = (() => {
     function header() {
         const page = document.body.dataset.page;
         document.documentElement.lang = activeLanguage;
+        document.documentElement.dir = rtl.includes(activeLanguage) ? 'rtl' : 'ltr';
+        column = languages.findIndex(([code]) => code === activeLanguage) - 1;
         contactControl();
-        // 하단의 공통 이동 링크도 현재 언어와 오프라인 상대 경로를 유지한다.
         document.querySelector('#guide-links').innerHTML =
-            `<a href="${link('instruments.html')}">${tr('악기 검색', 'Instrument search')}</a> ·
-             <a href="${link('privacy.html', tr('#ko', '#en'))}">${tr('개인정보 처리방침', 'Privacy policy')}</a>`;
+            `<a href="${link('instruments.html')}">${tr('배포용 AMI 악기 목록', 'AMI instrument catalog')}</a> ·
+             <a href="${link('privacy.html', activeLanguage === 'ko' ? '#ko' : '#en')}">${tr('개인정보 처리방침', 'Privacy policy')}</a>`;
         document.querySelector('#company').textContent = tr(
             '개발·관리 · 바람정보기술 유한책임회사',
             'Developed and maintained by Baram InfoTech LLC.',
@@ -98,13 +152,14 @@ const Guide = (() => {
         document.title = (page === 'manual' ? manual : tutorial) + ' · Amigo Musician';
         document.querySelector('#mast').innerHTML =
             `<a class="skip" href="#main">${tr('본문으로', 'Skip to content')}</a><div class="bar">
-            <a class="brand" href="${link('index.html')}">Amigo Musician</a>
+            <a class="brand" href="${link('index.html')}">Amigo Musician <bdi>0.1.4</bdi></a>
             <nav aria-label="${tr('문서', 'Documentation')}"><a href="${link('index.html')}" ${page === 'manual' ? 'aria-current="page"' : ''}>${manual}</a>
             <a href="${link('tutorial.html')}" ${page === 'tutorial' ? 'aria-current="page"' : ''}>${tutorial}</a></nav>
             <label class="language">${icon('globe')}<select aria-label="${tr('문서 언어', 'Documentation language')}">
-            <option value="auto">${tr('자동 · 한국어', 'Auto · English')}</option><option value="ko">한국어</option><option value="en">English</option></select></label></div>`;
+            <option value="auto" lang="en" dir="ltr">Auto detect</option></select></label></div>`;
         document.querySelector('#mast .brand').prepend(logo);
         const select = document.querySelector('.language select');
+        for (const [code, name] of languages) select.add(new Option(name, code));
         select.value = preference;
         select.onchange = () => {
             preference = select.value;
@@ -134,5 +189,9 @@ const Guide = (() => {
         if (location.hash) document.getElementById(location.hash.slice(1))?.scrollIntoView();
     }
     const sample = (name) => document.body.dataset.examples + name;
-    return { tr, link, icon, start, sample };
+    return { tr, figureLabel, english, comparison, link, icon, start, sample, word,
+        get actions() { return handbook.actions[activeLanguage]; },
+        get lessonText() { return handbook.lessons[activeLanguage]; },
+        get localized() { return !!this.lessonText; }
+    };
 })();

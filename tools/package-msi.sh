@@ -27,6 +27,7 @@ bash tools/build-openmpt.sh fetch "$decoder"
 bash tools/build-openmpt.sh windows "$decoder" "$root/build/openmpt-windows" "$stage"
 x86_64-w64-mingw32-strip "$stage/libopenmpt.dll"
 file="amigo-suite-$version-x64.msi"
+python3 tools/public_source.py --check-payload "$stage"
 (cd "$stage" && wixl -a x64 -D "Version=$version" -D "ProductCode=$product_code" -o "$file" amigo-musician.wxs)
 python3 packaging/windows/installer-ui.py "$stage/$file"
 # MSI에 들어간 실제 설치 트리로 포터블 ZIP을 만든다. 두 배포본의 구성은 항상 같다.
@@ -37,6 +38,7 @@ exe=$(find "$stage/extracted" -type f -name 'amigo-musician.exe' -print -quit)
 test -n "$exe"
 cp -a "$(dirname "$exe")" "$stage/Amigo Suite"
 install -m644 LICENSE "$stage/Amigo Suite/LICENSE.txt"
+python3 tools/public_source.py --check-payload "$stage/Amigo Suite"
 (cd "$stage" && zip -qr "$portable" "Amigo Suite")
 python3 tools/release_version.py check --expect "$version" > /dev/null
 mv -f "$stage/$file" "$dist/$file"

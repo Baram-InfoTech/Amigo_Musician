@@ -86,15 +86,25 @@ pub struct App {
     cover: Option<egui::TextureHandle>,
 }
 impl App {
+    fn update_title(&self, ctx: &egui::Context) {
+        let name = crate::i18n::tr("아미고 플레이어");
+        let title = if self.filename.is_empty() {
+            name.into()
+        } else {
+            format!("{name} — {}", self.filename)
+        };
+        ctx.send_viewport_cmd(egui::ViewportCommand::Title(title));
+    }
     pub fn new(#[cfg(target_os = "linux")] wayland_drop: Option<wayland_drop::Receiver>) -> Self {
         let song = Song::default();
         let monitor = Arc::new(Mutex::new([0.; analyzer::N]));
         let repeat = Arc::new(AtomicBool::new(false));
         let preferred = crate::single_instance::directory("player")
             .ok()
-            .and_then(|dir| crate::device_output::Settings::read(&dir));
+            .and_then(|dir| crate::device_output::Request::startup(&dir));
         let connect = |s| Output::connect(song.clone(), monitor.clone(), repeat.clone(), s);
         let output = preferred
+            .as_ref()
             .and_then(|s| connect(Some(s)).ok())
             .map_or_else(|| connect(None), Ok);
         let audio_error = output
@@ -477,12 +487,28 @@ impl App {
         *song = Some(p);
         self.file_error.clear();
     }
-    fn change_output(&mut self, request: crate::device_output::Settings) {
+    fn change_output(&mut self, request: crate::device_output::Request) {
+        if let Some(out) = &mut self.output
+            && (out.layout, out.rate, out.format)
+                == (
+                    request.settings.layout,
+                    request.settings.rate,
+                    request.settings.format,
+                )
+        {
+            self.audio_error = out
+                .streams
+                .replace(&request.devices)
+                .and_then(|_| Ok(request.save(&crate::single_instance::directory("player")?)?))
+                .err()
+                .map_or_else(String::new, |e| format!("{e:#}"));
+            return;
+        }
         match Output::connect(
             self.song.clone(),
             self.monitor.clone(),
             self.repeat.clone(),
-            Some(request),
+            Some(&request),
         ) {
             Ok(next) => {
                 // 장치를 바꿀 때에도 미리 렌더한 위치가 아닌 실제 들리던 박으로 복원한다.
@@ -512,7 +538,11 @@ impl App {
                 }
                 self.output = Some(next);
                 if let (Some(player), Some(target)) = (player, target) {
-                    self.prepare_seek(player, target, Some((request.rate, request.layout)));
+                    self.prepare_seek(
+                        player,
+                        target,
+                        Some((request.settings.rate, request.settings.layout)),
+                    );
                 }
                 self.audio_error = crate::single_instance::directory("player")
                     .and_then(|d| request.save(&d))
@@ -667,23 +697,21 @@ impl eframe::App for App {
                 ui.input(|i| i.pointer.latest_pos()),
             );
         }
-        if let Some(err) = self.output.as_ref().and_then(|o| o.errors.try_recv().ok()) {
+        if let Some(out) = &mut self.output
+            && let Some(err) = out.streams.error()
+        {
             self.audio_error = err;
-            self.output = None;
-            self.control(Playback::pause);
+            if out.streams.empty() {
+                self.output = None;
+                self.control(Playback::pause);
+            }
         }
         self.poll_load();
         self.inspect_entries();
         self.save_session(false);
         if self.pending_title {
             crate::formula_input::clear(ui.ctx());
-            let caption = if self.filename.is_empty() {
-                "아미고 플레이어".into()
-            } else {
-                format!("아미고 플레이어 — {}", self.filename)
-            };
-            ui.ctx()
-                .send_viewport_cmd(egui::ViewportCommand::Title(caption));
+            self.update_title(ui.ctx());
             self.pending_title = false;
         }
         view::show(self, ui);

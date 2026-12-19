@@ -621,13 +621,19 @@ mod tests {
 
     #[test]
     fn changing_rate_and_layout_matches_a_fresh_decoder() -> Result<()> {
-        let path = Path::new("examples/first-light.amm");
-        let (mut switched, _) = Playback::open_list_entry(path, 48000, Layout::Stereo, false)?;
+        // 공유 테스트는 데스크톱과 android/native에서 각각 실행된다.
+        let manifest = Path::new(env!("CARGO_MANIFEST_DIR"));
+        let path = manifest.join(if manifest.ends_with("android/native") {
+            "../../examples/first-light.amm"
+        } else {
+            "examples/first-light.amm"
+        });
+        let (mut switched, _) = Playback::open_list_entry(&path, 48000, Layout::Stereo, false)?;
         switched.play();
         switched.render(&mut [0.; 2048], false);
         switched.pause();
         switched.configure_output(44100, Layout::Surround51)?;
-        let (mut fresh, _) = Playback::open_list_entry(path, 44100, Layout::Surround51, false)?;
+        let (mut fresh, _) = Playback::open_list_entry(&path, 44100, Layout::Surround51, false)?;
         let render = |p: &mut Playback| {
             p.volume(77);
             p.seek(1.);

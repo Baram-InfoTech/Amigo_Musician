@@ -72,7 +72,7 @@ dependencies = [
 
 [[package]]
 name = "amigo-mobile-player"
-version = "0.1.2"
+version = "0.1.4"
 dependencies = [
  "amm-runtime",
  "anyhow",
@@ -83,7 +83,7 @@ dependencies = [
 
 [[package]]
 name = "amigo-musician"
-version = "0.1.2"
+version = "0.1.4"
 dependencies = [
  "amm-runtime",
  "anyhow",
@@ -123,9 +123,11 @@ dependencies = [
  "serde",
  "serde_json",
  "sha2 0.10.9",
+ "sys-locale",
  "tempfile",
  "tokio",
  "tokio-util",
+ "unicode-bidi",
  "url",
  "vorbis_rs",
  "wayland-backend",
@@ -142,7 +144,7 @@ dependencies = [
 
 [[package]]
 name = "amm-runtime"
-version = "0.1.2"
+version = "0.1.4"
 dependencies = [
  "anyhow",
  "bytemuck",
@@ -4343,6 +4345,15 @@ dependencies = [
  "proc-macro2",
  "quote",
  "syn 3.0.10",
+]
+
+[[package]]
+name = "sys-locale"
+version = "0.3.2"
+source = "registry+https://github.com/rust-lang/crates.io-index"
+checksum = "8eab9a99a024a169fe8a903cf9d4a3b3601109bcc13bd9e3c6fff259138626c4"
+dependencies = [
+ "libc",
 ]
 
 [[package]]

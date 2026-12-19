@@ -87,11 +87,11 @@ impl Studio {
     }
 
     pub fn click_switch(&mut self, ui: &mut Ui) {
-        let click = ui.checkbox(&mut self.rhythm.audible, "메트로놈");
+        let click = ui.checkbox(&mut self.rhythm.audible, crate::i18n::tr("메트로놈"));
         self.shortcuts
             .tell(&click, &[crate::app::shortcuts::midi::Action::Click], 0);
         if click
-            .on_hover_text("정지·녹음 대기 중에도 박자를 들려줍니다.")
+            .on_hover_text(crate::i18n::tr("정지·녹음 대기 중에도 박자를 들려줍니다."))
             .changed()
         {
             self.configure_click();
@@ -99,11 +99,10 @@ impl Studio {
     }
 
     pub fn rhythm_bar(&mut self, ui: &mut Ui) {
-        ui.horizontal_wrapped(|ui| {
-            self.click_switch(ui);
-            ui.add_enabled_ui(!self.tr.record || self.tr.waiting_for_note, |ui| {
+        self.click_switch(ui);
+        ui.add_enabled_ui(!self.tr.record || self.tr.waiting_for_note, |ui| {
                 let previous = self.rhythm.meter;
-                ComboBox::from_label("박자")
+                ComboBox::from_id_salt("meter")
                     .width(64.)
                     .selected_text(previous.label())
                     .show_ui(ui, |ui| {
@@ -113,20 +112,20 @@ impl Studio {
                     })
                     .response
                     .on_hover_text(
-                        "6/8은 점4분음표 두 박, 다른 박자표는 4분음표 한 개마다 클릭합니다.",
+                        crate::i18n::tr("6/8은 점4분음표 두 박, 다른 박자표는 4분음표 한 개마다 클릭합니다."),
                     );
                 if self.rhythm.meter != previous && self.rhythm.audible {
                     self.configure_click();
                 }
                 ui.separator();
-                let snap=ui.checkbox(&mut self.rhythm.snap, "녹음 스냅");
+                let snap=ui.checkbox(&mut self.rhythm.snap, crate::i18n::tr("녹음 스냅"));
                 self.shortcuts.tell(&snap,&[crate::app::shortcuts::midi::Action::Snap],0);
                 snap
                     .on_hover_text(
-                        "클릭한 시작 박은 곡의 격자에 맞춥니다. 녹음한 음표의 시작과 끝은 첫 음을 기준으로 맞춥니다.",
+                        crate::i18n::tr("클릭한 시작 박은 곡의 격자에 맞춥니다. 녹음한 음표의 시작과 끝은 첫 음을 기준으로 맞춥니다."),
                     );
                 ui.add_enabled_ui(self.rhythm.snap, |ui| {
-                    ComboBox::from_label("클릭 한 박의 분할")
+                    ComboBox::from_id_salt("divisions")
                         .width(68.)
                         .selected_text(format!("1/{}", self.rhythm.divisions))
                         .show_ui(ui, |ui| {
@@ -137,11 +136,10 @@ impl Studio {
                                     format!("1/{parts}"),
                                 );
                             }
-                        });
+                        }).response.on_hover_text(crate::i18n::tr("클릭 한 박의 분할"));
                 });
                 self.tr.set_recording_step(self.rhythm.step());
             });
-        });
     }
 }
 

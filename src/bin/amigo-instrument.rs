@@ -91,6 +91,7 @@ async fn asset(Path(path): Path<String>) -> Response {
     }
     let (mime, data) = asset!(
         "about/index.html"=>"text/html; charset=utf-8", "about/style.css"=>"text/css", "about/about.js"=>"text/javascript",
+        "languages.js"=>"text/javascript", "i18n.js"=>"text/javascript",
         "app.js"=>"text/javascript", "instrument-bank.js"=>"text/javascript",
         "bank-picker.js"=>"text/javascript", "bank-reader.js"=>"text/javascript",
         "ami-flac.js"=>"text/javascript", "vendor/zip-core-2.25.1.min.js"=>"text/javascript", "vendor/fzstd-0.1.1.js"=>"text/javascript",

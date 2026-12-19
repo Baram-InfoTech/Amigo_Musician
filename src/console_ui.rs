@@ -74,12 +74,20 @@ impl Studio {
         }
         let mut add_group = false;
         ui.horizontal_wrapped(|ui| {
-            ui.selectable_value(&mut self.console.target, Target::Master, "마스터");
+            ui.selectable_value(
+                &mut self.console.target,
+                Target::Master,
+                crate::i18n::tr("마스터"),
+            );
             for (i, label) in ["리턴 A", "리턴 B", "리턴 C", "리턴 D · IR"]
                 .into_iter()
                 .enumerate()
             {
-                ui.selectable_value(&mut self.console.target, Target::Return(i), label);
+                ui.selectable_value(
+                    &mut self.console.target,
+                    Target::Return(i),
+                    crate::i18n::tr(label),
+                );
             }
             for (i, g) in setup.groups.iter().enumerate() {
                 if ui
@@ -90,7 +98,10 @@ impl Studio {
                 }
             }
             if ui
-                .add_enabled(setup.groups.len() < 64, egui::Button::new("＋ 그룹"))
+                .add_enabled(
+                    setup.groups.len() < 64,
+                    egui::Button::new(crate::i18n::tr("＋ 그룹")),
+                )
                 .clicked()
             {
                 add_group = true;
@@ -159,15 +170,15 @@ impl Studio {
                                             let p=crate::project::MixParameter::Pan;
                                             let mut pan=self.tr.live_value(i,p);
                                             ui.spacing_mut().slider_width=87.;
-                                            let response=ui.add(egui::Slider::new(&mut pan,0.0..=100.).show_value(false).text("패닝"));
+                                            let response=ui.add(egui::Slider::new(&mut pan,0.0..=100.).show_value(false).text(crate::i18n::tr("패닝")));
                                             self.shortcuts.learn_menu(&response,crate::app::shortcuts::midi::Action::Pan,i+1);
                                             if response.changed(){self.tr.controller(i,p,pan,&self.audio.tx);}
                                             response.on_hover_text(format!("패닝 {pan:.1}% · 가운데 50% · 녹음 중에는 곡 제어로 기록"));
                                         });
-                                        ui.horizontal(|ui| {
+                                        ui.horizontal_wrapped(|ui| {
                                             use crate::app::shortcuts::midi::Action as Midi;
-                                            let mute=ui.toggle_value(&mut track.mute,"음소거");
-                                            let solo=ui.toggle_value(&mut track.solo,"솔로");
+                                            let mute=ui.toggle_value(&mut track.mute,crate::i18n::tr("음소거"));
+                                            let solo=ui.toggle_value(&mut track.solo,crate::i18n::tr("솔로"));
                                             self.shortcuts.learn_menu(&mute,Midi::Mute,i+1);
                                             self.shortcuts.learn_menu(&solo,Midi::Solo,i+1);
                                             levels |= mute.changed() || solo.changed();
@@ -211,22 +222,22 @@ impl Studio {
             Target::Track => {
                 ui.horizontal_wrapped(|ui| {
                     ui.strong(format!("{:02}  {}", id + 1, self.p.tracks[id].name));
-                    ui.label("출력");
+                    ui.label(crate::i18n::tr("출력"));
                     let group_label = route
                         .group
                         .and_then(|i| setup.groups.get(i))
-                        .map_or("마스터", |g| &g.name);
+                        .map_or(crate::i18n::tr("마스터"), |g| &g.name);
                     ComboBox::from_id_salt("group")
                         .width(114.)
                         .truncate()
                         .selected_text(group_label)
                         .show_ui(ui, |ui| {
-                            ui.selectable_value(&mut route.group, None, "마스터");
+                            ui.selectable_value(&mut route.group, None, crate::i18n::tr("마스터"));
                             for (i, g) in setup.groups.iter().enumerate() {
                                 ui.selectable_value(&mut route.group, Some(i), &g.name);
                             }
                         });
-                    ui.label("센드");
+                    ui.label(crate::i18n::tr("센드"));
                     for (i, level) in std::iter::once(&mut route.send)
                         .chain(&mut route.sends)
                         .enumerate()
@@ -240,7 +251,9 @@ impl Studio {
                                     .prefix(["A ", "B ", "C ", "D "][i])
                                     .suffix("%"),
                             )
-                            .on_hover_text("빈 리턴의 첫 전송에는 리버브가 추가됩니다.")
+                            .on_hover_text(crate::i18n::tr(
+                                "빈 리턴의 첫 전송에는 리버브가 추가됩니다.",
+                            ))
                             .changed()
                         {
                             *level = pct / 100.;
@@ -257,18 +270,22 @@ impl Studio {
                             }
                         }
                     }
-                    ui.label("사이드체인")
-                        .on_hover_text("컴프레서에 사용할 검출 신호");
+                    ui.label(crate::i18n::tr("사이드체인"))
+                        .on_hover_text(crate::i18n::tr("컴프레서에 사용할 검출 신호"));
                     let key_label = route
                         .sidechain
                         .and_then(|k| self.p.tracks.get(k))
-                        .map_or("자체 신호", |t| t.name.as_str());
+                        .map_or(crate::i18n::tr("자체 신호"), |t| t.name.as_str());
                     ComboBox::from_id_salt("detector")
                         .width(135.)
                         .truncate()
                         .selected_text(key_label)
                         .show_ui(ui, |ui| {
-                            ui.selectable_value(&mut route.sidechain, None, "자체 신호");
+                            ui.selectable_value(
+                                &mut route.sidechain,
+                                None,
+                                crate::i18n::tr("자체 신호"),
+                            );
                             for (k, t) in self.p.tracks.iter().enumerate() {
                                 if k != id {
                                     ui.selectable_value(
@@ -304,10 +321,13 @@ impl Studio {
                             .char_limit(64)
                             .desired_width(170.),
                     );
-                    ui.add(Number::slider(&mut group.level, 0.0..=2.).text("그룹 음량"));
+                    ui.add(
+                        Number::slider(&mut group.level, 0.0..=2.)
+                            .text(crate::i18n::tr("그룹 음량")),
+                    );
                     if ui
                         .button("그룹 해제")
-                        .on_hover_text("소속 채널을 마스터에 직접 연결합니다")
+                        .on_hover_text(crate::i18n::tr("소속 채널을 마스터에 직접 연결합니다"))
                         .clicked()
                     {
                         remove = Some(i);
@@ -327,7 +347,7 @@ impl Studio {
             Target::Return(k) => {
                 if k == 3 {
                     ui.horizontal_wrapped(|ui| {
-                        ui.label("컨볼루션 IR");
+                        ui.label(crate::i18n::tr("컨볼루션 IR"));
                         ComboBox::from_id_salt("ir")
                             .width(195.)
                             .truncate()
@@ -338,15 +358,25 @@ impl Studio {
                                     .map_or("사용 안 함", |p| p.name.as_str()),
                             )
                             .show_ui(ui, |ui| {
-                                ui.selectable_value(&mut setup.impulse, None, "사용 안 함");
+                                ui.selectable_value(
+                                    &mut setup.impulse,
+                                    None,
+                                    crate::i18n::tr("사용 안 함"),
+                                );
                                 for (i, p) in self.p.patches.iter().enumerate() {
                                     ui.selectable_value(&mut setup.impulse, Some(i), &p.name);
                                 }
                             });
-                        ui.weak("음원 시작부터 최대 2초 · 효과음 지연 256프레임");
+                        ui.weak(crate::i18n::paragraph(
+                            ui,
+                            "음원 시작부터 최대 2초 · 효과음 지연 256프레임",
+                        ));
                     });
                 }
-                ui.weak("채널별 전송 신호를 합산합니다. 효과와 IR이 모두 없으면 꺼집니다.");
+                ui.weak(crate::i18n::paragraph(
+                    ui,
+                    "채널별 전송 신호를 합산합니다. 효과와 IR이 모두 없으면 꺼집니다.",
+                ));
                 meter(ui, self.audio.meters.read(n + setup.groups.len() + k));
                 inserts(
                     ui,
@@ -361,7 +391,7 @@ impl Studio {
             Target::Master => {
                 meter(ui, self.audio.meters.read(n + 68));
                 crate::analysis::show(self, ui);
-                if ui.button("마스터 기본 체인…").clicked() {
+                if ui.button(crate::i18n::tr("마스터 기본 체인…")).clicked() {
                     self.effects_target = Some(0);
                 }
                 inserts(
@@ -401,10 +431,10 @@ impl Studio {
         let s = &mut self.console;
         let before = s.curve;
         ui.horizontal_wrapped(|ui| {
-            ui.strong("자동화");
+            ui.strong(crate::i18n::tr("자동화"));
             ComboBox::from_id_salt("lane")
                 .width(108.)
-                .selected_text(s.param.label())
+                .selected_text(crate::i18n::tr(s.param.label()))
                 .show_ui(ui, |ui| {
                     for p in [
                         Param::Volume,
@@ -418,7 +448,10 @@ impl Studio {
                         Param::Pressure,
                         Param::MidiCc(s.cc),
                     ] {
-                        if ui.selectable_value(&mut s.param, p, p.label()).changed() {
+                        if ui
+                            .selectable_value(&mut s.param, p, crate::i18n::tr(p.label()))
+                            .changed()
+                        {
                             s.selected = None;
                         }
                     }
@@ -586,7 +619,7 @@ impl Studio {
                                 Number::new(&mut c.beat)
                                     .range(0.0..=1e7)
                                     .speed(0.01)
-                                    .suffix(" 박"),
+                                    .suffix(crate::i18n::tr(" 박")),
                             )
                             .changed();
                         changed |= ui
@@ -604,8 +637,8 @@ impl Studio {
                         if tracks.len() > 1 {
                             ui.colored_label(pal.warning, format!("{}개 채널 공유", tracks.len()));
                         }
-                        delete = ui.button("점 삭제").clicked();
-                        if ui.button("선택 해제").clicked() {
+                        delete = ui.button(crate::i18n::tr("점 삭제")).clicked();
+                        if ui.button(crate::i18n::tr("선택 해제")).clicked() {
                             s.selected = None;
                         }
                     }
@@ -617,9 +650,10 @@ impl Studio {
                 changed = true;
             }
         } else {
-            ui.weak(
+            ui.weak(crate::i18n::paragraph(
+                ui,
                 "빈 곳 클릭으로 점 추가  ·  점을 끌어 박과 값 변경  ·  선택한 변화 방식으로 도착",
-            );
+            ));
         }
         if changed || res.drag_stopped() {
             if !res.dragged() {
@@ -641,7 +675,7 @@ fn key_at(p: egui::Pos2, r: egui::Rect, end: f64, max: f32) -> (f64, f32) {
 }
 fn label(s: Insert) -> &'static str {
     use Insert::*;
-    match s {
+    crate::i18n::tr(match s {
         Peak { .. } => "파라메트릭 EQ",
         LowPass(_) => "로우패스",
         HighPass(_) => "하이패스",
@@ -655,7 +689,7 @@ fn label(s: Insert) -> &'static str {
         Gate(_) => "노이즈 게이트",
         Limit(_) => "피크 제한",
         Crush(_) => "비트크러셔",
-    }
+    })
 }
 fn inserts(
     ui: &mut Ui,
@@ -665,10 +699,10 @@ fn inserts(
     use Insert::*;
     ui.separator();
     ui.horizontal_wrapped(|ui| {
-        ui.strong("추가 효과");
+        ui.strong(crate::i18n::tr("추가 효과"));
         ui.weak(format!("{} / 32", list.len()));
         ui.add_enabled_ui(list.len() < 32, |ui| {
-            ui.menu_button("＋ 효과 추가", |ui| {
+            ui.menu_button(crate::i18n::tr("＋ 효과 추가"), |ui| {
                 let c = Chain {
                     compressor: true,
                     delay: true,
@@ -703,7 +737,10 @@ fn inserts(
                 }
             })
         });
-        ui.weak("기본 체인 다음에 위에서 아래로 적용");
+        ui.weak(crate::i18n::paragraph(
+            ui,
+            "기본 체인 다음에 위에서 아래로 적용",
+        ));
     });
     let mut change = None;
     let count = list.len();
@@ -722,7 +759,7 @@ fn inserts(
                     {
                         change = Some((i, Some(i + 1)));
                     }
-                    if ui.button("제거").clicked() {
+                    if ui.button(crate::i18n::tr("제거")).clicked() {
                         change = Some((i, None));
                     }
                 });
@@ -766,9 +803,9 @@ fn inserts(
                                         Number::new(&mut pt.beat)
                                             .range(lo..=hi)
                                             .speed(0.01)
-                                            .suffix(" 박"),
+                                            .suffix(crate::i18n::tr(" 박")),
                                     );
-                                    if ui.button("삭제").clicked() {
+                                    if ui.button(crate::i18n::tr("삭제")).clicked() {
                                         remove = Some(k);
                                     }
                                     crate::command_ui::curve_picker(ui, &mut pt.curve);
@@ -816,7 +853,7 @@ fn params(ui: &mut Ui, s: &mut Insert) {
     use Insert::*;
     ui.horizontal_wrapped(|ui| {
         let mut dial = |name: &str, v: &mut f32, lo: f32, hi: f32, step: f64, unit: &str| {
-            ui.label(name);
+            ui.label(crate::i18n::tr(name));
             ui.add(Number::new(v).range(lo..=hi).speed(step).suffix(unit));
         };
         match s {
@@ -827,10 +864,10 @@ fn params(ui: &mut Ui, s: &mut Insert) {
             }
             LowPass(hz) | HighPass(hz) => dial("주파수", hz, 20., 20000., 3., " Hz"),
             Room { decay, wet } => {
-                dial("잔향", decay, 0.1, 6., 0.01, " 초");
-                dial("효과음", wet, 0., 1., 0.005, "");
+                dial("잔향 시간", decay, 0.1, 6., 0.01, " s");
+                dial("효과음 비율", wet, 0., 1., 0.005, "");
             }
-            Chorus(v) | Flanger(v) => dial("효과음", v, 0., 1., 0.005, ""),
+            Chorus(v) | Flanger(v) => dial("효과음 비율", v, 0., 1., 0.005, ""),
             Width(v) => dial("폭", v, 0., 2., 0.01, ""),
             Saturation(v) => dial("드라이브", v, 1., 12., 0.02, ""),
             Gate(v) | Limit(v) => dial("임계값", v, -80., 0., 0.1, " dB"),

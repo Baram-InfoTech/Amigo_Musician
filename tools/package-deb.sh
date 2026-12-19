@@ -83,8 +83,11 @@ Recommends: pulseaudio-utils
 Description: Amigo Suite - Musician, Instrument and Player
  Build sample instruments, record MIDI and phone controllers, and edit scores.
  Includes the optional Musician MCP server and companion skill.
+ Optional local generation with ACE Music (https://acemusic.ai).
+ Models are downloaded separately after consent.
 EOF
 filename="${pkg}_${version}-1_${arch}.deb"
+python3 tools/public_source.py --check-payload "$tree"
 dpkg-deb --root-owner-group --build "$tree" "$stage/$filename"
 python3 tools/release_version.py check --expect "$version" > /dev/null
 mv -f -- "$stage/$filename" "$dist/$filename"

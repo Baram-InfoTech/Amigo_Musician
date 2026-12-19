@@ -7,7 +7,6 @@ android/assets/vendor/flac-decoder* export-ignore
 docs/ace-*.md export-ignore
 .codex-attachments export-ignore
 samples/**/non-distributable export-ignore
-samples/modules/saui-chanmi.amm export-ignore
 tools/ami_studio export-ignore
 examples/studio-classics export-ignore
 .token export-ignore
@@ -18,6 +17,7 @@ build export-ignore
 target export-ignore
 # 등록 원고와 운영 절차는 공개용 독립 소스에서 제외한다.
 AGENTS.md export-ignore
+AGENTS.override.md export-ignore
 docs/distribution.md export-ignore
 docs/unity-listing.md export-ignore
 docs/store-readiness.md export-ignore

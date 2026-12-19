@@ -52,7 +52,7 @@ impl Editor {
         if name != self.device {
             return;
         }
-        self.last_input = format!("{} · 값 {raw}", source.label());
+        self.last_input = format!("{} · {} {raw}", source.label(), crate::i18n::tr("입력값"));
         if !self.listening {
             return;
         }
@@ -122,12 +122,12 @@ impl Editor {
             }
             ui.add(
                 egui::TextEdit::singleline(&mut self.draft.name)
-                    .hint_text("프로필 이름")
+                    .hint_text(crate::i18n::tr("프로필 이름"))
                     .desired_width(269.),
             );
             for (save, label) in [(false, "가져오기…"), (true, "내보내기…")] {
                 if ui
-                    .add_enabled(!self.pending, egui::Button::new(label))
+                    .add_enabled(!self.pending, egui::Button::new(crate::i18n::tr(label)))
                     .clicked()
                     && let Err(err) = self.file(save)
                 {
@@ -136,9 +136,10 @@ impl Editor {
             }
         });
         if self.draft.name.contains("GM Mixer") {
-            ui.weak(
+            ui.weak(crate::i18n::paragraph(
+                ui,
                 "장치 User Preset 2 = 1–8, 3 = 9–16 · 페이더와 노브는 현재 값을 지나면 연결됩니다.",
-            );
+            ));
         }
     }
 
@@ -146,7 +147,7 @@ impl Editor {
         let a = &mut self.entry;
         let before = *a;
         ui.horizontal_wrapped(|ui| {
-            ui.label("기능");
+            ui.label(crate::i18n::tr("기능"));
             ComboBox::from_id_salt("midi-action")
                 .selected_text(a.action.label())
                 .show_ui(ui, |ui| {
@@ -167,16 +168,16 @@ impl Editor {
                 });
             if a.action.channel() {
                 let label = if a.track == 0 {
-                    "현재 선택".into()
+                    crate::i18n::tr("현재 선택").into()
                 } else {
-                    format!("채널 {:02}", a.track)
+                    format!("{} {:02}", crate::i18n::tr("채널"), a.track)
                 };
                 ComboBox::from_id_salt("midi-dest")
                     .selected_text(label)
                     .show_ui(ui, |ui| {
-                        ui.selectable_value(&mut a.track, 0, "현재 선택");
+                        ui.selectable_value(&mut a.track, 0, crate::i18n::tr("현재 선택"));
                         for i in 0..tracks.len().max(16) {
-                            let name = tracks.get(i).map_or("미사용", |t| t.name.as_str());
+                            let name = tracks.get(i).map_or("—", |t| t.name.as_str());
                             ui.selectable_value(
                                 &mut a.track,
                                 i + 1,
@@ -198,7 +199,7 @@ impl Editor {
                 });
         });
         ui.horizontal_wrapped(|ui| {
-            ui.label("MIDI 채널");
+            ui.label(crate::i18n::tr("MIDI 채널"));
             ui.add(Number::new(&mut a.source.channel).range(1..=16));
             let mut note = matches!(a.source.signal, Signal::Note(_));
             let mut n = match a.source.signal {
@@ -258,7 +259,7 @@ impl Editor {
             if ui
                 .add_enabled(
                     !self.listening && self.entry.valid(),
-                    egui::Button::new("배정 추가 / 갱신"),
+                    egui::Button::new(crate::i18n::tr("배정 추가 / 갱신")),
                 )
                 .clicked()
             {
@@ -271,14 +272,17 @@ impl Editor {
         ui.separator();
         ui.strong(format!("배정 목록 · {}개", self.draft.bindings.len()));
         if self.draft.bindings.is_empty() {
-            ui.weak("배정하지 않은 건반과 CC는 연주 영역으로 전달됩니다.");
+            ui.weak(crate::i18n::paragraph(
+                ui,
+                "배정하지 않은 건반과 CC는 연주 영역으로 전달됩니다.",
+            ));
         }
         let mut delete = None;
         egui::Grid::new("midi-map").striped(true).show(ui, |ui| {
             for (i, b) in self.draft.bindings.iter().enumerate() {
                 if ui
                     .button(b.source.label())
-                    .on_hover_text("이 배정 편집")
+                    .on_hover_text(crate::i18n::tr("이 배정 편집"))
                     .clicked()
                 {
                     self.entry = *b;
@@ -288,7 +292,7 @@ impl Editor {
                 }
                 ui.label(b.label());
                 ui.weak(b.mode.label());
-                if ui.small_button("삭제").clicked() {
+                if ui.small_button(crate::i18n::tr("삭제")).clicked() {
                     delete = Some(i);
                 }
                 ui.end_row();
@@ -322,7 +326,7 @@ impl Shortcuts {
         };
         self.tell(response, actions, track);
         menu.show(|ui| {
-            if ui.button("단축키·매크로…").clicked() {
+            if ui.button(crate::i18n::tr("단축키·매크로…")).clicked() {
                 self.open_commands(action, track);
                 ui.close();
             }
@@ -373,9 +377,9 @@ impl Studio {
         let mut apply = false;
         let dismiss = crate::dialogs::modal(ctx, "midi-mapping", |ui| {
             ui.set_width((ctx.content_rect().width() - 52.).clamp(260., 555.));
-            ui.heading("MIDI 매핑");
+            ui.heading(crate::i18n::tr("MIDI 매핑"));
             ui.horizontal_wrapped(|ui| {
-                ui.label("입력 포트");
+                ui.label(crate::i18n::tr("입력 포트"));
                 ComboBox::from_id_salt("midi-device")
                     .width((ui.available_width() - 145.).max(100.))
                     .truncate()
@@ -428,17 +432,21 @@ impl Studio {
                             && e.draft.valid()
                             && (!e.pending || e.entry.valid()),
                         egui::Button::new(if e.pending {
-                            "배정 후 적용"
+                            crate::i18n::tr("배정 후 적용")
                         } else {
-                            "적용"
+                            crate::i18n::tr("적용")
                         }),
                     )
                     .clicked();
-                close = ui.button("취소").clicked();
+                close = ui.button(crate::i18n::tr("취소")).clicked();
                 if e.last_input.is_empty() {
-                    ui.weak("배정은 이 PC에만 저장됩니다.");
+                    ui.weak(crate::i18n::paragraph(ui, "배정은 이 PC에만 저장됩니다."));
                 } else {
-                    ui.weak(format!("최근 입력 · {}", e.last_input));
+                    ui.weak(format!(
+                        "{} · {}",
+                        crate::i18n::tr("최근 입력"),
+                        e.last_input
+                    ));
                 }
             });
         });

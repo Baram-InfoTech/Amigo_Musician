@@ -34,7 +34,7 @@ pub fn edit(
         painter.text(
             at,
             Align2::CENTER_CENTER,
-            label,
+            crate::i18n::tr(label),
             FontId::proportional(12.),
             p.muted,
         );
@@ -58,7 +58,7 @@ pub fn edit(
     painter.text(
         c + vec2(0., 11.),
         Align2::CENTER_TOP,
-        "청자",
+        crate::i18n::tr("청자"),
         FontId::proportional(11.),
         p.muted,
     );
@@ -69,7 +69,7 @@ pub fn edit(
     );
     for (axis, name) in ["좌우", "앞뒤", "높이"].into_iter().enumerate() {
         ui.horizontal(|ui| {
-            let label = ui.label(name);
+            let label = ui.label(crate::i18n::tr(name));
             ui.spacing_mut().slider_width = (ui.available_width() - 54.).clamp(24., 245.);
             changed |= ui
                 // 표시 자릿수를 맞추는 과정에서 자동 좌표를 수동 편집으로 취급하지 않는다.
@@ -84,7 +84,10 @@ pub fn edit(
         });
     }
     if ui
-        .add_enabled(old.is_some(), Button::new("청자 위치로 복원"))
+        .add_enabled(
+            old.is_some(),
+            Button::new(crate::i18n::tr("청자 위치로 복원")),
+        )
         .clicked()
     {
         *position = None;

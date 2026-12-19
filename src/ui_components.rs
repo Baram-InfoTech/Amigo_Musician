@@ -100,13 +100,119 @@ pub fn row_label(ui: &mut Ui, text: &str) {
 pub fn brand_mark(ui: &mut Ui) {
     let (r, _) = ui.allocate_exact_size(egui::vec2(24., 24.), Sense::hover());
     let p = Palette::of(ui);
-    ui.painter().rect_filled(r, ui_theme::RADIUS, p.selected);
-    for (i, height) in [6., 12., 16., 9.].iter().enumerate() {
-        let x = r.left() + 6. + 4. * i as f32;
+    for (i, height) in [6., 13., 21., 13., 6.].iter().enumerate() {
+        let x = r.left() + 2. + 5. * i as f32;
         ui.painter().vline(
             x,
             r.center().y - height / 2. ..=r.center().y + height / 2.,
-            (2., p.accent),
+            (3., p.accent),
         );
     }
+}
+
+/// 짧은 라벨과 함께 쓰는 벡터 표시. 좁은 타임라인은 글자만으로도 전환할 수 있다.
+pub enum Mark {
+    Horizontal,
+    Up,
+    Down,
+    Grid,
+    Monitor,
+    Sample(Color32),
+    Moon,
+}
+impl Mark {
+    fn draw(&self, painter: &egui::Painter, r: egui::Rect, ink: Color32) {
+        let center = r.center();
+        let p = |x, y| center + egui::vec2(x, y);
+        let line = |a, b| painter.line_segment([a, b], Stroke::new(1.6, ink));
+        match self {
+            Self::Sample(color) => {
+                painter.circle(center, 5., *color, (1., ink.gamma_multiply(0.55)));
+            }
+            Self::Monitor => {
+                painter.rect_stroke(
+                    egui::Rect::from_center_size(p(0., -1.5), egui::vec2(13., 9.)),
+                    2.,
+                    (1.4, ink),
+                    StrokeKind::Middle,
+                );
+                line(p(0., 3.), p(0., 6.));
+                line(p(-4., 6.), p(4., 6.));
+            }
+            Self::Moon => {
+                let path = [
+                    (0., -6.),
+                    (-4., -4.),
+                    (-6., 0.),
+                    (-4., 4.),
+                    (0., 6.),
+                    (4., 5.),
+                    (6., 2.),
+                    (2., 2.),
+                    (-1., 0.),
+                    (-2., -3.),
+                    (0., -6.),
+                ];
+                painter.add(Shape::line(path.map(|(x, y)| p(x, y)).to_vec(), (1.5, ink)));
+            }
+            Self::Horizontal => {
+                for (x, y) in [(-6., -4.), (-2., 0.), (-5., 4.)] {
+                    line(p(x, y), p(x + 8., y));
+                }
+            }
+            Self::Grid => {
+                for x in [-5., 0., 5.] {
+                    for y in [-5., 0., 5.] {
+                        painter.rect_filled(
+                            egui::Rect::from_center_size(p(x, y), egui::Vec2::splat(3.)),
+                            0.5,
+                            ink,
+                        );
+                    }
+                }
+            }
+            Self::Up | Self::Down => {
+                let h = if matches!(self, Self::Up) { -6. } else { 6. };
+                for (x, y) in [(-5., 0.), (0., -h), (5., 0.)] {
+                    line(p(0., h), p(x, y));
+                }
+            }
+        }
+    }
+}
+
+pub fn choice(
+    ui: &mut Ui,
+    selected: bool,
+    label: impl Into<String>,
+    mark: Option<Mark>,
+) -> Response {
+    let label = label.into();
+    let id = ui.id().with(("choice-icon", &label));
+    let text = RichText::new(label);
+    let ink = if selected {
+        ui_theme::PLUM
+    } else {
+        Palette::of(ui).text
+    };
+    let text = if selected {
+        text.strong().color(ink)
+    } else {
+        text
+    };
+    let button = if mark.is_some() {
+        egui::Button::new((egui::Atom::custom(id, egui::Vec2::splat(15.)), text))
+    } else {
+        egui::Button::new(text)
+    };
+    let button = if selected {
+        button.fill(ui_theme::AMBER).stroke(Stroke::NONE)
+    } else {
+        button.frame_when_inactive(false)
+    };
+    let painted = button.corner_radius(6).atom_ui(ui);
+    if let (Some(mark), Some(rect)) = (mark, painted.rect(id)) {
+        mark.draw(ui.painter(), rect, ink);
+    }
+    painted.response
 }

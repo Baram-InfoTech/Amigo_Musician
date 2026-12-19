@@ -170,19 +170,20 @@ const Workshop = (() => {
     };
     const svg = (title, height, body) =>
         `<svg viewBox="0 0 560 ${height}" role="img" aria-label="${title}">${body}</svg>`;
-    const text = (x, y, value) => `<text x="${x}" y="${y}" text-anchor="middle">${value}</text>`;
+    const text = (x, y, value, room = 0) =>
+        `<text x="${x}" y="${y}" text-anchor="middle"${room ? ' data-room="' + room + '"' : ''}>${value}</text>`;
     const box = (x, y, value) =>
-        `<rect x="${x - 57}" y="${y - 22}" width="114" height="44" rx="8" fill="#325a50"/>${text(x, y + 6, value)}`;
+        `<rect x="${x - 57}" y="${y - 22}" width="114" height="44" rx="8" fill="#325a50"/>${text(x, y + 6, value, 104)}`;
     const play = () => `<button type="button" data-play>${tr('재생', 'Play')}</button>`;
 
     function illustration(id) {
         if (id === 'patterns') {
             const title = tr('연결한 두 마디와 독립 사본', 'Two linked bars and an independent copy');
-            const bars = [tr('원본', 'Original'), tr('연결', 'Linked'), tr('사본', 'Copy')]
+            const bars = [Guide.figureLabel('원본'), Guide.figureLabel('연결'), Guide.figureLabel('사본')]
                 .map(
                     (name, i) =>
                         `<g transform="translate(${14 + 180 * i} 0)">
-                    ${text(85, 38, name)}
+                    ${text(85, 38, name, 158)}
                     <rect x="2" y="54" width="166" height="110" rx="9" fill="#23463c"/>
                     <g fill="${i === 2 ? '#ffbf86' : '#a5ebbd'}">
                         <rect x="14" y="132" width="32" height="13" rx="4"/>
@@ -227,9 +228,9 @@ const Workshop = (() => {
                     212,
                     `<path id="dry" d="M80 106L202 56H355L480 106" fill="none" stroke="#a5ebbd" stroke-width="3"/>
                 <g id="send-path"><path id="wet" d="M80 106L202 156H355L480 106" fill="none" stroke="#ffbf86" stroke-width="3"/>
-                ${box(202, 156, tr('센드', 'Send'))}${box(355, 156, tr('리턴', 'Return'))}
+                ${box(202, 156, tr('센드', 'Send'))}${box(355, 156, Guide.figureLabel('리턴'))}
                 <circle r="6" fill="#ffbf86" data-path="wet"/></g>
-                ${box(80, 106, tr('트랙', 'Track'))}${box(276, 56, tr('그룹', 'Group'))}${box(480, 106, tr('마스터', 'Master'))}
+                ${box(80, 106, tr('트랙', 'Track'))}${box(276, 56, Guide.figureLabel('그룹'))}${box(480, 106, tr('마스터', 'Master'))}
                 <circle r="6" fill="#a5ebbd" data-path="dry"/>`,
                 )}
                 <div>${play()}<label><input id="send" type="checkbox" checked> ${tr('잔향 센드', 'Reverb send')}</label></div>
@@ -245,7 +246,7 @@ const Workshop = (() => {
                     title,
                     204,
                     `<path id="fork" d="M280 30V91L142 166M280 91L418 166" stroke="#87ad99" stroke-width="3" fill="none"/>
-                ${text(370, 36, tr('녹음', 'Record'))}${text(366, 94, tr('이동', 'Move'))}
+                ${text(370, 36, tr('녹음', 'Record'), 150)}${text(366, 94, tr('이동', 'Move'), 150)}
                 ${text(85, 143, 'A · G4')}${text(477, 143, 'B · E4')}
                 ${[
                     [280, 30],
@@ -268,7 +269,7 @@ const Workshop = (() => {
                 ${svg(
                     title,
                     124,
-                    `${text(54, 44, tr('이전', 'Before'))}${text(54, 95, tr('개선', 'After'))}
+                    `${text(54, 44, Guide.figureLabel('이전'), 99)}${text(54, 95, Guide.figureLabel('개선'), 99)}
                     <rect x="110" y="26" width="324" height="24" rx="5" fill="#ffbf86"/>
                     <rect x="110" y="77" width="118.45" height="24" rx="5" fill="#a5ebbd"/>
                     ${text(494, 44, '3986 ms')}${text(288, 95, '1457 ms')}`,

@@ -14,7 +14,7 @@ mod splice;
 pub(crate) use editor::preview;
 pub(crate) use editor::{Editor, open};
 use filter::Filter;
-pub(crate) use plot::paint_peaks;
+pub(crate) use plot::{paint_marker_labels, paint_peaks};
 pub(crate) use splice::Clip;
 use std::sync::Arc;
 

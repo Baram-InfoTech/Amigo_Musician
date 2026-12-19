@@ -32,7 +32,7 @@
 <span id="company">개발·관리 · 바람정보기술 유한책임회사</span> <span id="contact" data-contact=""><noscript><a href="https://github.com/Baram-InfoTech/Amigo_Musician">GitHub</a></noscript></span>
 <details class="font-notices"><summary>글꼴 라이선스 · Font licenses</summary><pre>{{licenses}}</pre></details>
 </footer>
-<noscript>한국어·영어 매뉴얼을 읽으려면 JavaScript를 켜 주세요. Enable JavaScript to read the handbook.</noscript>
+<noscript>다국어 매뉴얼을 읽으려면 JavaScript를 켜 주세요. Enable JavaScript to read the handbook.</noscript>
 <template id="recordings">{{videos}}</template>
 {{scripts}}
 </body></html>

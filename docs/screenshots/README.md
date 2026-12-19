@@ -1,45 +1,49 @@
 # 아미고 앱 화면 / Amigo app screenshots
 
-이미지를 선택하면 원본 해상도로 볼 수 있습니다. 뮤지션은 Linux와 Windows 데스크톱용이며, 인스트루먼트와 플레이어는 Android에서도 실행됩니다.
+아미고 0.1.4에서 촬영한 화면입니다. 이미지를 선택하면 원본 크기로 볼 수 있습니다.<br>
+Select a screenshot to see Amigo 0.1.4 at its original size.
 
 ## Linux
 
-**뮤지션 · 기록 모드** — 예제 MIDI를 연 상태입니다. 두 악기 트랙 위의 곡 제어 채널에 템포와 볼륨 명령이 보입니다.
+**뮤지션 · 기록 모드** — [First Light](../../examples/first-light.amm)의 원래 멜로디 옆에 녹음한 세 음이 보입니다. 세로▲ 보기에서 흰색 선이 현재 재생 위치입니다.<br>
+**Musician · Edit** — The three notes on the right are a new take alongside the original melody. The white line marks the playhead.
 
 [![Linux 뮤지션 기록 모드](linux-musician.png)](linux-musician.png)
 
-**인스트루먼트 · 악기 보관함** — 데스크톱 앱이 제공하는 화면을 Linux Chromium에서 열었습니다.
+**인스트루먼트 · 악기 보관함** — 피아노와 드럼 외에 뮤지션을 조작할 수 있는 키패드도 고를 수 있습니다.<br>
+**Instrument · Library** — Pick an instrument or use the keypad to control Musician.
 
 [![Linux 인스트루먼트 악기 보관함](linux-instrument.png)](linux-instrument.png)
 
-**플레이어 · 트래커 재생** — S3M 곡 *Insideout*을 재생할 때의 파형, 스펙트럼, 채널별 음표입니다.
+**플레이어 · 시차 엽서** — [예제곡](../../samples/modules/parallax-postcard.amm)을 재생하면서 오른쪽에 재생 목록을 열었습니다.<br>
+**Player · Parallax Postcard** — The playlist opens to the right of the live spectrum and notes.
 
-[![Linux 플레이어 S3M 재생](linux-player.png)](linux-player.png)
+[![Linux 플레이어 재생 목록](linux-player.png)](linux-player.png)
 
-## Windows 실행 파일 / Windows binaries
+## Windows
 
-이 화면들은 Linux의 Wine에서 Windows x64 실행 파일을 실행해 촬영했습니다. 인스트루먼트의 웹 화면은 호스트의 Linux Chromium에서 렌더링했습니다.
+뮤지션과 플레이어는 Linux에서 Proton의 Wine으로 Windows x64 실행 파일을 실행했습니다. 두 데스크톱의 인스트루먼트는 공통 웹 화면을 Linux Chromium에서 촬영했습니다.<br>
+The Windows x64 builds of Musician and Player ran under Wine (Proton) on Linux. Both desktop Instrument views show the shared web interface in Chromium on Linux.
 
-**뮤지션 · 악기 모드** — Studio Piano 샘플의 파형, 재생 구간, 엔벌로프와 연주 건반입니다.
+**뮤지션 · 악기 모드** — Studio Piano 파형과 연주 건반을 라이트 테마로 표시합니다.<br>
+**Musician · Instrument** — Studio Piano waveform and keys in the light theme.
 
 [![Windows 뮤지션 악기 편집](windows-musician.png)](windows-musician.png)
 
-**인스트루먼트 · 드럼 연주** — Windows 인스트루먼트가 제공하는 드럼 세트에서 패드를 눌렀을 때의 모습입니다.
+**인스트루먼트 · 키패드** — 재생 버튼을 누른 모습입니다. 오른쪽 페이더는 볼륨을 조절합니다.<br>
+**Instrument · Keypad** — Play is pressed. The fader on the right controls volume.
 
-[![Windows 인스트루먼트 드럼 연주](windows-instrument.png)](windows-instrument.png)
+[![인스트루먼트 키패드](windows-instrument.png)](windows-instrument.png)
 
-**플레이어 · MIDI 재생** — 예제 MIDI의 멜로디와 드럼 트랙이 재생 커서와 함께 표시됩니다.
+**플레이어 · 시차 엽서** — 재생 목록을 닫으면 파형과 채널이 창 너비를 모두 사용합니다.<br>
+**Player · Parallax Postcard** — Close the playlist to give the waveform and channels the full window width.
 
-[![Windows 플레이어 MIDI 재생](windows-player.png)](windows-player.png)
+[![Windows 플레이어 라이트 테마](windows-player.png)](windows-player.png)
 
 ## Android
 
-Android 에뮬레이터에 APK를 설치하고 촬영했습니다.
+Android 에뮬레이터에서 촬영한 악기 보관함과 〈시차 엽서〉 재생 화면입니다.<br>
+Instrument library and Player playing Parallax Postcard in the Android emulator.
 
-**인스트루먼트 · 가로 연주 화면** — F4를 누른 위치와 소리 나는 음이 함께 표시됩니다.
-
-[![Android 인스트루먼트 피아노 연주](android-instrument.png)](android-instrument.png)
-
-**플레이어 · 세로 재생 화면** — 상태 표시줄 아래로 MIDI 재생 파형, 스펙트럼, 채널별 노트와 재생 컨트롤이 이어집니다. 하단에는 Android 탐색 막대가 보입니다.
-
-[![Android 플레이어 MIDI 재생](android-player.png)](android-player.png)
+<a href="android-instrument.png"><img src="android-instrument.png" width="280" alt="Android 인스트루먼트 보관함"></a>
+<a href="android-player.png"><img src="android-player.png" width="280" alt="Android 플레이어 세로 재생 화면"></a>

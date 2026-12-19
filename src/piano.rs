@@ -2,7 +2,7 @@
 use crate::{
     input::Mapping,
     project::{Family, Patch, note_name},
-    ui_theme::{GOLD, MINT, WELL, signal},
+    ui_theme::{AMBER, PLUM, WELL},
 };
 use eframe::egui::{
     self, Align2, Color32, FontId, Rect, Response, ScrollArea, Sense, Ui, pos2, vec2,
@@ -120,14 +120,14 @@ pub(crate) fn pads(
                     .shrink(2.);
                     let p = ui.painter_at(rect);
                     let pressed = active.contains(&note);
-                    p.rect_filled(rect, 6., if pressed { MINT } else { WELL });
+                    p.rect_filled(rect, 6., if pressed { AMBER } else { PLUM });
                     if let Some(keys) = shortcuts.get(&note) {
                         p.text(
                             rect.center() - vec2(0., 9.),
                             Align2::CENTER_CENTER,
                             keys.join(" "),
                             FontId::monospace(12.),
-                            if pressed { WELL } else { MINT },
+                            if pressed { WELL } else { AMBER },
                         );
                     }
                     p.text(
@@ -184,7 +184,7 @@ pub fn show(
             })
         })
         .fold(46., f32::max);
-    let unit = (width / span).min(72.).max(min_width);
+    let unit = (width / span).min(100.).max(min_width);
     let content = span * unit;
     let salt = ("audition-piano", instrument, technique, first, last);
     let mut scroll = ScrollArea::horizontal()
@@ -243,11 +243,11 @@ pub fn show(
                         zones.push((hit, k));
                         let pressed = active.contains(&k);
                         let fill = if pressed {
-                            GOLD
+                            AMBER
                         } else if black {
-                            WELL
+                            PLUM
                         } else {
-                            signal::KEY
+                            Color32::from_rgb(246, 239, 223)
                         };
                         let ink = if black && !pressed {
                             Color32::WHITE
@@ -259,9 +259,9 @@ pub fn show(
                         let accent = if pressed {
                             WELL
                         } else if black {
-                            signal::BAR
+                            Color32::from_rgb(78, 60, 91)
                         } else {
-                            signal::KEY.gamma_multiply(0.80)
+                            Color32::from_rgb(246, 239, 223).gamma_multiply(0.80)
                         };
                         painter.line_segment(
                             [
@@ -286,9 +286,9 @@ pub fn show(
                                 hint,
                                 FontId::monospace(if compact { 9. } else { 11. }),
                                 if black && !pressed {
-                                    MINT
+                                    AMBER
                                 } else {
-                                    Color32::from_rgb(29, 91, 90)
+                                    Color32::from_rgb(96, 70, 82)
                                 },
                             );
                         }

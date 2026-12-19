@@ -58,6 +58,40 @@ enum Outcome {
     Mixed(Manual, crate::project::Sample, bool),
 }
 
+// 약관 수락은 현재 세션에만 유지한다. 다운로드 허가는 설치 요청 한 번에만 사용한다.
+#[derive(Default)]
+struct InstallConsent {
+    terms: bool,
+    download: bool,
+}
+
+impl InstallConsent {
+    fn allowed(&self) -> bool {
+        self.terms && self.download
+    }
+
+    fn install_button(&mut self, ui: &mut Ui, available: bool, label: &str) -> bool {
+        let response = ui.add_enabled(
+            available && self.allowed(),
+            egui::Button::new(crate::i18n::tr(label)),
+        );
+        if response.clicked() {
+            self.download = false;
+            return true;
+        }
+        false
+    }
+
+    fn request(&mut self, ui: &mut Ui, label: &str) {
+        if !self.terms {
+            self.download = false;
+        }
+        ui.add_enabled_ui(self.terms, |ui| {
+            ui.checkbox(&mut self.download, checkbox_text(ui, label));
+        });
+    }
+}
+
 #[derive(Default)]
 pub(super) struct Panel {
     visible: bool,
@@ -65,15 +99,13 @@ pub(super) struct Panel {
     env: Environment,
     checked: bool,
     #[cfg(feature = "ace-flash")]
-    consent: bool,
-    #[cfg(feature = "ace-flash")]
-    accepted: bool,
+    flash_consent: InstallConsent,
     lego_connected: bool,
     lego_root: Option<PathBuf>,
     lego_checked: bool,
     install_dir: Option<PathBuf>,
     install_device: Option<install::Device>,
-    install_consent: bool,
+    lego_consent: InstallConsent,
     install_progress: Option<Receiver<Progress>>,
     #[cfg(feature = "ace-flash")]
     probe: Option<Task<bool>>,
@@ -105,6 +137,12 @@ pub(super) struct Panel {
     voice: Option<(Instant, u64)>,
 }
 
+fn checkbox_text<'a>(ui: &egui::Ui, key: &'a str) -> std::borrow::Cow<'a, str> {
+    let spacing = ui.spacing();
+    let width = ui.available_width() - spacing.interact_size.y - 2.0 * spacing.item_spacing.x;
+    crate::i18n::wrapped(ui, key, width, egui::TextStyle::Button)
+}
+
 pub(super) fn home(ui: &mut Ui) {
     #[cfg(feature = "ace-flash")]
     ui.hyperlink_to("ACE Music", "https://acemusic.ai");
@@ -120,15 +158,20 @@ impl Panel {
         home(ui);
         self.discover_lego();
         #[cfg(feature = "ace-flash")]
-        if self.env.running && ui.button("새 곡 생성 · AMM 비교…").clicked() {
+        if self.env.running
+            && ui
+                .button(crate::i18n::tr("새 곡 생성 · AMM 비교…"))
+                .clicked()
+        {
             self.open(false);
             ui.close();
         }
-        if self.connected() && ui.button("현재 곡에 채널 작곡…").clicked() {
+        if self.connected() && ui.button(crate::i18n::tr("현재 곡에 채널 작곡…")).clicked()
+        {
             self.open_part();
             ui.close();
         }
-        if ui.button("설치 및 연결…").clicked() {
+        if ui.button(crate::i18n::tr("설치 및 연결…")).clicked() {
             self.open(true);
             ui.close();
         }
@@ -339,7 +382,7 @@ impl Panel {
                         self.song.assignments.clear();
                     }
                     if self.env.cli != env.cli {
-                        self.consent = false;
+                        self.flash_consent = InstallConsent::default();
                     }
                 }
                 self.env = *env;
@@ -412,7 +455,7 @@ impl Panel {
                     }
                 }
             }
-            Err(e) => self.error = format!("{} · {e:#}", self.message),
+            Err(e) => self.error = format!("{} · {e:#}", crate::i18n::tr(&self.message)),
         }
     }
 
@@ -446,13 +489,19 @@ impl Panel {
     fn lego_install(&mut self, ui: &mut Ui, dialog: &rfd::FileDialog) {
         use install::Device;
         if install::wheel().is_err() {
-            ui.label("이 플랫폼에서는 공식 설치 안내를 따라 설치한 뒤 Lego 폴더를 지정하세요.");
+            ui.label(crate::i18n::paragraph(
+                ui,
+                "이 플랫폼에서는 공식 설치 안내를 따라 설치한 뒤 Lego 폴더를 지정하세요.",
+            ));
             return;
         }
         let selected = self.install_device.get_or_insert_with(Device::default);
-        ui.label("전용 Python과 PyTorch, ACE-Step 코드, Base·VAE·Qwen 모델 약 6.3GB를 설치합니다.");
+        ui.label(crate::i18n::paragraph(
+            ui,
+            "전용 Python과 PyTorch, ACE-Step 코드, Base·VAE·Qwen 모델 약 6.3GB를 설치합니다.",
+        ));
         ui.horizontal_wrapped(|ui| {
-            ui.label("연산 장치");
+            ui.label(crate::i18n::tr("연산 장치"));
             egui::ComboBox::from_id_salt("lego-device")
                 .selected_text(selected.label())
                 .show_ui(ui, |ui| {
@@ -462,35 +511,53 @@ impl Panel {
                                 .selectable_value(selected, device, device.label())
                                 .changed()
                         {
-                            self.install_consent = false;
+                            self.lego_consent.download = false;
                         }
                     }
                 });
-            ui.weak(match *selected {
-                Device::Cpu => "CPU 작곡은 오래 걸릴 수 있습니다.",
-                Device::Nvidia => "CUDA 호환 그래픽 드라이버가 필요합니다.",
-                Device::Amd => "ROCm 7.1 호환 GPU와 장치 권한이 필요합니다.",
-                Device::Apple => "MPS를 지원하는 macOS가 필요합니다.",
-            });
+            ui.weak(crate::i18n::paragraph(
+                ui,
+                match *selected {
+                    Device::Cpu => "CPU 작곡은 오래 걸릴 수 있습니다.",
+                    Device::Nvidia => "CUDA 호환 그래픽 드라이버가 필요합니다.",
+                    Device::Amd => "ROCm 7.1 호환 GPU와 장치 권한이 필요합니다.",
+                    Device::Apple => "MPS를 지원하는 macOS가 필요합니다.",
+                },
+            ));
         });
-        ui.label(match *selected {
-            Device::Amd | Device::Nvidia => {
-                "설치 중 임시 파일을 포함해 여유 공간 35GB 이상을 권장합니다."
-            }
-            _ => "설치 중 임시 파일을 포함해 여유 공간 15GB 이상을 권장합니다.",
-        });
+        ui.label(crate::i18n::paragraph(
+            ui,
+            match *selected {
+                Device::Amd | Device::Nvidia => {
+                    "설치 중 임시 파일을 포함해 여유 공간 35GB 이상을 권장합니다."
+                }
+                _ => "설치 중 임시 파일을 포함해 여유 공간 15GB 이상을 권장합니다.",
+            },
+        ));
         let root = self.install_dir.get_or_insert_with(install::default_root);
         ui.horizontal_wrapped(|ui| {
-            if ui.button("설치 위치 변경…").clicked()
+            if ui.button(crate::i18n::tr("설치 위치 변경…")).clicked()
                 && let Some(parent) = dialog.clone().pick_folder()
             {
                 *root = parent.join("ace-step-1.5");
-                self.install_consent = false;
+                self.lego_consent.download = false;
             }
             ui.label(root.display().to_string());
         });
+        ui.horizontal_wrapped(|ui| {
+            ui.hyperlink_to(
+                "ACE-Step 1.5 · LICENSE",
+                "https://github.com/ACE-Music/ACE-Step-1.5/blob/main/LICENSE",
+            );
+            ui.hyperlink_to("Base", "https://huggingface.co/ACE-Music/acestep-v15-base");
+            ui.hyperlink_to("VAE · Qwen", "https://huggingface.co/ACE-Music/Ace-Step1.5");
+        });
         ui.checkbox(
-            &mut self.install_consent,
+            &mut self.lego_consent.terms,
+            checkbox_text(ui, "Lego 코드와 모델의 이용 조건에 동의합니다."),
+        );
+        self.lego_consent.request(
+            ui,
             "공식 배포처에서 실행 환경과 모델을 내려받아 설치하는 데 동의합니다.",
         );
         let label = if install::complete(root) {
@@ -498,11 +565,7 @@ impl Panel {
         } else {
             "Lego 설치 이어서 진행"
         };
-        if ui
-            .add_enabled(self.install_consent, egui::Button::new(label))
-            .clicked()
-        {
-            self.install_consent = false;
+        if self.lego_consent.install_button(ui, true, label) {
             let root = root.clone();
             let device = *selected;
             let (tx, rx) = std::sync::mpsc::channel();
@@ -517,33 +580,40 @@ impl Panel {
         #[cfg(feature = "ace-flash")]
         ui.strong("ACE-Step 1.5 Base · Lego");
         #[cfg(not(feature = "ace-flash"))]
-        ui.strong("ACE-Step 1.5 Base 설치 상태");
+        ui.strong(crate::i18n::tr("ACE-Step 1.5 Base 설치 상태"));
         if let Some(lego) = &self.env.lego {
-            ui.label(format!("설치 위치 · {}", lego.root.display()));
+            ui.label(format!(
+                "{} · {}",
+                crate::i18n::tr("설치 위치"),
+                lego.root.display()
+            ));
             if ui
-                .checkbox(&mut self.lego_connected, "로컬 Lego 연결")
+                .checkbox(&mut self.lego_connected, crate::i18n::tr("로컬 Lego 연결"))
                 .changed()
                 && self.lego_connected
             {
                 self.select_lego();
             }
         } else {
-            ui.label("설치된 Lego를 찾지 못했습니다. 새로 설치하거나 기존 폴더를 지정하세요.");
+            ui.label(crate::i18n::paragraph(
+                ui,
+                "설치된 Lego를 찾지 못했습니다. 새로 설치하거나 기존 폴더를 지정하세요.",
+            ));
         }
         ui.horizontal_wrapped(|ui| {
             ui.hyperlink_to(
-                "공식 설치 안내",
+                crate::i18n::tr("공식 설치 안내"),
                 "https://github.com/ACE-Music/ACE-Step-1.5",
             );
             ui.hyperlink_to(
-                "Base 모델",
+                crate::i18n::tr("Base 모델"),
                 "https://huggingface.co/ACE-Music/acestep-v15-base",
             );
-            if ui.button("다시 찾기").clicked() {
+            if ui.button(crate::i18n::tr("다시 찾기")).clicked() {
                 self.lego_checked = false;
                 self.detect(None, self.env.bank.clone());
             }
-            if ui.button("Lego 폴더 지정…").clicked()
+            if ui.button(crate::i18n::tr("Lego 폴더 지정…")).clicked()
                 && let Some(root) = dialog.clone().pick_folder()
             {
                 if let Some(lego) = local::Lego::at(root) {
@@ -558,7 +628,7 @@ impl Panel {
         if self.env.lego.is_none() {
             self.lego_install(ui, dialog);
         } else {
-            ui.collapsing("별도 환경에 Lego 설치", |ui| {
+            ui.collapsing(crate::i18n::tr("별도 환경에 Lego 설치"), |ui| {
                 self.lego_install(ui, dialog)
             });
         }
@@ -576,35 +646,41 @@ impl Panel {
             std::env::consts::ARCH,
             self.env.hardware
         ));
-        ui.label(match (std::env::consts::OS, std::env::consts::ARCH) {
-            ("macos", "aarch64") => "Apple Silicon용 CLI와 권장 런타임을 사용하세요.",
-            ("windows", _) => {
-                "Windows용 CLI와 GPU 드라이버를 설치하고 AMD는 공식 지원 범위를 확인하세요."
-            }
-            ("linux", _) => "NVIDIA는 CUDA, AMD는 ROCm 드라이버와 장치 접근 권한을 확인하세요.",
-            _ => "설치 전 공식 문서에서 이 플랫폼의 지원 여부를 확인하세요.",
-        });
+        ui.label(crate::i18n::paragraph(
+            ui,
+            match (std::env::consts::OS, std::env::consts::ARCH) {
+                ("macos", "aarch64") => "Apple Silicon용 CLI와 권장 런타임을 사용하세요.",
+                ("windows", _) => {
+                    "Windows용 CLI와 GPU 드라이버를 설치하고 AMD는 공식 지원 범위를 확인하세요."
+                }
+                ("linux", _) => "NVIDIA는 CUDA, AMD는 ROCm 드라이버와 장치 접근 권한을 확인하세요.",
+                _ => "설치 전 공식 문서에서 이 플랫폼의 지원 여부를 확인하세요.",
+            },
+        ));
         ui.horizontal_wrapped(|ui| {
             ui.hyperlink_to(
-                "공식 CLI 받기",
+                crate::i18n::tr("공식 CLI 받기"),
                 "https://github.com/ACE-Music/ACE-Music-V1-Flash/releases",
             );
             ui.hyperlink_to(
-                "플랫폼별 설치 안내",
+                crate::i18n::tr("플랫폼별 설치 안내"),
                 "https://github.com/ACE-Music/ACE-Music-V1-Flash/blob/v0.3.0/docs/INSTALL.md",
             );
             ui.hyperlink_to(
-                "모델 이용 조건",
+                crate::i18n::tr("모델 이용 조건"),
                 "https://huggingface.co/ACE-Music/ACE-Music-V1-Flash/blob/main/LICENSE",
             );
         });
         ui.checkbox(
-            &mut self.accepted,
-            "Flash 이용약관과 제5조 제한 사항 및 부록 A 허용 사용 정책에 동의합니다",
+            &mut self.flash_consent.terms,
+            checkbox_text(
+                ui,
+                "Flash 이용약관과 제5조 제한 사항 및 부록 A 허용 사용 정책에 동의합니다",
+            ),
         );
         ui.separator();
         ui.horizontal_wrapped(|ui| {
-            if ui.button("실행 파일 지정…").clicked()
+            if ui.button(crate::i18n::tr("실행 파일 지정…")).clicked()
                 && let Some(path) = dialog.clone().pick_file()
             {
                 self.detect(Some(path), self.env.bank.clone());
@@ -617,23 +693,30 @@ impl Panel {
             });
             if let Some(path) = &self.env.radeon {
                 ui.hyperlink_to(
-                    format!("Radeon 시작 도구 · {}", path.display()),
+                    format!(
+                        "{} · {}",
+                        crate::i18n::tr("Radeon 시작 도구"),
+                        path.display()
+                    ),
                     "https://acemusic.ai",
                 );
             }
             if !self.env.supported {
-                ui.label("자동 설치를 지원하지 않는 환경입니다. 공식 안내를 확인하세요.");
+                ui.label(crate::i18n::paragraph(
+                    ui,
+                    "자동 설치를 지원하지 않는 환경입니다. 공식 안내를 확인하세요.",
+                ));
             }
             ui.horizontal_wrapped(|ui| {
-                ui.label(if self.env.running {
+                ui.label(crate::i18n::tr(if self.env.running {
                     "로컬 서비스 연결됨"
                 } else {
                     "로컬 서비스 대기 중"
-                });
+                }));
                 if ui
                     .add_enabled(
-                        self.accepted && !self.env.running,
-                        egui::Button::new("서비스 시작 / 연결"),
+                        self.flash_consent.terms && !self.env.running,
+                        egui::Button::new(crate::i18n::tr("서비스 시작 / 연결")),
                     )
                     .clicked()
                 {
@@ -647,7 +730,13 @@ impl Panel {
                 }
             });
             ui.horizontal_wrapped(|ui| {
-                if ui.button("모델 파일 확인 (온라인)").clicked() {
+                if ui
+                    .add_enabled(
+                        self.flash_consent.terms,
+                        egui::Button::new(crate::i18n::tr("모델 파일 확인 (온라인)")),
+                    )
+                    .clicked()
+                {
                     let mut env = self.env.clone();
                     self.start("모델 저장소와 대조 중", move || {
                         env.inspect_models()?;
@@ -656,18 +745,15 @@ impl Panel {
                 }
                 ui.label(&self.env.model_info);
             });
-            ui.checkbox(
-                &mut self.consent,
+            self.flash_consent.request(
+                ui,
                 "모델 이용 조건을 확인했으며 런타임과 모델 다운로드에 동의합니다",
             );
-            if ui
-                .add_enabled(
-                    self.accepted && self.consent && self.env.supported && !self.env.running,
-                    egui::Button::new("이 기기에 Flash 설치"),
-                )
-                .clicked()
-            {
-                self.consent = false;
+            if self.flash_consent.install_button(
+                ui,
+                self.env.supported && !self.env.running,
+                "이 기기에 Flash 설치",
+            ) {
                 let env = self.env.clone();
                 self.start("공식 CLI로 Flash 설치 중", move || {
                     env.setup()?;
@@ -677,20 +763,30 @@ impl Panel {
                 });
             }
         } else {
-            ui.label("공식 CLI를 설치한 뒤 다시 찾거나 실행 파일을 지정하세요.");
+            ui.label(crate::i18n::paragraph(
+                ui,
+                "공식 CLI를 설치한 뒤 다시 찾거나 실행 파일을 지정하세요.",
+            ));
         }
         ui.separator();
         if self.env.missing.is_empty() {
-            ui.label("편곡 도구 준비됨 · Python, NumPy, FFmpeg, abc2midi");
+            ui.label(crate::i18n::paragraph(
+                ui,
+                "편곡 도구 준비됨 · Python, NumPy, FFmpeg, abc2midi",
+            ));
         } else {
-            ui.label(format!("편곡에 필요 · {}", self.env.missing.join(", ")));
+            ui.label(format!(
+                "{} · {}",
+                crate::i18n::tr("편곡에 필요"),
+                self.env.missing.join(", ")
+            ));
         }
     }
 
     #[cfg(feature = "ace-flash")]
     fn instruments(&mut self, ui: &mut Ui, dialog: &rfd::FileDialog) {
         ui.horizontal_wrapped(|ui| {
-            if ui.button("AMI 선택…").clicked()
+            if ui.button(crate::i18n::tr("AMI 선택…")).clicked()
                 && let Some(path) = dialog
                     .clone()
                     .add_filter("아미고 악기", &["ami"])
@@ -706,14 +802,17 @@ impl Panel {
                 ))
                 .on_hover_text(path.display().to_string());
             } else {
-                ui.label("5단계 비교에 사용할 악기 모음을 선택하세요.");
+                ui.label(crate::i18n::paragraph(
+                    ui,
+                    "5단계 비교에 사용할 악기 모음을 선택하세요.",
+                ));
             }
         });
         let Some(bank) = &self.env.bank else { return };
         let filename = bank.file_name().unwrap_or_default().to_string_lossy();
         let heading = format!("파트별 AMI 지정 · {}개 고정", self.song.assignments.len());
         egui::CollapsingHeader::new(heading).id_salt("ace-pins").show(ui, |ui| {
-            ui.label("지정한 이름을 프롬프트에 추가하고 AMI 전용 편곡에 고정합니다. 5단계에서는 원곡 샘플과 다시 비교합니다.");
+            ui.label(crate::i18n::paragraph(ui, "지정한 이름을 프롬프트에 추가하고 AMI 전용 편곡에 고정합니다. 5단계에서는 원곡 샘플과 다시 비교합니다."));
             let roles=if self.song.quartet {local::JAZZ}else{local::FOLK};
             egui::Grid::new("ace-parts").show(ui, |ui| {
                 for (role,label) in roles.into_iter().zip(["선율","보조 선율","반주","베이스","리듬"]) {
@@ -722,7 +821,7 @@ impl Panel {
                     egui::ComboBox::from_id_salt(role).width(220.).truncate()
                         .selected_text(choice.map_or("자동 선택",|i|self.env.names[i].as_str()))
                         .show_ui(ui,|ui|{
-                            ui.selectable_value(&mut choice,None,"자동 선택");
+                            ui.selectable_value(&mut choice,None,crate::i18n::tr("자동 선택"));
                             for (i,name) in self.env.names.iter().enumerate() {
                                 ui.selectable_value(&mut choice,Some(i),name);
                             }
@@ -738,31 +837,42 @@ impl Panel {
 
     #[cfg(feature = "ace-flash")]
     fn generate(&mut self, ui: &mut Ui, dialog: &rfd::FileDialog) {
-        ui.label("확정하면 현재 곡의 제목을 유지하고 끝에 새 채널로 이어붙입니다.");
+        ui.label(crate::i18n::paragraph(
+            ui,
+            "확정하면 현재 곡의 제목을 유지하고 끝에 새 채널로 이어붙입니다.",
+        ));
         ui.add(egui::TextEdit::multiline(&mut self.song.prompt).desired_rows(3).desired_width(f32::INFINITY)
-            .hint_text("분위기, 악기, 빠르기 등을 입력하세요. 예) 숲길을 걷는 경쾌한 플루트 선율, 96 BPM"));
+            .hint_text(crate::i18n::tr("분위기, 악기, 빠르기 등을 입력하세요. 예) 숲길을 걷는 경쾌한 플루트 선율, 96 BPM")));
         ui.horizontal_wrapped(|ui| {
             let old = self.song.quartet;
-            ui.selectable_value(&mut self.song.quartet, false, "목관과 어쿠스틱 기타");
-            ui.selectable_value(&mut self.song.quartet, true, "피아노 재즈 4중주");
+            ui.selectable_value(
+                &mut self.song.quartet,
+                false,
+                crate::i18n::tr("목관과 어쿠스틱 기타"),
+            );
+            ui.selectable_value(
+                &mut self.song.quartet,
+                true,
+                crate::i18n::tr("피아노 재즈 4중주"),
+            );
             if old != self.song.quartet {
                 self.song.assignments.clear();
             }
         });
         ui.horizontal_wrapped(|ui| {
-            ui.label("4/4 기악곡 요청");
+            ui.label(crate::i18n::tr("4/4 기악곡 요청"));
             ui.add(
                 egui::DragValue::new(&mut self.song.duration)
                     .range(30..=180)
-                    .suffix("초"),
+                    .suffix(crate::i18n::tr("초")),
             );
-            ui.label("시드");
+            ui.label(crate::i18n::tr("시드"));
             ui.add(egui::DragValue::new(&mut self.song.seed));
         });
         ui.separator();
         self.instruments(ui, dialog);
         ui.horizontal_wrapped(|ui| {
-            if ui.button("작업 폴더…").clicked()
+            if ui.button(crate::i18n::tr("작업 폴더…")).clicked()
                 && let Some(path) = dialog.clone().pick_folder()
             {
                 self.song.output = path;
@@ -770,19 +880,25 @@ impl Panel {
             ui.label(self.song.output.display().to_string());
         });
         ui.separator();
-        let ready = self.accepted
+        let ready = self.flash_consent.terms
             && self.env.running
             && self.env.missing.is_empty()
             && !self.env.names.is_empty();
         if !ready {
-            ui.label("설치 및 연결에서 Flash 약관 동의와 연결 상태를 확인하고 AMI를 선택하세요.");
+            ui.label(crate::i18n::paragraph(
+                ui,
+                "설치 및 연결에서 Flash 약관 동의와 연결 상태를 확인하고 AMI를 선택하세요.",
+            ));
         }
-        ui.label("원곡과 편곡본은 임시 파일입니다. 최종 확정 후 삭제됩니다.");
+        ui.label(crate::i18n::paragraph(
+            ui,
+            "원곡과 편곡본은 임시 파일입니다. 최종 확정 후 삭제됩니다.",
+        ));
         ui.horizontal_wrapped(|ui| {
             if ui
                 .add_enabled(
                     ready && !self.song.prompt.trim().is_empty(),
-                    egui::Button::new("곡 생성 및 자동 편곡"),
+                    egui::Button::new(crate::i18n::tr("곡 생성 및 자동 편곡")),
                 )
                 .clicked()
             {
@@ -791,7 +907,10 @@ impl Panel {
             if self.folder.as_ref().is_some_and(|dir| {
                 dir.join("original.abc").is_file() && !dir.join("stage5").exists()
             }) && ui
-                .add_enabled(ready, egui::Button::new("이전 원곡 편곡 재시도"))
+                .add_enabled(
+                    ready,
+                    egui::Button::new(crate::i18n::tr("이전 원곡 편곡 재시도")),
+                )
                 .clicked()
             {
                 self.launch(true);
@@ -876,17 +995,25 @@ impl Panel {
         let mut toggle = None;
         let target = self.alternation.as_ref().map(|a| a.target);
         ui.horizontal_wrapped(|ui| {
-            ui.strong("파트별 직접 선택");
+            ui.strong(crate::i18n::tr("파트별 직접 선택"));
             if ready {
                 if ui
-                    .add(egui::Button::new("선택 합주").selected(self.monitor == Monitor::Ensemble))
+                    .add(
+                        egui::Button::new(crate::i18n::tr("선택 합주"))
+                            .selected(self.monitor == Monitor::Ensemble),
+                    )
                     .clicked()
                 {
                     listen = Some(Monitor::Ensemble);
                 }
                 if ui
-                    .add(egui::Button::new("전체 교대").selected(target == Some(Target::All)))
-                    .on_hover_text("모든 파트를 함께 Flash와 Lego로 번갈아 듣습니다.")
+                    .add(
+                        egui::Button::new(crate::i18n::tr("전체 교대"))
+                            .selected(target == Some(Target::All)),
+                    )
+                    .on_hover_text(crate::i18n::tr(
+                        "모든 파트를 함께 Flash와 Lego로 번갈아 듣습니다.",
+                    ))
                     .clicked()
                 {
                     toggle = Some(Target::All);
@@ -939,7 +1066,10 @@ impl Panel {
                 ui.horizontal_wrapped(|ui| {
                     let solo = self.monitor == Monitor::Solo(i);
                     if ui
-                        .add_enabled(ready, egui::Button::new("독주").selected(solo))
+                        .add_enabled(
+                            ready,
+                            egui::Button::new(crate::i18n::tr("독주")).selected(solo),
+                        )
                         .on_hover_text(format!("{}만 듣기", d.name))
                         .clicked()
                     {
@@ -1006,11 +1136,13 @@ impl Panel {
                             listen = Some(part_monitor(i));
                         }
                     }
-                    let alternate =
-                        egui::Button::new("교대").selected(target == Some(Target::Part(i)));
+                    let alternate = egui::Button::new(crate::i18n::tr("교대"))
+                        .selected(target == Some(Target::Part(i)));
                     if ui
                         .add_enabled(ready, alternate)
-                        .on_hover_text("이 파트만 교대하고 다른 파트는 선택을 유지합니다.")
+                        .on_hover_text(crate::i18n::tr(
+                            "이 파트만 교대하고 다른 파트는 선택을 유지합니다.",
+                        ))
                         .clicked()
                     {
                         toggle = Some(Target::Part(i));
@@ -1055,7 +1187,7 @@ impl Panel {
                                             ready,
                                             egui::Button::new(label).selected(active),
                                         )
-                                        .on_hover_text("이 구간을 반복하며 편집")
+                                        .on_hover_text(crate::i18n::tr("이 구간을 반복하며 편집"))
                                         .clicked()
                                     {
                                         self.repeat = repeat::Repeat {
@@ -1070,7 +1202,7 @@ impl Panel {
                                     }
                                     if ui
                                         .add_enabled(ready, egui::Button::new("×").small())
-                                        .on_hover_text("이 구간을 기본값으로 복원")
+                                        .on_hover_text(crate::i18n::tr("이 구간을 기본값으로 복원"))
                                         .clicked()
                                     {
                                         remove = Some(j);
@@ -1101,7 +1233,10 @@ impl Panel {
         if !self.selection.regions.is_empty() {
             ui.horizontal_wrapped(|ui| {
                 if ui
-                    .add_enabled(ready || rendered, egui::Button::new("처음부터 합주 듣기"))
+                    .add_enabled(
+                        ready || rendered,
+                        egui::Button::new(crate::i18n::tr("처음부터 합주 듣기")),
+                    )
                     .clicked()
                 {
                     self.repeat.enabled = false;
@@ -1114,7 +1249,10 @@ impl Panel {
                         Monitor::Ensemble
                     });
                 }
-                ui.weak("구간을 누르면 반복 · ×로 지정 해제");
+                ui.weak(crate::i18n::paragraph(
+                    ui,
+                    "구간을 누르면 반복 · ×로 지정 해제",
+                ));
             });
         }
         if let Some(monitor) = listen {
@@ -1139,7 +1277,7 @@ impl Panel {
         let mut recall = None;
         if !album.saved.is_empty() && matches!(album.comparison, local::Comparison::Part(None)) {
             ui.horizontal_wrapped(|ui| {
-                ui.label("저장한 조합");
+                ui.label(crate::i18n::tr("저장한 조합"));
                 let names: Vec<_> = album
                     .saved
                     .iter()
@@ -1196,7 +1334,9 @@ impl Panel {
         let mut reset = false;
         let mut make = false;
         ui.horizontal_wrapped(|ui| {
-            reset = ui.button("파트 자동 선택으로 복원").clicked();
+            reset = ui
+                .button(crate::i18n::tr("파트 자동 선택으로 복원"))
+                .clicked();
             make = ui
                 .add_enabled(
                     !automatic,
@@ -1208,7 +1348,10 @@ impl Panel {
                 )
                 .clicked();
             if !automatic && !rendered {
-                ui.weak("비교용 임시 조합은 확정 후 삭제됩니다.");
+                ui.weak(crate::i18n::paragraph(
+                    ui,
+                    "비교용 임시 조합은 확정 후 삭제됩니다.",
+                ));
             }
         });
         if reset || (make && rendered) {
@@ -1256,7 +1399,7 @@ impl Panel {
                     .button("최근 비교 결과 열기")
                     .on_hover_text(self.song.output.display().to_string())
                     .clicked();
-                let browse = ui.button("기존 비교 폴더 열기…").clicked();
+                let browse = ui.button(crate::i18n::tr("기존 비교 폴더 열기…")).clicked();
                 (recent, browse)
             })
             .inner;
@@ -1276,7 +1419,10 @@ impl Panel {
             return;
         }
         let Some(album) = &self.album else {
-            ui.label("새 곡을 생성하거나 이전 결과 폴더를 선택하세요.");
+            ui.label(crate::i18n::paragraph(
+                ui,
+                "새 곡을 생성하거나 이전 결과 폴더를 선택하세요.",
+            ));
             return;
         };
         // The audition renders every part on the automatic mix's timeline.
@@ -1324,7 +1470,7 @@ impl Panel {
         } else {
             &["원곡", "3단계 · 원곡 샘플", "5단계 · 혼합", "AMI 전용"]
         };
-        if album.cue > 0. && ui.button("변경 구간으로").clicked() {
+        if album.cue > 0. && ui.button(crate::i18n::tr("변경 구간으로")).clicked() {
             self.repeat.enabled = false;
             self.alternation = None;
             self.position = album.cue;
@@ -1367,7 +1513,7 @@ impl Panel {
         let seek = ui.add(
             egui::Slider::new(&mut displayed, self.repeat.seek_range(length))
                 .clamping(egui::SliderClamping::Edits)
-                .suffix("초")
+                .suffix(crate::i18n::tr("초"))
                 .fixed_decimals(decimals),
         );
         if seek.changed() {
@@ -1414,20 +1560,20 @@ impl Panel {
         }
         ui.horizontal_wrapped(|ui| {
             if self.voice.is_some() {
-                if ui.button("일시 정지").clicked() {
+                if ui.button(crate::i18n::tr("일시 정지")).clicked() {
                     self.stop(app);
                 }
-            } else if ui.button("비교 재생").clicked() {
+            } else if ui.button(crate::i18n::tr("비교 재생")).clicked() {
                 self.play(app);
             }
             if self.repeat.enabled {
-                if ui.button("구간 처음으로").clicked() {
+                if ui.button(crate::i18n::tr("구간 처음으로")).clicked() {
                     self.position = self.repeat.start;
                     if self.voice.is_some() {
                         self.play(app);
                     }
                 }
-            } else if ui.button("처음으로").clicked() {
+            } else if ui.button(crate::i18n::tr("처음으로")).clicked() {
                 self.stop(app);
                 self.position = 0.;
             }
@@ -1444,7 +1590,9 @@ impl Panel {
             && is_part
             && ui
                 .button("시안 닫기")
-                .on_hover_text("확정하지 않고 비교를 닫습니다. 파일은 남습니다.")
+                .on_hover_text(crate::i18n::tr(
+                    "확정하지 않고 비교를 닫습니다. 파일은 남습니다.",
+                ))
                 .clicked()
         {
             self.stop(app);
@@ -1454,7 +1602,7 @@ impl Panel {
             return;
         }
         ui.label(dir.display().to_string());
-        if ui.button("결과 폴더 열기").clicked()
+        if ui.button(crate::i18n::tr("결과 폴더 열기")).clicked()
             && let Ok(url) = url::Url::from_directory_path(&dir)
             && let Err(e) = webbrowser::open(url.as_str())
         {
@@ -1513,21 +1661,37 @@ impl Studio {
                     if panel.connected() {
                         #[cfg(feature = "ace-flash")]
                         if panel.env.running {
-                            ui.selectable_value(&mut panel.page, Page::Generate, "새 곡");
+                            ui.selectable_value(
+                                &mut panel.page,
+                                Page::Generate,
+                                crate::i18n::tr("새 곡"),
+                            );
                         } else if panel.page == Page::Generate {
                             panel.page = Page::Part;
                         }
-                        ui.selectable_value(&mut panel.page, Page::Part, "채널 작곡");
-                        ui.selectable_value(&mut panel.page, Page::Listen, "비교 듣기");
+                        ui.selectable_value(
+                            &mut panel.page,
+                            Page::Part,
+                            crate::i18n::tr("채널 작곡"),
+                        );
+                        ui.selectable_value(
+                            &mut panel.page,
+                            Page::Listen,
+                            crate::i18n::tr("비교 듣기"),
+                        );
                     } else {
                         panel.page = Page::Setup;
                     }
-                    ui.selectable_value(&mut panel.page, Page::Setup, "설치 및 연결");
+                    ui.selectable_value(
+                        &mut panel.page,
+                        Page::Setup,
+                        crate::i18n::tr("설치 및 연결"),
+                    );
                     if previous != panel.page {
                         panel.stop(self);
                     }
                 }
-                if ui.button("닫기").clicked() {
+                if ui.button(crate::i18n::tr("닫기")).clicked() {
                     panel.visible = false;
                 }
             });
@@ -1547,9 +1711,12 @@ impl Studio {
                     if panel.task.is_some() {
                         ui.horizontal_wrapped(|ui| {
                             ui.spinner();
-                            ui.label(&panel.message);
+                            ui.label(crate::i18n::paragraph(ui, &panel.message));
                         });
-                        ui.label("이 창을 닫아도 앱이 실행되는 동안 계속 진행됩니다.");
+                        ui.label(crate::i18n::paragraph(
+                            ui,
+                            "이 창을 닫아도 앱이 실행되는 동안 계속 진행됩니다.",
+                        ));
                         if panel.install_progress.is_none()
                             && let Some(dir) = &panel.folder
                         {
@@ -1577,12 +1744,75 @@ impl Studio {
         if close || !panel.visible {
             panel.stop(self);
             panel.approval = None;
+            panel.lego_consent.download = false;
             #[cfg(feature = "ace-flash")]
             {
+                panel.flash_consent.download = false;
                 panel.last_probe = None;
             }
             panel.visible = false;
         }
         self.ace = panel;
+    }
+}
+
+#[cfg(test)]
+mod consent_tests {
+    use super::*;
+
+    #[test]
+    fn terms_and_download_are_separate_for_each_installation() {
+        let mut consent = InstallConsent::default();
+        assert!(!consent.allowed());
+        consent.terms = true;
+        assert!(!consent.allowed());
+        consent.download = true;
+        assert!(consent.allowed());
+        consent.terms = false;
+        assert!(!consent.allowed());
+        let ctx = egui::Context::default();
+        let mut output = ctx.run_ui(Default::default(), |ui| consent.request(ui, "Download"));
+        output.textures_delta.clear();
+        assert!(!consent.download);
+    }
+
+    #[test]
+    fn setup_fits_localized_consent_controls_without_starting_installation() {
+        let ctx = egui::Context::default();
+        ctx.set_fonts(crate::fonts::definitions());
+        let mut panel = Panel::default();
+        panel.install_dir = Some("Lego".into());
+        #[cfg(feature = "ace-flash")]
+        {
+            panel.env.cli = Some("acemusic".into());
+            panel.env.supported = true;
+        }
+        let dialog = rfd::FileDialog::new();
+        crate::i18n::check_layouts(&ctx, &[(360., 2400.), (560., 2400.)], |ui| {
+            let width = ui.available_width();
+            panel.setup(ui, &dialog);
+            assert!(
+                ui.min_rect().width() <= width + 2.,
+                "{}: {} / {}",
+                crate::i18n::tr("언어"),
+                ui.min_rect().width(),
+                width
+            );
+            assert!(panel.task.is_none());
+        });
+    }
+
+    #[cfg(feature = "ace-flash")]
+    #[test]
+    fn running_flash_and_lego_consent_do_not_authorize_flash() {
+        let mut panel = Panel::default();
+        panel.env.running = true;
+        panel.lego_consent.terms = true;
+        panel.lego_consent.download = true;
+        assert!(!panel.flash_consent.allowed());
+        assert_eq!(panel.mcp_status()["models"][1]["ready"], false);
+        panel.flash_consent.terms = true;
+        assert_eq!(panel.mcp_status()["models"][1]["ready"], true);
+        assert!(!panel.flash_consent.allowed());
     }
 }

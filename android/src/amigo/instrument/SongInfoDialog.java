@@ -11,6 +11,7 @@ import org.json.*;
 final class SongInfoDialog {
     private SongInfoDialog() {}
     static void show(Activity activity, String title, JSONObject info) {
+        Languages lang = Languages.player(activity);
         int pad = Math.round(16 * activity.getResources().getDisplayMetrics().density);
         ScrollView scroll = new ScrollView(activity);
         LinearLayout body = new LinearLayout(activity);
@@ -28,7 +29,7 @@ final class SongInfoDialog {
                     ImageView image = new ImageView(activity);
                     image.setImageBitmap(BitmapFactory.decodeByteArray(bytes, 0, bytes.length));
                     image.setScaleType(ImageView.ScaleType.FIT_CENTER);
-                    image.setContentDescription("앨범 표지");
+                    image.setContentDescription(lang.tr("앨범 표지"));
                     body.addView(image, ViewGroup.LayoutParams.MATCH_PARENT, pad * 8);
                 }
             } catch (IllegalArgumentException ignored) { /* 다른 필드는 계속 표시한다. */ }
@@ -36,12 +37,12 @@ final class SongInfoDialog {
         add(body, title, true);
         for (String[] row : new String[][]{{"작곡가","composer"},{"곡 설명","description"},{"가사","lyrics"}}) {
             String value = info.optString(row[1]);
-            if (!value.trim().isEmpty()) { add(body,row[0],true); add(body,value,false); }
+            if (!value.trim().isEmpty()) { add(body,lang.tr(row[0]),true); add(body,value,false); }
         }
         JSONArray commands = info.optJSONArray("initial_controls");
         if (commands != null && commands.length() > 0) {
             Button toggle = new Button(activity);
-            toggle.setText("시작 곡 제어 · " + commands.length() + "개");
+            toggle.setText(lang.tr("시작 곡 제어") + " · " + commands.length());
             body.addView(toggle);
             TextView text = new TextView(activity);
             text.setTextIsSelectable(true);
@@ -57,8 +58,8 @@ final class SongInfoDialog {
                 text.setVisibility(android.view.View.VISIBLE);
             });
         }
-        if (body.getChildCount() == 1) add(body, "등록된 추가 곡 정보가 없습니다.", false);
-        new AlertDialog.Builder(activity).setTitle("곡 정보").setView(scroll).setPositiveButton("닫기",null).show();
+        if (body.getChildCount() == 1) add(body, lang.tr("등록된 추가 곡 정보가 없습니다."), false);
+        new AlertDialog.Builder(activity).setTitle(lang.tr("곡 정보")).setView(scroll).setPositiveButton(lang.tr("닫기"),null).show();
     }
     private static void add(LinearLayout body, String value, boolean heading) {
         TextView view = new TextView(body.getContext());

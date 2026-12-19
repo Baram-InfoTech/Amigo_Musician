@@ -16,11 +16,6 @@ mod pcm;
 #[path = "sample_import/system.rs"]
 mod system;
 
-pub fn dialog(dialog: rfd::FileDialog) -> rfd::FileDialog {
-    dialog
-        .add_filter("오디오", &crate::file_types::extensions(&["sample"]))
-        .add_filter("모든 파일", &["*"])
-}
 pub fn read(path: &Path) -> Result<Sample> {
     if let Some(ext) = path.extension().and_then(|s| s.to_str()) {
         ensure!(

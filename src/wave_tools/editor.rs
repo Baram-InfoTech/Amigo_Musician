@@ -186,13 +186,17 @@ impl Editor {
     }
 
     fn select_buttons(&mut self, ui: &mut Ui, p: &Patch) {
-        if ui.button("전체 선택").on_hover_text("Ctrl+A").clicked() {
+        if ui
+            .button(crate::i18n::tr("전체 선택"))
+            .on_hover_text("Ctrl+A")
+            .clicked()
+        {
             self.plot.range = 0..self.plot.frames;
         }
-        if ui.button("재생 구간").clicked() {
+        if ui.button(crate::i18n::tr("재생 구간")).clicked() {
             self.plot.range = p.points[0]..p.points[3];
         }
-        if p.mode == PlayMode::Loop && ui.button("반복 구간").clicked() {
+        if p.mode == PlayMode::Loop && ui.button(crate::i18n::tr("반복 구간")).clicked() {
             self.plot.range = p.points[1]..p.points[2];
         }
     }
@@ -200,18 +204,24 @@ impl Editor {
         ui.allocate_ui(vec2(88., ui.spacing().interact_size.y), |ui| {
             ComboBox::from_id_salt("amplitude")
                 .width(88.)
-                .selected_text(format!("진폭 ×{}", self.plot.amplitude))
+                .selected_text(format!(
+                    "{} ×{}",
+                    crate::i18n::tr("진폭"),
+                    self.plot.amplitude
+                ))
                 .show_ui(ui, |ui| {
                     for scale in [1, 2, 4, 8, 16] {
                         ui.selectable_value(
                             &mut self.plot.amplitude,
                             scale,
-                            format!("진폭 ×{scale}"),
+                            format!("{} ×{scale}", crate::i18n::tr("진폭")),
                         );
                     }
                 })
                 .response
-                .on_hover_text("세로 배율만 조절합니다. 음량은 바뀌지 않습니다.");
+                .on_hover_text(crate::i18n::tr(
+                    "세로 배율만 조절합니다. 음량은 바뀌지 않습니다.",
+                ));
         });
     }
     // PCM 교체 후에는 편집 결과만 선택한다. 잘라내기는 잘라낸 자리에 커서를 남긴다.
@@ -228,15 +238,19 @@ impl Editor {
         let can_cut =
             !r.is_empty() && (r.len() == self.plot.frames || self.plot.frames - r.len() >= 4);
         if ui
-            .add_enabled(idle && !r.is_empty(), Button::new("복사"))
-            .on_hover_text("Ctrl+C · 선택한 파형을 다른 악기에서도 사용합니다.")
+            .add_enabled(idle && !r.is_empty(), Button::new(crate::i18n::tr("복사")))
+            .on_hover_text(crate::i18n::tr(
+                "Ctrl+C · 선택한 파형을 다른 악기에서도 사용합니다.",
+            ))
             .clicked()
         {
             action = Some(Action::Copy);
         }
         if ui
-            .add_enabled(idle && can_cut, Button::new("잘라내기"))
-            .on_hover_text("Ctrl+X · 복사하고 뒤 소리를 앞으로 당깁니다.")
+            .add_enabled(idle && can_cut, Button::new(crate::i18n::tr("잘라내기")))
+            .on_hover_text(crate::i18n::tr(
+                "Ctrl+X · 복사하고 뒤 소리를 앞으로 당깁니다.",
+            ))
             .clicked()
         {
             action = Some(Action::Process(Operation::Cut));
@@ -252,9 +266,9 @@ impl Editor {
             (true, false) => "붙여넣기 · 교체",
         };
         if ui
-            .add_enabled(idle && clip.is_some(), Button::new(paste))
-            .on_hover_text(format!("Ctrl+V · {label}"))
-            .on_disabled_hover_text("먼저 파형을 복사하세요.")
+            .add_enabled(idle && clip.is_some(), Button::new(crate::i18n::tr(paste)))
+            .on_hover_text(format!("Ctrl+V · {}", crate::i18n::tr(label)))
+            .on_disabled_hover_text(crate::i18n::tr("먼저 파형을 복사하세요."))
             .clicked()
         {
             action = Some(Action::Process(Operation::Paste));
@@ -268,13 +282,17 @@ impl Editor {
                 Palette::of(ui).accent,
                 format!("{:.1} ms", clip.duration_ms()),
             )
-            .on_hover_text(format!("클립보드 · {}", clip.description()));
+            .on_hover_text(format!(
+                "{} · {}",
+                crate::i18n::tr("클립보드"),
+                clip.description()
+            ));
         }
         ui.separator();
         let spec = format!(
             "{} · {} Hz · {:.3} s",
             if s.channels == 1 {
-                "모노".into()
+                crate::i18n::tr("모노").to_owned()
             } else {
                 format!("{} ch", s.channels)
             },
@@ -286,16 +304,24 @@ impl Editor {
     }
 
     fn zoom_buttons(&mut self, ui: &mut Ui) {
-        if ui.button("−").on_hover_text("축소").clicked() {
+        if ui
+            .button("−")
+            .on_hover_text(crate::i18n::tr("축소"))
+            .clicked()
+        {
             self.plot.zoom(0.5, 0.5);
         }
-        if ui.button("＋").on_hover_text("확대").clicked() {
+        if ui
+            .button("＋")
+            .on_hover_text(crate::i18n::tr("확대"))
+            .clicked()
+        {
             self.plot.zoom(2., 0.5);
         }
-        if ui.button("선택 확대").clicked() {
+        if ui.button(crate::i18n::tr("선택 확대")).clicked() {
             self.plot.fit();
         }
-        if ui.button("전체 보기").clicked() {
+        if ui.button(crate::i18n::tr("전체 보기")).clicked() {
             self.plot.view = 0..self.plot.frames;
         }
     }
@@ -365,14 +391,14 @@ impl Editor {
         let colors = Palette::of(ui);
         ui.horizontal_wrapped(|ui| {
             close = ui
-                .button("← 편집 완료")
-                .on_hover_text("기본 파형과 악기 설정으로 돌아갑니다.")
+                .button(crate::i18n::tr("← 편집 완료"))
+                .on_hover_text(crate::i18n::tr("기본 파형과 악기 설정으로 돌아갑니다."))
                 .clicked();
             let button = Button::new(
                 RichText::new(if self.audition.is_some() {
-                    "■ 정지"
+                    crate::i18n::tr("■ 정지")
                 } else {
-                    "▶ 듣기"
+                    crate::i18n::tr("▸ 듣기")
                 })
                 .strong()
                 .color(colors.accent),
@@ -380,11 +406,15 @@ impl Editor {
             .fill(colors.selected);
             play |= ui
                 .add_enabled(app.idle(), button)
-                .on_hover_text("Space · 선택 구간 또는 커서부터 끝까지 듣기")
+                .on_hover_text(crate::i18n::tr(
+                    "Space · 선택 구간 또는 커서부터 끝까지 듣기",
+                ))
                 .clicked();
             if ui
-                .toggle_value(&mut self.looping, "반복 듣기")
-                .on_hover_text("반복점을 바꾸지 않고 선택 구간만 되풀이합니다.")
+                .toggle_value(&mut self.looping, crate::i18n::tr("반복 듣기"))
+                .on_hover_text(crate::i18n::tr(
+                    "반복점을 바꾸지 않고 선택 구간만 되풀이합니다.",
+                ))
                 .changed()
                 && self.audition.is_some()
             {
@@ -514,7 +544,7 @@ fn boundary(
     rate: u32,
     millis: bool,
 ) {
-    ui.label(label);
+    ui.label(crate::i18n::tr(label));
     if millis {
         // 표시 자릿수 때문에 편집하지 않은 경계가 반올림되지 않도록 한다.
         let scale = 1000. / rate as f64;
@@ -542,16 +572,19 @@ impl Editor {
         let n = s.frames();
         let r = &mut self.plot.range;
         ui.horizontal_wrapped(|ui| {
-            badge(ui, "선택");
-            ui.selectable_value(&mut self.millis, false, "프레임");
+            badge(ui, crate::i18n::tr("선택"));
+            ui.selectable_value(&mut self.millis, false, crate::i18n::tr("프레임"));
             ui.selectable_value(&mut self.millis, true, "ms");
             ui.separator();
             boundary(ui, "시작", &mut r.start, 0, r.end, s.rate, self.millis);
             boundary(ui, "끝", &mut r.end, r.start, n, s.rate, self.millis);
             ui.separator();
             if ui
-                .add_enabled(!Range::is_empty(r), Button::new("영점 맞춤"))
-                .on_hover_text("선택 양 끝을 가까운 영점으로 이동합니다.")
+                .add_enabled(
+                    !Range::is_empty(r),
+                    Button::new(crate::i18n::tr("영점 맞춤")),
+                )
+                .on_hover_text(crate::i18n::tr("선택 양 끝을 가까운 영점으로 이동합니다."))
                 .clicked()
             {
                 if let Some(f) = super::crossing(s, r.start, 0, r.end - 1) {
@@ -591,7 +624,10 @@ impl Editor {
         let mut action = None;
         ui.horizontal_wrapped(|ui| {
             let mut button = |ui: &mut Ui, title: &str, enabled: bool, op: Operation| {
-                if ui.add_enabled(enabled, Button::new(title)).clicked() {
+                if ui
+                    .add_enabled(enabled, Button::new(crate::i18n::tr(title)))
+                    .clicked()
+                {
                     action = Some(Action::Process(op));
                 }
             };
@@ -604,9 +640,12 @@ impl Editor {
                     button(ui, "정규화", len >= 4, Operation::Normalize);
                     if s.channels > 1
                         && ui
-                            .add_enabled(len == n && len >= 4, Button::new("모노 변환"))
-                            .on_hover_text("모든 채널의 평균으로 합칩니다.")
-                            .on_disabled_hover_text("음원 전체를 선택하세요.")
+                            .add_enabled(
+                                len == n && len >= 4,
+                                Button::new(crate::i18n::tr("모노 변환")),
+                            )
+                            .on_hover_text(crate::i18n::tr("모든 채널의 평균으로 합칩니다."))
+                            .on_disabled_hover_text(crate::i18n::tr("음원 전체를 선택하세요."))
                             .clicked()
                     {
                         action = Some(Action::Process(Operation::Mono));
@@ -618,9 +657,9 @@ impl Editor {
                             .suffix(" dB")
                             .fixed_decimals(1),
                     )
-                    .on_hover_text(
+                    .on_hover_text(crate::i18n::tr(
                         "선택한 소리만 줄이거나 키웁니다. 범위를 넘는 피크는 ±1로 제한합니다.",
-                    );
+                    ));
                     for (label, gain) in [("−6 dB", -6.), ("0 dB", 0.), ("+6 dB", 6.)] {
                         if ui.button(label).clicked() {
                             self.gain = gain;
@@ -637,10 +676,14 @@ impl Editor {
                 Tool::Filter => {
                     ComboBox::from_id_salt("pcm-filter")
                         .width(133.)
-                        .selected_text(self.filter.label())
+                        .selected_text(crate::i18n::tr(self.filter.label()))
                         .show_ui(ui, |ui| {
                             for f in Filter::ALL {
-                                ui.selectable_value(&mut self.filter, f, f.label());
+                                ui.selectable_value(
+                                    &mut self.filter,
+                                    f,
+                                    crate::i18n::tr(f.label()),
+                                );
                             }
                         });
                     let ceiling = (s.rate as f32 * 0.49).min(22000.);
@@ -682,7 +725,10 @@ impl Editor {
                     button(ui, "기준음 추정", len >= 4, Operation::Pitch);
                     button(ui, "BPM 추정", len >= 4, Operation::Attacks(false));
                     if ui
-                        .add_enabled(unlocked && len >= 4, Button::new("선택을 반복점으로"))
+                        .add_enabled(
+                            unlocked && len >= 4,
+                            Button::new(crate::i18n::tr("선택을 반복점으로")),
+                        )
                         .clicked()
                     {
                         action = Some(Action::Loop);
@@ -695,13 +741,17 @@ impl Editor {
                         action = Some(Action::Root(note));
                     }
                     ui.separator();
-                    ui.add(Number::new(&mut self.beats).range(1..=512).suffix(" 박"));
+                    ui.add(
+                        Number::new(&mut self.beats)
+                            .range(1..=512)
+                            .suffix(&format!(" {}", crate::i18n::tr("박"))),
+                    );
                     if len > 0 {
                         ui.weak(format!(
                             "{:.2} BPM",
                             60. * self.beats as f64 * s.rate as f64 / len as f64
                         ))
-                        .on_hover_text("선택 구간이 입력한 박 수일 때의 템포");
+                        .on_hover_text(crate::i18n::tr("선택 구간이 입력한 박 수일 때의 템포"));
                     }
                 }
                 Tool::Stretch => {
@@ -710,12 +760,14 @@ impl Editor {
                             .suffix("%")
                             .max_decimals(1),
                     )
-                    .on_hover_text("음높이를 유지하며 선택한 구간의 길이를 조정합니다.");
+                    .on_hover_text(crate::i18n::tr(
+                        "음높이를 유지하며 선택한 구간의 길이를 조정합니다.",
+                    ));
                     ui.add(
                         Number::new(&mut self.semi)
                             .range(-12.0..=12.)
                             .speed(0.1)
-                            .suffix(" 반음"),
+                            .suffix(&format!(" {}", crate::i18n::tr("반음"))),
                     );
                     let ratio = self.length / 100.;
                     let enough = (len as f64 * ratio).round() >= 128.
@@ -726,7 +778,7 @@ impl Editor {
                             len as f64 * ratio * 1000. / s.rate as f64
                         ));
                     } else {
-                        ui.weak("128프레임 이상 필요");
+                        ui.weak(crate::i18n::tr("128프레임 이상 필요"));
                     }
                     button(
                         ui,
@@ -740,7 +792,7 @@ impl Editor {
                         enough,
                         Operation::Stretch(ratio, self.semi),
                     );
-                    if ui.button("초기화").clicked() {
+                    if ui.button(crate::i18n::tr("초기화")).clicked() {
                         self.length = 100.;
                         self.semi = 0.;
                     }
@@ -752,10 +804,19 @@ impl Editor {
                         len >= 4,
                         Operation::Attacks(true),
                     );
-                    ui.add(Number::new(&mut self.slices).range(2..=48).suffix(" 등분"));
+                    ui.add(
+                        Number::new(&mut self.slices)
+                            .range(2..=48)
+                            .suffix(crate::i18n::tr(" 등분")),
+                    );
                     if ui
-                        .add_enabled(len >= self.slices * 4, Button::new("분할 악기 추가"))
-                        .on_hover_text("같은 음원을 나누어 C4부터 반음씩 배치합니다.")
+                        .add_enabled(
+                            len >= self.slices * 4,
+                            Button::new(crate::i18n::tr("분할 악기 추가")),
+                        )
+                        .on_hover_text(crate::i18n::tr(
+                            "같은 음원을 나누어 C4부터 반음씩 배치합니다.",
+                        ))
                         .clicked()
                     {
                         action = Some(Action::Split);
@@ -764,7 +825,10 @@ impl Editor {
             }
         });
         if !unlocked && self.tool == Tool::Analyze {
-            ui.weak("별도 트래커 루프가 있어 반복점 설정은 잠겨 있습니다.");
+            ui.weak(crate::i18n::paragraph(
+                ui,
+                "별도 트래커 루프가 있어 반복점 설정은 잠겨 있습니다.",
+            ));
         }
         action
     }

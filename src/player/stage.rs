@@ -4,7 +4,7 @@ use eframe::egui::*;
 
 pub(super) fn show(app: &mut App, ctx: &Context) {
     let mut open = true;
-    Window::new("채널 공간 배치")
+    Window::new(crate::i18n::tr("채널 공간 배치"))
         .id(Id::new("player_stage"))
         .open(&mut open)
         .collapsible(false)
@@ -53,11 +53,11 @@ pub(super) fn show(app: &mut App, ctx: &Context) {
             if automated {
                 ui.horizontal_wrapped(|ui| {
                     ui.weak(if fixed {
-                        "수동 고정 · 현재 곡에서만 적용"
+                        crate::i18n::tr("수동 고정 · 현재 곡에서만 적용")
                     } else {
-                        "곡의 위치 명령을 따라가는 중"
+                        crate::i18n::tr("곡의 위치 명령을 따라가는 중")
                     });
-                    if fixed && ui.button("자동 배치로 복귀").clicked() {
+                    if fixed && ui.button(crate::i18n::tr("자동 배치로 복귀")).clicked() {
                         app.control(|p| {
                             if let Playback::Sequence(p) = p {
                                 p.set_position_override(app.selected, None);
@@ -79,8 +79,10 @@ pub(super) fn show(app: &mut App, ctx: &Context) {
                 });
             }
             if ui
-                .button("배치를 포함한 곡 저장…")
-                .on_hover_text("기본 채널 배치와 곡의 위치 명령을 사본에 저장합니다.")
+                .button(crate::i18n::tr("배치를 포함한 곡 저장…"))
+                .on_hover_text(crate::i18n::tr(
+                    "기본 채널 배치와 곡의 위치 명령을 사본에 저장합니다.",
+                ))
                 .clicked()
             {
                 app.save_copy();

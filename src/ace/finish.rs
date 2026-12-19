@@ -146,12 +146,18 @@ impl Panel {
                 ui.label(draft.summary());
             }
             if !draft.valid(self.document, &app.history) {
-                ui.label("곡 또는 편집 시점이 바뀌었습니다. 현재 곡에서 다시 작곡하세요.");
+                ui.label(crate::i18n::paragraph(
+                    ui,
+                    "곡 또는 편집 시점이 바뀌었습니다. 현재 곡에서 다시 작곡하세요.",
+                ));
                 return;
             }
         }
         let Some((label, plan)) = self.final_selection(album) else {
-            ui.label("반영할 편곡본이나 합주를 선택하세요. 교대 재생 중이면 교대를 먼저 끄세요.");
+            ui.label(crate::i18n::paragraph(
+                ui,
+                "반영할 편곡본이나 합주를 선택하세요. 교대 재생 중이면 교대를 먼저 끄세요.",
+            ));
             return;
         };
         let song = matches!(album.comparison, local::Comparison::Song);
@@ -227,7 +233,7 @@ impl Panel {
         let count = self.outputs.count(&album.dir);
         let entries = self.outputs.entries(&album.dir).len();
         let deleting = count + entries > 0;
-        ui.heading("최종 선택 확인");
+        ui.heading(crate::i18n::tr("최종 선택 확인"));
         ui.label(format!("현재 곡  ·  {}", app.p.title));
         ui.strong(&approval.label);
         match &approval.edit {
@@ -242,7 +248,10 @@ impl Panel {
             }
         }
         if !app.p.linked_banks.is_empty() {
-            ui.label("새 악기를 추가하면 외부 AMI 연결을 풀고 악기를 내장합니다.");
+            ui.label(crate::i18n::paragraph(
+                ui,
+                "새 악기를 추가하면 외부 AMI 연결을 풀고 악기를 내장합니다.",
+            ));
         }
         ui.separator();
         if deleting {
@@ -250,7 +259,7 @@ impl Panel {
                 ui.visuals().warn_fg_color,
                 format!("확정하면 이번 작업의 중간 파일 {count}개를 영구 삭제합니다."),
             );
-            ui.label("원음, 악보, 비교용 AMM·FLAC, 저장한 조합과 선택 기록이 포함됩니다. 편집 실행 취소로 삭제된 파일을 복원할 수 없습니다.");
+            ui.label(crate::i18n::paragraph(ui, "원음, 악보, 비교용 AMM·FLAC, 저장한 조합과 선택 기록이 포함됩니다. 편집 실행 취소로 삭제된 파일을 복원할 수 없습니다."));
             #[cfg(feature = "ace-flash")]
             if entries > 0 {
                 ui.colored_label(ui.visuals().warn_fg_color,format!("Flash 라이브러리의 이번 생성본 {entries}개와 해당 재생목록 항목도 영구 삭제됩니다."));
@@ -263,18 +272,30 @@ impl Panel {
                     ui.label(id);
                 }
             });
-            ui.checkbox(&mut approval.acknowledged, "중간 파일 삭제를 확인했습니다");
+            ui.checkbox(
+                &mut approval.acknowledged,
+                super::checkbox_text(ui, "중간 파일 삭제를 확인했습니다"),
+            );
         } else {
-            ui.label("이번 작업에서 삭제할 파일이 없습니다. 기존 비교 폴더는 유지합니다.");
+            ui.label(crate::i18n::paragraph(
+                ui,
+                "이번 작업에서 삭제할 파일이 없습니다. 기존 비교 폴더는 유지합니다.",
+            ));
         }
-        ui.label("곡은 편집 기록에 반영됩니다. 디스크에 보관하려면 AMM을 저장하세요.");
+        ui.label(crate::i18n::paragraph(
+            ui,
+            "곡은 편집 기록에 반영됩니다. 디스크에 보관하려면 AMM을 저장하세요.",
+        ));
         let valid = approval.revision == (self.document, app.history.node_id());
         if !valid {
-            ui.label("편집 시점이 변경됐습니다. 비교 화면에서 다시 선택하세요.");
+            ui.label(crate::i18n::paragraph(
+                ui,
+                "편집 시점이 변경됐습니다. 비교 화면에서 다시 선택하세요.",
+            ));
         }
         let enabled = valid && ready && (!deleting || approval.acknowledged);
         ui.horizontal_wrapped(|ui| {
-            if ui.button("비교로 돌아가기").clicked() {
+            if ui.button(crate::i18n::tr("비교로 돌아가기")).clicked() {
                 self.approval = None;
             } else if ui
                 .add_enabled(

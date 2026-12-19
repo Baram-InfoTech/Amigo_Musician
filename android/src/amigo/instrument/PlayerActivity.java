@@ -10,8 +10,9 @@ import android.content.ComponentName;
 import android.content.Intent;
 import android.content.ServiceConnection;
 import android.content.SharedPreferences;
-import android.graphics.Color;
 import android.graphics.drawable.ColorDrawable;
+import android.graphics.drawable.GradientDrawable;
+import android.graphics.drawable.InsetDrawable;
 import android.media.*;
 import android.net.Uri;
 import android.os.*;
@@ -60,9 +61,17 @@ public final class PlayerActivity extends Activity implements PlaybackService.Co
     private final ExecutorService probeWorker = Executors.newSingleThreadExecutor();
     private final PlayerQueue queue = new PlayerQueue();
     private PlaylistDocuments documents;
+    private Languages lang;
+    StudioTheme tone;
+    private PlayerButton themeButton;
+    private TextView brand;
+    private android.widget.ProgressBar circle;
+    private float[] lastLyricFrame;
+    private TextView heading, empty;
+    private SeekBar volume;
     private PlaylistRows rows;
     private ListView listView;
-    private final ColorDrawable playlistInsertion = new ColorDrawable(0xff62daba);
+    private final ColorDrawable playlistInsertion = new ColorDrawable(StudioTheme.AMBER);
     private PlayerButton loop, listRepeat, listShuffle;
     private LinearLayout playerPage, playlistPage;
     private PlayerButton playlistToggle, playlistClose;
@@ -75,7 +84,7 @@ public final class PlayerActivity extends Activity implements PlaybackService.Co
     private boolean resumeDecoder;
     private long drainDeadline;
     private Handler worker;
-    private AudioTrack output;
+    private PlayerTracks output;
     private long song;
     private boolean playing;
     private boolean rewindRestoredEnd;
@@ -194,35 +203,106 @@ public final class PlayerActivity extends Activity implements PlaybackService.Co
 
     @Override public void onCreateContextMenu(android.view.ContextMenu menu, View v, android.view.ContextMenu.ContextMenuInfo menuInfo) {
         super.onCreateContextMenu(menu, v, menuInfo);
-        menu.add("곡 정보").setEnabled(info != null).setOnMenuItemClickListener(item -> {
+        menu.add(lang.tr("곡 정보")).setEnabled(info != null).setOnMenuItemClickListener(item -> {
             SongInfoDialog.show(this, title.getText().toString(), info);
             return true;
         });
-        menu.add("곡 추가…").setOnMenuItemClickListener(item -> { pick(2); return true; });
-        if (queue.entries.size() == 1) menu.add("곡 제거").setOnMenuItemClickListener(item -> {
+        menu.add(lang.tr("곡 추가…")).setOnMenuItemClickListener(item -> { pick(2); return true; });
+        if (queue.entries.size() == 1) menu.add(lang.tr("곡 제거")).setOnMenuItemClickListener(item -> {
             removeEntry(queue.entries.get(0)); return true;
         });
-        menu.add("음악 폴더 연결…").setOnMenuItemClickListener(item -> {
+        menu.add(lang.tr("음악 폴더 연결…")).setOnMenuItemClickListener(item -> {
             startActivityForResult(new Intent(Intent.ACTION_OPEN_DOCUMENT_TREE),4); return true;
         });
-        menu.add("재생 목록 저장…").setEnabled(!queue.entries.isEmpty()).setOnMenuItemClickListener(item -> {
+        menu.add(lang.tr("재생 목록 저장…")).setEnabled(!queue.entries.isEmpty()).setOnMenuItemClickListener(item -> {
             startActivityForResult(new Intent(Intent.ACTION_CREATE_DOCUMENT).addCategory(Intent.CATEGORY_OPENABLE)
                 .setType("application/x-amigo-musician-playlist").putExtra(Intent.EXTRA_TITLE,"playlist.aml"), 3);
             return true;
         });
-        menu.add("전체 목록 반복").setCheckable(true).setChecked(queue.repeatAll).setOnMenuItemClickListener(item -> {
+        menu.add(lang.tr("전체 목록 반복")).setCheckable(true).setChecked(queue.repeatAll).setOnMenuItemClickListener(item -> {
             setListRepeat(!queue.repeatAll);
             return true;
         });
-        menu.add("순서 섞기").setCheckable(true).setChecked(queue.shuffle).setOnMenuItemClickListener(item -> {
+        menu.add(lang.tr("순서 섞기")).setCheckable(true).setChecked(queue.shuffle).setOnMenuItemClickListener(item -> {
             setShuffle(!queue.shuffle);
             return true;
         });
-        menu.add("앱 정보").setOnMenuItemClickListener(item -> {
-            AboutDialog.show(this, "player");
+        menu.add("Language".equals(lang.tr("언어")) ? "Language" : lang.tr("언어") + " / Language")
+            .setOnMenuItemClickListener(item -> {
+                lang.choose(this, this::refreshLanguage);
+                return true;
+            });
+        menu.add(lang.tr("보기")).setOnMenuItemClickListener(item -> {
+            chooseTheme();
+            return true;
+        });
+        menu.add(lang.tr("앱 정보")).setOnMenuItemClickListener(item -> {
+            AboutDialog.show(this, "player", lang);
             return true;
         });
     }
+    private void chooseTheme() {
+        String[] modes = {"system", "light", "dark"};
+        String[] choices = {lang.tr("시스템"), lang.tr("라이트 테마"), lang.tr("다크 테마")};
+        SharedPreferences prefs = getSharedPreferences("player-ui", MODE_PRIVATE);
+        int current = Arrays.asList(modes).indexOf(prefs.getString("theme", "system"));
+        new android.app.AlertDialog.Builder(this).setTitle(lang.tr("보기"))
+            .setSingleChoiceItems(choices, current, (dialog, index) -> {
+                prefs.edit().putString("theme", modes[index]).apply();
+                dialog.dismiss();
+                applyTheme();
+            }).show();
+    }
+
+    @Override public void onConfigurationChanged(android.content.res.Configuration config) {
+        super.onConfigurationChanged(config);
+        applyTheme();
+    }
+
+    private void applyTheme() {
+        tone = StudioTheme.player(this);
+        tone.applyWindow(this);
+        playerPage.setBackgroundColor(tone.background);
+        playlistPage.setBackgroundColor(tone.background);
+        playlistInsertion.setColor(tone.accent);
+        listView.setDivider(new ColorDrawable(tone.line));
+        listView.setDividerHeight(1);
+        rows.notifyDataSetChanged();
+        meters.setTone(tone);
+        themeButton.setIcon(tone.dark ? Icon.DARK : Icon.LIGHT);
+        // 배경만 위아래로 좁혀 캡슐 밖으로 나온 재생 버튼도 터치할 수 있게 한다.
+        GradientDrawable capsule = new GradientDrawable();
+        capsule.setColor(tone.dark ? tone.control : tone.surface);
+        capsule.setStroke(dp(1), tone.line);
+        capsule.setCornerRadius(dp(24));
+        transport.setBackground(new InsetDrawable(capsule, 0, dp(8), 0, dp(8)));
+        transport.setPadding(dp(5), 0, dp(5), 0);
+        for (TextView text : new TextView[]{brand,title,clock,total,lyric,heading,empty,loadingText})
+            text.setTextColor(text == total ? tone.muted : tone.text);
+        android.content.res.ColorStateList accent = android.content.res.ColorStateList.valueOf(tone.accent);
+        circle.setIndeterminateTintList(accent);
+        for (SeekBar seek : new SeekBar[]{slider,volume}) {
+            seek.setThumbTintList(accent);
+            seek.setProgressTintList(accent);
+            seek.setProgressBackgroundTintList(android.content.res.ColorStateList.valueOf(tone.control));
+        }
+        // 가사 강조 범위는 정지 중에도 이전 색을 보관하므로 즉시 다시 만든다.
+        if (lastLyricFrame != null) {
+            shownLyric = -2;
+            updateLyric(lastLyricFrame);
+        }
+        invalidateControls(playerPage);
+        invalidateControls(playlistPage);
+    }
+
+    private void invalidateControls(View view) {
+        view.invalidate();
+        if (view instanceof android.view.ViewGroup) {
+            android.view.ViewGroup group = (android.view.ViewGroup)view;
+            for (int i = 0; i < group.getChildCount(); i++) invalidateControls(group.getChildAt(i));
+        }
+    }
+
     private void pick(int request) {
         startActivityForResult(new Intent(Intent.ACTION_OPEN_DOCUMENT).addCategory(Intent.CATEGORY_OPENABLE)
                 .setType("*/*").putExtra(Intent.EXTRA_ALLOW_MULTIPLE, true), request);
@@ -230,14 +310,49 @@ public final class PlayerActivity extends Activity implements PlaybackService.Co
     private int dp(float x) {
         return Math.round(x * getResources().getDisplayMetrics().density);
     }
+    // 언어를 바꿔도 재생 스레드, 큐, 현재 위치와 선택 상태는 유지한다.
+    private void refreshCaption() {
+        String caption = lang.tr("아미고 플레이어") + (queue.current == null ? "" : " — " + queue.current.name);
+        setTitle(caption);
+        updateTaskIcon(caption);
+    }
+
+    private void refreshLanguage() {
+        refreshCaption();
+        meters.refreshLanguage();
+        empty.setText(lang.tr("목록에 곡을 추가하세요."));
+        heading.setText(lang.tr("재생 목록"));
+        heading.setTooltipText(heading.getText());
+        refreshButtons(getWindow().getDecorView());
+        hint(loop, repeat ? "한 곡 반복 켜짐" : "한 곡 반복 꺼짐");
+        hint(play, playRequested ? "일시정지" : "재생");
+        hint(outputMode, lang.tr("출력 방식") + " · " + format.label(lang));
+        hint(clock, "현재 재생 시간 / 남은 시간");
+        hint(total, "총 재생 시간");
+        hint(slider, "재생 위치");
+        loading.setContentDescription(lang.tr("처리 중"));
+        hint(volume,lang.tr("음량") + " " + volume.getProgress() + "% · " + lang.tr("두 번 탭하면 100%"));
+        rows.notifyDataSetChanged();
+        nextMediaUpdate = 0;
+        publish();
+    }
+
+    private void refreshButtons(View view) {
+        if (view instanceof PlayerButton) ((PlayerButton)view).refreshLanguage();
+        if (view instanceof android.view.ViewGroup) {
+            android.view.ViewGroup group = (android.view.ViewGroup)view;
+            for (int i = 0; i < group.getChildCount(); i++) refreshButtons(group.getChildAt(i));
+        }
+    }
     private void hint(View v, String hint) {
+        hint = lang.tr(hint);
         v.setContentDescription(hint);
         v.setTooltipText(hint);
     }
     private TextView label(String initial, int gravity) {
         TextView v = new TextView(this);
         v.setText(initial);
-        v.setTextColor(0xffe6eeef);
+        v.setTextColor(tone.text);
         v.setTextSize(13);
         v.setGravity(gravity | Gravity.CENTER_VERTICAL);
         v.setSingleLine();
@@ -264,8 +379,9 @@ public final class PlayerActivity extends Activity implements PlaybackService.Co
         }
     }
     private void showProblem(String message) {
+        message = lang.tr(message);
         open.setIcon(Icon.WARNING);
-        hint(open, "곡 열기 · " + message);
+        hint(open, lang.tr("곡 열기") + " · " + message);
         Toast.makeText(this, message, Toast.LENGTH_SHORT).show();
     }
     // UI 스레드에서만 변경한다. 목록 읽기와 위치 복원이 겹쳐도 마지막 작업까지 표시한다.
@@ -332,16 +448,16 @@ public final class PlayerActivity extends Activity implements PlaybackService.Co
     private void rememberOutput(PlayerOutput next) {
         format = next;
         next.save(getSharedPreferences("player-output", MODE_PRIVATE));
-        runOnUiThread(() -> hint(outputMode, "출력 방식 · " + next.label()));
+        runOnUiThread(() -> hint(outputMode, lang.tr("출력 방식") + " · " + next.label(lang)));
     }
 
     private void changeOutput(PlayerOutput next) {
         worker.post(withProgress(() -> {
             // 새 스트림을 먼저 열어 실패해도 기존 곡과 장치를 유지한다.
-            AudioTrack replacement;
-            try { replacement = next.open(); }
+            PlayerTracks replacement;
+            try { replacement = openTracks(next); }
             catch (RuntimeException e) {
-                runOnUiThread(() -> showProblem("출력 설정을 적용할 수 없습니다. " + next.label()));
+                runOnUiThread(() -> showProblem(lang.tr("출력 설정을 적용할 수 없습니다.") + " " + next.label(lang)));
                 return;
             }
             boolean active = playing;
@@ -361,33 +477,58 @@ public final class PlayerActivity extends Activity implements PlaybackService.Co
     @Override
     public void onCreate(Bundle state) {
         super.onCreate(state);
+        tone = StudioTheme.player(this);
+        lang = Languages.player(this);
+        lang.updateSystem(getResources().getConfiguration().getLocales());
+        refreshCaption();
         sessionStore = getSharedPreferences("player-session", MODE_PRIVATE);
         format = PlayerOutput.read(getSharedPreferences("player-output", MODE_PRIVATE));
         getWindow().clearFlags(WindowManager.LayoutParams.FLAG_FULLSCREEN);
         getWindow().getDecorView().setSystemUiVisibility(View.SYSTEM_UI_FLAG_VISIBLE);
-        getWindow().setStatusBarColor(0xff141b21);
-        getWindow().setNavigationBarColor(0xff141b21);
+        tone.applyWindow(this);
         outputThread.start();
         worker = new Handler(outputThread.getLooper());
         setVolumeControlStream(AudioManager.STREAM_MUSIC);
         LinearLayout page = playerPage = new LinearLayout(this);
         page.setOrientation(LinearLayout.VERTICAL);
-        page.setBackgroundColor(0xff141b21);
+        page.setBackgroundColor(tone.background);
         int pad = dp(8);
         page.setPadding(pad, pad, pad, pad);
         page.setOnDragListener((view, event) -> acceptDrop(event));
         FrameLayout root = new FrameLayout(this);
+        StudioTheme.insetContent(this, root);
         root.addView(page);
         loading = new FrameLayout(this);
-        android.widget.ProgressBar circle = new android.widget.ProgressBar(this, null, android.R.attr.progressBarStyleLarge);
+        circle = new android.widget.ProgressBar(this, null, android.R.attr.progressBarStyleLarge);
         loading.addView(circle, new FrameLayout.LayoutParams(-1, -1));
         loadingText = label("", Gravity.CENTER);
         loadingText.setTextSize(android.util.TypedValue.COMPLEX_UNIT_DIP, 12);
         loading.addView(loadingText, new FrameLayout.LayoutParams(-1, -1));
-        loading.setContentDescription("처리 중");
+        loading.setContentDescription(lang.tr("처리 중"));
         loading.setVisibility(View.GONE);
         root.addView(loading, new FrameLayout.LayoutParams(dp(60), dp(60), Gravity.CENTER));
         setContentView(root);
+        LinearLayout top = new LinearLayout(this);
+        top.setGravity(Gravity.CENTER_VERTICAL);
+        page.addView(top, -1, dp(44));
+        top.addView(new View(this) {
+            final android.graphics.Paint pen = new android.graphics.Paint(android.graphics.Paint.ANTI_ALIAS_FLAG);
+            final int[] heights = {6,13,21,13,6};
+            @Override protected void onDraw(android.graphics.Canvas canvas) {
+                pen.setColor(tone.accent);
+                pen.setStrokeWidth(dp(3));
+                for (int i=0; i<5; i++) {
+                    float x=dp(3+5*i), y=getHeight()/2f, h=dp(heights[i])/2f;
+                    canvas.drawLine(x,y-h,x,y+h,pen);
+                }
+            }
+        },dp(30),-1);
+        brand = label("AMIGO PLAYER",Gravity.LEFT);
+        brand.setTextSize(16);
+        top.addView(brand, new LinearLayout.LayoutParams(0,-1,1));
+        themeButton = new PlayerButton(this, Icon.LIGHT, "보기", v -> chooseTheme());
+        top.addView(themeButton, dp(44), -1);
+        top.addView(new PlayerButton(this, Icon.MORE, "더 보기", v -> page.showContextMenu()), dp(44), -1);
         meters = new PlayerMeters(this);
         // Android는 부모까지 올라가며 메뉴를 채우므로 공통 부모 한 곳에만 등록한다.
         registerForContextMenu(page);
@@ -403,15 +544,19 @@ public final class PlayerActivity extends Activity implements PlaybackService.Co
             }
         };
         lyric.setMaxHeight(Integer.MAX_VALUE);
-        lyric.setTextColor(0xffe6eeef);
-        lyric.setTextSize(16);
+        lyric.setTextColor(tone.text);
+        lyric.setTextSize(18);
         lyric.setGravity(Gravity.CENTER);
         lyric.setPadding(pad, dp(2), pad, dp(2));
         lyric.setVisibility(View.GONE);
         // 긴 가사도 컨트롤을 밀어내지 않게 하고, 남은 본문은 터치로 읽을 수 있게 한다.
         lyric.setMovementMethod(android.text.method.ScrollingMovementMethod.getInstance());
         page.addOnLayoutChangeListener((v, l, t, r, b, ol, ot, or, ob) -> {
-            if (b - t != ob - ot) lyric.setMaxHeight(Math.max(1, (b - t - dp(118)) / 2));
+            if (b - t != ob - ot || r - l != or - ol) {
+                boolean shortWindow = b - t < dp(380);
+                top.setVisibility(shortWindow ? View.GONE : View.VISIBLE);
+                lyric.setMaxHeight(Math.max(1, (b - t - dp(shortWindow ? 152 : 233)) / 2));
+            }
         });
         documents = new PlaylistDocuments(getContentResolver());
         buildPlaylistPage(root);
@@ -422,7 +567,7 @@ public final class PlayerActivity extends Activity implements PlaybackService.Co
         });
         listView.setAdapter(rows);
         playlistPage.addView(listView, new LinearLayout.LayoutParams(-1,0,1));
-        TextView empty = label("목록에 곡을 추가하세요.", Gravity.CENTER);
+        empty = label(lang.tr("목록에 곡을 추가하세요."), Gravity.CENTER);
         playlistPage.addView(empty, new LinearLayout.LayoutParams(-1,0,1));
         listView.setEmptyView(empty);
         loading.bringToFront();
@@ -471,9 +616,7 @@ public final class PlayerActivity extends Activity implements PlaybackService.Co
         library.addView(playlistToggle, dp(40), -1);
         transport = new LinearLayout(this);
         transport.setGravity(Gravity.CENTER);
-        transport.setPadding(dp(3), 0, dp(3), 0);
-        transport.setBackground(PlayerButton.capsule(getResources().getDisplayMetrics().density));
-        bar.addView(transport, new FrameLayout.LayoutParams(-2, dp(46), Gravity.CENTER));
+        bar.addView(transport, new FrameLayout.LayoutParams(-2, -1, Gravity.CENTER));
         play = new PlayerButton(this, Icon.PLAY, Command.PLAY.label,
                 v -> transport(playRequested ? Command.PAUSE : Command.PLAY));
         PlayerButton[] buttons = {new PlayerButton(this, Icon.START, Command.START.label, v -> transport(Command.START)),
@@ -487,9 +630,9 @@ public final class PlayerActivity extends Activity implements PlaybackService.Co
         LinearLayout sound = new LinearLayout(this);
         sound.setGravity(Gravity.CENTER_VERTICAL);
         bar.addView(sound, new FrameLayout.LayoutParams(-2, -1, Gravity.RIGHT));
-        outputMode = new PlayerButton(this, Icon.OUTPUT, "출력 방식 · " + format.label(), v -> showOutputSettings());
+        outputMode = new PlayerButton(this, Icon.OUTPUT, lang.tr("출력 방식") + " · " + format.label(lang), v -> showOutputSettings());
         sound.addView(outputMode, dp(32), -1);
-        SeekBar volume = new SeekBar(this) {
+        volume = new SeekBar(this) {
             private boolean resetting;
             private final android.graphics.Paint marker = new android.graphics.Paint();
             private final android.view.GestureDetector taps = new android.view.GestureDetector(
@@ -507,7 +650,7 @@ public final class PlayerActivity extends Activity implements PlaybackService.Co
             }
             @Override protected synchronized void onDraw(android.graphics.Canvas canvas) {
                 super.onDraw(canvas);
-                marker.setColor(Color.LTGRAY);
+                marker.setColor(tone.muted);
                 float x = (getWidth() + getPaddingLeft() - getPaddingRight()) * 0.5f;
                 canvas.drawRect(x - dp(1), getHeight()/2f + dp(7),
                                 x + dp(1), getHeight()/2f + dp(11), marker);
@@ -516,28 +659,36 @@ public final class PlayerActivity extends Activity implements PlaybackService.Co
         volume.setPadding(dp(4), 0, dp(4), 0);
         volume.setMax(200);
         volume.setProgress(100);
-        hint(volume, "음량 100%");
+        hint(volume, lang.tr("음량") + " 100%");
         sound.addView(volume, dp(54), -1);
-        bar.addOnLayoutChangeListener((v, left, top, right, bottom, oldLeft, oldTop, oldRight, oldBottom) -> {
+        // 가로 공간이 부족하면 재생 버튼과 파일·출력 버튼을 두 줄로 분리한다.
+        bar.addOnLayoutChangeListener((v, left, topY, right, bottom, oldLeft, oldTop, oldRight, oldBottom) -> {
             int width = right - left;
-            if (width == oldRight - oldLeft)
-                return;
-            int volumeWidth = width < dp(350) ? dp(38) : dp(54);
-            setButtonWidth(volume, volumeWidth);
-            int libraryButtonWidth = Math.min(dp(40), width / 11);
-            for (int i = 0; i < library.getChildCount(); i++)
-                setButtonWidth(library.getChildAt(i), libraryButtonWidth);
-            int side = Math.max(libraryButtonWidth * library.getChildCount(), volumeWidth + dp(32));
-            int budget = width - 2 * (side + dp(5)) - 2 * transport.getPaddingLeft();
-            int primary = Math.min(dp(48), Math.max(dp(28), budget / 4));
-            int secondary = Math.min(dp(48), Math.max(1, (budget - primary) / 4));
+            if (width == oldRight - oldLeft || width <= 0) return;
+            boolean split = width < dp(570);
+            int transportHeight = dp(split ? 64 : 54);
+            android.view.ViewGroup.LayoutParams params = bar.getLayoutParams();
+            params.height = transportHeight + (split ? dp(48) : 0);
+            bar.setLayoutParams(params);
+            int align = split ? Gravity.BOTTOM : Gravity.CENTER_VERTICAL;
+            library.setLayoutParams(new FrameLayout.LayoutParams(-2, dp(48), align | Gravity.LEFT));
+            sound.setLayoutParams(new FrameLayout.LayoutParams(-2, dp(48), align | Gravity.RIGHT));
+            transport.setLayoutParams(new FrameLayout.LayoutParams(-2, transportHeight, Gravity.TOP | Gravity.CENTER_HORIZONTAL));
+            int small = Math.min(dp(48), width / 6);
+            for (int i=0; i<library.getChildCount(); i++) setButtonWidth(library.getChildAt(i), small);
+            setButtonWidth(outputMode,small);
+            setButtonWidth(volume,split ? Math.min(dp(148),width - 4*small - dp(10)) : dp(94));
+            int budget = width - (split ? 0 : 6*small) - 2*transport.getPaddingLeft();
+            int primary = Math.min(transportHeight, budget / 3);
+            int secondary = Math.min(dp(54), (budget-primary)/4);
             for (PlayerButton button : buttons) setButtonWidth(button, button == play ? primary : secondary);
         });
+        applyTheme();
         volume.setOnSeekBarChangeListener(new SeekBar.OnSeekBarChangeListener() {
             public void onStartTrackingTouch(SeekBar b) {}
             public void onStopTrackingTouch(SeekBar b) {}
             public void onProgressChanged(SeekBar b, int v, boolean user) {
-                hint(b, "음량 " + v + "% · 두 번 탭하면 100%");
+                hint(b, lang.tr("음량") + " " + v + "% · " + lang.tr("두 번 탭하면 100%"));
                 volumePercent = v;
                 worker.post(() -> {
                     if (song != 0) setVolume(song, v);
@@ -610,7 +761,7 @@ public final class PlayerActivity extends Activity implements PlaybackService.Co
             ArrayList<Entry> snapshot = new ArrayList<>(queue.entries);
             documentsWorker.execute(withProgress(() -> {
                 try { documents.write(data.getData(), snapshot); }
-                catch (Exception e) { runOnUiThread(() -> showProblem(e.toString())); }
+                catch (Exception e) { runOnUiThread(() -> showProblem(e.getMessage() == null ? e.toString() : e.getMessage())); }
             }));
         }
     }
@@ -664,7 +815,7 @@ public final class PlayerActivity extends Activity implements PlaybackService.Co
                 try { fd = descriptor(PlaylistDocuments.relative(source, hint)); } catch (IOException | RuntimeException ignored) {}
                 if (fd >= 0) return fd;
             }
-            missing = "필요한 악기 모음 · " + hint + "\n" + names;
+            missing = lang.tr("필요한 악기 모음을 연결해 주세요") + " · " + hint + "\n" + names;
             if (!interactive) return -1;
             while (token == generation) {
                 java.util.concurrent.CompletableFuture<Uri> answer = new java.util.concurrent.CompletableFuture<>();
@@ -673,13 +824,13 @@ public final class PlayerActivity extends Activity implements PlaybackService.Co
                     bankSelection = answer;
                     final int request = bankRequest = 100 + (bankRequest - 99) % 60000;
                     new android.app.AlertDialog.Builder(PlayerActivity.this)
-                        .setTitle("필요한 악기 모음을 연결해 주세요")
+                        .setTitle(lang.tr("필요한 악기 모음을 연결해 주세요"))
                         .setMessage(hint + "\n\n" + names)
-                        .setPositiveButton("AMI 선택…", (dialog, button) -> {
+                        .setPositiveButton(lang.tr("AMI 선택…"), (dialog, button) -> {
                             if (token == generation) startActivityForResult(new Intent(Intent.ACTION_OPEN_DOCUMENT)
                                 .addCategory(Intent.CATEGORY_OPENABLE).setType("*/*"), request);
                         })
-                        .setNegativeButton("취소", (dialog, button) -> answer.complete(null))
+                        .setNegativeButton(lang.tr("취소"), (dialog, button) -> answer.complete(null))
                         .setOnCancelListener(dialog -> answer.complete(null)).show();
                 });
                 try {
@@ -703,14 +854,15 @@ public final class PlayerActivity extends Activity implements PlaybackService.Co
         playlistPage = new LinearLayout(this);
         playlistPage.setOrientation(LinearLayout.VERTICAL);
         playlistPage.setPadding(dp(8), dp(4), dp(8), dp(4));
-        playlistPage.setBackgroundColor(0xff141b21);
+        playlistPage.setBackgroundColor(tone.background);
         playlistPage.setVisibility(View.GONE);
         playlistPage.setOnDragListener((v, event) -> acceptDrop(event));
         root.addView(playlistPage, new FrameLayout.LayoutParams(-1,-1));
         LinearLayout header = new LinearLayout(this);
         playlistPage.addView(header, -1, dp(40));
-        TextView heading = label("재생 목록", Gravity.LEFT);
-        heading.setTextSize(18);
+        heading = label(lang.tr("재생 목록"), Gravity.START);
+        heading.setAutoSizeTextTypeUniformWithConfiguration(10,18,1,android.util.TypedValue.COMPLEX_UNIT_SP);
+        heading.setTooltipText(lang.tr("재생 목록"));
         header.addView(heading, new LinearLayout.LayoutParams(0,-1,1));
         listRepeat = new PlayerButton(this, Icon.REPEAT, "전체 목록 반복", v -> setListRepeat(!queue.repeatAll));
         listShuffle = new PlayerButton(this, Icon.SHUFFLE, "순서 섞기", v -> setShuffle(!queue.shuffle));
@@ -795,7 +947,7 @@ public final class PlayerActivity extends Activity implements PlaybackService.Co
                     if (dot < 0 || !Arrays.asList(getString(R.string.player_extensions).split(" "))
                             .contains(e.name.substring(dot + 1).toLowerCase(Locale.ROOT))) {
                         runOnUiThread(() -> {
-                            if (!isDestroyed()) showProblem("지원하지 않는 파일입니다 · " + e.name);
+                            if (!isDestroyed()) showProblem(lang.tr("지원하지 않는 파일입니다") + " · " + e.name);
                         });
                         continue;
                     }
@@ -808,7 +960,7 @@ public final class PlayerActivity extends Activity implements PlaybackService.Co
                         entries.clear();
                         entries.addAll(songs);
                         fromList = true;
-                    } catch (Exception error) { runOnUiThread(() -> showProblem(error.toString())); }
+                    } catch (Exception error) { runOnUiThread(() -> showProblem(error.getMessage() == null ? error.toString() : error.getMessage())); }
                 } else entries.add(e);
             }
             final boolean interactive = !fromList;
@@ -928,7 +1080,7 @@ public final class PlayerActivity extends Activity implements PlaybackService.Co
         shownElapsed = shownRemaining = shownDuration = -2;
         title.setText(""); total.setText("0:00"); clock.setText("0:00 / 0:00");
         meters.names = new String[0]; meters.invalidate();
-        setTitle("아미고 플레이어"); updateTaskIcon("아미고 플레이어");
+        refreshCaption();
         for (int i=0; i<transport.getChildCount(); i++) transport.getChildAt(i).setEnabled(false);
     }
     private void removeEntry(Entry entry) {
@@ -1091,18 +1243,18 @@ public final class PlayerActivity extends Activity implements PlaybackService.Co
                             meters.names = names;
                             info = metadata;
                             lyricLines = lines;
+                            lastLyricFrame = null;
                             shownLyric = -2;
                             lyricHeight = 0;
                             shownRanges = new int[0];
                             lyric.setText("");
                             lyric.setVisibility(View.GONE);
                             title.setText(songName);
-                            hint(title, songName);
-                            String caption = "아미고 플레이어 — " + name;
-                            setTitle(caption);
-                            updateTaskIcon(caption);
+                            title.setContentDescription(songName);
+                            title.setTooltipText(songName);
+                            refreshCaption();
                             open.setIcon(Icon.OPEN);
-                            hint(open, "곡 열기 · " + name);
+                            hint(open, lang.tr("곡 열기") + " · " + name);
                             slider.setEnabled(end > 0 && Double.isFinite(end));
                             for (int i = 0; i < transport.getChildCount(); i++)
                                 transport.getChildAt(i).setEnabled(true);
@@ -1179,20 +1331,26 @@ public final class PlayerActivity extends Activity implements PlaybackService.Co
         @Override public float[] snapshot() { return frame(song); }
     };
 
+    private PlayerTracks openTracks(PlayerOutput next) {
+        return new PlayerTracks(next, next.devices, () -> {
+            format = format.withDevices(output.devices());
+            runOnUiThread(() -> showProblem("출력 설정을 적용할 수 없습니다."));
+        });
+    }
+
     private int writeAudio(float[] pcm, int offset, int count, boolean blocking) {
-        return format.write(output, scratch, pcm, offset, count,
-                blocking ? AudioTrack.WRITE_BLOCKING : AudioTrack.WRITE_NON_BLOCKING);
+        return output.write(scratch, pcm, offset, count, blocking);
     }
 
     private void playAudio() {
         if (!playRequested || song == 0 || playing) return;
         try {
             if (output == null) {
-                try { output = format.open(); }
+                try { output = openTracks(format); }
                 catch (RuntimeException e) {
-                    if (format == PlayerOutput.DEFAULT) throw e;
+                    if (format == PlayerOutput.DEFAULT || format.devices.length != 0) throw e;
                     // 저장했던 HDMI 장치 등이 사라졌으면 기본 출력으로 복구한다.
-                    output = PlayerOutput.DEFAULT.open();
+                    output = openTracks(PlayerOutput.DEFAULT);
                     float at = frame(song)[0];
                     rememberOutput(PlayerOutput.DEFAULT);
                     setOutput(song, format.channels, format.rate);
@@ -1244,7 +1402,9 @@ public final class PlayerActivity extends Activity implements PlaybackService.Co
         public void run() {
             if (!playing) return;
             try {
+                output.checkRoutes();
                 boolean more = feed.pump(resumed);
+                if (!more) output.drain(scratch);
                 long now = SystemClock.elapsedRealtime();
                 if (!more) {
                     // 마지막 블록이 스피커에 도달하기 전에 다음 곡이 큐를 비우지 않도록 한다.
@@ -1286,6 +1446,7 @@ public final class PlayerActivity extends Activity implements PlaybackService.Co
                          : String.format(Locale.ROOT, "%d:%02d", t / 60, t % 60);
     }
     private void updateLyric(float[] data) {
+        lastLyricFrame = data;
         int index = (int) data[data.length - 1];
         int length = 2 * (int) data[data.length - 2];
         int offset = data.length - 2 - length;
@@ -1303,13 +1464,15 @@ public final class PlayerActivity extends Activity implements PlaybackService.Co
         String separator = text.isEmpty() || next.isEmpty() ? "" : "\n";
         android.text.SpannableString colored = new android.text.SpannableString(text + separator + next);
         if (!next.isEmpty())
-            colored.setSpan(new android.text.style.ForegroundColorSpan(0xff99aaaf),
+            colored.setSpan(new android.text.style.ForegroundColorSpan(tone.muted),
                     text.length() + separator.length(), colored.length(), android.text.Spanned.SPAN_EXCLUSIVE_EXCLUSIVE);
+        if (!next.isEmpty()) colored.setSpan(new android.text.style.RelativeSizeSpan(0.83f),
+            text.length() + separator.length(), colored.length(), android.text.Spanned.SPAN_EXCLUSIVE_EXCLUSIVE);
         for (int i = 0; i < length; i += 2) {
             int start = shownRanges[i] = (int) data[offset + i];
             int end = shownRanges[i + 1] = (int) data[offset + i + 1];
             if (start < end && end <= text.length())
-                colored.setSpan(new android.text.style.ForegroundColorSpan(0xff5ddbb9),
+                colored.setSpan(new android.text.style.ForegroundColorSpan(tone.accent),
                         start, end, android.text.Spanned.SPAN_EXCLUSIVE_EXCLUSIVE);
         }
         lyric.setText(colored);

@@ -1,5 +1,6 @@
 // 현재 시간에서 장면을 계산하므로 탐색 막대를 앞뒤로 움직여도 노트와 입력 상태가 일치한다.
 (() => {
+    if (document.body.dataset.page !== "tutorial") return;
     const { tr, link, icon, start, sample } = Guide;
     const seconds = [6, 6, 6, 8, 10, 6, 7, 12];
     const total = seconds.reduce((a, b) => a + b, 0);
@@ -11,7 +12,7 @@
         visibleStep = -1;
     const reduced = matchMedia('(prefers-reduced-motion: reduce)');
     let guided = reduced.matches;
-    function lessons() {
+    function lessons(tr = Guide.tr) {
         return [
             [
                 tr('연습곡 열기', 'Open the practice song'),
@@ -71,7 +72,7 @@
             ],
         ];
     }
-    function checkpoints() {
+    function checkpoints(tr = Guide.tr) {
         return [
             tr(
                 'Melody에 여덟 음이 보이면 준비 완료입니다. 악기를 찾는 창이 뜨면 위의 내장형 파일로 다시 엽니다.',
@@ -124,23 +125,29 @@
     const clamp = (n) => Math.max(0, Math.min(1, n));
     const box = (x, y, w, h, fill, rx = 5) =>
         `<rect x="${x}" y="${y}" width="${w}" height="${h}" rx="${rx}" fill="${fill}"/>`;
-    const label = (x, y, words, color = '#e5eee9', size = 15) =>
-        `<text x="${x}" y="${y}" fill="${color}" font-size="${size}">${words}</text>`;
+    const label = (x, y, words, color = '#f6eefb', size = 15) =>
+        `<text x="${x}" y="${y}" fill="${color}" font-size="${size}"${/[\u0590-\u08ff]/.test(words)
+            ? ' direction="rtl" text-anchor="end" unicode-bidi="isolate"' : ''}>${words}</text>`;
+    const metrics = document.createElement('canvas').getContext('2d');
+    function fit(words, room) {
+        metrics.font = '15px ' + getComputedStyle(document.body).fontFamily;
+        return Math.min(15, 15 * room / Math.max(1, metrics.measureText(words).width));
+    }
     const button = (x, y, w, words, on = false) =>
-        box(x, y, w, 31, on ? '#3b6854' : '#2b4440') + label(x + 9, y + 21, words);
-    const panel = (x, y, w, h) => box(x, y, w, h, '#1a302e', 8);
+        box(x, y, w, 31, on ? '#ffb455' : '#3a2d49') + label(x + 9, y + 21, words, on ? '#21182c' : '#f6eefb', fit(words, w - 18));
+    const panel = (x, y, w, h) => box(x, y, w, h, '#291f35', 8);
     const field = (x, y, w, words) =>
-        box(x, y, w, 32, '#102522') + label(x + 10, y + 22, words, '#b7efc6');
-    const bg = '#102522',
-        mint = '#a5ebbd',
-        muted = '#abc4b9',
-        peach = '#ffbf86';
+        box(x, y, w, 32, '#21182c') + label(x + 10, y + 22, words, '#e6d8f7', fit(words, w - 20));
+    const bg = '#21182c',
+        noteColor = '#83cbea',
+        muted = '#c6b8d0',
+        accent = '#ffb455';
     function shell(mode) {
         const modes = [tr('악기', 'Instrument'), tr('연주', 'Perform'), tr('기록', 'Edit')];
         return (
             box(0, 0, 640, 296, bg, 10) +
-            box(0, 0, 640, 41, '#224139', 8) +
-            label(16, 26, 'AMIGO', mint, 17) +
+            box(0, 0, 640, 41, '#30233c', 8) +
+            label(16, 26, 'AMIGO', accent, 17) +
             button(108, 5, 64, tr('파일', 'File')) +
             label(197, 26, 'First Light', muted) +
             modes.map((s, i) => button(12, 56 + 42 * i, 91, s, mode === i)).join('')
@@ -150,18 +157,18 @@
         let lines = '';
         for (let i = 0; i <= 8; i++) {
             const x = 175 + 50 * i;
-            lines += `<path d="M${x} 109v138" stroke="${i % 2 ? '#304540' : '#456258'}"/>`;
+            lines += `<path d="M${x} 109v138" stroke="${i % 2 ? '#3d304c' : '#554565'}"/>`;
             if (i % 2 === 0) lines += label(x - 4, 103, String(i / 2), muted, 13);
         }
         return panel(114, 52, 514, 223) + lines;
     }
     const lane = (key, x, y, w, chosen = false) =>
-        box(x, y, w, 21, chosen ? peach : mint, 3) +
-        (w > 26 ? label(x + 4, y + 15, key, '#16382e', 12) : '');
+        box(x, y, w, 21, chosen ? accent : noteColor, 3) +
+        (w > 26 ? label(x + 4, y + 15, key, '#191220', 12) : '');
     function timeline(n = 3, start = 2, len = 0.5, chosen = false) {
-        let svg = grid() + label(128, 138, '01', muted, 13) + label(128, 211, '02', mint, 13);
+        let svg = grid() + label(128, 138, '01', muted, 13) + label(128, 211, '02', noteColor, 13);
         for (let i = 0; i < 8; i++)
-            svg += box(175 + i * 50, 142 - [0, 4, 7, 12, 11, 7, 4, 0][i], 40, 8, '#76988d', 2);
+            svg += box(175 + i * 50, 142 - [0, 4, 7, 12, 11, 7, 4, 0][i], 40, 8, '#ff6378', 2);
         [0, 1, start].slice(0, n).forEach((beat, i) => {
             svg += lane(
                 notes[i],
@@ -198,11 +205,11 @@
         for (let i = 0; i < 7; i++) {
             const x = 145 + i * 63;
             svg +=
-                box(x, 177, 61, 77, [0, 2, 4][active] === i ? peach : '#e8ebe0', 3) +
-                label(x + 24, 224, 'QWERTYU'[i], '#347054', 12) +
-                label(x + 22, 243, 'CDEFGAB'[i] + '4', '#264438', 13);
+                box(x, 177, 61, 77, [0, 2, 4][active] === i ? accent : '#f6eedf', 3) +
+                label(x + 24, 224, 'QWERTYU'[i], '#844920', 12) +
+                label(x + 22, 243, 'CDEFGAB'[i] + '4', '#281f34', 13);
         }
-        for (const i of [0, 1, 3, 4, 5]) svg += box(189 + i * 63, 177, 33, 40, '#213b34', 2);
+        for (const i of [0, 1, 3, 4, 5]) svg += box(189 + i * 63, 177, 33, 40, '#21182c', 2);
         return svg;
     }
     const wavePath = Array.from({ length: 160 }, (_, i) => {
@@ -233,7 +240,7 @@
             if (t >= 4.9)
                 picture +=
                     panel(190, 94, 384, 118) +
-                    label(211, 139, filename, mint, 23) +
+                    label(211, 139, filename, accent, 23) +
                     label(
                         211,
                         180,
@@ -267,12 +274,12 @@
             picture =
                 shell(0) +
                 panel(114, 52, 514, 223) +
-                label(140, 83, 'Bell keys  ·  Q = C4', mint) +
-                `<path d="${wavePath}" stroke="#98dab0" stroke-width="2"/>` +
+                label(140, 83, 'Bell keys  ·  Q = C4', accent) +
+                `<path d="${wavePath}" stroke="#ffb455" stroke-width="2"/>` +
                 keybed(active);
             if (active >= 0) {
                 const x = 145 + (t - onsets[active]) * 500;
-                picture += `<path d="M${x} 91v56" stroke="${peach}" stroke-width="2"/>`;
+                picture += `<path d="M${x} 91v56" stroke="#fffaf2" stroke-width="2"/>`;
                 input = keys[active] + '  ·  ' + notes[active];
             }
             gestures = [
@@ -285,9 +292,9 @@
             picture =
                 shell(1) +
                 panel(114, 52, 514, 223) +
-                label(136, 84, tr('채널 목록', 'Channel list'), mint) +
+                label(136, 84, tr('채널 목록', 'Channel list'), accent) +
                 button(136, 94, 213, '01   Melody');
-            if (t >= 2) picture += button(136, 132, 213, '02   ' + tr('채널 1', 'Channel 1'), true);
+            if (t >= 2) picture += button(136, 132, 213, '02   ' + Guide.figureLabel('채널 1'), true);
             picture +=
                 button(136, 193, 133, tr('+ 채널', '+ Channel')) +
                 label(381, 90, tr('악기', 'Instrument'), muted) +
@@ -323,7 +330,7 @@
                         Math.max(3, 50 * clamp((t - onsets[j]) / hold)),
                     );
             const x = 175 + Math.min(3.35, Math.max(0, (t - 2.25) / 1.4)) * 100;
-            if (armed) picture += `<path d="M${x} 109v139" stroke="${peach}" stroke-width="2"/>`;
+            if (armed) picture += `<path d="M${x} 109v139" stroke="#fffaf2" stroke-width="2"/>`;
             status =
                 t < 1
                     ? tr('시작 박 0 · 녹음 스냅 켜짐', 'Start beat 0 · snap on')
@@ -356,7 +363,7 @@
                         '    ' +
                         tr('길이 ', 'Length ') +
                         length.toFixed(2),
-                    mint,
+                    accent,
                 );
             gestures = [
                 [0, 65, 157],
@@ -415,7 +422,7 @@
             if (t >= 10.9)
                 picture +=
                     panel(190, 107, 370, 90) +
-                    label(215, 160, 'my-first-take.wav    ·    0 → 4', mint, 20);
+                    label(215, 160, 'my-first-take.wav    ·    0 → 4', accent, 20);
             status =
                 t < 4.7
                     ? tr('오디오 내보내기', 'Export audio')
@@ -452,6 +459,9 @@
             node('lesson-screen').innerHTML = Screens.lesson(i);
             Screens.attach(node('lesson-screen'));
             setText('checkpoint', checkpoints()[i]);
+            node('parallel-step').innerHTML = Guide.comparison(
+                lessons(Guide.english)[i][1], checkpoints(Guide.english)[i],
+            );
             document.querySelectorAll('.lesson').forEach((el, j) => {
                 if (j === i) el.setAttribute('aria-current', 'step');
                 else el.removeAttribute('aria-current');
@@ -522,12 +532,12 @@
             let count = 0;
             for (const block of node('range-lab').querySelectorAll('[data-beat]')) {
                 const selected = extend && Number(block.dataset.beat) <= beat;
-                block.setAttribute('fill', selected ? '#ffbc83' : '#88bdb4');
+                block.setAttribute('fill', selected ? accent : noteColor);
                 block.querySelector('rect').setAttribute('stroke', selected ? '#fff4dd' : 'none');
                 if (selected) count++;
             }
             node('range-cursor').setAttribute('transform', `translate(${30 + beat * 150} 0)`);
-            node('range-summary').textContent = tr(`${beat}박 · ${count}개 선택`, `Beat ${beat} · ${count} selected`);
+            node('range-summary').textContent = Guide.localized ? Guide.word('박') + ' ' + beat + ' · ' + Guide.word('선택') + ' ' + count : tr(`${beat}박 · ${count}개 선택`, `Beat ${beat} · ${count} selected`);
             node('range-back').disabled = beat === 0;
             node('range-next').disabled = beat === 2;
         }
@@ -544,19 +554,19 @@
     <div class="practice"><a class="secondary" href="${sample('first-light.amm')}" download>${icon('download')}First Light · AMM</a>
     <a href="${link('index.html', '#samples')}">${tr('연습 파일과 이용 조건', 'Practice files and terms')}</a></div>
     <div class="studio"><section class="democard"><div class="stage-top"><strong>First Light</strong><span>${tr('조작 시연', 'Interaction demo')}</span></div>
-    <svg id="screen" viewBox="0 0 640 296" role="img" aria-labelledby="lesson-title" aria-describedby="directions"><g id="scene"></g><g id="cursor"><circle id="click-ring" fill="none" stroke="#ffbc83" stroke-width="2"/><path d="m0 0 3 21 5-7 7 8 4-3-7-8 8-2z" fill="#fff4dd" stroke="#102824" stroke-width="1.5"/></g></svg>
+    <svg id="screen" viewBox="0 0 640 296" role="img" aria-labelledby="lesson-title" aria-describedby="directions"><g id="scene"></g><g id="cursor"><circle id="click-ring" fill="none" stroke="#ffb455" stroke-width="2"/><path d="m0 0 3 21 5-7 7 8 4-3-7-8 8-2z" fill="#fff4dd" stroke="#21182c" stroke-width="1.5"/></g></svg>
     <div class="feedback"><span id="status"></span><span class="key-indicator">${tr('키 입력', 'Keys')} <kbd id="input"></kbd></span></div>
     <div class="transport"><label class="seek"><span class="sr">${tr('시연 탐색', 'Demo position')}</span><input id="seek" type="range" min="0" max="${total}" step=".01"></label>
     <div class="playrow"><button id="toggle" class="primary"></button><button id="replay" class="secondary">${icon('repeat')}${tr('단계 다시 보기', 'Replay step')}</button><label class="speed"><span class="sr">${tr('재생 속도', 'Playback speed')}</span><select id="speed"><option value="0.5">0.5×</option><option value="1">1×</option><option value="1.5">1.5×</option></select></label><output id="timer"></output></div>
     <label class="guided"><input type="checkbox" id="guided">${tr('각 단계 끝에서 멈추기', 'Pause after each step')}</label></div></section>
     <aside class="lesson-list"><h2>${tr('실습 순서', 'Lesson steps')}</h2>${focus.map(([title], i) => `<button class="lesson" data-step="${i}"><span>${String(i + 1).padStart(2, '0')}</span>${title}</button>`).join('')}</aside>
-    <section class="instruction"><div><h2 id="lesson-title"></h2><p id="directions"></p><div id="lesson-screen"></div><p class="check"><strong>${tr('확인', 'Check')}</strong> <span id="checkpoint"></span></p></div><div class="step-buttons"><button id="prev" aria-label="${tr('이전 단계', 'Previous step')}">${icon('back')}</button><button id="next" aria-label="${tr('다음 단계', 'Next step')}">${icon('next')}</button></div></section></div>
+    <section class="instruction"><div><h2 id="lesson-title"></h2><p id="directions"></p><div id="lesson-screen"></div><p class="check"><strong>${tr('확인', 'Check')}</strong> <span id="checkpoint"></span></p><div id="parallel-step"></div></div><div class="step-buttons"><button id="prev" aria-label="${tr('이전 단계', 'Previous step')}">${icon('back')}</button><button id="next" aria-label="${tr('다음 단계', 'Next step')}">${icon('next')}</button></div></section></div>
     <figure class="lab" id="range-lab">
     <figcaption>${tr('직접 해 보기 · 현재 박에서 화음까지 선택하기', 'Try it · Select from the cursor to a chord')}</figcaption>
     <svg viewBox="0 0 480 140" role="img" aria-labelledby="range-summary">
-        ${[0, 1, 2].map(beat => `<path d="M${30 + 150 * beat} 30v100" stroke="#50726e"/><text x="${30 + 150 * beat}" y="22">${beat}</text>`).join('')}
-        ${['C4', 'E4', 'G4', 'B4'].map((note, i) => `<g data-beat="${Math.min(2, i)}" transform="translate(${30 + 150 * Math.min(2, i)},${105 - 25 * i})"><rect width="133" height="23" rx="5"/><text x="10" y="18" fill="#102522">${note}</text></g>`).join('')}
-        <path id="range-cursor" d="M0 27v105" stroke="#ffbc83" stroke-width="3"/>
+        ${[0, 1, 2].map(beat => `<path d="M${30 + 150 * beat} 30v100" stroke="#655275"/><text x="${30 + 150 * beat}" y="22">${beat}</text>`).join('')}
+        ${['C4', 'E4', 'G4', 'B4'].map((note, i) => `<g data-beat="${Math.min(2, i)}" transform="translate(${30 + 150 * Math.min(2, i)},${105 - 25 * i})"><rect width="133" height="23" rx="5"/><text x="10" y="18" fill="#21182c">${note}</text></g>`).join('')}
+        <path id="range-cursor" d="M0 27v105" stroke="#ffb455" stroke-width="3"/>
     </svg>
     <div><button id="range-reset">Home</button><button id="range-back">Shift + ←</button><button id="range-next">Shift + →</button><output id="range-summary" aria-live="polite"></output></div>
     <p>${tr('가로 보기에서 1박씩 움직이는 예제입니다. Shift + →를 두 번 눌러 2박의 G4와 B4까지 선택한 뒤 Shift + ←로 한 칸 돌아오세요. C4와 E4만 남으면 성공입니다. 뮤지션에서는 F8로 기록 모드를 열고 정지한 상태에서 같은 동작을 해 보세요. Delete로 잘라낸 뒤 다른 채널에서 Insert를 누르면 간격을 유지해 붙여넣습니다.', 'This horizontal example uses one-beat steps. Press Shift + → twice to include G4 and B4 on beat 2. Step back with Shift + ←. Only C4 and E4 should stay selected. In Musician, stop playback, open Edit with F8 and try the same keys. Cut with Delete and press Insert on another channel to preserve the spacing.')}</p>

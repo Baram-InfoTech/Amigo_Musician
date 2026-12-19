@@ -1,5 +1,6 @@
 // 각 항목은 같은 위치에 한국어와 영어를 두어 메뉴 경로와 절차를 함께 갱신한다.
 (() => {
+    if (document.body.dataset.page !== "manual") return;
     const { tr, link, icon, start, sample } = Guide;
     function waveform(x, y, width, height) {
         const bars = [];
@@ -33,7 +34,7 @@
     <rect width="500" height="115" rx="10" fill="#173a32"/><rect x="164" y="12" width="181" height="86" rx="4" fill="#315848"/>
     <path d="${waveform(18, 51, 464, 25)}" stroke="#bdedc9" stroke-width="2.5"/>
     <path d="M164 10v90m181-90v90" stroke="#ffc98c" stroke-dasharray="4 3"/>
-    <g fill="#e5f2e9" font-size="13" text-anchor="middle"><text x="84" y="94">${tr('시작', 'Attack')}</text><text x="254" y="94">${tr('키 유지 · 반복', 'Hold · Loop')}</text><text x="416" y="94">${tr('키 놓음 · 끝', 'Release · Tail')}</text></g></svg>`;
+    <g fill="#e5f2e9" font-size="13" text-anchor="middle"><text x="84" y="94" data-room="152">${tr('시작', 'Attack')}</text><text x="254" y="94" data-room="152">${Guide.figureLabel('키 유지 · 반복')}</text><text x="416" y="94" data-room="152">${Guide.figureLabel('키 놓음 · 끝')}</text></g></svg>`;
     }
     function keys() {
         const row = (letters, blacks, y, first) => {
@@ -78,7 +79,8 @@
         )}</g></svg>`;
     }
     function chapters() {
-        const item = (a, b, c, d) => [tr(a, b), tr(c, d)];
+        // 전체 설명을 먼저 읽고 필요할 때에만 간단한 조작 목록을 펼친다.
+        const item = (a, b, c, d) => [tr(a, b), tr(c, d), Guide.localized && Steps.detail(a), c];
         return [
             [
                 'workspace',
@@ -95,7 +97,7 @@
                         '곡 열기',
                         'Open a song',
                         'Linux 또는 Windows에서 아미고 뮤지션을 엽니다. 파일 → 곡 열기 / 가져오기…에서 AMM을 선택하거나 창에 놓으세요. 아래 First Light를 열면 Melody 채널에 여덟 음이 보입니다.',
-                        'Launch Amigo Musician on Linux or Windows. Choose File → Open song / Import (파일 → 곡 열기 / 가져오기…) or drop an AMM onto the window. Open First Light below to see eight notes on the Melody channel.',
+                        'Launch Amigo Musician on Linux or Windows. Choose File → Open song / Import or drop an AMM onto the window. Open First Light below to see eight notes on the Melody channel.',
                     ),
                     item(
                         '다른 형식에서 시작하기',
@@ -363,14 +365,14 @@
                     item(
                         '선택과 정밀 편집',
                         'Select, move and resize',
-                        '기록 모드에서 정지한 뒤 블록 몸통을 끌어 시작 박을, 가로 보기의 오른쪽 끝이나 세로 보기의 위쪽 끝을 끌어 길이를 바꿉니다. 스냅 간격을 고르거나 음표 편집에서 수치를 입력하세요. 휠로 시간을 스크롤하고 Ctrl+휠로 확대합니다.',
-                        'Stop in Edit mode. Drag a note body to move it in time. Drag the right edge in horizontal view or the upper edge in vertical view to resize. Set the snap interval or type exact values in the note editor. Scroll with the wheel and zoom with Ctrl+wheel.',
+                        '기록 모드에서 정지한 뒤 블록 몸통을 끌어 시작 박을, 가로 보기의 오른쪽 끝이나 세로▼의 위쪽 끝, 세로▲의 아래쪽 끝을 끌어 길이를 바꿉니다. 스냅 간격을 고르거나 음표 편집에서 수치를 입력하세요. 휠로 시간을 스크롤하고 Ctrl+휠로 확대합니다.',
+                        'Stop in Edit mode. Drag a note body to move it in time. Drag the right edge in horizontal view or the top edge in Vertical ▼ and the bottom edge in Vertical ▲ to resize. Set the snap interval or type exact values in the note editor. Scroll with the wheel and zoom with Ctrl+wheel.',
                     ),
                     item(
                         '커서와 채널 이동',
                         'Move the cursor and switch channels',
-                        '연주·기록 모드에서 가로 보기의 ←·→는 시작 박을, ↑·↓는 채널을 옮깁니다. 세로 보기에서는 ↑가 다음 스텝, 트래커·패턴 표에서는 ↓가 다음 스텝이며 ←·→로 채널을 바꿉니다. 격자 사이에서는 누른 방향의 첫 경계로 이동합니다. 정지 중에 길게 누르면 점점 빨라집니다.',
-                        'In Perform and Edit, use Left and Right to move the start beat and Up and Down to switch channels in horizontal view. In vertical view Up moves forward. In Tracker and Pattern views Down moves forward. In all three, Left and Right switch channels. An off-grid cursor moves to the first grid line in that direction. Hold a key while stopped to accelerate.',
+                        '연주·기록 모드에서 가로 보기의 ←·→는 시작 박을, ↑·↓는 채널을 옮깁니다. 세로▼에서는 ↑가, 세로▲에서는 ↓가 다음 스텝, 트래커·패턴 표에서는 ↓가 다음 스텝이며 ←·→로 채널을 바꿉니다. 격자 사이에서는 누른 방향의 첫 경계로 이동합니다. 정지 중에 길게 누르면 점점 빨라집니다.',
+                        'In Perform and Edit, use Left and Right to move the start beat and Up and Down to switch channels in horizontal view. The triangle shows note motion. Advance with Up in Vertical ▼ or Down in Vertical ▲. In Tracker and Pattern views Down moves forward. In these views, Left and Right switch channels. An off-grid cursor moves to the first grid line in that direction. Hold a key while stopped to accelerate.',
                     ),
                     item(
                         '현재 박부터 범위 선택',
@@ -389,12 +391,6 @@
                         'Match note lengths',
                         '선택한 블록 하나의 끝을 끌면 함께 선택한 블록들의 길이도 그 길이에 맞춰집니다. 여러 채널이 빽빽하면 타임라인에서 한 채널을 눌러 넓힌 뒤 작업하세요.',
                         'Drag the end of one selected block to give the selected notes the same length. If many channels are packed together, select a channel in the timeline to expand its lane first.',
-                    ),
-                    item(
-                        '모든 채널의 구간 옮기기',
-                        'Move a section across all tracks',
-                        '기록 타임라인의 마디 눈금을 드래그하거나 구간 메뉴에서 시작과 끝을 박 단위로 정하세요. 잘라내고 이어붙이기를 누르면 모든 채널의 뒷부분이 앞으로 당겨집니다. 다른 편집을 하기 전에 새 위치를 정하고 구간 → 현재 위치에 끼워넣기를 누르세요. 경계에 걸친 음은 나뉘고 가사 시각은 그대로입니다. 두 작업은 따로 실행 취소할 수 있습니다.',
-                        'Drag across the ruler in the timeline editor or enter the start and end beats in 구간. Choose 잘라내고 이어붙이기 to cut the section and close the gap on every track. Before making another edit, position the playhead and choose 구간 → 현재 위치에 끼워넣기 to insert the section there. Notes crossing the boundaries split. Lyrics keep their timestamps. You can undo each step separately.',
                     ),
                     item(
                         '제어 명령과 분기',
@@ -476,7 +472,13 @@
                         'AI 편곡과 직접 편집 비교',
                         'Compare an AI draft with a manual edit',
                         '데스크톱에서 MCP 서버를 등록한 뒤 AI → 현재 곡 연결 허용을 켭니다. 예를 들어 두 번째 채널의 마지막 음만 바꾸는 시안을 요청하세요. 변경 대상을 검토하고 승인하면 기록 → 편집 기록에 새 가지가 생깁니다. 부모 노드를 눌러 원본을 듣고 다시 가지를 선택해 비교하세요.',
-                        'After registering the desktop MCP server, choose AI → 현재 곡 연결 허용 to allow access to this song. Request a draft changing just the last note of channel two. Review and approve it to create a branch in Edit history. Select its parent to hear the original, then return to the new branch.',
+                        'After registering the desktop MCP server, choose AI → Allow access to current song. Request a draft changing just the last note of channel two. Review and approve it to create a branch in Edit history. Select its parent to hear the original, then return to the new branch.',
+                    ),
+                    item(
+                        'MCP로 AI 작곡 요청하기',
+                        'Request AI composition over MCP',
+                        'MCP에서 get_ai_status로 사용 가능한 모델과 작업을 확인하세요. ready가 false이면 reason에서 빌드, 곡 연결 또는 모델 설정을 확인하세요. 준비가 되면 compose_by_ai로 새 곡, 채널 추가 또는 구간 교체를 요청합니다. 뮤지션 창에서 입력을 확인하고 생성을 누른 뒤 결과를 들어 보고 확정하세요. 새 곡에는 Flash가 필요합니다.',
+                        'Call get_ai_status to list models and modes. If ready is false, check reason for build, connection or model requirements. When ready, use compose_by_ai to request a song, add a channel or rewrite a section. Review the settings in Musician, start generation and listen before accepting. A new song requires Flash.',
                     ),
                     item(
                         '재생 목록으로 묶기',
@@ -495,7 +497,9 @@
         ];
     }
     const escapeText = (s) => s.replaceAll('&', '&amp;').replaceAll('<', '&lt;').replaceAll('>', '&gt;');
-    const recordings = [...document.querySelector('#recordings').content.querySelectorAll('video')];
+    // 템플릿의 비활성 문서에서 만든 미디어를 그대로 옮기면 로컬 MP4 주소가 거부될 수 있다.
+    const recordings = Array.from(document.querySelector('#recordings').content.querySelectorAll('video'),
+        video => document.importNode(video, true));
 
     function demos() {
         // 로컬 파일 간에는 브라우저가 download를 무시할 수 있어 이미 있는 MP4를 새 탭에서 연다.
@@ -505,7 +509,10 @@
         const clips = recordings.map(video => {
             const { app, duration, size } = video.dataset;
             const id = 'demo-' + app.toLowerCase();
-            const [title, song, detail] = [tr('아미고 플레이어', 'Amigo Player'), tr('밤 열 시의 해안선', 'Bayshore, 22:00'),
+            const [title, song, detail] = app === 'Musician'
+                ? [tr('아미고 뮤지션', 'Amigo Musician'), tr('징글벨', 'Jingle Bells'),
+                   [Guide.word('기록 타임라인'), Guide.word('세로') + '▲', '132 BPM', 'FluidR3 GM'].join(' · ')]
+                : [tr('아미고 플레이어', 'Amigo Player'), tr('밤 열 시의 해안선', 'Bayshore, 22:00'),
                    tr('음표가 중앙선을 지날 때 채널이 빛납니다. 악기가 하나씩 더해질 때 파형과 스펙트럼이 어떻게 달라지는지 살펴보세요.',
                       'Watch the notes light up at the center line and see how each instrument changes the waveform and spectrum.')];
             const label = title + ' · ' + song;
@@ -513,11 +520,11 @@
             return `<article id="${id}" class="recording">
                 <h3>${label}</h3><p>${detail}</p>
                 <div class="film"><button type="button" aria-label="${tr('재생', 'Play')} · ${label}">${icon('play')}</button></div>
-                <div class="film-info"><span>Windows · ${duration}</span>
+                <div class="film-info"><span>Linux · ${duration}</span>
                 <a ${action} href="${video.getAttribute('src')}">${icon(local ? 'play' : 'download')} ${actionLabel} · ${size}</a></div>
             </article>`;
         });
-        return `<section class="chapter" id="demos"><h2>${icon('play')}${tr('Windows 연주 영상', 'Windows demos')}</h2>
+        return `<section class="chapter" id="demos"><h2>${icon('play')}${tr('연주 영상', 'Performance videos')}</h2>
             ${clips.join('')}</section>`;
     }
 
@@ -536,32 +543,72 @@
         }
     }
 
+    // 앱과 같은 언어팩에서 단추와 동의 문구를 읽어 설치 화면과 순서를 맞춘다.
+    function modelSetup() {
+        const label = key => escapeText(Guide.word(key));
+        return `<div id="model-setup">
+            <h3>${label('선택형 로컬 음악 생성')}</h3>
+            <p>AI → ${label('설치 및 연결…')}</p>
+            <h4><a href="https://acemusic.ai">ACE Music</a> V1 Flash</h4>
+            <ol>
+                <li><a href="https://github.com/ACE-Music/ACE-Music-V1-Flash/releases">${label('공식 CLI 받기')}</a> → ${label('실행 파일 지정…')}</li>
+                <li><a href="https://huggingface.co/ACE-Music/ACE-Music-V1-Flash/blob/main/LICENSE">Community License</a> · ${label('Flash 이용약관과 제5조 제한 사항 및 부록 A 허용 사용 정책에 동의합니다')}</li>
+                <li>${label('모델 이용 조건을 확인했으며 런타임과 모델 다운로드에 동의합니다')} → ${label('이 기기에 Flash 설치')} → ${label('서비스 시작 / 연결')}</li>
+                <li>${label('곡 생성 및 자동 편곡')} · Python 3.14+, NumPy, abc2midi, FFmpeg, AMI</li>
+            </ol>
+            <h4>ACE-Step 1.5 Base · Lego</h4>
+            <ol>
+                <li>${label('연산 장치')} → ${label('설치 위치 변경…')} · ${label('전용 Python과 PyTorch, ACE-Step 코드, Base·VAE·Qwen 모델 약 6.3GB를 설치합니다.')}</li>
+                <li><a href="https://github.com/ACE-Music/ACE-Step-1.5/blob/main/LICENSE">ACE-Step</a> · <a href="https://huggingface.co/ACE-Music/acestep-v15-base">Base</a> · <a href="https://huggingface.co/ACE-Music/Ace-Step1.5">VAE / Qwen</a> · ${label('Lego 코드와 모델의 이용 조건에 동의합니다.')}</li>
+                <li>${label('공식 배포처에서 실행 환경과 모델을 내려받아 설치하는 데 동의합니다.')} → ${label('Lego 설치 및 자동 연결')}</li>
+            </ol>
+            <p>${label('설치된 Lego를 찾지 못했습니다. 새로 설치하거나 기존 폴더를 지정하세요.')} → ${label('Lego 폴더 지정…')}</p>
+        </div>`;
+    }
+
     function draw() {
         const sections = chapters();
+        const subsection = ([label, body, quick, source]) => {
+            const shortcuts = quick
+                ? '<details><summary>' + escapeText(quick[0]) + '</summary><ol class="procedure">' +
+                    quick[1].map(line => '<li>' + escapeText(line) + '</li>').join('') + '</ol></details>'
+                : '';
+            const setup = source.includes('compose_by_ai') ? modelSetup() : '';
+            return setup + '<h3>' + escapeText(label) + '</h3><p class="explanation">' + escapeText(body) + '</p>' + shortcuts +
+                Guide.comparison(Guide.english(source));
+        };
         const list = sections.map(([id, i, title]) => `<a href="#${id}">${icon(i)}${title}</a>`).join('');
         const download = (file, name, desc) =>
             `<a class="download" href="${file}" download>${icon('download')}<span><strong>${name}</strong><small>${desc}</small></span></a>`;
+        // 파일명과 정식 곡명은 유지하고 설명과 숫자 표기만 현재 언어에 맞춘다.
+        const lang = document.documentElement.lang;
+        const { titles, locales, sizes } = handbook.songs;
+        const copy = locales[lang];
+        const mb = new Intl.NumberFormat(lang, { minimumFractionDigits: 1, maximumFractionDigits: 1 });
+        const songs = Object.entries(titles).map(([file, names]) => download(
+            document.body.dataset.songs + file,
+            `<bdi>${escapeText(names[lang === 'ko' ? 0 : 1])}</bdi> · <bdi dir="ltr">${mb.format(sizes[file] / 1e6)} MB</bdi>`,
+            escapeText(copy[file])
+        ) + Guide.comparison(locales.en[file])).join('');
         document.querySelector('#main').innerHTML = `<div class="wrap">
     <section class="hero"><div><h1>${tr('뮤지션 사용 설명서', 'Musician handbook')}</h1><p>${tr('샘플을 악기로 만들고, 건반 연주를 녹음해 한 곡으로 완성하는 방법.', 'Build an instrument from a sample, record your keyboard and turn a take into a song.')}</p>
     <div class="manual-links"><a class="primary" href="${link('tutorial.html')}">${icon('play')}${tr('첫 연주 튜토리얼', 'Record your first take')}</a>
-    <a class="secondary" href="#demos">${icon('wave')}${tr('Windows 연주 영상', 'Windows demos')}</a></div></div>${heroArt()}</section>
-    <div class="book-layout"><aside class="contents"><h2>${tr('목차', 'Contents')}</h2><nav><a href="#demos">${icon('play')}${tr('Windows 연주 영상', 'Windows demos')}</a>${list}<a href="${link('instruments.html')}">${icon('wave')}${tr('배포용 AMI 악기 목록', 'AMI instrument catalog')}</a><a href="#samples">${icon('download')}${tr('연습 파일', 'Practice files')}</a></nav></aside>
-    <div class="chapters">${sections.map(([id, i, title, items]) => `<section class="chapter" id="${id}"><h2>${icon(i)}${title}</h2>${Screens.chapter(id)}${items.map(([label, body]) => `<h3>${label}</h3><p>${escapeText(body)}</p>`).join('')}${id === 'input' ? keys() : id === 'instrument' ? loopDiagram() : ''}${Workshop.illustration(id)}</section>`).join('')}
+    <a class="secondary" href="#demos">${icon('wave')}${tr('연주 영상', 'Performance videos')}</a></div><p><a href="https://acemusic.ai">ACE Music</a> · <a href="#model-setup">${Guide.word('선택형 로컬 음악 생성')}</a></p></div>${heroArt()}</section>
+    <div class="book-layout"><aside class="contents"><h2>${tr('목차', 'Contents')}</h2><nav><a href="#demos">${icon('play')}${tr('연주 영상', 'Performance videos')}</a>${list}<a href="${link('instruments.html')}">${icon('wave')}${tr('배포용 AMI 악기 목록', 'AMI instrument catalog')}</a><a href="#samples">${icon('download')}${tr('연습 파일', 'Practice files')}</a></nav></aside>
+    <div class="chapters">${sections.map(([id, i, title, items]) => `<section class="chapter" id="${id}"><h2>${icon(i)}${title}</h2>${Screens.chapter(id)}${items.map(subsection).join('')}${id === 'input' ? keys() : id === 'instrument' ? loopDiagram() : ''}${Workshop.illustration(id)}</section>`).join('')}
     ${demos()}
     <section class="chapter" id="samples"><h2>${icon('download')}${tr('연습 파일', 'Practice files')}</h2>
     <p><a href="${link('instruments.html')}">${tr('배포용 AMI 악기 목록', 'AMI instrument catalog')}</a> · ${tr('악기 모음별로 이름, 주법, 건반 음역을 검색하고 CSV로 저장하세요.', 'Search presets by name, bank or technique, check key ranges and export a CSV.')}</p>
-    <p>${tr('First Light는 Bell keys로 여덟 음을 연주하는 예제입니다. 튜토리얼은 내장형 하나로 시작합니다. 외부 악기 연결을 연습하려면 아래 연결형 두 파일을 같은 폴더에 저장하세요.', 'First Light is an eight-note melody on Bell keys. The tutorial uses the standalone song. To try an external bank, save both linked files below in the same folder.')}</p>
+    <p>${tr('First Light는 Bell keys로 연주하는 여덟 음짜리 곡입니다. 튜토리얼에서는 악기가 내장된 AMM 파일 하나만 받으세요. 외부 악기 모음을 써 보려면 아래 연결형 AMM과 AMI를 같은 폴더에 저장하세요.', 'First Light is an eight-note melody played on Bell keys. For the tutorial, download the standalone AMM. To try an external instrument bank, save the linked AMM and AMI below in the same folder.')}</p>
     ${download(sample('first-light.amm'), 'First Light · AMM', tr('내장형 곡 · 튜토리얼용', 'Standalone song · used in the tutorial'))}
     ${download(sample('linked/first-light.amm'), 'first-light.amm', tr('연결형 곡 · 아래 AMI 필요', 'Linked song · requires the AMI below'))}
     ${download(sample('linked/first-light.ami'), 'first-light.ami', tr('Bell keys 악기 모음', 'Bell keys instrument bank'))}
-    <p class="fine">${tr('First Light의 악기에는 FluidR3 GM 음원이 들어 있습니다. 재배포 시 파일 안의 licenses/FluidR3.txt 고지를 함께 보관하세요.', 'First Light uses samples from FluidR3 GM. Keep the included licenses/FluidR3.txt notice when redistributing.')} <a href="${document.body.dataset.license.replace('LICENSE', 'MUSIC.md')}">${tr('음악과 악기 이용 조건', 'Music and instrument credits')}</a> · <a href="${document.body.dataset.license}">${tr('코드 라이선스', 'Code license')} (MIT)</a></p>
-    <h3>${tr('트래커 편곡과 악장 해설 실습', 'Study tracker arrangements and movement cues')}</h3>
-    ${download(document.body.dataset.songs + 'switchyard-at-dawn.amm', tr('새벽의 분기선 · AMM', 'Switchyard at Dawn · AMM'), tr('126 BPM · 당김음 베이스와 신스 문답', '126 BPM · syncopated bass and a synth call and response'))}
-    ${download(document.body.dataset.songs + 'parallax-postcard.amm', tr('시차 엽서 · AMM', 'Parallax Postcard · AMM'), tr('140 BPM · 엇박 오르간과 스테레오 패드', '140 BPM · offbeat organ and stereo pads'))}
-    <p class="fine">${tr('두 곡에는 직접 합성한 음색과 FluidR3 GM 악기가 내장되어 있습니다. 재배포할 때는 파일 안의 MIT 고지를 함께 보관하세요.', 'Both songs embed original synth sounds and FluidR3 GM instruments. Keep the included MIT notices when redistributing.')}</p>
-    ${download(document.body.dataset.songs + 'vivaldi-four-seasons.amm', tr('비발디 사계 · AMM', 'Vivaldi’s Four Seasons · AMM'), tr('네 협주곡 · 12악장 해설 · 악기 내장 · 약 12 MB', 'Four concertos · twelve movement cues · embedded instruments · about 12 MB'))}
-    <p class="fine">${tr('전사 © 2010 Anonymous / Mutopia Project. AMM 편곡·해설은 CC BY-SA 3.0, 내장 악기 FluidR3 GM은 MIT입니다. 원본 출처와 이용 조건이 파일 안 licenses/에 들어 있습니다.', 'Transcription © 2010 Anonymous / Mutopia Project. AMM arrangement and commentary: CC BY-SA 3.0. Embedded FluidR3 GM: MIT. The file includes source credits and terms in licenses/.')}</p>
-    <p><a href="${link('privacy.html', tr('#ko', '#en'))}">${tr('개인정보 처리방침', 'Privacy policy')}</a></p></section></div></div></div>`;
+    <p class="fine">${tr('재배포할 때는 저작권 표시와 MIT 이용 조건, 각 파일에 포함된 고지를 함께 보관하세요.', 'When redistributing, keep the copyright notice, the MIT license terms and all notices included in the files.')} <a href="${document.body.dataset.license}">MIT</a> · FluidR3 GM · <bdi>licenses/FluidR3.txt</bdi></p>
+    <h3>${escapeText(copy.heading)}</h3>
+    <p>${escapeText(copy.intro)}</p>
+    <div id="song-downloads">${songs}</div>
+    <p><a href="${document.body.dataset.license.replace(/LICENSE$/, 'MUSIC.md')}">${escapeText(copy.credits)}</a></p>
+    <p><a href="${link('privacy.html', lang === 'ko' ? '#ko' : '#en')}">${tr('개인정보 처리방침', 'Privacy policy')}</a></p></section></div></div></div>`;
         Screens.attach(document.querySelector('#main'));
         Workshop.bind();
         bindDemos();

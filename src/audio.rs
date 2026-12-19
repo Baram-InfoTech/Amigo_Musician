@@ -41,12 +41,12 @@ struct OutputPorts {
     control: Arc<ahead::Control>,
 }
 
-fn output<T: cpal::SizedSample + cpal::FromSample<f32>>(
-    device: &cpal::Device,
-    config: &cpal::StreamConfig,
-    layout: Layout,
+fn output(
+    settings: crate::device_output::Settings,
+    devices: &[String],
     ports: OutputPorts,
-) -> Result<Stream> {
+) -> Result<crate::device_output::Streams> {
+    let layout = settings.layout;
     let OutputPorts {
         rx,
         previews,
@@ -57,10 +57,8 @@ fn output<T: cpal::SizedSample + cpal::FromSample<f32>>(
         control,
     } = ports;
     let mut history = OutputHistory::default();
-    let channels = config.channels as usize;
-    debug_assert_eq!(channels, layout.channels());
-    let order = layout.device_order();
-    let rate = config.sample_rate.0;
+    let channels = layout.channels();
+    let rate = settings.rate;
     let engine = ahead::Engine {
         mixer: Mixer::with_output(rate, layout),
         rx,
@@ -68,24 +66,13 @@ fn output<T: cpal::SizedSample + cpal::FromSample<f32>>(
         control,
     };
     let mut renderer = ahead::Output::new(engine, songs, retired, cursors, rate, channels)?;
-    Ok(device.build_output_stream(
-        config,
-        move |data: &mut [T], _| {
-            let frames = data.len() / channels;
-            let emit = |index: usize, samples: &[f32]| {
-                let mono = samples.iter().sum::<f32>() / samples.len() as f32;
-                let frame = &mut data[index * channels..(index + 1) * channels];
-                for (dst, &slot) in frame.iter_mut().zip(&order[..samples.len()]) {
-                    *dst = T::from_sample(samples[slot]);
-                }
-                history.push(mono);
-            };
-            renderer.render(frames, emit);
-            history.publish(&wave);
-        },
-        |e| eprintln!("audio: {e}"),
-        None,
-    )?)
+    crate::device_output::Streams::new(settings, devices, move |data| {
+        renderer.render(data.len() / channels, |i, samples| {
+            data[i * channels..(i + 1) * channels].copy_from_slice(samples);
+            history.push(samples.iter().sum::<f32>() / channels as f32);
+        });
+        history.publish(&wave);
+    })
 }
 pub struct Audio {
     pub engine: Arc<ahead::Control>,
@@ -103,7 +90,7 @@ pub struct Audio {
     retired: Receiver<Box<SongPlayback>>,
     position: Option<Arc<AtomicU64>>,
     preparing: Option<crate::busy::Task<Player>>,
-    _stream: Option<Stream>,
+    pub streams: Option<crate::device_output::Streams>,
     pub status: String,
 }
 impl Audio {
@@ -199,7 +186,7 @@ impl Audio {
         Some((beat.abs(), playing))
     }
     pub fn output_available(&self) -> bool {
-        self._stream.is_some()
+        self.streams.is_some()
     }
     pub fn sync_effects(&self, project: &Project) {
         if let Some(layout) = self.layout {
@@ -215,11 +202,11 @@ impl Audio {
         ));
     }
     pub fn waveform(&self) -> Option<[f32; WAVE_FRAMES]> {
-        self._stream.as_ref()?;
+        self.streams.as_ref()?;
         self.wave.lock().ok().map(|samples| *samples)
     }
-    pub fn new(preferred: Option<crate::device_output::Settings>) -> Self {
-        let first = Self::connect(preferred);
+    pub fn new(preferred: Option<crate::device_output::Request>) -> Self {
+        let first = Self::connect(preferred.as_ref());
         match first.or_else(|e| {
             if preferred.is_some() {
                 Self::connect(None)
@@ -244,18 +231,16 @@ impl Audio {
                 retired: mpsc::channel().1,
                 position: None,
                 preparing: None,
-                _stream: None,
+                streams: None,
                 status: format!("오디오 출력 없음 · {e}"),
             },
         }
     }
 
-    pub fn connect(request: Option<crate::device_output::Settings>) -> Result<Self> {
-        let crate::device_output::DeviceOutput {
-            device,
-            config,
-            layout,
-        } = crate::device_output::select(request)?;
+    pub fn connect(request: Option<&crate::device_output::Request>) -> Result<Self> {
+        let settings = crate::device_output::Request::resolve(request)?;
+        let layout = settings.layout;
+        let rate = settings.rate;
         let (tx, rx) = mpsc::channel();
         let (previews, preview_rx) = mpsc::channel();
         let (songs, song_rx) = mpsc::channel();
@@ -272,21 +257,14 @@ impl Audio {
             wave: wave.clone(),
             control: engine.clone(),
         };
-        macro_rules! open {
-            ($t:ty) => {
-                output::<$t>(&device, &config.config(), layout, ports)?
-            };
-        }
-        let stream = crate::device_output::with_sample_type!(config.sample_format(), open, "출력");
-        stream.play()?;
-        let rate = config.sample_rate().0;
+        let stream = output(settings, request.map_or(&[][..], |r| &r.devices), ports)?;
         Ok(Self {
             engine,
             meters: Default::default(),
             plugin: None,
             previews,
             layout: Some(layout),
-            format: config.sample_format(),
+            format: settings.format,
             rate,
             master_percent: 100,
             tx,
@@ -296,7 +274,7 @@ impl Audio {
             retired,
             position: None,
             preparing: None,
-            _stream: Some(stream),
+            streams: Some(stream),
             status: "오디오 연결됨".into(),
         })
     }
@@ -389,7 +367,7 @@ mod tests {
             retired: mpsc::channel().1,
             position: None,
             preparing: None,
-            _stream: None,
+            streams: None,
             status: String::new(),
         };
         (audio, rx)

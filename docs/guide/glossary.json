@@ -1,0 +1,38 @@
+{
+  "영점 맞춤": {
+    "cy": "Alinio â chroesiad sero",
+    "eu": "Doitu zero-gurutzera",
+    "is": "Festa við núllskurð",
+    "mi": "Whakatata ki te whakawhitinga kore",
+    "nan": "對準過零點",
+    "ceb": "Ipahaom sa pagtabok sa sero",
+    "ug": "نۆلدىن ئۆتۈش نۇقتىسىغا توغرىلاش",
+    "ur": "صفر کو عبور کرنے والے نقطے سے ملائیں",
+    "sd": "ٻڙي پار ڪرڻ واري نقطي سان ملايو",
+    "la": "Ad transitum per zerum apta"
+  },
+  "엔벌로프 · 필터 · 변조": {
+    "mi": "Āhua oro · Tātari · Panoni",
+    "nan": "包絡線 · 濾波器 · 調變",
+    "ceb": "Enbelop · Salaan · Modulasyon",
+    "ug": "ئورالما · سۈزگۈچ · مودۇلياتسىيە",
+    "sd": "انويلوپ · فلٽر · ماڊيوليشن",
+    "la": "Forma soni · Filtrum · Modulatio"
+  },
+  "시작 · 반복 · 끝": {
+    "nan": "起頭 · 重複 · 收尾"
+  },
+  "클릭 한 박의 분할": {
+    "nan": "一拍分做幾份",
+    "ceb": "Bahin sa matag kumpas",
+    "ug": "ھەر زەربىنى بۆلۈش"
+  },
+  "녹음 스냅": {
+    "mi": "Whakatika ki te taki",
+    "nan": "錄音對拍",
+    "ceb": "Ipahaom sa kumpas",
+    "ug": "خاتىرىلىگەندە زەربىگە توغرىلاش",
+    "sd": "رڪارڊنگ کي تال سان ملايو",
+    "la": "Ad ictum apta"
+  }
+}

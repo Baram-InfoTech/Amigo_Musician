@@ -1,22 +1,22 @@
 use super::analyzer::{BANDS, SpectrumDisplay, TRACE};
-use crate::ui_theme::WaveformColors;
+use crate::ui_theme::{AMBER, Palette};
 use eframe::egui::*;
 
-fn panel(ui: &mut Ui, height: f32, hint: &str) -> (Painter, Rect, WaveformColors) {
+fn panel(ui: &mut Ui, height: f32, hint: &str) -> (Painter, Rect, Palette) {
     let (outer, response) =
         ui.allocate_exact_size(vec2(ui.available_width(), height), Sense::hover());
-    response.on_hover_text(hint);
+    response.on_hover_text(crate::i18n::tr(hint));
     let p = ui.painter_at(outer);
-    let colors = WaveformColors::of(ui);
-    p.rect_filled(outer, 6., colors.background);
+    let colors = Palette::of(ui);
+    p.rect_filled(outer, 6., colors.canvas(ui.visuals().dark_mode));
     p.rect_stroke(
         outer,
         6.,
-        Stroke::new(1., colors.grid.gamma_multiply(0.5)),
+        Stroke::new(1., colors.line.gamma_multiply(0.5)),
         StrokeKind::Inside,
     );
     let r = outer.shrink(6.);
-    let grid = Stroke::new(0.7, colors.grid.gamma_multiply(0.58));
+    let grid = Stroke::new(0.7, colors.line.gamma_multiply(0.58));
     for i in 1..4 {
         p.hline(r.x_range(), lerp(r.y_range(), i as f32 / 4.), grid);
     }
@@ -42,7 +42,7 @@ pub(super) fn waveform(ui: &mut Ui, h: f32, signal: &[f32; TRACE]) {
     p.hline(
         r.x_range(),
         middle,
-        Stroke::new(1., colors.trace.gamma_multiply(0.3)),
+        Stroke::new(1., colors.accent.gamma_multiply(0.3)),
     );
     if let Some(mut batch) = crate::acceleration::Batch::new(&p, r) {
         let y = |v: f32| r.height() * (0.5 - 0.48 * v);
@@ -51,8 +51,8 @@ pub(super) fn waveform(ui: &mut Ui, h: f32, signal: &[f32; TRACE]) {
             let strip = Rect::from_x_y_ranges(x(i)..=x(i + 1), r.y_range());
             batch.add(
                 strip,
-                colors.trace,
-                colors.trace,
+                colors.accent,
+                colors.accent,
                 [-1., y(pair[0]), y(pair[1]), r.height() * 0.5],
             );
         }
@@ -69,8 +69,8 @@ pub(super) fn waveform(ui: &mut Ui, h: f32, signal: &[f32; TRACE]) {
             x,
             y,
             middle,
-            colors.trace.gamma_multiply(0.41),
-            colors.trace.gamma_multiply(0.05),
+            colors.accent.gamma_multiply(0.41),
+            colors.accent.gamma_multiply(0.05),
             i > 0,
         );
         trace.push(pos2(x, y));
@@ -78,9 +78,9 @@ pub(super) fn waveform(ui: &mut Ui, h: f32, signal: &[f32; TRACE]) {
     p.add(area);
     p.add(Shape::line(
         trace.clone(),
-        Stroke::new(4., colors.trace.gamma_multiply(0.16)),
+        Stroke::new(4., colors.accent.gamma_multiply(0.16)),
     ));
-    p.add(Shape::line(trace, Stroke::new(1.35, colors.trace)));
+    p.add(Shape::line(trace, Stroke::new(1.35, colors.accent)));
 }
 
 pub(super) fn spectrum(ui: &mut Ui, h: f32, display: &SpectrumDisplay) {
@@ -91,50 +91,31 @@ pub(super) fn spectrum(ui: &mut Ui, h: f32, display: &SpectrumDisplay) {
         "주파수 스펙트럼 · 왼쪽 저음 / 오른쪽 고음 · 상단선은 최근 피크",
     );
     let (low, high) = if dark {
-        (
-            Color32::from_rgb(75, 213, 194),
-            Color32::from_rgb(188, 147, 249),
-        )
+        (Color32::from_rgb(239, 80, 101), AMBER)
     } else {
         (
-            Color32::from_rgb(23, 124, 116),
-            Color32::from_rgb(110, 68, 166),
+            Color32::from_rgb(195, 53, 67),
+            Color32::from_rgb(221, 124, 12),
         )
     };
     let step = r.width() / BANDS as f32;
     let mut gpu = crate::acceleration::Batch::new(&p, r);
     let mut bars = Mesh::default();
     for i in 0..BANDS {
-        let ink = low.lerp_to_gamma(high, i as f32 / (BANDS - 1) as f32);
+        let ink = low.lerp_to_gamma(high, (display.levels[i] * 1.6).clamp(0.3, 1.));
         let left = r.left() + (i as f32 + 0.10) * step;
         let right = left + step * 0.80;
         let y = r.bottom() - display.levels[i] * r.height();
         if let Some(batch) = &mut gpu {
             let rect = Rect::from_x_y_ranges(left..=right, y..=r.bottom());
-            batch.add(rect, ink, ink.gamma_multiply(0.30), [0.; 4]);
+            batch.add(rect, ink, low, [0.; 4]);
         } else {
-            strip(
-                &mut bars,
-                left,
-                y,
-                r.bottom(),
-                ink,
-                ink.gamma_multiply(0.30),
-                false,
-            );
-            strip(
-                &mut bars,
-                right,
-                y,
-                r.bottom(),
-                ink,
-                ink.gamma_multiply(0.30),
-                true,
-            );
+            strip(&mut bars, left, y, r.bottom(), ink, low, false);
+            strip(&mut bars, right, y, r.bottom(), ink, low, true);
         }
         if display.peaks[i] > 0.015 {
             let cap = r.bottom() - display.peaks[i] * r.height();
-            let color = ink.lerp_to_gamma(colors.trace, 0.34);
+            let color = ink.lerp_to_gamma(colors.accent, 0.34);
             if let Some(batch) = &mut gpu {
                 batch.rect(
                     Rect::from_x_y_ranges(left..=right, cap - 0.675..=cap + 0.675),

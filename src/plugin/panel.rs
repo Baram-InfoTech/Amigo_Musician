@@ -5,10 +5,13 @@ use std::sync::atomic::Ordering::Relaxed;
 
 pub fn show(app: &mut Studio, ui: &mut Ui) {
     let track = app.track;
-    ui.weak("CLAP은 실행 파일입니다. 신뢰하는 악기나 효과만 여세요.");
+    ui.weak(crate::i18n::paragraph(
+        ui,
+        "CLAP은 실행 파일입니다. 신뢰하는 악기나 효과만 여세요.",
+    ));
     ui.horizontal_wrapped(|ui| {
         if ui
-            .add_enabled(app.idle(), egui::Button::new("CLAP 열기…"))
+            .add_enabled(app.idle(), egui::Button::new(crate::i18n::tr("CLAP 열기…")))
             .clicked()
             && let Some(path) = app
                 .file_dialog
@@ -37,7 +40,7 @@ pub fn show(app: &mut Studio, ui: &mut Ui) {
                 },
             );
         }
-        if app.audio.plugin.is_some() && ui.button("연결 해제").clicked() {
+        if app.audio.plugin.is_some() && ui.button(crate::i18n::tr("연결 해제")).clicked() {
             app.audio.detach_plugin();
             app.audio.sync_effects(&app.p);
         }
@@ -58,7 +61,10 @@ pub fn show(app: &mut Studio, ui: &mut Ui) {
         ));
         if app.audio.layout == Some(amm_runtime::spatial::Layout::Stereo) {
             let mut enabled = !s.bypass.load(Relaxed);
-            if ui.checkbox(&mut enabled, "실시간 듣기").changed() {
+            if ui
+                .checkbox(&mut enabled, crate::i18n::tr("실시간 듣기"))
+                .changed()
+            {
                 s.bypass.store(!enabled, Relaxed);
             }
             ui.weak(format!(
@@ -70,9 +76,12 @@ pub fn show(app: &mut Studio, ui: &mut Ui) {
                 ui.weak(format!("버퍼 부족 {drops}회"));
             }
         } else {
-            ui.weak("스테레오 출력에서 실시간 듣기 가능");
+            ui.weak(crate::i18n::paragraph(
+                ui,
+                "스테레오 출력에서 실시간 듣기 가능",
+            ));
         }
-        if s.info.floating && ui.button("플러그인 창").clicked() {
+        if s.info.floating && ui.button(crate::i18n::tr("플러그인 창")).clicked() {
             s.editor();
         }
     });
@@ -91,7 +100,7 @@ pub fn show(app: &mut Studio, ui: &mut Ui) {
         ui.collapsing(format!("매개변수 · {}개", s.info.params.len()), |ui| {
             ui.add(
                 egui::TextEdit::singleline(&mut s.filter)
-                    .hint_text("이름으로 찾기")
+                    .hint_text(crate::i18n::tr("이름으로 찾기"))
                     .desired_width(160.),
             );
             let query = s.filter.to_lowercase();

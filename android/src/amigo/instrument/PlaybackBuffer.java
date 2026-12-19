@@ -62,7 +62,7 @@ final class PlaybackBuffer {
         if (ended && submitted < capacity) {
             int remaining = (capacity - submitted) * channels;
             while (remaining > 0) {
-                int count = Math.min(remaining, SILENCE.length);
+                int count = Math.min(remaining, BLOCK * channels);
                 int n = sink.write(SILENCE, 0, count, false);
                 if (n < 0) throw new IllegalStateException("AudioTrack.write: " + n);
                 if (n < count) break;

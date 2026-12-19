@@ -94,12 +94,15 @@ fn render_page(part: &Part, page: usize, title: &str, channel: &str) -> Result<e
 impl Studio {
     pub fn score_panel(&mut self, ui: &mut egui::Ui) {
         if self.p.tracks.is_empty() {
-            ui.label("악보로 볼 악기 채널이 없습니다.");
+            ui.label(crate::i18n::paragraph(
+                ui,
+                "악보로 볼 악기 채널이 없습니다.",
+            ));
             return;
         }
         let mut selected = self.track;
         ui.horizontal_wrapped(|ui| {
-            ui.label("악기 채널");
+            ui.label(crate::i18n::tr("악기 채널"));
             egui::ComboBox::from_id_salt(ui.id().with("score-track"))
                 .width(ui.available_width().clamp(72., 320.))
                 .truncate()
@@ -131,23 +134,23 @@ impl Studio {
         ui.horizontal_wrapped(|ui| {
             if ui
                 .add_enabled(self.sheet.page > 0, egui::Button::new("◀"))
-                .on_hover_text("이전 페이지")
+                .on_hover_text(crate::i18n::tr("이전 페이지"))
                 .clicked()
             {
                 self.sheet.page -= 1;
             }
-            ui.label(format!("{} / {}쪽", self.sheet.page + 1, pages));
+            ui.label(format!("{} / {}", self.sheet.page + 1, pages));
             if ui
                 .add_enabled(self.sheet.page + 1 < pages, egui::Button::new("▶"))
-                .on_hover_text("다음 페이지")
+                .on_hover_text(crate::i18n::tr("다음 페이지"))
                 .clicked()
             {
                 self.sheet.page += 1;
             }
             ui.separator();
             if ui
-                .add_enabled(can_export, egui::Button::new("PDF 저장…"))
-                .on_hover_text("선택한 채널의 모든 A4 페이지 저장")
+                .add_enabled(can_export, egui::Button::new(crate::i18n::tr("PDF 저장…")))
+                .on_hover_text(crate::i18n::tr("선택한 채널의 모든 A4 페이지 저장"))
                 .clicked()
                 && let Some(mut path) = self
                     .file_dialog
@@ -161,9 +164,12 @@ impl Studio {
                 }
                 pdf = Some(path);
             }
-            ui.checkbox(&mut self.sheet.fit_width, "폭에 맞춤");
+            ui.checkbox(&mut self.sheet.fit_width, crate::i18n::tr("폭에 맞춤"));
             if part.empty {
-                ui.weak("이 채널에는 기록된 음표가 없습니다.");
+                ui.weak(crate::i18n::paragraph(
+                    ui,
+                    "이 채널에는 기록된 음표가 없습니다.",
+                ));
             }
         });
         if let Some(path) = pdf {

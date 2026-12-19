@@ -76,13 +76,13 @@ impl Dialog {
         self.licenses = false;
     }
     fn notices(&mut self, ui: &mut Ui, height: f32) {
-        if ui.button("‹ 앱 정보").clicked() {
+        if ui.button(crate::i18n::tr("‹ 앱 정보")).clicked() {
             self.licenses = false;
         }
-        ui.heading("오픈소스 라이선스");
+        ui.heading(crate::i18n::tr("오픈소스 라이선스"));
         ui.add(
             egui::TextEdit::singleline(&mut self.search)
-                .hint_text("구성 요소 또는 라이선스 검색")
+                .hint_text(crate::i18n::tr("구성 요소 또는 라이선스 검색"))
                 .desired_width(f32::INFINITY),
         );
         let filter = self.search.trim().to_lowercase();
@@ -163,40 +163,47 @@ impl Dialog {
                         ui.horizontal(|ui| {
                             ui.image((icon.id(), egui::Vec2::splat(52.)));
                             ui.vertical(|ui| {
-                                ui.heading(&product.name);
-                                ui.weak(format!("버전 {}  ·  MIT", env!("CARGO_PKG_VERSION")));
+                                ui.heading(crate::i18n::tr(&product.name));
+                                ui.weak(format!(
+                                    "{} {}  ·  MIT",
+                                    crate::i18n::tr("버전"),
+                                    env!("CARGO_PKG_VERSION")
+                                ));
                             });
                         });
                         ui.add_space(8.);
-                        ui.label(&product.description);
+                        ui.label(crate::i18n::tr(&product.description));
                         #[cfg(feature = "ace-lego")]
                         if app == "musician" {
                             ui.horizontal_wrapped(|ui| {
-                                ui.label("선택형 로컬 음악 생성");
+                                ui.label(crate::i18n::paragraph(ui, "선택형 로컬 음악 생성"));
                                 #[cfg(feature = "ace-flash")]
                                 external_link(ui, "ACE Music", "https://acemusic.ai");
                             });
                         }
                         ui.label(format!(
-                            "개발·관리  {} / {}",
-                            CATALOG.developer.ko, CATALOG.developer.en
+                            "{}  {} / {}",
+                            crate::i18n::tr("개발·관리"),
+                            CATALOG.developer.ko,
+                            CATALOG.developer.en
                         ));
                         ui.separator();
                         if let Some(email) = &CATALOG.developer.contact_email {
                             ui.horizontal_wrapped(|ui| {
-                                ui.label("문의");
+                                ui.label(crate::i18n::tr("문의"));
                                 external_link(ui, email, &format!("mailto:{email}"));
-                                if ui.small_button("메일 주소 복사").clicked() {
+                                if ui.small_button(crate::i18n::tr("메일 주소 복사")).clicked()
+                                {
                                     ui.ctx().copy_text(email.clone());
                                 }
                             });
                         }
                         let mut links = published_links(&CATALOG.links).peekable();
                         if links.peek().is_some() {
-                            ui.strong("관련 링크");
+                            ui.strong(crate::i18n::tr("관련 링크"));
                             ui.horizontal_wrapped(|ui| {
                                 for (label, url) in links {
-                                    external_link(ui, label, url);
+                                    external_link(ui, crate::i18n::tr(label), url);
                                 }
                             });
                         }
@@ -204,10 +211,14 @@ impl Dialog {
                 });
             ui.separator();
             ui.horizontal_wrapped(|ui| {
-                if !self.licenses && ui.button("오픈소스 라이선스").clicked() {
+                if !self.licenses && ui.button(crate::i18n::tr("오픈소스 라이선스")).clicked()
+                {
                     self.licenses = true;
                 }
-                if ui.button(RichText::new("닫기").strong()).clicked() {
+                if ui
+                    .button(RichText::new(crate::i18n::tr("닫기")).strong())
+                    .clicked()
+                {
                     ui.close();
                 }
             });

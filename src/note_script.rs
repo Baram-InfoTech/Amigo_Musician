@@ -112,7 +112,9 @@ pub fn show(app: &mut Studio, ui: &mut Ui, step: f64) {
         let mut groove = ui.data(|d| d.get_temp::<Groove>(id)).unwrap_or_default();
         if ui
             .button("그루브 추출")
-            .on_hover_text("선택한 각 스텝의 박자 오차와 강도를 기억합니다.")
+            .on_hover_text(crate::i18n::tr(
+                "선택한 각 스텝의 박자 오차와 강도를 기억합니다.",
+            ))
             .clicked()
         {
             groove = Groove::capture(&app.p.tracks[app.track].notes, &app.note_selection, step);
@@ -132,11 +134,11 @@ pub fn show(app: &mut Studio, ui: &mut Ui, step: f64) {
         }
     });
     ui.collapsing("선택 음표 스크립트 · Lua",|ui|{
-        ui.weak("시작 박, 길이, 음높이, 강도를 반환합니다. i는 시간순 번호(1부터), n은 선택 수입니다. math 사용 가능.");
+        ui.weak(crate::i18n::paragraph(ui, "시작 박, 길이, 음높이, 강도를 반환합니다. i는 시간순 번호(1부터), n은 선택 수입니다. math 사용 가능."));
         let id=ui.id().with("lua");
         let mut text=ui.data(|d|d.get_temp::<String>(id)).unwrap_or_else(||"return at, len, key, velocity * 0.9".into());
         ui.add(egui::TextEdit::multiline(&mut text).code_editor().desired_width(f32::INFINITY).desired_rows(3).char_limit(16384));
-        if ui.button("선택에 실행").clicked(){
+        if ui.button(crate::i18n::tr("선택에 실행")).clicked(){
             match apply(&text,&mut app.p.tracks[app.track].notes,&app.note_selection){
                 Ok(())=>{app.remember_channel_edit("음표 스크립트");app.status="스크립트 적용 완료".into();}
                 Err(e)=>app.status=Status::Error(e.to_string()),

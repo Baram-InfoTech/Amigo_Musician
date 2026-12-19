@@ -12,8 +12,11 @@
 !/examples/linked/first-light.amm
 !/samples/modules/switchyard-at-dawn.amm
 !/samples/modules/parallax-postcard.amm
-!/samples/modules/vivaldi-four-seasons.amm
-!/samples/modules/vivaldi-four-seasons-acoustic-violins.amm
+!/samples/modules/jingle-bells-banjo-steel.amm
+!/samples/modules/bayshore-2200.amm
+!/samples/modules/saui-chanmi.amm
+!/samples/modules/sugar-plum-fairy.amm
+!/samples/modules/swan-lake-scene.amm
 
 /dist/
 /android/signing/
@@ -48,6 +51,18 @@ __pycache__/
 *.msg
 /docs/ace-*.md
 /.cache/acestep/
+# 연동 소스만 배포한다. 사용자가 받은 모델과 별도 실행 환경은 제외한다.
+.venv/
+checkpoints/
+*.safetensors
+*.gguf
+*.ckpt
+*.pt
+*.pth
+*.onnx
+*.whl
+acemusic
+acemusic.exe
 /.codex-attachments/
 .token
 /samples/**/non-distributable/
@@ -61,3 +76,7 @@ __pycache__/
 /runtime/examples/paper_orbit.rs
 /docs/guide/videos/AmigoMusician.mp4
 /docs/guide/videos/Musician*
+
+/docs/guide/videos/AmigoMusician-preview.webp
+/AGENTS.md
+/AGENTS.override.md

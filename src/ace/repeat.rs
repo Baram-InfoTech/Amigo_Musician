@@ -137,27 +137,27 @@ impl Repeat {
 
         let gap = length.min(0.1);
         ui.horizontal_wrapped(|ui| {
-            ui.checkbox(&mut self.enabled, "구간 반복");
-            ui.label("시작");
+            ui.checkbox(&mut self.enabled, crate::i18n::tr("구간 반복"));
+            ui.label(crate::i18n::tr("시작"));
             let start = ui.add(
                 egui::DragValue::new(&mut self.start)
                     .speed(0.05)
                     .range(0.0..=(self.end - gap).max(0.))
                     .fixed_decimals(2)
-                    .suffix("초"),
+                    .suffix(crate::i18n::tr("초")),
             );
-            ui.label("끝");
+            ui.label(crate::i18n::tr("끝"));
             let end = ui.add(
                 egui::DragValue::new(&mut self.end)
                     .speed(0.05)
                     .range((self.start + gap).min(length)..=length)
                     .fixed_decimals(2)
-                    .suffix("초"),
+                    .suffix(crate::i18n::tr("초")),
             );
             if start.changed() || end.changed() {
                 self.enabled = true;
             }
-            if ui.button("전체 구간").clicked() {
+            if ui.button(crate::i18n::tr("전체 구간")).clicked() {
                 *self = Self {
                     enabled: self.enabled,
                     ..Self::full(length)
@@ -169,7 +169,9 @@ impl Repeat {
                 }
                 if ui
                     .checkbox(edit, "이 구간만 편집")
-                    .on_hover_text("켜면 이 구간의 모델을, 끄면 파트 기본값을 바꿉니다.")
+                    .on_hover_text(crate::i18n::tr(
+                        "켜면 이 구간의 모델을, 끄면 파트 기본값을 바꿉니다.",
+                    ))
                     .changed()
                     && *edit
                 {

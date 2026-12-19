@@ -23,6 +23,8 @@ mod fonts;
 mod formula_input;
 #[path = "../gpu_device.rs"]
 mod gpu_device;
+#[path = "../i18n.rs"]
+mod i18n;
 #[path = "../lyric_text.rs"]
 mod lyric_text;
 #[allow(dead_code)]
@@ -36,6 +38,9 @@ mod reconnect;
 mod single_instance;
 #[path = "../spatial_editor.rs"]
 mod spatial_editor;
+#[allow(dead_code)]
+#[path = "../ui_components.rs"]
+mod ui_components;
 #[allow(dead_code)]
 #[path = "../ui_theme.rs"]
 mod ui_theme;
@@ -60,11 +65,12 @@ fn main() -> eframe::Result {
         viewport: egui::ViewportBuilder::default()
             .with_icon(icon)
             .with_app_id(app_id)
-            .with_inner_size([700., 370.])
+            .with_inner_size([850., 530.])
             .with_min_inner_size([340., 215.]),
         ..Default::default()
     };
-    const TITLE: &str = "아미고 플레이어";
+    i18n::init("player");
+    let title = i18n::tr("아미고 플레이어");
     #[cfg(target_os = "linux")]
     let event_loop =
         winit::event_loop::EventLoop::<eframe::UserEvent>::with_user_event().build()?;
@@ -74,7 +80,11 @@ fn main() -> eframe::Result {
     let create: eframe::AppCreator = Box::new(move |cc| {
         acceleration::init(cc);
         cc.egui_ctx.set_fonts(fonts::definitions());
-        ui_theme::install(&cc.egui_ctx, cc.egui_ctx.theme());
+        let preference = single_instance::directory("player")
+            .ok()
+            .and_then(|dir| std::fs::read_to_string(dir.join("appearance")).ok())
+            .unwrap_or_default();
+        ui_theme::Appearance::read(&preference).apply(&cc.egui_ctx);
         let initial = std::mem::take(&mut primary.initial);
         let inbox = primary.attach(cc.egui_ctx.clone())?;
         let mut app = player::App::new(
@@ -87,10 +97,10 @@ fn main() -> eframe::Result {
     });
     #[cfg(target_os = "linux")]
     {
-        let mut app = eframe::create_native(TITLE, options, create, &event_loop);
+        let mut app = eframe::create_native(title, options, create, &event_loop);
         event_loop.run_app(&mut app)?;
         Ok(())
     }
     #[cfg(not(target_os = "linux"))]
-    eframe::run_native(TITLE, options, create)
+    eframe::run_native(title, options, create)
 }

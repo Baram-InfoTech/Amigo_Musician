@@ -122,3 +122,44 @@ pub struct Review {
     pub revision: String,
     pub preview_id: String,
 }
+
+/// One request opens the existing composition form. Generation and application require separate clicks.
+#[derive(Deserialize, Serialize, JsonSchema)]
+#[serde(deny_unknown_fields)]
+pub struct Composition {
+    pub revision: String,
+    #[schemars(length(min = 1, max = 1000))]
+    pub prompt: String,
+    pub seed: Option<u32>,
+    pub target: CompositionTarget,
+}
+
+#[derive(Deserialize, Serialize, JsonSchema)]
+#[serde(tag = "mode", rename_all = "snake_case", deny_unknown_fields)]
+pub enum CompositionTarget {
+    /// New instrumental piece, Flash only.
+    Song {
+        #[schemars(range(min = 30, max = 180))]
+        seconds: u32,
+        jazz_quartet: bool,
+    },
+    /// New part using an existing melodic instrument (I1, I2, ...).
+    Add {
+        engine: Generator,
+        instrument: String,
+    },
+    /// Replace fully contained notes in [start, end), in beats.
+    Rewrite {
+        engine: Generator,
+        track: String,
+        start: f64,
+        end: f64,
+    },
+}
+
+#[derive(Deserialize, Serialize, JsonSchema, Clone, Copy)]
+#[serde(rename_all = "snake_case")]
+pub enum Generator {
+    Lego,
+    Flash,
+}

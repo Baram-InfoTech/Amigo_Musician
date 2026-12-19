@@ -77,7 +77,7 @@ pub fn modal(ctx: &Context, name: &'static str, contents: impl FnOnce(&mut Ui)) 
             let alpha = (elapsed * std::f32::consts::PI / 0.4).cos().powi(2);
             let stroke = Stroke::new(
                 2.5,
-                crate::ui_theme::Palette::for_theme(ctx.theme())
+                crate::ui_theme::Palette::for_context(ctx)
                     .warning
                     .gamma_multiply(alpha),
             );
@@ -101,7 +101,7 @@ pub fn modal(ctx: &Context, name: &'static str, contents: impl FnOnce(&mut Ui)) 
 pub fn window(ctx: &Context, title: &'static str) -> Window<'static> {
     let id = Id::new(title);
     let (at, opening) = placement(ctx, LayerId::new(Order::Middle, id));
-    let window = Window::new(title)
+    let window = Window::new(crate::i18n::tr(title))
         .id(id)
         .pivot(at.pivot)
         .constrain_to(ctx.content_rect())

@@ -480,13 +480,16 @@ impl Studio {
         let s = &mut self.shortcuts;
         let dismiss = crate::dialogs::modal(ctx, "device-shortcuts", |ui| {
             ui.set_width(391.);
-            ui.heading("장치별 단축키");
+            ui.heading(crate::i18n::tr("장치별 단축키"));
             ui.horizontal(|ui| {
-                if ui.checkbox(&mut s.config.separate, "키보드 구분").changed() {
+                if ui
+                    .checkbox(&mut s.config.separate, crate::i18n::tr("키보드 구분"))
+                    .changed()
+                {
                     refresh = true;
                     changed = true;
                 }
-                refresh |= ui.button("다시 검색").clicked();
+                refresh |= ui.button(crate::i18n::tr("다시 검색")).clicked();
             });
             if s.config.separate && s.devices.is_empty() {
                 ui.colored_label(
@@ -494,11 +497,15 @@ impl Studio {
                     "읽을 수 있는 키보드가 없어 기본 입력을 사용합니다.",
                 );
                 #[cfg(target_os = "linux")]
-                ui.weak("연결 상태와 /dev/input 키보드 장치의 읽기 권한을 확인하세요.");
+                ui.weak(crate::i18n::paragraph(
+                    ui,
+                    "연결 상태와 /dev/input 키보드 장치의 읽기 권한을 확인하세요.",
+                ));
             } else {
-                ui.weak(
+                ui.weak(crate::i18n::paragraph(
+                    ui,
                     "창이 활성화된 동안 연주에 사용합니다. 장치별 트랙은 입력 장치에서 선택하세요.",
-                );
+                ));
             }
             let mut devices = s.devices.clone();
             if devices.is_empty() {
@@ -550,7 +557,7 @@ impl Studio {
                 .spacing([15., 10.])
                 .show(ui, |ui| {
                     if !midi && !pad {
-                        ui.label("기준 도");
+                        ui.label(crate::i18n::tr("기준 도"));
                         egui::ComboBox::from_id_salt("base")
                             .selected_text(
                                 profile
@@ -574,12 +581,21 @@ impl Studio {
                         ui.end_row();
                     }
                     if pad {
-                        ui.label("세기 축");
+                        ui.label(crate::i18n::tr("세기 축"));
                         egui::ComboBox::from_id_salt("strength-axis")
-                            .selected_text(profile.axis.as_deref().unwrap_or("기본값"))
+                            .selected_text(
+                                profile
+                                    .axis
+                                    .as_deref()
+                                    .unwrap_or_else(|| crate::i18n::tr("기본값")),
+                            )
                             .show_ui(ui, |ui| {
                                 changed |= ui
-                                    .selectable_value(&mut profile.axis, None, "기본값")
+                                    .selectable_value(
+                                        &mut profile.axis,
+                                        None,
+                                        crate::i18n::tr("기본값"),
+                                    )
                                     .changed();
                                 for axis in zones::AXES.iter().copied().chain(
                                     s.axes
@@ -598,7 +614,7 @@ impl Studio {
                             });
                         ui.end_row();
                     }
-                    ui.label("입력");
+                    ui.label(crate::i18n::tr("입력"));
                     let key = if midi {
                         note_picker(ui, &mut s.note);
                         s.note.to_string()
@@ -625,9 +641,9 @@ impl Studio {
                     ui.end_row();
                     let mut binding = profile.bindings.get(&key).copied().unwrap_or_default();
                     let before = binding;
-                    ui.label("기능");
+                    ui.label(crate::i18n::tr("기능"));
                     egui::ComboBox::from_id_salt("function")
-                        .selected_text(binding.label())
+                        .selected_text(crate::i18n::tr(binding.label()))
                         .show_ui(ui, |ui| {
                             for b in [
                                 Binding::Default,
@@ -643,7 +659,10 @@ impl Studio {
                                 Binding::Next,
                             ] {
                                 if ui
-                                    .selectable_label(binding.label() == b.label(), b.label())
+                                    .selectable_label(
+                                        binding.label() == b.label(),
+                                        crate::i18n::tr(b.label()),
+                                    )
                                     .clicked()
                                     && binding.label() != b.label()
                                 {
@@ -653,7 +672,7 @@ impl Studio {
                         });
                     ui.end_row();
                     if let Binding::Note(ref mut note) = binding {
-                        ui.label("출력 음표");
+                        ui.label(crate::i18n::tr("출력 음표"));
                         note_picker(ui, note);
                         ui.end_row();
                     }
@@ -668,11 +687,11 @@ impl Studio {
                 });
             ui.separator();
             ui.horizontal(|ui| {
-                if ui.button("이 장치 초기화").clicked() {
+                if ui.button(crate::i18n::tr("이 장치 초기화")).clicked() {
                     *profile = Profile::default();
                     changed = true;
                 }
-                if ui.button("닫기").clicked() {
+                if ui.button(crate::i18n::tr("닫기")).clicked() {
                     close = true;
                 }
             });

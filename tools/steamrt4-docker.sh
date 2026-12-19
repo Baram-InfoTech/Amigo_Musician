@@ -21,11 +21,18 @@ for part in index cache; do
     mounts+=(--mount "type=bind,source=$registry/$part,target=/tmp/cargo/registry/$part,readonly")
 done
 if [[ $mode == build ]]; then
-    mkdir -p build/steamrt4 dist
+    # 검증용 depot도 호스트에서 지정한 출력 폴더 안에만 만든다.
+    source tools/desktop-features.sh
+    mkdir -p build/steamrt4 "$dist"
+    host_dist=$(realpath "$dist")
+    container_dist=/work/dist
+    if [[ $desktop_feature != ace-flash ]]; then
+        container_dist="/work/build/local-packages/${desktop_feature:-minimal}"
+    fi
     bash tools/build-openmpt.sh fetch "$PWD/build/openmpt-0.8.10.tar.gz"
     mounts+=(--mount "type=bind,source=$PWD/build/openmpt-0.8.10.tar.gz,target=/work/build/openmpt-0.8.10.tar.gz,readonly"
              --mount "type=bind,source=$PWD/build/steamrt4,target=/work/build/steamrt4"
-             --mount "type=bind,source=$PWD/dist,target=/work/dist")
+             --mount "type=bind,source=$host_dist,target=$container_dist")
 fi
 # rootless Docker의 컨테이너 root는 호스트에서 현재 사용자로 대응된다.
 identity=(--user "$(id -u):$(id -g)")

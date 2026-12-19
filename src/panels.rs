@@ -5,7 +5,7 @@ use crate::{
     layout::View,
     project::*,
     ui_components::{Feedback, badge, feedback, list_row, row_label},
-    ui_theme::{CAPTION, MINT, Palette, WELL, WaveformColors, signal},
+    ui_theme::{Palette, WaveformColors},
 };
 use eframe::egui::*;
 
@@ -69,8 +69,8 @@ fn channel_mix_controls(
         let gap = 4.;
         ui.spacing_mut().item_spacing.x = gap;
         let padding = 2. * ui.spacing().button_padding.x;
-        let pair_width = text_width(ui, TextStyle::Button, "음소거")
-            + text_width(ui, TextStyle::Button, "솔로")
+        let pair_width = text_width(ui, TextStyle::Button, crate::i18n::tr("음소거"))
+            + text_width(ui, TextStyle::Button, crate::i18n::tr("솔로"))
             + 2. * padding
             + gap;
         let value_width = (text_width(ui, ui.style().drag_value_text_style.clone(), "200")
@@ -100,8 +100,8 @@ fn channel_mix_controls(
             vec2(pair_width, ui.spacing().interact_size.y),
             Layout::left_to_right(Align::Center),
             |ui| {
-                let mute = ui.toggle_value(&mut track.mute, "음소거");
-                let solo = ui.toggle_value(&mut track.solo, "솔로");
+                let mute = ui.toggle_value(&mut track.mute, crate::i18n::tr("음소거"));
+                let solo = ui.toggle_value(&mut track.solo, crate::i18n::tr("솔로"));
                 shortcuts.learn_menu(&mute, Midi::Mute, number);
                 shortcuts.learn_menu(&solo, Midi::Solo, number);
                 mute.changed() || solo.changed()
@@ -124,7 +124,7 @@ fn q_octave_picker(
         .selected_text(format!("Q = {}", note_name(q)))
         .show_ui(ui, |ui| {
             if ui
-                .selectable_label(saved.is_none(), "음역에 맞춰 자동")
+                .selectable_label(saved.is_none(), crate::i18n::tr("음역에 맞춰 자동"))
                 .clicked()
             {
                 choice = Some(None);
@@ -139,12 +139,80 @@ fn q_octave_picker(
             }
         })
         .response
-        .on_hover_text("컴퓨터 키보드의 기준 도");
+        .on_hover_text(crate::i18n::tr("컴퓨터 키보드의 기준 도"));
     use crate::app::shortcuts::midi::Action as Cmd;
     shortcuts.tell(&response, &[Cmd::OctDown, Cmd::OctUp, Cmd::OctAuto], 0);
     choice
 }
 impl Studio {
+    /// 타임라인과 채널 목록은 같은 믹스 설정과 단축키 대상을 사용한다.
+    pub(crate) fn lane_mix(&mut self, ui: &mut Ui, headers: Vec<(usize, Rect)>) {
+        use crate::app::shortcuts::midi::Action as Cmd;
+        let mut changed = false;
+        for (i, rect) in headers {
+            let track = &mut self.p.tracks[i];
+            let mut controls = ui.new_child(
+                UiBuilder::new()
+                    .id_salt(("lane-mix", i))
+                    .max_rect(rect)
+                    .layout(Layout::left_to_right(Align::Center)),
+            );
+            controls.set_clip_rect(rect.intersect(ui.clip_rect()));
+            let spacing = controls.spacing_mut();
+            spacing.interact_size = vec2(20., 20.);
+            spacing.item_spacing.x = 3.;
+            spacing.button_padding = vec2(3., 2.);
+            spacing.slider_width = rect.width() - 47.;
+            let palette = Palette::of(ui);
+            let color = crate::ui_theme::lane_color(i, ui.visuals().dark_mode);
+            let volume = controls
+                .scope(|ui| {
+                    ui.visuals_mut().slider_trailing_fill = true;
+                    ui.visuals_mut().selection.bg_fill = color;
+                    ui.visuals_mut().handle_shape = style::HandleShape::Circle;
+                    crate::volume_slider::show(ui, &mut track.volume)
+                })
+                .inner;
+            changed |= volume.changed();
+            self.shortcuts.learn_menu(&volume, Cmd::Volume, i + 1);
+            for (value, key, label, action) in [
+                (&mut track.mute, "M", "음소거", Cmd::Mute),
+                (&mut track.solo, "S", "솔로", Cmd::Solo),
+            ] {
+                let b = controls
+                    .add_sized(
+                        [20., 21.],
+                        Button::new(RichText::new(key).small().strong().color(if *value {
+                            palette.surface
+                        } else {
+                            palette.text
+                        }))
+                        .fill(if *value {
+                            palette.text
+                        } else {
+                            palette.control
+                        })
+                        .stroke(Stroke::NONE),
+                    )
+                    .on_hover_text(crate::i18n::tr(label));
+                self.shortcuts.learn_menu(&b, action, i + 1);
+                if b.clicked() {
+                    *value = !*value;
+                    changed = true;
+                }
+            }
+        }
+        if changed {
+            self.apply_channel_mix();
+        }
+    }
+
+    fn apply_channel_mix(&mut self) {
+        self.audio.sync_channels(&self.p);
+        self.history.mark("채널 믹스 변경", None);
+        self.dirty = true;
+    }
+
     pub(crate) fn set_mute_all(&mut self, muted: bool) {
         self.p.mute_all_channels = muted;
         self.audio.sync_channels(&self.p);
@@ -176,7 +244,7 @@ impl Studio {
                 }
             }
             if self.p.patches.iter().any(|p| p.auxiliary) {
-                ui.collapsing("연결 샘플", |ui| {
+                ui.collapsing(crate::i18n::tr("연결 샘플"), |ui| {
                     for (id, p) in self
                         .p
                         .patches
@@ -195,7 +263,7 @@ impl Studio {
             ui.separator();
             ui.add_enabled_ui(idle, |ui| {
                 ui.horizontal_wrapped(|ui| {
-                    if ui.button("+ 악기").clicked() {
+                    if ui.button(crate::i18n::tr("+ 악기")).clicked() {
                         let name =
                             next_name("악기", self.p.patches.iter().map(|p| p.name.as_str()));
                         match self.p.factory("p0", &name, 60, Family::Keys) {
@@ -215,8 +283,13 @@ impl Studio {
                         .find(|(i, p)| *i != self.patch && !p.auxiliary)
                         .map(|(i, _)| i);
                     if ui
-                        .add_enabled(replacement.is_some(), Button::new("악기 삭제"))
-                        .on_disabled_hover_text("프로젝트에는 악기가 하나 이상 필요합니다")
+                        .add_enabled(
+                            replacement.is_some(),
+                            Button::new(crate::i18n::tr("악기 삭제")),
+                        )
+                        .on_disabled_hover_text(crate::i18n::tr(
+                            "프로젝트에는 악기가 하나 이상 필요합니다",
+                        ))
                         .clicked()
                     {
                         self.removal = Some(crate::app::Removal::Instrument {
@@ -226,10 +299,10 @@ impl Studio {
                     }
                 });
                 ui.horizontal_wrapped(|ui| {
-                    if ui.button("악기 가져오기…").clicked() {
+                    if ui.button(crate::i18n::tr("악기 가져오기…")).clicked() {
                         self.import_instruments();
                     }
-                    if ui.button("모음 내보내기…").clicked() {
+                    if ui.button(crate::i18n::tr("모음 내보내기…")).clicked() {
                         self.bank_selection = Some(crate::bank_ui::BankDialog::Export(
                             (0..self.p.patches.len())
                                 .map(|id| id == self.patch)
@@ -237,7 +310,7 @@ impl Studio {
                         ));
                     }
                 });
-                ui.label("악기 이름");
+                ui.label(crate::i18n::tr("악기 이름"));
                 if ui
                     .text_edit_singleline(&mut self.p.patches[self.patch].name)
                     .changed()
@@ -249,11 +322,13 @@ impl Studio {
             return;
         }
         ui.horizontal_wrapped(|ui| {
-            ui.weak("00   곡 제어");
+            ui.weak(crate::i18n::tr("00   곡 제어"));
             let mut muted = self.p.mute_all_channels;
             let button = ui
-                .toggle_value(&mut muted, "전체 음소거")
-                .on_hover_text("모든 연주 채널의 소리를 함께 끄거나 켭니다.");
+                .toggle_value(&mut muted, crate::i18n::tr("전체 음소거"))
+                .on_hover_text(crate::i18n::tr(
+                    "모든 연주 채널의 소리를 함께 끄거나 켭니다.",
+                ));
             self.shortcuts
                 .learn_menu(&button, crate::app::shortcuts::midi::Action::MuteAll, 0);
             if button.changed() {
@@ -305,14 +380,12 @@ impl Studio {
             self.select_track(track);
         }
         if mix_changed {
-            self.audio.sync_channels(&self.p);
-            self.history.mark("채널 믹스 변경", None);
-            self.dirty = true;
+            self.apply_channel_mix();
         }
         ui.separator();
         ui.add_enabled_ui(idle, |ui| {
             ui.horizontal_wrapped(|ui| {
-                if ui.button("+ 채널").clicked() {
+                if ui.button(crate::i18n::tr("+ 채널")).clicked() {
                     let name = next_name("채널", self.p.tracks.iter().map(|t| t.name.as_str()));
                     let channel = self.p.track(&name, self.p.tracks[self.track].patch);
                     self.select_track(channel);
@@ -323,17 +396,22 @@ impl Studio {
                     self.dirty = true;
                 }
                 if ui
-                    .add_enabled(self.p.tracks.len() > 1, Button::new("채널 삭제"))
-                    .on_disabled_hover_text("프로젝트에는 채널이 하나 이상 필요합니다")
+                    .add_enabled(
+                        self.p.tracks.len() > 1,
+                        Button::new(crate::i18n::tr("채널 삭제")),
+                    )
+                    .on_disabled_hover_text(crate::i18n::tr(
+                        "프로젝트에는 채널이 하나 이상 필요합니다",
+                    ))
                     .clicked()
                 {
                     self.removal = Some(crate::app::Removal::Channel(self.track));
                 }
             });
             let t = &mut self.p.tracks[self.track];
-            ui.label("채널 이름");
+            ui.label(crate::i18n::tr("채널 이름"));
             let mut changed = ui.text_edit_singleline(&mut t.name).changed();
-            ComboBox::from_label("악기")
+            ComboBox::from_label(crate::i18n::tr("악기"))
                 .selected_text(&self.p.patches[t.patch].name)
                 .show_ui(ui, |ui| {
                     for (i, p) in self.p.patches.iter().enumerate() {
@@ -348,7 +426,10 @@ impl Studio {
                 });
             if t.notes.iter().any(|note| note.patch.is_some()) {
                 changed |= ui
-                    .checkbox(&mut t.use_channel_patch, "모든 음표에 채널 악기 적용")
+                    .checkbox(
+                        &mut t.use_channel_patch,
+                        crate::i18n::tr("모든 음표에 채널 악기 적용"),
+                    )
                     .changed();
             }
             self.ensemble_button(ui, crate::ensemble_ui::Target::Track(self.track));
@@ -357,14 +438,20 @@ impl Studio {
                 self.history.mark("채널 설정 변경", None);
                 self.dirty = true;
             }
-            ui.collapsing("채널 시간 이동", |ui| {
+            ui.collapsing(crate::i18n::tr("채널 시간 이동"), |ui| {
                 let id = ui.id().with(("shift-beats", self.track));
                 let mut beats = ui.data(|d| d.get_temp::<f64>(id)).unwrap_or(1.);
                 let mut include_controls = ui
                     .data(|d| d.get_temp::<bool>(id.with("controls")))
                     .unwrap_or(true);
-                ui.checkbox(&mut include_controls, "채널 제어 명령도 이동");
-                ui.weak("음수는 앞, 양수는 뒤로 이동합니다.");
+                ui.checkbox(
+                    &mut include_controls,
+                    crate::i18n::tr("채널 제어 명령도 이동"),
+                );
+                ui.weak(crate::i18n::paragraph(
+                    ui,
+                    "음수는 앞, 양수는 뒤로 이동합니다.",
+                ));
                 ui.horizontal_wrapped(|ui| {
                     ui.add(
                         Number::new(&mut beats)
@@ -372,9 +459,9 @@ impl Studio {
                             .speed(0.125)
                             .range(-1e6..=1e6)
                             .max_decimals(6)
-                            .suffix(" 박"),
+                            .suffix(crate::i18n::tr(" 박")),
                     );
-                    if ui.button("이동 적용").clicked() {
+                    if ui.button(crate::i18n::tr("이동 적용")).clicked() {
                         match self.p.shift_track(self.track, beats, include_controls) {
                             Ok(true) => {
                                 self.clear_note_selection();
@@ -403,11 +490,22 @@ impl Studio {
     }
     pub fn output_wave(&self, ui: &mut Ui) {
         if self.reference.is_some() {
-            ui.label("모듈 원음은 외부 플레이어에서 재생 중입니다.");
+            ui.label(crate::i18n::paragraph(
+                ui,
+                "모듈 원음은 외부 플레이어에서 재생 중입니다.",
+            ));
             return;
         }
         let Some(samples) = self.audio.waveform() else {
-            feedback(ui, Feedback::Error, &self.audio.status);
+            let (message, detail) = self
+                .audio
+                .status
+                .split_once(" · ")
+                .unwrap_or((&self.audio.status, ""));
+            feedback(ui, Feedback::Error, crate::i18n::tr(message));
+            if !detail.is_empty() {
+                ui.weak(detail);
+            }
             return;
         };
         let size = ui
@@ -417,10 +515,11 @@ impl Studio {
             .max(vec2(8., 32.));
         let (rect, _) = ui.allocate_exact_size(size, Sense::hover());
         let draw = ui.painter_at(rect);
-        draw.rect_filled(rect, 4., WELL);
+        let colors = WaveformColors::of(ui);
+        draw.rect_filled(rect, 4., colors.background);
         let plot = rect.shrink(3.);
         let middle = plot.center().y;
-        draw.hline(plot.x_range(), middle, (1., signal::GRID));
+        draw.hline(plot.x_range(), middle, (1., colors.grid));
         let columns = (plot.width().ceil() as usize).clamp(1, samples.len());
         let mut line = Vec::with_capacity(columns * 2);
         for col in 0..columns {
@@ -448,7 +547,7 @@ impl Studio {
             plot.right(),
             middle - samples[samples.len() - 1] * plot.height() * 0.5,
         ));
-        draw.add(Shape::line(line, Stroke::new(1.5, MINT)));
+        draw.add(Shape::line(line, Stroke::new(1.5, colors.trace)));
     }
     pub fn wave(&mut self, ui: &mut Ui, view: &mut View) {
         let root = view
@@ -480,19 +579,22 @@ impl Studio {
             if ui
                 .add_enabled(
                     self.can_import() && self.mode == 0,
-                    Button::new(RichText::new("파형 편집").strong()).fill(Palette::of(ui).selected),
+                    Button::new(RichText::new(crate::i18n::tr("파형 편집")).strong())
+                        .fill(Palette::of(ui).selected),
                 )
-                .on_hover_text("선택한 음원을 크게 열어 구간을 편집하고 미리 듣습니다.")
-                .on_disabled_hover_text(
+                .on_hover_text(crate::i18n::tr(
+                    "선택한 음원을 크게 열어 구간을 편집하고 미리 듣습니다.",
+                ))
+                .on_disabled_hover_text(crate::i18n::tr(
                     "악기 모드에서 재생·녹음과 배치 편집을 마친 후 열 수 있습니다.",
-                )
+                ))
                 .clicked()
             {
                 view.wave_editor =
                     crate::wave_tools::open(self, id, view.id, view.wave_cache.clone());
             }
             if ui
-                .selectable_label(view.pinned.is_some(), "뷰 고정")
+                .selectable_label(view.pinned.is_some(), crate::i18n::tr("뷰 고정"))
                 .clicked()
             {
                 view.pinned = if view.pinned.is_some() {
@@ -503,10 +605,9 @@ impl Studio {
             }
             self.ensemble_button(ui, crate::ensemble_ui::Target::Instrument(root));
             if ui
-                .add_enabled(self.idle(), Button::new("음원 교체…"))
+                .add_enabled(self.idle(), Button::new(crate::i18n::tr("음원 교체…")))
                 .clicked()
-                && let Some(path) =
-                    crate::sample_import::dialog(self.file_dialog.clone()).pick_file()
+                && let Some(path) = self.sample_dialog().pick_file()
             {
                 self.read_file(
                     format!(
@@ -528,9 +629,9 @@ impl Studio {
                 .add_enabled(
                     !self.tr.playing && !self.layout_edit,
                     Button::new(if self.mic.is_some() {
-                        "■ 샘플 녹음 완료"
+                        crate::i18n::tr("■ 샘플 녹음 완료")
                     } else {
-                        "● 마이크"
+                        crate::i18n::tr("● 마이크")
                     }),
                 )
                 .clicked()
@@ -557,7 +658,12 @@ impl Studio {
         });
         let width = ui.available_width();
         if width >= 760. {
-            let detail = (width * 0.31).clamp(240., 300.);
+            let caption = ui.painter().layout_no_wrap(
+                crate::i18n::tr("엔벌로프 · 필터 · 변조").into(),
+                TextStyle::Button.resolve(ui.style()),
+                ui.visuals().text_color(),
+            );
+            let detail = (width * 0.31).max(caption.size().x + 48.).clamp(240., 340.);
             let plot = width - detail - ui.spacing().item_spacing.x;
             let height = ui
                 .available_rect_before_wrap()
@@ -570,7 +676,7 @@ impl Studio {
                     Layout::top_down(Align::Min),
                     |ui| {
                         self.wave_plot(ui, id, view);
-                        CollapsingHeader::new("샘플 맵 · 음역과 강약")
+                        CollapsingHeader::new(crate::i18n::tr("샘플 맵 · 음역과 강약"))
                             .id_salt((view.id, root))
                             .default_open(!self.p.patches[root].regions.is_empty())
                             .show(ui, |ui| crate::region_ui::show(self, ui, view, root));
@@ -582,7 +688,7 @@ impl Studio {
             });
         } else {
             self.wave_plot(ui, id, view);
-            CollapsingHeader::new("샘플 맵 · 음역과 강약")
+            CollapsingHeader::new(crate::i18n::tr("샘플 맵 · 음역과 강약"))
                 .id_salt((view.id, root))
                 .default_open(!self.p.patches[root].regions.is_empty())
                 .show(ui, |ui| crate::region_ui::show(self, ui, view, root));
@@ -602,7 +708,10 @@ impl Studio {
                     self.history.mark_assets("악기 설정 변경");
                     self.dirty = true;
                 }
-            } else if ui.small_button("트래커 악기 설정 추가").clicked() {
+            } else if ui
+                .small_button(crate::i18n::tr("트래커 악기 설정 추가"))
+                .clicked()
+            {
                 *tracker = Some(Default::default());
                 self.history.mark_assets("악기 설정 변경");
                 self.dirty = true;
@@ -655,26 +764,17 @@ impl Studio {
             .wave_cache
             .columns(ui.ctx(), s, first, visible, columns);
         crate::wave_tools::paint_peaks(&draw, r, &peaks, colors.trace, 1.);
-        let marks = if p.mode == PlayMode::Loop {
-            vec![0, 1, 2, 3]
-        } else {
-            vec![0, 3]
-        };
-        for &i in &marks {
-            let xx = x(p.points[i]).clamp(r.left(), r.right() - 1.);
-            draw.vline(xx, r.y_range(), Stroke::new(1.5, colors.marker));
-            draw.text(
-                pos2(xx, r.top() + 2.),
-                if i == 3 {
-                    Align2::RIGHT_TOP
-                } else {
-                    Align2::LEFT_TOP
-                },
-                ["시작", "반복 시작", "반복 끝", "종료"][i],
-                FontId::proportional(CAPTION),
-                colors.marker,
+        let looping = p.mode == PlayMode::Loop;
+        let marks: &[usize] = if looping { &[0, 1, 2, 3] } else { &[0, 3] };
+        let points = p.points.map(x);
+        for &i in marks {
+            draw.vline(
+                points[i].clamp(r.left(), r.right() - 1.),
+                r.y_range(),
+                Stroke::new(1.5, colors.marker),
             );
         }
+        crate::wave_tools::paint_marker_labels(&draw, r, points, looping, true, colors.marker);
         // Copy the mixer snapshot before painting so the callback can publish its next buffer.
         let positions = self
             .audio
@@ -732,7 +832,7 @@ impl Studio {
         }
         ui.horizontal_wrapped(|ui| {
             if p.mode == PlayMode::Loop {
-                if ui.button("루프 확대").clicked() {
+                if ui.button(crate::i18n::tr("루프 확대")).clicked() {
                     let span = (p.points[2] - p.points[1]).max(1);
                     view.zoom = (n as f32 / (span as f32 * 1.2)).clamp(1., 128.);
                     let visible = (n as f32 / view.zoom) as usize;
@@ -741,7 +841,7 @@ impl Studio {
                     view.offset = view.offset.clamp(0., 1.);
                 }
                 if ui
-                    .add_enabled(!self.tr.playing, Button::new("영점 맞춤"))
+                    .add_enabled(!self.tr.playing, Button::new(crate::i18n::tr("영점 맞춤")))
                     .clicked()
                 {
                     for marker in [1, 2] {
@@ -755,7 +855,7 @@ impl Studio {
                         }
                     }
                 }
-                ui.label("루프 교차 프레임");
+                ui.label(crate::i18n::tr("루프 교차 프레임"));
                 if ui
                     .add_enabled(
                         !self.tr.playing,
@@ -767,13 +867,13 @@ impl Studio {
                     self.dirty = true;
                 }
             }
-            ui.add(Number::slider(&mut view.zoom, 1.0..=128.).text("확대"));
+            ui.add(Number::slider(&mut view.zoom, 1.0..=128.).text(crate::i18n::tr("확대")));
             if view.zoom > 1. {
-                ui.add(Number::slider(&mut view.offset, 0.0..=1.).text("위치"));
+                ui.add(Number::slider(&mut view.offset, 0.0..=1.).text(crate::i18n::tr("위치")));
             }
         });
     }
-    fn instrument_header(&mut self, ui: &mut Ui, show_octave: bool) {
+    fn instrument_header(&mut self, ui: &mut Ui, show_octave: bool, sidebar: bool) {
         let q = self
             .map
             .keyboard_pitch("Q", self.surface_octave(self.current_patch(), self.track))
@@ -782,12 +882,20 @@ impl Studio {
         let p = &self.p.patches[self.current_patch()];
         let family = p.family;
         ui.horizontal_wrapped(|ui| {
-            ui.strong(&p.name);
-            badge(ui, family.label());
+            if !sidebar {
+                ui.strong(&p.name);
+                badge(ui, crate::i18n::tr(family.label()));
+            }
             if let Some(q) = q {
                 octave_choice = q_octave_picker(ui, &self.shortcuts, q, p.keyboard_q_octave);
             }
-            ui.add(Number::slider(&mut self.audition_strength, 0.0..=1.0).text("입력 세기"));
+            if sidebar {
+                ui.end_row();
+            }
+            ui.add(
+                Number::slider(&mut self.audition_strength, 0.0..=1.0)
+                    .text(crate::i18n::tr("입력 세기")),
+            );
             if !p.techniques.is_empty() {
                 let current = p.technique(self.tr.performance.technique(self.track));
                 let mut next = current;
@@ -822,16 +930,67 @@ impl Studio {
             self.assigned_surfaces(ui);
             return;
         }
-        let compact = ui
+        let height = ui
             .available_rect_before_wrap()
             .intersect(ui.clip_rect())
-            .height()
-            < 110.;
-        if !compact {
-            self.instrument_header(ui, true);
+            .height();
+        if self.mode == 1 && ui.available_width() >= 800. && height >= 112. {
+            ui.horizontal_top(|ui| {
+                ui.allocate_ui_with_layout(
+                    vec2(224., height),
+                    Layout::top_down(Align::Min),
+                    |ui| {
+                        ui.set_width(224.);
+                        let channel = &self.p.tracks[self.track];
+                        channel_heading(
+                            ui,
+                            self.track + 1,
+                            &channel.name,
+                            &self.p.patches[channel.patch],
+                        );
+                        ui.spacing_mut().slider_width = 82.;
+                        self.instrument_header(ui, true, true);
+                    },
+                );
+                ui.separator();
+                ui.vertical(|ui| self.keyboard_surface(ui, false));
+            });
+            return;
         }
+        let compact = height < 110.;
+        if !compact {
+            self.instrument_header(ui, true, false);
+        }
+        self.keyboard_surface(ui, compact);
+        if compact {
+            self.instrument_header(ui, false, false);
+        }
+    }
+    fn keyboard_surface(&mut self, ui: &mut Ui, compact: bool) {
         let instrument = self.current_patch();
-        let active = self.surface_keys((self.mode != 0).then_some(self.track), instrument);
+        let mut active = self.surface_keys((self.mode != 0).then_some(self.track), instrument);
+        // 실제로 누른 건반과 재생 중인 채널을 함께 표시한다. 이동할 때도 같은 색인을 재사용한다.
+        if self.mode == 1
+            && self.tr.playing
+            && !self.tr.waiting_for_note
+            && !self.p.mute_all_channels
+        {
+            let index = self.timeline_data(self.rhythm.bar_beats());
+            let channel = &self.p.tracks[self.track];
+            if !channel.mute && (channel.solo || !self.p.tracks.iter().any(|t| t.solo)) {
+                let beat = self.tr.beat;
+                active.extend(
+                    index.lanes[self.track]
+                        .intersecting(&channel.notes, beat, |at| at <= beat)
+                        .map(|i| &channel.notes[i])
+                        .filter(|n| {
+                            channel.use_channel_patch
+                                || n.patch.unwrap_or(channel.patch) == instrument
+                        })
+                        .map(|n| n.key),
+                );
+            }
+        }
         let mut piano = |ui: &mut Ui| {
             if compact
                 && let Some(q) = self
@@ -865,10 +1024,10 @@ impl Studio {
         if let Some((response, zones)) = surface {
             self.surface_input(ui, response, zones, self.track, instrument);
         } else {
-            ui.weak("현재 주법에 배정된 연주음이 없습니다.");
-        }
-        if compact {
-            self.instrument_header(ui, false);
+            ui.weak(crate::i18n::paragraph(
+                ui,
+                "현재 주법에 배정된 연주음이 없습니다.",
+            ));
         }
     }
     pub fn inputs(&mut self, ui: &mut Ui) {
@@ -877,9 +1036,9 @@ impl Studio {
             .auto_shrink([false, false])
             .show(ui, |ui| {
                 self.input_panel(ui);
-                ui.strong("아미고 인스트루먼트");
+                ui.strong(crate::i18n::tr("아미고 인스트루먼트"));
                 if self.server.is_none() {
-                    if ui.button("연결 열기").clicked() {
+                    if ui.button(crate::i18n::tr("연결 열기")).clicked() {
                         self.launch_server()
                     }
                 } else if let Some(s) = &self.server {
@@ -891,7 +1050,7 @@ impl Studio {
                     if count > 0 {
                         ui.small(format!("연결됨 · {count}대"));
                     } else {
-                        ui.small("연결 대기 중");
+                        ui.small(crate::i18n::tr("연결 대기 중"));
                     }
                     if let Some(reason) = s.last_issue() {
                         ui.colored_label(
@@ -906,16 +1065,16 @@ impl Studio {
                         if nearby.is_empty() && count == 0 {
                             feedback(ui, Feedback::Waiting, "폰에서 뮤지션에 연결을 열어 주세요.");
                         } else if !nearby.is_empty() {
-                            ui.label("근처 인스트루먼트");
+                            ui.label(crate::i18n::tr("근처 인스트루먼트"));
                         }
                         for phone in nearby {
                             ui.label(phone);
                         }
                     }
-                    ui.label("수동 연결 주소");
+                    ui.label(crate::i18n::tr("수동 연결 주소"));
                     ui.monospace(&s.address);
                     ui.colored_label(Palette::of(ui).warning, format!("코드  {}", s.pin));
-                    if ui.button("모든 연결 닫기").clicked() {
+                    if ui.button(crate::i18n::tr("모든 연결 닫기")).clicked() {
                         self.close_connections()
                     }
                 }
@@ -936,7 +1095,8 @@ impl Studio {
                     } else {
                         !self.note_selection.is_empty()
                     };
-                    let button = ui.add_enabled(editable && available, Button::new(label));
+                    let button =
+                        ui.add_enabled(editable && available, Button::new(crate::i18n::tr(label)));
                     self.shortcuts.tell(&button, &[cmd], 0);
                     if button.clicked() {
                         self.block_clipboard(ui, cmd);
@@ -956,11 +1116,14 @@ impl Studio {
                         Number::new(&mut length)
                             .range(0.001..=1e5)
                             .speed(0.01)
-                            .prefix("공통 길이 (박) "),
+                            .prefix(crate::i18n::tr("공통 길이 (박) ")),
                     )
                     .changed();
                 let normalize = ui
-                    .add_enabled(editable, Button::new("선택 음표 길이 맞추기"))
+                    .add_enabled(
+                        editable,
+                        Button::new(crate::i18n::tr("선택 음표 길이 맞추기")),
+                    )
                     .clicked();
                 if changed
                     || normalize
@@ -982,7 +1145,7 @@ impl Studio {
         let mut changed = false;
         let mut note_action = "음표 편집";
         ui.add_enabled_ui(editable, |ui| {
-            if ui.button("＋ 음표").clicked() {
+            if ui.button(crate::i18n::tr("＋ 음표")).clicked() {
                 note_action = "음표 추가";
                 self.selected_note = track.notes.len();
                 track.notes.push(Note {
@@ -997,19 +1160,23 @@ impl Studio {
                 changed = true;
             }
             if track.notes.is_empty() {
-                feedback(ui, Feedback::Empty, "이 채널에 기록된 음표가 없습니다.");
+                feedback(
+                    ui,
+                    Feedback::Empty,
+                    crate::i18n::tr("이 채널에 기록된 음표가 없습니다."),
+                );
                 return;
             }
             self.selected_note = self.selected_note.min(track.notes.len() - 1);
             ui.horizontal_wrapped(|ui| {
-                ui.label("음표 번호");
+                ui.label(crate::i18n::tr("음표 번호"));
                 if ui
                     .add(Number::new(&mut self.selected_note).range(0..=track.notes.len() - 1))
                     .changed()
                 {
                     self.note_selection = std::collections::BTreeSet::from([self.selected_note]);
                 }
-                if ui.button("삭제").clicked() {
+                if ui.button(crate::i18n::tr("삭제")).clicked() {
                     note_action = "음표 삭제";
                     track.notes.remove(self.selected_note);
                     self.selected_note =
@@ -1034,11 +1201,17 @@ impl Studio {
                                         .prefix(label)
                                         .custom_formatter(|v, _| v.to_string()),
                                 )
-                                .on_hover_text("클릭해서 박 단위 숫자 입력 · Enter로 적용")
+                                .on_hover_text(crate::i18n::tr(
+                                    "클릭해서 박 단위 숫자 입력 · Enter로 적용",
+                                ))
                                 .changed();
                         }
                         changed |= ui
-                            .add(Number::new(&mut note.key).range(0..=127).prefix("음 "))
+                            .add(
+                                Number::new(&mut note.key)
+                                    .range(0..=127)
+                                    .prefix(crate::i18n::tr("음 ")),
+                            )
                             .changed();
                         ui.label(note_name(note.key));
                         let mut strength = note.strength;
@@ -1047,7 +1220,7 @@ impl Studio {
                                 Number::new(&mut strength)
                                     .range(0.0..=1.0)
                                     .speed(0.005)
-                                    .prefix("세기 "),
+                                    .prefix(crate::i18n::tr("세기 ")),
                             )
                             .changed()
                         {
@@ -1072,7 +1245,9 @@ impl Studio {
                 };
                 if note.articulation.is_none()
                     && self.p.patches[instrument].tracker.is_some()
-                    && ui.small_button("트래커 음표 표현 추가").clicked()
+                    && ui
+                        .small_button(crate::i18n::tr("트래커 음표 표현 추가"))
+                        .clicked()
                 {
                     note.articulation = Some(Default::default());
                     changed = true;
@@ -1096,7 +1271,7 @@ impl Studio {
     pub fn controls(&mut self, ui: &mut Ui) {
         let channel = self.track;
         ui.strong(format!("곡 제어 · {}", self.p.tracks[channel].name));
-        ui.collapsing("연주 컨트롤러", |ui| {
+        ui.collapsing(crate::i18n::tr("연주 컨트롤러"), |ui| {
             use crate::app::shortcuts::midi::Action as Midi;
             for (param, action) in [
                 (MixParameter::Pan, Midi::Pan),
@@ -1149,11 +1324,20 @@ impl Studio {
         let track = &self.p.tracks[self.track];
         ui.horizontal_wrapped(|ui| {
             ui.heading(format!("{:02}   {}", self.track + 1, track.name));
-            ui.weak(format!("악기 · {}", self.p.patches[track.patch].name));
+            ui.weak(format!(
+                "{} · {}",
+                crate::i18n::tr("악기"),
+                self.p.patches[track.patch].name
+            ));
         });
         if ui
-            .add_enabled(self.idle(), Button::new("이 박에 채널 위치 명령 추가…"))
-            .on_hover_text("현재 재생 위치에 도착할 방위각·거리·높이와 변화 방식을 설정합니다.")
+            .add_enabled(
+                self.idle(),
+                Button::new(crate::i18n::tr("이 박에 채널 위치 명령 추가…")),
+            )
+            .on_hover_text(crate::i18n::tr(
+                "현재 재생 위치에 도착할 방위각·거리·높이와 변화 방식을 설정합니다.",
+            ))
             .clicked()
         {
             let position = Automation::new(&self.p).at(&self.p, self.track, self.tr.beat);

@@ -7,7 +7,7 @@
 <title>첫 연주 튜토리얼 · 아미고 뮤지션</title>
 {{styles}}
 </head>
-<body data-page="tutorial" data-examples="../../examples/" data-license="../../LICENSE">
+<body data-page="tutorial" data-examples="../../examples/" data-songs="../../samples/modules/" data-license="../../LICENSE">
 <header id="mast">{{logo}}</header>
 <main id="main"><div class="wrap">
 <h1>첫 연주 녹음하기 · Record your first take</h1>
@@ -30,5 +30,6 @@
 <details class="font-notices"><summary>글꼴 라이선스 · Font licenses</summary><pre>{{licenses}}</pre></details>
 </footer>
 <noscript>커서와 건반 애니메이션을 보려면 JavaScript를 켜 주세요. Enable JavaScript for the animated lessons.</noscript>
+<template id="recordings">{{videos}}</template>
 {{scripts}}
 </body></html>

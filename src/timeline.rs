@@ -6,11 +6,40 @@ use crate::{
     app::{Studio, shortcuts::midi::Action as Cmd},
     command_ui::{CommandEditor, command_label},
     project::{Action, Control, MixParameter, Note, Project, note_name},
-    ui_theme::{CAPTION, GOLD, MINT, WELL, signal},
+    ui_theme::{AMBER, CAPTION, PLUM, Palette, WELL, lane_color, signal},
 };
 use eframe::egui::*;
 use std::{collections::BTreeSet, sync::Arc};
 
+// 삼각형은 재생 시 음표가 흐르는 방향이다. 미래 박은 그 반대쪽에 놓인다.
+#[derive(Clone, Copy, Debug, PartialEq, Eq)]
+pub(crate) enum Flow {
+    Horizontal,
+    Up,
+    Down,
+}
+impl Flow {
+    pub(crate) fn vertical(self) -> bool {
+        self != Self::Horizontal
+    }
+    fn along(self, delta: Vec2) -> f32 {
+        match self {
+            Self::Horizontal => delta.x,
+            Self::Up => delta.y,
+            Self::Down => -delta.y,
+        }
+    }
+    fn origin(self, rect: Rect) -> Pos2 {
+        if self == Self::Down {
+            rect.left_bottom()
+        } else {
+            rect.left_top()
+        }
+    }
+    fn axis(self, size: Vec2) -> f32 {
+        if self.vertical() { size.y } else { size.x }
+    }
+}
 const BAR: f64 = 4.0;
 const LANE_PADDING: f32 = 2.0;
 pub(crate) const NOTE_CLIPBOARD_LABEL: &str = "아미고 뮤지션 · 타임라인 음표";
@@ -19,6 +48,7 @@ pub(crate) const NOTE_CLIPBOARD_LABEL: &str = "아미고 뮤지션 · 타임라�
 pub struct Window {
     pub start: f64,
     span: f64,
+    other_span: f64,
     follow: bool,
     reveal_pending: bool,
     reveal_channel_frame: Option<u64>,
@@ -28,24 +58,37 @@ impl Window {
     pub fn defaults() -> [Self; 3] {
         let horizontal = Self {
             start: 0.,
-            span: 16.,
+            span: 32.,
+            other_span: 8.,
             follow: true,
             reveal_pending: false,
             reveal_channel_frame: None,
         };
+        // 기록 모드의 짧은 음표도 기본 확대율에서 편집할 수 있게 연주보다 좁게 시작한다.
         [
             horizontal,
+            horizontal,
             Self {
-                span: 8.,
+                span: 16.,
                 ..horizontal
             },
-            horizontal,
         ]
     }
 
     // 목록과 타임라인의 도킹 순서와 관계없이 같은 프레임에 선택 채널을 표시한다.
     pub(crate) fn reveal_channel(&self, ui: &Ui) -> bool {
         self.reveal_channel_frame == Some(ui.ctx().cumulative_frame_nr())
+    }
+
+    // 모드마다 보이는 박 수가 다르므로 전환할 때 커서를 한 번 노출한다.
+    // 사용자가 꺼 둔 재생 따라가기를 다시 켜지는 않는다.
+    pub(crate) fn reveal_cursor(&mut self, ui: &Ui) {
+        self.reveal_pending = true;
+        self.reveal_channel_frame = Some(ui.ctx().cumulative_frame_nr());
+    }
+
+    pub(crate) fn swap_axes(&mut self) {
+        std::mem::swap(&mut self.span, &mut self.other_span);
     }
 
     fn clamp(&mut self, end: f64) {
@@ -59,16 +102,11 @@ impl Window {
         self.clamp(end);
     }
 
-    fn scroll(&mut self, points: f32, plot: Rect, vertical: bool, end: f64, playing: bool) {
-        // 세로 보기에서는 위쪽, 가로 보기에서는 오른쪽이 곡의 나중 시점이다.
-        let axis = if vertical {
-            plot.height()
-        } else {
-            plot.width()
-        };
+    fn scroll(&mut self, points: f32, plot: Rect, flow: Flow, end: f64, playing: bool) {
+        let axis = flow.axis(plot.size());
         let beats = f64::from(points) * self.span / f64::from(axis.max(1.));
         let previous = self.start;
-        self.start += if vertical { beats } else { -beats };
+        self.start += if flow == Flow::Down { beats } else { -beats };
         self.clamp(end);
         if playing && self.start != previous {
             self.follow = false;
@@ -129,14 +167,14 @@ pub(crate) fn arrow_action(action: Cmd) -> Option<(Key, ArrowOp)> {
     None
 }
 
-// 표에서는 아래로, 세로 타임라인에서는 위로 시간이 흐른다.
+// 표와 세로▲에서는 아래쪽이 미래다.
 // 두 번째 값은 채널 순서이며 가로 보기의 음높이는 위쪽이 높아 부호가 반대다.
-fn arrow_delta(key: Key, vertical: bool, grid: bool) -> (i8, i8) {
+fn arrow_delta(key: Key, flow: Flow, grid: bool) -> (i8, i8) {
     let x = i8::from(key == Key::ArrowRight) - i8::from(key == Key::ArrowLeft);
     let y = i8::from(key == Key::ArrowDown) - i8::from(key == Key::ArrowUp);
-    if grid {
+    if grid || flow == Flow::Up {
         (y, x)
-    } else if vertical {
+    } else if flow.vertical() {
         (-y, x)
     } else {
         (x, y)
@@ -181,7 +219,7 @@ struct NoteDrag {
     resize: bool,
     origin: Pos2,
     beats_per_point: f64,
-    vertical: bool,
+    flow: Flow,
 }
 
 #[derive(Clone)]
@@ -224,11 +262,7 @@ fn stroke_hits(rect: Rect, from: Pos2, to: Pos2) -> bool {
 
 impl NoteDrag {
     fn timing(self, point: Pos2, step: f64) -> (f64, f64) {
-        let points = if self.vertical {
-            self.origin.y - point.y
-        } else {
-            point.x - self.origin.x
-        };
+        let points = self.flow.along(point - self.origin);
         if points == 0. {
             return (self.at, self.len);
         }
@@ -261,12 +295,23 @@ fn channel_sizes(
     available: f32,
     block: f32,
     pitches: usize,
+    vertical: bool,
 ) -> Vec<f32> {
-    let minimum = 2. * block + 2. * LANE_PADDING;
+    let minimum = if vertical {
+        2. * block + 2. * LANE_PADDING
+    } else {
+        25.
+    };
     let others = (count - 1) as f32;
     let desired = pitches as f32 * (block + 2.) + 2. * LANE_PADDING;
-    let focus = desired.min(available * 0.5);
-    let ordinary = ((available - focus) / others.max(1.)).clamp(minimum, 2. * minimum);
+    // 가능하면 모든 채널을 채운다. 채널이 많아도 선택한 곳은 최소 4음 화음을
+    // 살펴볼 수 있게 하고, 더 작은 창에서는 다른 레인을 스크롤로 표시한다.
+    let limit = available * 0.5;
+    let target = desired.max(available * 2.4 / (others + 2.4));
+    let focus = target
+        .min((available - minimum * others).max(4. * (block + 2.) + 2. * LANE_PADDING))
+        .min(limit);
+    let ordinary = ((available - focus) / others.max(1.)).max(minimum);
     let mut sizes = vec![ordinary; count];
     sizes[selected] = focus;
     sizes
@@ -293,7 +338,7 @@ impl LaneIndex {
     }
     // 순서가 뒤섞인 편집 도중에도 원래 음표 번호로 접근한다. 화면 왼쪽에서 이미
     // 울리던 음은 누적 종료 시점으로 찾고, 앞서 끝난 짧은 음은 마지막에 걸러낸다.
-    fn intersecting<'a>(
+    pub(crate) fn intersecting<'a>(
         &'a self,
         notes: &'a [Note],
         from: f64,
@@ -444,7 +489,7 @@ struct VisibleNote<'a> {
     offset: f32,
 }
 
-// Displace simultaneous notes only as far as needed to show the chord in pitch order.
+// 손으로 연주한 화음은 각 음의 시작 박이 조금씩 다르다. 실제 타이밍을 유지한 채 음높이 축만 벌린다.
 fn fit_chords(notes: &mut [VisibleNote<'_>], length: f32, vertical: bool, height: f32) {
     notes.sort_unstable_by(|a, b| {
         a.note
@@ -453,7 +498,17 @@ fn fit_chords(notes: &mut [VisibleNote<'_>], length: f32, vertical: bool, height
             .then(a.note.key.cmp(&b.note.key))
             .then(a.index.cmp(&b.index))
     });
-    for chord in notes.chunk_by_mut(|a, b| a.note.at == b.note.at) {
+    let mut rest = notes;
+    while let Some(first) = rest.first() {
+        // 인접 음의 시간차를 연쇄적으로 합치지 않도록 첫 음을 기준으로 묶는다.
+        let start = first.note.at;
+        let n = rest
+            .partition_point(|v| {
+                v.note.at - start <= 1. / 16. && v.note.at < start + first.note.len
+            })
+            .max(1);
+        let (chord, next) = rest.split_at_mut(n);
+        rest = next;
         if chord.len() < 2 {
             continue;
         }
@@ -462,6 +517,7 @@ fn fit_chords(notes: &mut [VisibleNote<'_>], length: f32, vertical: bool, height
         if sum > length {
             continue;
         }
+        chord.sort_unstable_by_key(|n| (n.note.key, n.index));
         let gap = ((length - sum) / (chord.len() - 1) as f32).min(2.);
         let mut remaining = sum + gap * (chord.len() - 1) as f32;
         let mut cursor = 0.;
@@ -476,30 +532,33 @@ fn fit_chords(notes: &mut [VisibleNote<'_>], length: f32, vertical: bool, height
     }
 }
 
-fn vertical_note_rect(center: f32, size: Vec2, onset: f32, end: f32, lane: Rect) -> Rect {
-    let height = (onset - end).max(size.y).min(lane.height());
-    let top = (onset - height).min(lane.bottom() - height).max(lane.top());
+fn vertical_note_rect(
+    center: f32,
+    size: Vec2,
+    flow: Flow,
+    onset: f32,
+    end: f32,
+    lane: Rect,
+) -> Rect {
+    let height = (onset - end).abs().max(size.y).min(lane.height());
+    let top = (if flow == Flow::Down {
+        onset - height
+    } else {
+        onset
+    })
+    .min(lane.bottom() - height)
+    .max(lane.top());
     Rect::from_min_size(pos2(center - size.x / 2., top), vec2(size.x, height))
 }
 
-// Distance along the time axis grows rightwards or upwards in both the plot and the scrollbar.
-fn fraction(rect: Rect, point: Pos2, vertical: bool) -> f64 {
-    let value = if vertical {
-        (rect.bottom() - point.y) / rect.height()
-    } else {
-        (point.x - rect.left()) / rect.width()
-    };
-    f64::from(value.clamp(0., 1.))
+// 그리기와 포인터 판정은 같은 원점과 시간축을 사용한다.
+fn fraction(rect: Rect, point: Pos2, flow: Flow) -> f64 {
+    f64::from((flow.along(point - flow.origin(rect)) / flow.axis(rect.size())).clamp(0., 1.))
 }
-
-fn coordinate(rect: Rect, ratio: f64, vertical: bool) -> f32 {
-    if vertical {
-        rect.bottom() - ratio as f32 * rect.height()
-    } else {
-        rect.left() + ratio as f32 * rect.width()
-    }
+fn coordinate(rect: Rect, ratio: f64, flow: Flow) -> f32 {
+    let origin = flow.origin(rect);
+    (if flow.vertical() { origin.y } else { origin.x }) + ratio as f32 * flow.along(rect.size())
 }
-
 // Slot numbers depend on song time and project order, never on zoom or scroll position.
 fn conductor_slots(controls: &[Control]) -> Vec<Vec<usize>> {
     let mut tick_counts = std::collections::HashMap::new();
@@ -524,7 +583,7 @@ struct ConductorView<'a> {
     paint: &'a Painter,
     window: &'a Window,
     block: Vec2,
-    vertical: bool,
+    flow: Flow,
     controls: &'a [Control],
     pointer: Option<Pos2>,
 }
@@ -536,17 +595,13 @@ impl ConductorView<'_> {
             paint,
             window,
             block,
-            vertical,
+            flow,
             controls,
             pointer,
         } = *self;
         let Window { start, span, .. } = *window;
-        let axis = if vertical {
-            lane.height()
-        } else {
-            lane.width()
-        };
-        let size = if vertical { block.y } else { block.x };
+        let axis = flow.axis(lane.size());
+        let size = flow.axis(block);
         let offset =
             |beat| (((beat - start) / span) as f32 * axis).clamp(0., (axis - size).max(0.));
         let first = events.partition_point(|&id| controls[id].beat < start);
@@ -559,7 +614,9 @@ impl ConductorView<'_> {
             let count = remaining.partition_point(|&id| offset(controls[id].beat) < at + size);
             let (group, rest) = remaining.split_at(count);
             remaining = rest;
-            let origin = if vertical {
+            let origin = if flow == Flow::Up {
+                pos2(lane.left(), lane.top() + at)
+            } else if flow == Flow::Down {
                 pos2(lane.left(), lane.bottom() - at - block.y)
             } else {
                 pos2(lane.left() + at, lane.top())
@@ -613,12 +670,13 @@ impl ConductorView<'_> {
 fn scrollbar(
     ui: &mut Ui,
     rail: Rect,
-    vertical: bool,
+    flow: Flow,
     window: &mut Window,
     end: f64,
     head: f64,
     bar: f64,
 ) {
+    let vertical = flow.vertical();
     let total = end.max(window.span);
     let length = if vertical {
         rail.height()
@@ -641,7 +699,7 @@ fn scrollbar(
         && response.is_pointer_button_down_on()
         && let Some(pointer) = response.interact_pointer_pos()
     {
-        let at = fraction(rail, pointer, vertical) as f32;
+        let at = fraction(rail, pointer, flow) as f32;
         let grab_id = response.id.with("grab");
         if ui.input(|i| i.pointer.primary_pressed()) {
             let offset = at - thumb_start(window.start);
@@ -658,14 +716,15 @@ fn scrollbar(
         window.start = f64::from(((at - grab) / travel).clamp(0., 1.)) * max_start;
     }
     let draw = ui.painter_at(rail);
-    draw.rect_filled(rail, 4., WELL);
+    let palette = Palette::of(ui);
+    draw.rect_filled(rail, 4., palette.control);
     let start = f64::from(thumb_start(window.start));
-    let a = coordinate(rail, start, vertical);
-    let b = coordinate(rail, start + f64::from(thumb), vertical);
+    let a = coordinate(rail, start, flow);
+    let b = coordinate(rail, start + f64::from(thumb), flow);
     let mut handle = rail.shrink(2.);
     if vertical {
-        handle.min.y = b;
-        handle.max.y = a;
+        handle.min.y = b.min(a);
+        handle.max.y = a.max(b);
     } else {
         handle.min.x = a;
         handle.max.x = b;
@@ -674,16 +733,16 @@ fn scrollbar(
         handle,
         4.,
         if response.hovered() || response.dragged() {
-            MINT
+            palette.accent
         } else {
-            signal::SCROLL
+            palette.muted
         },
     );
-    let cursor = coordinate(rail, head / end, vertical);
+    let cursor = coordinate(rail, head / end, flow);
     if vertical {
-        draw.hline(rail.x_range(), cursor, (2., GOLD));
+        draw.hline(rail.x_range(), cursor, (2., palette.text));
     } else {
-        draw.vline(cursor, rail.y_range(), (2., GOLD));
+        draw.vline(cursor, rail.y_range(), (2., palette.text));
     }
     let first_bar = (window.start / bar).floor() as u64 + 1;
     let last_bar = ((window.start + window.span).min(end) / bar).ceil() as u64;
@@ -734,13 +793,13 @@ pub(crate) enum Travel {
 
 const TRAVEL_BUTTONS: [(Travel, &str, &str); 5] = [
     (Travel::First, "⏮︎처음", "곡의 처음으로 이동"),
-    (Travel::PreviousBar, "◀︎마디", "이전 마디 경계로 이동"),
+    (Travel::PreviousBar, "←마디", "이전 마디 경계로 이동"),
     (
         Travel::PlayPause,
         "⏯︎재생",
         "현재 위치에서 재생 또는 일시정지",
     ),
-    (Travel::NextBar, "마디▶︎", "다음 마디 경계로 이동"),
+    (Travel::NextBar, "마디→", "다음 마디 경계로 이동"),
     (Travel::End, "끝⏭︎", "곡의 끝으로 이동"),
 ];
 
@@ -771,12 +830,13 @@ fn travel_controls(
             .x
     };
     let spacing = ui.spacing();
-    let required = width("시작 박")
-        + spacing.interact_size.x
+    let caption_width = width(crate::i18n::tr("시작 박"));
+    let required = caption_width
+        + 96.
         + spacing.item_spacing.x * 6.
         + TRAVEL_BUTTONS
             .iter()
-            .map(|(_, label, _)| width(label) + 2. * spacing.button_padding.x)
+            .map(|(_, label, _)| width(crate::i18n::tr(label)) + 2. * spacing.button_padding.x)
             .sum::<f32>();
     if ui.available_rect_before_wrap().width() < required {
         ui.end_row();
@@ -788,17 +848,21 @@ fn travel_controls(
     ui.allocate_ui_with_layout(size, Layout::right_to_left(Align::Center).with_main_wrap(true), |ui| {
         let mut action = None;
         for (kind, label, hint) in TRAVEL_BUTTONS.into_iter().rev() {
-            let button = Button::selectable(kind == Travel::PlayPause && playing, label);
-            let response=ui.add_enabled(enabled,button).on_hover_text(hint);
+            let button = Button::selectable(kind == Travel::PlayPause && playing, crate::i18n::tr(label)).wrap_mode(eframe::egui::TextWrapMode::Extend);
+            let response=ui.add_enabled(enabled,button).on_hover_text(crate::i18n::tr(hint));
             let command=match kind{Travel::First=>Cmd::First,Travel::PreviousBar=>Cmd::BackBar,Travel::PlayPause=>Cmd::Play,Travel::NextBar=>Cmd::ForwardBar,Travel::End=>Cmd::End};
             shortcuts.tell(&response,&[command],0);
             if response.clicked(){action=Some(kind);}
         }
+        // 시작 위치와 레이블은 항상 같은 줄에 배치한다.
+        if ui.available_rect_before_wrap().width()<caption_width+96. { ui.end_row(); }
         let input = ui.add_enabled(idle && enabled, Number::new(beat).speed(0.25).range(0.0..=1000000.));
         shortcuts.tell(&input,&[crate::app::shortcuts::midi::Action::Seek],0);
-        let label = ui.label("시작 박");
+        let label = ui.allocate_ui_with_layout(vec2(caption_width+3.,ui.spacing().interact_size.y),Layout::left_to_right(Align::Center),|ui|{
+            ui.add(eframe::egui::Label::new(crate::i18n::tr("시작 박")).extend())
+        }).inner;
         let changed = input.labelled_by(label.id)
-            .on_hover_text("녹음 스냅을 켜면 클릭한 위치를 가장 가까운 칸에 맞춥니다. 숫자를 입력하면 그 박에서 시작합니다.")
+            .on_hover_text(crate::i18n::tr("녹음 스냅을 켜면 클릭한 위치를 가장 가까운 칸에 맞춥니다. 숫자를 입력하면 그 박에서 시작합니다."))
             .changed();
         (changed, action)
     }).inner
@@ -899,13 +963,17 @@ impl Studio {
             return false;
         }
         let record_view = self.mode == 2;
-        let grid = record_view && self.pattern_grid.view != crate::pattern_grid::View::Timeline;
-        let vertical = if record_view {
-            self.record_vertical
+        let grid = (if record_view {
+            self.pattern_grid.view
         } else {
-            self.vertical
+            self.live_grid.view
+        }) != crate::pattern_grid::View::Timeline;
+        let flow = if record_view {
+            self.record_direction
+        } else {
+            self.live_direction
         };
-        let (time, channel) = arrow_delta(key, vertical, grid);
+        let (time, channel) = arrow_delta(key, flow, grid);
         if (op == ArrowOp::Edit && !record_view) || (op != ArrowOp::Cursor && !self.idle()) {
             return false;
         }
@@ -918,7 +986,11 @@ impl Studio {
             self.pattern_grid.time_step(self.edit_step())
         };
         if op == ArrowOp::Edit {
-            let pitch = if vertical || grid { channel } else { -channel };
+            let pitch = if flow.vertical() || grid {
+                channel
+            } else {
+                -channel
+            };
             if self.note_selection.is_empty() {
                 return false;
             }
@@ -1073,30 +1145,38 @@ impl Studio {
     pub fn timeline(&mut self, ui: &mut Ui) {
         let idle = self.idle();
         let live = self.mode == 1;
-        let meter = self.rhythm.meter;
         let bar = self.rhythm.bar_beats();
         let view_index = self.mode.min(2);
         let can_travel = !self.layout_edit && (idle || (self.tr.playing && !self.tr.record));
         let direction = if live {
-            &mut self.vertical
+            &mut self.live_direction
         } else {
-            &mut self.record_vertical
+            &mut self.record_direction
+        };
+        let pattern = if live {
+            &mut self.live_grid
+        } else {
+            &mut self.pattern_grid
         };
         let window = &mut self.timeline_views[view_index];
         let record_view = self.mode == 2;
-        let editable = record_view && idle && !self.layout_edit;
-        let erase_enabled = live && idle && !self.layout_edit;
+
         let mut reveal = false;
         let (changed, action) = ui
             .horizontal_wrapped(|ui| {
-                let heading = ui.strong(match self.mode {
+                ui.spacing_mut().item_spacing.x = 4.;
+                if live && self.can_fold_inspector && !self.layout_edit {
+                    ui.toggle_value(&mut self.show_inspector, crate::i18n::tr("채널 목록"))
+                        .on_hover_text(crate::i18n::tr("입력 장치"));
+                    ui.separator();
+                }
+                let heading = ui.strong(crate::i18n::tr(match self.mode {
                     1 => "연주 타임라인",
                     2 => "기록 타임라인",
                     _ => "타임라인",
-                });
+                }));
                 if heading.hovered() && (live || record_view) {
-                    let grid = record_view
-                        && self.pattern_grid.view != crate::pattern_grid::View::Timeline;
+                    let grid = pattern.view != crate::pattern_grid::View::Timeline;
                     let mut commands = Vec::new();
                     for &(key, cursor, extend, edit) in ARROW_BINDINGS {
                         commands.push(cursor);
@@ -1109,47 +1189,81 @@ impl Studio {
                     }
                     self.shortcuts.tell(&heading, &commands, 0);
                 }
-                ui.add_enabled_ui(!self.layout_edit && idle, |ui| {
-                    use crate::pattern_grid::View;
-                    let view = &mut self.pattern_grid.view;
-                    for (v, name) in [(false, "가로"), (true, "세로")] {
-                        if ui
-                            .selectable_label(
-                                (!record_view || *view == View::Timeline) && *direction == v,
-                                name,
-                            )
-                            .clicked()
-                        {
-                            *direction = v;
-                            if record_view {
-                                *view = View::Timeline;
-                            }
-                        }
+                use crate::pattern_grid::View;
+                let previous = (*direction, pattern.view);
+                use crate::ui_components::Mark;
+                let icons = ui.max_rect().width() > 1050.;
+                for (v, name, arrow, mark) in [
+                    (Flow::Horizontal, "가로", "", Mark::Horizontal),
+                    (Flow::Up, "세로", "▲", Mark::Up),
+                    (Flow::Down, "세로", "▼", Mark::Down),
+                ] {
+                    let active = pattern.view == View::Timeline && *direction == v;
+                    if crate::ui_components::choice(
+                        ui,
+                        active,
+                        format!("{}{arrow}", crate::i18n::tr(name)),
+                        icons.then_some(mark),
+                    )
+                    .clicked()
+                    {
+                        *direction = v;
+                        pattern.view = View::Timeline;
                     }
-                    if record_view {
-                        ui.selectable_value(view, View::Steps, "트래커")
-                            .on_hover_text("음계 · 악기 번호 · 강도(16진수)");
-                        ui.selectable_value(view, View::Patterns, "패턴");
+                }
+                if (live || record_view)
+                    && crate::ui_components::choice(
+                        ui,
+                        pattern.view == View::Steps,
+                        crate::i18n::tr("트래커"),
+                        icons.then_some(Mark::Grid),
+                    )
+                    .on_hover_text(crate::i18n::tr("음계 · 악기 번호 · 강도(16진수)"))
+                    .clicked()
+                {
+                    pattern.view = View::Steps;
+                }
+                if record_view
+                    && crate::ui_components::choice(
+                        ui,
+                        pattern.view == View::Patterns,
+                        crate::i18n::tr("패턴"),
+                        None,
+                    )
+                    .clicked()
+                {
+                    pattern.view = View::Patterns;
+                }
+                if previous != (*direction, pattern.view) {
+                    // 가로와 세로의 확대 배율은 각각 유지하고 현재 박과 선택 채널을 노출한다.
+                    if direction.vertical() != previous.0.vertical() {
+                        window.swap_axes();
                     }
-                });
+                    reveal = true;
+                    window.reveal_channel_frame = Some(ui.ctx().cumulative_frame_nr());
+                }
                 if ui
-                    .checkbox(&mut window.follow, "재생 위치 따라가기")
+                    .checkbox(&mut window.follow, crate::i18n::tr("재생 위치 따라가기"))
                     .changed()
                 {
-                    reveal = window.follow;
+                    reveal |= window.follow;
                 }
                 if record_view {
                     let current = SNAP_STEPS
                         .iter()
                         .find(|(step, _)| *step == self.note_snap)
                         .unwrap();
-                    ui.label("스냅");
+                    ui.label(crate::i18n::tr("스냅"));
                     ComboBox::from_id_salt("note-snap")
                         .width(64.)
-                        .selected_text(current.1)
+                        .selected_text(crate::i18n::tr(current.1))
                         .show_ui(ui, |ui| {
                             for &(step, name) in SNAP_STEPS {
-                                ui.selectable_value(&mut self.note_snap, step, name);
+                                ui.selectable_value(
+                                    &mut self.note_snap,
+                                    step,
+                                    crate::i18n::tr(name),
+                                );
                             }
                         });
                 }
@@ -1163,23 +1277,65 @@ impl Studio {
                 )
             })
             .inner;
-        let vertical = *direction;
+        let flow = *direction;
         if let Some(action) = action {
             self.travel(action, bar);
         }
         let window = &mut self.timeline_views[view_index];
+        // 크기가 줄어 선택 채널이 화면 밖으로 밀릴 때만 다시 노출한다.
+        let size = ui
+            .available_rect_before_wrap()
+            .intersect(ui.clip_rect())
+            .size();
+        let key = ui.id().with("timeline-viewport");
+        let narrower = ui.data_mut(|d| {
+            let previous = d.get_temp::<Vec2>(key).unwrap_or(size);
+            d.insert_temp(key, size);
+            size.x + 1. < previous.x || size.y + 1. < previous.y
+        });
+        if narrower {
+            window.reveal_channel_frame = Some(ui.ctx().cumulative_frame_nr());
+        }
         reveal |= changed;
         reveal |= std::mem::take(&mut window.reveal_pending);
-        let head = self.tr.beat;
         let reveal_channel = window.reveal_channel(ui);
-        if record_view && self.pattern_grid.view != crate::pattern_grid::View::Timeline {
+        let pattern = if live {
+            &mut self.live_grid
+        } else {
+            &mut self.pattern_grid
+        };
+        if (record_view || live) && pattern.view != crate::pattern_grid::View::Timeline {
             let follow = window.follow;
             if reveal || reveal_channel {
-                self.pattern_grid.reveal();
+                pattern.reveal();
             }
             crate::pattern_grid::show(self, ui, bar, follow);
             return;
         }
+        // 좁은 가로 화면에서 채널 목록을 위아래로 이동해도 보기 전환과 탐색 도구는 고정한다.
+        if flow.vertical() {
+            self.timeline_plot(ui, flow, reveal);
+        } else {
+            ScrollArea::vertical()
+                .id_salt("track-lanes")
+                .auto_shrink([false, false])
+                .min_scrolled_height(70.)
+                .show(ui, |ui| self.timeline_plot(ui, flow, reveal));
+        }
+    }
+
+    fn timeline_plot(&mut self, ui: &mut Ui, flow: Flow, reveal: bool) {
+        let vertical = flow.vertical();
+        let head = self.tr.beat;
+        let meter = self.rhythm.meter;
+        let bar = self.rhythm.bar_beats();
+        let view_index = self.mode.min(2);
+        let idle = self.idle();
+        let live = self.mode == 1;
+        let record_view = self.mode == 2;
+        let editable = record_view && idle && !self.layout_edit;
+        let erase_enabled = live && idle && !self.layout_edit;
+        let reveal_channel = self.timeline_views[view_index].reveal_channel(ui);
         let index = self.timeline_data(bar);
         let window = &mut self.timeline_views[view_index];
         let mut extent = index.extent.clone();
@@ -1194,6 +1350,15 @@ impl Studio {
             window.follow_head(head, vertical, extent.end);
         }
 
+        let palette = Palette::of(ui);
+        let dark = ui.visuals().dark_mode;
+        let head_color = if dark {
+            palette.text
+        } else {
+            Color32::from_rgb(72, 36, 85)
+        };
+        let canvas = palette.canvas(dark);
+        let grid_line = canvas.lerp_to_gamma(palette.line, 0.55);
         let font = FontId::monospace(signal::NOTE_SIZE);
         // C♯-1 is a longest label in the MIDI range for this monospace font.
         let label_size = ui
@@ -1202,20 +1367,30 @@ impl Studio {
             .size();
         let block = (label_size + vec2(6., 2.)).ceil();
         let slot = if vertical { block.x } else { block.y } + 2.;
-        let width = ui.available_width().max(90.);
+        let width = ui.available_width().max(132.);
         let available_height = (ui
             .available_rect_before_wrap()
             .intersect(ui.clip_rect())
             .height()
             - 4.)
             .max(100.);
+        let inline_mix =
+            live && self.can_fold_inspector && !self.show_inspector && !self.layout_edit;
+        let header_width = if vertical {
+            42.
+        } else if !inline_mix {
+            (width * 0.18).clamp(108., 185.).min(width * 0.44)
+        } else {
+            (width * 0.28).clamp(132., 350.).min(width * 0.44)
+        };
+        let header_height = if vertical { 45. } else { 26. };
         let range = channel_range(extent.track_keys[self.track]);
         let pitch_count = range.clone().count();
         let slots = &index.slots;
         let slot_size = if vertical { block.x } else { block.y };
         let conductor_size = slot_size * slots.len() as f32;
         let cross_space = if vertical {
-            width - 57.
+            width - header_width - 19.
         } else {
             available_height - 44.
         };
@@ -1224,9 +1399,10 @@ impl Studio {
         let lane_sizes = channel_sizes(
             extent.track_keys.len(),
             self.track,
-            (cross_space - conductor_size).max((4. * slot_size).min(cross_space)),
+            (cross_space - conductor_size).max(4. * slot_size),
             slot_size,
             pitch_count,
+            vertical,
         );
         let lanes_length: f32 = lane_sizes.iter().sum();
         let height = if vertical {
@@ -1239,20 +1415,16 @@ impl Studio {
         let mut rail = outer;
         if vertical {
             rail.min.x = outer.right() - 14.;
-            rail.min.y += 26.;
+            rail.min.y += header_height;
             chart.max.x = rail.left() - 5.;
         } else {
             rail.max.y = outer.top() + 14.;
-            rail.min.x += 92_f32.min(width * 0.30);
+            rail.min.x += header_width;
             chart.min.y = rail.bottom() + 4.;
         }
         let mut plot = chart;
-        plot.min.y += 26.;
-        plot.min.x += if vertical {
-            38.
-        } else {
-            92_f32.min(width * 0.30)
-        };
+        plot.min.y += header_height;
+        plot.min.x += header_width;
         let track_view = plot;
         let mut conductor = plot;
         if vertical {
@@ -1319,18 +1491,19 @@ impl Studio {
         {
             let (zoom, scroll) = ui.input_mut(timeline_wheel);
             if zoom != 0. {
-                window.zoom(zoom, fraction(plot, pointer, vertical), extent.end);
+                window.zoom(zoom, fraction(plot, pointer, flow), extent.end);
             } else if scroll != 0. {
-                window.scroll(scroll, plot, vertical, extent.end, self.tr.playing);
+                window.scroll(scroll, plot, flow, extent.end, self.tr.playing);
             }
         }
-        scrollbar(ui, rail, vertical, window, extent.end, head, bar);
+        scrollbar(ui, rail, flow, window, extent.end, head, bar);
         let start = window.start;
         let span = window.span;
-        let pos = |beat: f64| coordinate(plot, (beat - start) / span, vertical);
-        let beat_at = |point: Pos2| start + fraction(plot, point, vertical) * span;
+        let pos = |beat: f64| coordinate(plot, (beat - start) / span, flow);
+        let beat_at = |point: Pos2| start + fraction(plot, point, flow) * span;
         let draw = ui.painter_at(chart);
-        draw.rect_filled(chart, 4., WELL);
+        draw.rect_filled(chart, 4., palette.surface);
+        draw.rect_filled(plot, 0., canvas);
         let pixels = if vertical {
             plot.height()
         } else {
@@ -1353,9 +1526,9 @@ impl Studio {
             let stroke = (
                 1.,
                 if beat % pulses_per_bar == 0 {
-                    signal::BAR
+                    palette.line
                 } else {
-                    signal::GRID
+                    grid_line
                 },
             );
             if vertical {
@@ -1363,7 +1536,9 @@ impl Studio {
             } else {
                 draw.vline(point, plot.y_range(), stroke);
             }
-            if beat % label_step == 0 {
+            let near_head = (start..=start + span).contains(&head)
+                && (point - pos(head)).abs() < if vertical { 22. } else { 29. };
+            if beat % label_step == 0 && !near_head {
                 let label = if vertical {
                     pos2(
                         chart.left() + 2.,
@@ -1377,7 +1552,7 @@ impl Studio {
                     Align2::LEFT_TOP,
                     format!("{:02}", beat / pulses_per_bar + 1),
                     FontId::monospace(CAPTION),
-                    GOLD,
+                    palette.text,
                 );
             }
         }
@@ -1443,12 +1618,16 @@ impl Studio {
                 .text(
                     control_header.center(),
                     Align2::CENTER_CENTER,
-                    if vertical { "00" } else { "00  곡 제어" },
+                    if vertical {
+                        "00"
+                    } else {
+                        crate::i18n::tr("00  곡 제어")
+                    },
                     font.clone(),
-                    MINT,
+                    palette.accent,
                 );
             let paint = ui.painter_at(conductor_view);
-            paint.rect_filled(conductor_view, 0., signal::CONDUCTOR);
+            paint.rect_filled(conductor_view, 0., palette.background);
             let pointer = clicked
                 .or(response.hover_pos())
                 .filter(|pt| conductor_view.contains(*pt));
@@ -1456,7 +1635,7 @@ impl Studio {
                 paint: &paint,
                 window,
                 block,
-                vertical,
+                flow,
                 controls: &self.p.controls,
                 pointer,
             };
@@ -1485,7 +1664,7 @@ impl Studio {
                     ui.label(format!("외 {}개", ids.len() - 8));
                 }
                 if editable {
-                    ui.label("클릭하여 편집");
+                    ui.label(crate::i18n::tr("클릭하여 편집"));
                 }
             });
         }
@@ -1493,7 +1672,9 @@ impl Studio {
             .hover_pos()
             .is_some_and(|pt| control_header.contains(pt))
         {
-            response.clone().on_hover_text("00 · 곡 제어");
+            response
+                .clone()
+                .on_hover_text(crate::i18n::tr("00 · 곡 제어"));
         }
         let command_point = response
             .interact_pointer_pos()
@@ -1523,23 +1704,36 @@ impl Studio {
             (editable && self.note_snap > 0.).then_some((0., self.note_snap))
         };
         // 음표 배경은 한 번에 그리고, 텍스트와 선택 테두리는 기존 순서로 위에 얹는다.
+        // 선택 배경과 스냅 선은 CPU와 GPU 모두 음표보다 먼저 그린다.
+        let backdrop = notes.add(Shape::Noop);
+        let mut background = Vec::new();
         let mut gpu = crate::acceleration::Batch::new(&notes, plot)
             .map(|batch| (notes.add(Shape::Noop), batch));
+        let mut mix_headers = Vec::new();
+        let any_solo = self.p.tracks.iter().any(|t| t.solo);
         for (i, track) in self.p.tracks.iter().enumerate() {
-            let color = if i == self.track { GOLD } else { MINT };
+            let channel = lane_color(i, dark);
+            let color = if i == self.track { AMBER } else { channel };
+            let muted = self.p.mute_all_channels || track.mute || (any_solo && !track.solo);
+            let color = if muted {
+                color.lerp_to_gamma(canvas, 0.6)
+            } else {
+                color
+            };
+            let ink = if !dark && i != self.track && matches!(i % 8, 0 | 4 | 5 | 7) && !muted {
+                Color32::WHITE
+            } else {
+                PLUM
+            };
             let mut lane = plot;
-            let (label, text) = if vertical {
+            if vertical {
                 lane.min.x = edge;
                 edge += lane_sizes[i];
                 lane.max.x = edge;
                 if lane.right() <= plot.left() || lane.left() >= plot.right() {
                     continue;
                 }
-                notes.vline(lane.left(), plot.y_range(), (1., signal::GRID));
-                (
-                    pos2(lane.left() + 3., chart.top() + 3.),
-                    format!("{:02}", i + 1),
-                )
+                notes.vline(lane.left(), plot.y_range(), (1., palette.line));
             } else {
                 lane.min.y = edge;
                 edge += lane_sizes[i];
@@ -1547,31 +1741,108 @@ impl Studio {
                 if reveal_channel && i == self.track {
                     ui.scroll_to_rect(lane, None);
                 }
-                draw.hline(chart.x_range(), lane.top(), (1., signal::GRID));
-                (
-                    pos2(chart.left() + 4., lane.top() + 8.),
-                    track.name.chars().take(11).collect(),
-                )
-            };
+                if !lane.intersects(draw.clip_rect()) {
+                    continue;
+                }
+                draw.hline(chart.x_range(), lane.top(), (1., palette.line));
+            }
             let header = if vertical {
-                Rect::from_min_max(
-                    pos2(lane.left().max(plot.left()), chart.top()),
-                    lane.right_top(),
-                )
+                Rect::from_min_max(pos2(lane.left(), chart.top()), lane.right_top())
             } else {
                 Rect::from_min_max(pos2(chart.left(), lane.top()), lane.left_bottom())
             };
-            draw.with_clip_rect(header.intersect(draw.clip_rect()))
-                .text(
-                    label,
-                    Align2::LEFT_TOP,
-                    text,
-                    FontId::proportional(CAPTION),
-                    color,
+            let clip = if vertical {
+                Rect::from_min_max(pos2(plot.left(), chart.top()), chart.max)
+            } else {
+                chart
+            };
+            let paint = draw.with_clip_rect(header.intersect(clip).intersect(draw.clip_rect()));
+            if i == self.track {
+                paint.rect_filled(header, 4., palette.selected);
+                if vertical {
+                    paint.hline(header.x_range(), header.top() + 1.5, (3., AMBER));
+                } else {
+                    paint.vline(header.left() + 1.5, header.y_range(), (3., AMBER));
+                }
+                background.push(Shape::rect_filled(
+                    lane,
+                    0.,
+                    AMBER.gamma_multiply(if dark { 0.1 } else { 0.17 }),
+                ));
+            }
+            let center = if vertical {
+                header.center_top() + vec2(-12., 12.)
+            } else {
+                header.left_center() + vec2(14., 0.)
+            };
+            let patch = &self.p.patches[track.patch];
+            crate::mode_icons::instrument(
+                &paint,
+                Rect::from_center_size(center, Vec2::splat(17.)),
+                patch.family,
+                if i == self.track {
+                    palette.accent
+                } else {
+                    channel
+                },
+            );
+            paint.text(
+                center + vec2(21., 0.),
+                Align2::CENTER_CENTER,
+                format!("{:02}", i + 1),
+                FontId::monospace(12.),
+                palette.muted,
+            );
+            let mut name_rect = header.shrink(3.);
+            if vertical {
+                name_rect.min.y += 18.;
+            } else {
+                name_rect.min.x += 45.;
+                if inline_mix && header.width() >= 181. {
+                    let mix_width = (header.width() * 0.44).clamp(100., 152.);
+                    name_rect.max.x -= mix_width;
+                    mix_headers.push((
+                        i,
+                        Rect::from_min_max(
+                            pos2(name_rect.right() + 2., header.center().y - 12.),
+                            pos2(header.right() - 3., header.center().y + 12.),
+                        ),
+                    ));
+                }
+            }
+            if name_rect.is_positive() {
+                let galley = WidgetText::from(track.name.as_str()).into_galley(
+                    ui,
+                    Some(TextWrapMode::Truncate),
+                    name_rect.width(),
+                    FontId::proportional(if vertical { 12. } else { 13. }),
                 );
-            if clicked
-                .is_some_and(|pt| header.contains(pt) || (plot.contains(pt) && lane.contains(pt)))
+                let x = if vertical {
+                    name_rect.center().x - galley.size().x * 0.5
+                } else {
+                    name_rect.left()
+                };
+                paint.galley(
+                    pos2(x, name_rect.center().y - galley.size().y * 0.5),
+                    galley,
+                    palette.text,
+                );
+            }
+            if response
+                .hover_pos()
+                .is_some_and(|pt| paint.clip_rect().contains(pt))
             {
+                response.clone().on_hover_text(format!(
+                    "{:02} · {} · {} · {}%",
+                    i + 1,
+                    track.name,
+                    patch.name,
+                    track.volume
+                ));
+            }
+            if clicked.is_some_and(|pt| {
+                paint.clip_rect().contains(pt) || (plot.contains(pt) && lane.contains(pt))
+            }) {
                 selected_track = Some(i);
             }
             if i == self.track {
@@ -1588,11 +1859,11 @@ impl Studio {
                     if (beat / pulse - (beat / pulse).round()).abs() < 1e-8 {
                         continue;
                     }
-                    let stroke = (1., signal::SUBDIVISION);
+                    let stroke = (1., canvas.lerp_to_gamma(palette.line, 0.36));
                     if vertical {
-                        notes.hline(lane.x_range(), pos(beat), stroke);
+                        background.push(Shape::hline(lane.x_range(), pos(beat), stroke));
                     } else {
-                        notes.vline(pos(beat), lane.y_range(), stroke);
+                        background.push(Shape::vline(pos(beat), lane.y_range(), stroke));
                     }
                 }
             }
@@ -1620,7 +1891,11 @@ impl Studio {
                 .map(|(index, note)| {
                     let label = labels[usize::from(note.key)]
                         .get_or_insert_with(|| {
-                            draw.layout_no_wrap(note_name(note.key), font.clone(), WELL)
+                            draw.layout_no_wrap(
+                                note_name(note.key),
+                                font.clone(),
+                                Color32::PLACEHOLDER,
+                            )
                         })
                         .clone();
                     VisibleNote {
@@ -1664,11 +1939,18 @@ impl Studio {
                 let b = pos((note.at + note.len).min(start + span));
                 let rect = if vertical {
                     let x = lane.left() + LANE_PADDING + offset;
-                    vertical_note_rect(x, vec2(label_width.min(inner), block.y), a, b, lane)
+                    vertical_note_rect(x, vec2(label_width.min(inner), block.y), flow, a, b, lane)
                 } else {
                     let y = lane.bottom() - LANE_PADDING - offset;
-                    let width = (b - a).max(label_width).min(plot.width());
-                    let height = block.y.min(inner);
+                    // 연주 중 짧은 타격음은 실제 길이에 가깝게 표시해 옆 음표를 가리지 않는다.
+                    let width = (b - a)
+                        .max(if live || i != self.track {
+                            3.
+                        } else {
+                            label_width
+                        })
+                        .min(plot.width());
+                    let height = if width < label_width { 9. } else { block.y }.min(inner);
                     Rect::from_min_size(
                         pos2(a.min(plot.right() - width), y - height / 2.),
                         vec2(width, height),
@@ -1682,19 +1964,29 @@ impl Studio {
                 }
                 let erased = matches!(&active, Some(NoteGesture::Erase { hits, .. })
                     if i == self.track && hits.contains(&index));
-                let ink = if erased {
+                let fill = if erased {
                     color.gamma_multiply(0.36)
                 } else {
                     color
                 };
-                let time = |r: Rect| if vertical { -r.bottom() } else { r.left() };
+                let time = |r: Rect| {
+                    if flow == Flow::Up {
+                        r.top()
+                    } else if vertical {
+                        -r.bottom()
+                    } else {
+                        r.left()
+                    }
+                };
                 let onset = time(rect);
                 can_batch &= onset >= last_onset && active_blocks.len() < 128;
                 last_onset = onset;
                 let mut covered = false;
                 if can_batch {
                     active_blocks.retain(|r| {
-                        if vertical {
+                        if flow == Flow::Up {
+                            r.bottom() > onset
+                        } else if vertical {
                             -r.top() > onset
                         } else {
                             r.right() > onset
@@ -1709,9 +2001,9 @@ impl Studio {
                     && !covered
                     && let Some((_, batch)) = &mut gpu
                 {
-                    batch.rect(rect, 2., ink);
+                    batch.rect(rect, 2., fill);
                 } else {
-                    notes.rect_filled(rect, 2., ink);
+                    notes.rect_filled(rect, 2., fill);
                 }
                 // 음이름과 길이 조절 핸들을 가리지 않을 때만 곡선 표시를 붙인다.
                 if note.pitch_curve.is_some() {
@@ -1719,7 +2011,14 @@ impl Studio {
                         && rect.height() > label.size().y + 30.
                         && rect.width() >= 14.
                     {
-                        Some(pos2(rect.center().x, rect.bottom() - 8.))
+                        Some(pos2(
+                            rect.center().x,
+                            if flow == Flow::Up {
+                                rect.top() + 8.
+                            } else {
+                                rect.bottom() - 8.
+                            },
+                        ))
                     } else if !vertical
                         && rect.width() > label.size().x + 38.
                         && rect.height() >= 10.
@@ -1738,11 +2037,11 @@ impl Studio {
                 }
                 let label_pos = rect.center() - label.size() * 0.5;
                 if label.size().x <= rect.width() && label.size().y <= rect.height() {
-                    notes.galley(label_pos, label, WELL);
-                } else {
+                    notes.galley(label_pos, label, ink);
+                } else if (!live && i == self.track) || vertical {
                     notes
                         .with_clip_rect(notes.clip_rect().intersect(rect))
-                        .galley(label_pos, label, WELL);
+                        .galley(label_pos, label, ink);
                 }
                 if hover_point.is_some_and(|pt| rect.contains(pt)) {
                     hover_pitches.push(note.key);
@@ -1753,10 +2052,18 @@ impl Studio {
                     && self.note_selection.contains(&index)
                     && (record_view || live && idle)
                 {
-                    notes.rect_stroke(rect, 2., (1.5, Color32::WHITE), StrokeKind::Inside);
+                    notes.rect_stroke(rect, 2., (1.5, head_color), StrokeKind::Inside);
                     if editable && end_visible {
                         if vertical {
-                            notes.hline(rect.x_range(), rect.top() + 1., (2., WELL));
+                            notes.hline(
+                                rect.x_range(),
+                                if flow == Flow::Up {
+                                    rect.bottom() - 1.
+                                } else {
+                                    rect.top() + 1.
+                                },
+                                (2., WELL),
+                            );
                         } else {
                             notes.vline(rect.right() - 1., rect.y_range(), (2., WELL));
                         }
@@ -1765,7 +2072,9 @@ impl Studio {
                 if record_view
                     && let Some(pt) = pointer.filter(|pt| plot.contains(*pt) && rect.contains(*pt))
                 {
-                    let (distance, size) = if vertical {
+                    let (distance, size) = if flow == Flow::Up {
+                        (rect.bottom() - pt.y, rect.height())
+                    } else if vertical {
                         (pt.y - rect.top(), rect.height())
                     } else {
                         (rect.right() - pt.x, rect.width())
@@ -1778,11 +2087,15 @@ impl Studio {
                         resize: end_visible && distance <= (size * 0.4).min(7.),
                         origin: pt,
                         beats_per_point: span / f64::from(pixels),
-                        vertical,
+                        flow,
                     });
                 }
             }
         }
+        if !mix_headers.is_empty() {
+            self.lane_mix(ui, mix_headers);
+        }
+        notes.set(backdrop, Shape::Vec(background));
         if let Some((slot, batch)) = gpu {
             notes.set(slot, batch.shape());
         }
@@ -1804,7 +2117,7 @@ impl Studio {
             }
         }
         if vertical && edge < plot.right() {
-            notes.vline(edge, plot.y_range(), (1., signal::GRID));
+            notes.vline(edge, plot.y_range(), (1., grid_line));
         }
         if hover_pitches.len() > 1 {
             hover_pitches.sort_unstable();
@@ -1832,24 +2145,53 @@ impl Studio {
             if b > a && b > start && a < start + span {
                 let (a, b) = (pos(a.max(start)), pos(b.min(start + span)));
                 let selected = if vertical {
-                    Rect::from_min_max(pos2(chart.left(), a), pos2(plot.right(), b))
+                    Rect::from_two_pos(pos2(chart.left(), a), pos2(plot.right(), b))
                 } else {
                     Rect::from_min_max(pos2(a, chart.top()), pos2(b, plot.bottom()))
                 };
-                draw.rect_filled(selected, 0., MINT.gamma_multiply(0.16));
-                draw.rect_stroke(selected, 0., (1., MINT), StrokeKind::Inside);
+                draw.rect_filled(selected, 0., palette.accent.gamma_multiply(0.16));
+                draw.rect_stroke(selected, 0., (1., palette.accent), StrokeKind::Inside);
             }
             if response.hover_pos().is_some_and(|pt| ruler.contains(pt)) {
-                response
-                    .clone()
-                    .on_hover_text("드래그로 모든 채널 선택 · 상단 구간 메뉴에서 잘라내기");
+                response.clone().on_hover_text(crate::i18n::tr(
+                    "드래그로 모든 채널 선택 · 상단 구간 메뉴에서 잘라내기",
+                ));
             }
         }
         if (start..=start + span).contains(&head) {
-            if vertical {
-                draw.hline(track_view.left()..=plot.right(), pos(head), (2., GOLD));
+            let badge = if vertical {
+                Rect::from_center_size(
+                    pos2(
+                        chart.left() + 20.,
+                        pos(head).clamp(plot.top() + 10., plot.bottom() - 10.),
+                    ),
+                    vec2(40., 20.),
+                )
             } else {
-                draw.vline(pos(head), conductor.top()..=plot.bottom(), (2., GOLD));
+                Rect::from_center_size(
+                    pos2(
+                        pos(head).clamp(plot.left() + 14., plot.right() - 14.),
+                        chart.top() + 13.,
+                    ),
+                    vec2(28., 21.),
+                )
+            };
+            draw.rect_filled(badge, 5., head_color);
+            draw.text(
+                badge.center(),
+                Align2::CENTER_CENTER,
+                format!("{:02}", (head / bar).floor() as usize + 1),
+                FontId::monospace(12.),
+                canvas,
+            );
+            if vertical {
+                draw.hline(
+                    track_view.left()..=plot.right(),
+                    pos(head),
+                    (2., head_color),
+                );
+            } else {
+                draw.vline(pos(head), conductor.top()..=plot.bottom(), (2., head_color));
             }
         }
         if let Some(origin) = drag_origin.filter(|pt| current_lane.contains(*pt)) {
@@ -1916,8 +2258,8 @@ impl Studio {
             match active {
                 NoteGesture::Select { origin } => {
                     let area = Rect::from_two_pos(*origin, point).intersect(current_lane);
-                    notes.rect_filled(area, 0., MINT.gamma_multiply(0.15));
-                    notes.rect_stroke(area, 0., (1., MINT), StrokeKind::Inside);
+                    notes.rect_filled(area, 0., palette.accent.gamma_multiply(0.15));
+                    notes.rect_stroke(area, 0., (1., palette.accent), StrokeKind::Inside);
                     if stopped {
                         self.clear_note_selection();
                         self.note_selection.extend(
@@ -2083,14 +2425,15 @@ mod tests {
 
     #[test]
     fn arrow_axes_follow_time_and_channel_order_in_each_view() {
-        for (vertical, grid, later, next) in [
-            (false, false, Key::ArrowRight, Key::ArrowDown),
-            (true, false, Key::ArrowUp, Key::ArrowRight),
-            (true, true, Key::ArrowDown, Key::ArrowRight),
-            (false, true, Key::ArrowDown, Key::ArrowRight),
+        for (flow, grid, later, next) in [
+            (Flow::Horizontal, false, Key::ArrowRight, Key::ArrowDown),
+            (Flow::Down, false, Key::ArrowUp, Key::ArrowRight),
+            (Flow::Up, false, Key::ArrowDown, Key::ArrowRight),
+            (Flow::Down, true, Key::ArrowDown, Key::ArrowRight),
+            (Flow::Horizontal, true, Key::ArrowDown, Key::ArrowRight),
         ] {
-            assert_eq!(arrow_delta(later, vertical, grid), (1, 0));
-            assert_eq!(arrow_delta(next, vertical, grid), (0, 1));
+            assert_eq!(arrow_delta(later, flow, grid), (1, 0));
+            assert_eq!(arrow_delta(next, flow, grid), (0, 1));
         }
     }
 
@@ -2168,6 +2511,13 @@ mod tests {
     fn new_views_follow_playback_and_zoom_preserves_the_choice() {
         for mut view in Window::defaults() {
             assert!(view.follow);
+            let original = view.span;
+            view.swap_axes();
+            view.zoom(1., 0., 64.);
+            let vertical = view.span;
+            view.swap_axes();
+            assert_eq!(view.span, original);
+            assert_eq!(view.other_span, vertical);
             view.zoom(1., 0.5, 64.);
             assert!(view.follow);
             view.follow_head(32., false, 64.);
@@ -2181,27 +2531,34 @@ mod tests {
     #[test]
     fn scrolling_moves_the_view_in_plot_units_and_only_interrupts_follow_after_moving() {
         let plot = Rect::from_min_size(Pos2::ZERO, vec2(800., 400.));
-        for vertical in [false, true] {
+        for flow in [Flow::Horizontal, Flow::Up, Flow::Down] {
             let mut view = Window {
                 start: 0.,
                 span: 16.,
+                other_span: 8.,
                 follow: true,
                 reveal_pending: false,
                 reveal_channel_frame: None,
             };
-            let quarter_screen = if vertical { 100. } else { -200. };
-            view.scroll(-quarter_screen, plot, vertical, 64., true);
+            let quarter_screen = if flow == Flow::Up {
+                -100.
+            } else if flow.vertical() {
+                100.
+            } else {
+                -200.
+            };
+            view.scroll(-quarter_screen, plot, flow, 64., true);
             assert_eq!(view.start, 0.);
             assert!(view.follow);
 
-            view.scroll(quarter_screen, plot, vertical, 64., false);
+            view.scroll(quarter_screen, plot, flow, 64., false);
             assert_eq!((view.start, view.span), (4., 16.));
             assert!(view.follow);
             view.zoom(1., 0., 64.);
-            view.scroll(quarter_screen, plot, vertical, 64., true);
+            view.scroll(quarter_screen, plot, flow, 64., true);
             assert_eq!(view.start, 4. + view.span * 0.25);
             assert!(!view.follow);
-            view.scroll(100. * quarter_screen, plot, vertical, 64., true);
+            view.scroll(100. * quarter_screen, plot, flow, 64., true);
             assert_eq!(view.start, 64. - view.span);
         }
     }
@@ -2231,8 +2588,12 @@ mod tests {
         let simple = rhythm.step().unwrap();
         rhythm.meter = amm_runtime::metronome::Meter::SixEight;
         let compound = rhythm.step().unwrap();
-        for (vertical, point) in [(false, pos2(220., 80.)), (true, pos2(60., 340.))] {
-            let beat = 2.15625 + fraction(plot, point, vertical) * 4.;
+        for (flow, point) in [
+            (Flow::Horizontal, pos2(220., 80.)),
+            (Flow::Up, pos2(60., 140.)),
+            (Flow::Down, pos2(60., 340.)),
+        ] {
+            let beat = 2.15625 + fraction(plot, point, flow) * 4.;
             assert_eq!(snap_beat(beat, simple), 3.25);
             assert_eq!(snap_beat(beat, compound), 3.);
             assert_eq!(snap_beat(beat, 0.), 3.15625);
@@ -2258,7 +2619,7 @@ mod tests {
 
     #[test]
     fn move_and_resize_snap_on_the_song_grid_in_either_direction() {
-        for vertical in [false, true] {
+        for flow in [Flow::Horizontal, Flow::Up, Flow::Down] {
             let drag = NoteDrag {
                 track: 0,
                 note: 0,
@@ -2267,9 +2628,17 @@ mod tests {
                 resize: false,
                 origin: Pos2::ZERO,
                 beats_per_point: 0.01,
-                vertical,
+                flow,
             };
-            let point = |d: f32| if vertical { pos2(0., -d) } else { pos2(d, 0.) };
+            let point = |d: f32| {
+                if flow == Flow::Up {
+                    pos2(0., d)
+                } else if flow.vertical() {
+                    pos2(0., -d)
+                } else {
+                    pos2(d, 0.)
+                }
+            };
             assert_eq!(drag.timing(point(0.), 0.25), (1.1, 0.7));
             assert_eq!(drag.timing(point(37.), 0.25), (1.5, 0.7));
             assert_eq!(drag.timing(point(-300.), 0.25), (0., 0.7));
@@ -2288,13 +2657,21 @@ mod tests {
     }
 
     #[test]
+    fn compact_performance_lanes_leave_room_for_the_chord() {
+        let sizes = channel_sizes(15, 6, 420., 14., 24, false);
+        assert!(sizes.iter().all(|s| *s >= 25.));
+        assert_eq!(sizes[6], 70.);
+        assert_eq!(sizes.iter().sum::<f32>(), 420.);
+    }
+
+    #[test]
     fn compact_lanes_fit_whenever_the_minimums_fit() {
         let block = 30.;
         let min = 2. * block + 2. * LANE_PADDING;
         for n in 1..=32 {
             for width in [40., 100., 512., 875., 1920.] {
                 for selected in [0, n - 1] {
-                    let sizes = channel_sizes(n, selected, width, block, 12);
+                    let sizes = channel_sizes(n, selected, width, block, 12, true);
                     assert!(sizes[selected] <= width * 0.5);
                     for (i, size) in sizes.iter().enumerate() {
                         if i != selected {
@@ -2307,8 +2684,14 @@ mod tests {
                 }
             }
         }
-        assert_eq!(channel_sizes(12, 2, 875., block, 12)[2], 388.);
-        assert_eq!(channel_sizes(12, 2, 875., block, 128)[2], 437.5);
+        assert_eq!(
+            channel_sizes(12, 2, 875., block, 12, true)[2],
+            875. - 11. * min
+        );
+        assert_eq!(
+            channel_sizes(12, 2, 875., block, 128, true)[2],
+            875. - 11. * min
+        );
         assert_eq!(channel_range((1u128 << 60) | (1u128 << 84)), 60..=95);
         assert_eq!(channel_range(u128::MAX), 0..=127);
         assert_eq!(channel_range(0), 60..=71);
@@ -2337,20 +2720,21 @@ mod tests {
     #[test]
     fn wheel_keeps_pointed_beat_in_both_directions_and_clamps_at_ends() {
         let plot = Rect::from_min_size(pos2(20., 40.), vec2(800., 400.));
-        for vertical in [false, true] {
+        for flow in [Flow::Horizontal, Flow::Up, Flow::Down] {
             let mut window = Window {
                 start: 40.,
                 span: 16.,
+                other_span: 8.,
                 follow: false,
                 reveal_pending: false,
                 reveal_channel_frame: None,
             };
             let point = pos2(220., 140.);
-            let anchor = fraction(plot, point, vertical);
+            let anchor = fraction(plot, point, flow);
             let beat = window.start + anchor * window.span;
             window.zoom(3., anchor, 128.);
-            let after = coordinate(plot, (beat - window.start) / window.span, vertical);
-            assert!((after - if vertical { point.y } else { point.x }).abs() < 0.001);
+            let after = coordinate(plot, (beat - window.start) / window.span, flow);
+            assert!((after - if flow.vertical() { point.y } else { point.x }).abs() < 0.001);
             window.zoom(-3., anchor, 128.);
             assert!((window.start - 40.).abs() < 0.001);
             window.zoom(100., anchor, 128.);
@@ -2401,12 +2785,16 @@ mod tests {
         let lane = Rect::from_min_size(pos2(10., 30.), vec2(60., 100.));
         let label = vec2(32., 14.);
         for onset in [lane.top() + 0.1, lane.center().y, lane.bottom()] {
-            let rect = vertical_note_rect(lane.center().x, label, onset, onset - 0.1, lane);
+            let up = vertical_note_rect(lane.center().x, label, Flow::Up, onset, onset + 0.1, lane);
+            assert!(lane.contains_rect(up));
+            assert!((up.size() - label).length() < 0.0001);
+            let rect =
+                vertical_note_rect(lane.center().x, label, Flow::Down, onset, onset - 0.1, lane);
             assert_eq!(rect.size(), label);
             assert!(lane.contains_rect(rect));
         }
         assert_eq!(
-            vertical_note_rect(40., label, 120., 40., lane).y_range(),
+            vertical_note_rect(40., label, Flow::Down, 120., 40., lane).y_range(),
             40. ..=120.
         );
     }
