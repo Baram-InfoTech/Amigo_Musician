@@ -2,6 +2,10 @@ name: Build Amigo packages
 on:
   workflow_dispatch:
   workflow_call:
+    outputs:
+      digest:
+        description: SHA-256 of the unsigned manifest
+        value: ${{ jobs.verify.outputs.digest }}
     secrets:
       AMIGO_SUPPORT_EMAIL:
         required: true
@@ -109,6 +113,8 @@ jobs:
 
   verify:
     needs: [checks, apps, plugins]
+    outputs:
+      digest: ${{ steps.check.outputs.digest }}
     runs-on: ubuntu-24.04
     steps:
       - uses: actions/checkout@d23441a48e516b6c34aea4fa41551a30e30af803
@@ -120,4 +126,7 @@ jobs:
           merge-multiple: true
           path: dist
       - name: Check complete unsigned set
-        run: python3 tools/release_assets.py verify >> "$GITHUB_STEP_SUMMARY"
+        id: check
+        run: |
+          python3 tools/release_assets.py verify >> "$GITHUB_STEP_SUMMARY"
+          echo "digest=$(sha256sum build/unsigned.sha256 | cut -d ' ' -f1)" >> "$GITHUB_OUTPUT"

@@ -12,7 +12,7 @@ apt_install() {
 android_tools() {
     export ANDROID_NDK_HOME="$ANDROID_HOME/ndk/27.2.12479018"
     export ANDROID_NDK_ROOT="$ANDROID_NDK_HOME"
-    sdkmanager 'ndk;27.2.12479018' 'build-tools;36.0.0' 'platforms;android-36'
+    "$ANDROID_HOME/cmdline-tools/latest/bin/sdkmanager" 'ndk;27.2.12479018' 'build-tools;36.0.0' 'platforms;android-36'
 }
 if [[ $target != handbook ]]; then
     rustup toolchain install "$RUSTUP_TOOLCHAIN" --profile minimal
@@ -81,7 +81,10 @@ case "$target" in
             cat > "$work/$tool" <<WRAPPER
 #!/usr/bin/env bash
 args=()
-for a in "\$@"; do [[ \$a == --target=* ]] || args+=("\$a"); done
+for a in "\$@"; do
+    # Zig 0.14의 내장 링커는 GNU ld용 Cortex-A53 옵션을 해석하지 못한다.
+    [[ \$a == --target=* || \$a == -Wl,--fix-cortex-a53-843419 ]] || args+=("\$a")
+done
 exec "$work/zig/ziglang/zig" "$tool" -target "$zig" -fno-sanitize=all "\${args[@]}"
 WRAPPER
             chmod +x "$work/$tool"

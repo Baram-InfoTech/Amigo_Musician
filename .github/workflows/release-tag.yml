@@ -1,0 +1,20 @@
+name: Request Amigo release
+on:
+  push:
+    tags: ['*.*.*']
+
+# 태그 이벤트에는 서명·릴리스 쓰기 권한이 없다. 실제 처리는 main에 있는 워크플로에서 한다.
+permissions:
+  actions: write
+  contents: read
+jobs:
+  request:
+    if: github.event.created && !github.event.deleted
+    runs-on: ubuntu-24.04
+    steps:
+      - name: Dispatch tag to main
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          gh workflow run release-draft.yml --repo "$GITHUB_REPOSITORY" --ref main \
+            -f "tag=$GITHUB_REF_NAME" -f "commit=$GITHUB_SHA"

@@ -26,7 +26,7 @@ SECRET = re.compile(rb"-----BEGIN (?:[A-Z]+ )?PRIVATE KEY-----|\b(?:github_pat_|
 # 소스와 매뉴얼은 공개한다. 설치된 모델, 실행 도구, 가상 환경은 배포 경계에서 거른다.
 MODEL_SUFFIXES = {".safetensors", ".ckpt", ".gguf", ".pt", ".pth", ".onnx", ".bin", ".whl", ".tflite"}
 MODEL_DIRS = {"checkpoints", ".venv", "huggingface", "ace-step-1.5", "acestep-v15-base"}
-CREDIT_PAGES = {"README.md", "README.en.md", "docs/ai-integration.md", "skills/amigo-musician/SKILL.md"}
+CREDIT_PAGES = {"README.md", "README.en.md", "docs/ai-integration.md", "skills/amigo-musician/SKILL.md", "tools/ci/release-notes.md"}
 MODEL_PROGRAMS = {"acemusic", "acemusic.exe", "acemusic-radeon", "acemusic-radeon.exe"}
 
 
