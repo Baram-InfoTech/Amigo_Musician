@@ -74,6 +74,19 @@ class ReleasePipelineTests(unittest.TestCase):
                     signing.sign(Release(self.version, 1), self.root)
                 runner.assert_not_called()
 
+    @patch("release_draft.time.sleep")
+    def test_draft_visibility_and_mismatch(self, sleep):
+        item = dict(tag_name=self.tag, draft=True, prerelease=True, target_commitish=self.sha, assets=[])
+        with patch.object(release, "releases", side_effect=[[], [], [item]]):
+            self.assertEqual(release.wait_for_draft(self.tag, self.sha, True), item)
+        self.assertEqual(sleep.call_count, 2)
+        with patch.object(release, "releases", return_value=[]), self.assertRaises(RuntimeError):
+            release.wait_for_draft(self.tag, self.sha, True)
+        for change in (dict(target_commitish="main"), dict(prerelease=False),
+                       dict(draft=False), dict(assets=[{}])):
+            with patch.object(release, "releases", return_value=[item | change]), self.assertRaises(ValueError):
+                release.wait_for_draft(self.tag, self.sha, True)
+
     def test_draft_only_and_uploaded_digests(self):
         folder = self.root / "signed"
         folder.mkdir()
@@ -84,7 +97,8 @@ class ReleasePipelineTests(unittest.TestCase):
         files = {name: folder / name for name in names}
         for name, path in files.items():
             path.write_text(name)
-        draft = dict(tag_name=self.tag, draft=True, prerelease=True, id=42, html_url="example", assets=[])
+        draft = dict(tag_name=self.tag, draft=True, prerelease=True, id=42,
+                     target_commitish=self.sha, html_url="example", assets=[])
         uploaded = dict(draft, assets=[dict(name=n, size=p.stat().st_size, state="uploaded",
                                              digest="sha256:" + assets.digest(p)) for n, p in files.items()])
         summary = self.root / "summary"

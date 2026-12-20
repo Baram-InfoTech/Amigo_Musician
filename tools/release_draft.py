@@ -6,6 +6,7 @@ import re
 import subprocess
 import sys
 import tempfile
+import time
 
 from release_assets import SIGNATURES, check_files, digest, packages, require
 from release_version import ROOT, check
@@ -49,6 +50,24 @@ def verify_remote(remote, files, preview):
                 and asset["digest"] == "sha256:" + digest(path), f"업로드 검증 실패: {path.name}")
 
 
+def wait_for_draft(tag, sha, preview):
+    # 생성 직후에는 목록에 초안이 나타나기까지 시간이 걸릴 수 있다.
+    # 생성·업로드 요청을 반복하면 중복 배포가 생길 수 있으므로 조회만 재시도한다.
+    for delay in (0, 1, 2, 4, 8, 15, 30):
+        if delay:
+            time.sleep(delay)
+        matches = [r for r in releases() if r["tag_name"] == tag]
+        if not matches:
+            continue
+        require(len(matches) == 1, f"{tag} 릴리스가 여러 개입니다.")
+        item = matches[0]
+        require(item["draft"] and item["prerelease"] == preview
+                and item["target_commitish"] == sha and not item["assets"],
+                f"{tag} 공개 상태, 대상 커밋 또는 첨부 파일이 예상과 다릅니다.")
+        return item
+    raise RuntimeError(f"{tag} 초안을 만들었지만 목록에서 확인하지 못했습니다. 릴리스 목록을 확인하세요.")
+
+
 def draft(tag, version, sha, pushed):
     folder = ROOT / "signed"
     names = packages(version, True) + SIGNATURES
@@ -65,8 +84,7 @@ def draft(tag, version, sha, pushed):
         gh("release", "create", tag, "--repo", REPO, "--verify-tag", "--draft",
            *(["--prerelease"] if preview else []), "--title", f"Amigo Suite {tag}",
            "--target", sha, "--notes-file", str(body))
-    item, = [r for r in releases() if r["tag_name"] == tag]
-    require(item["draft"] and not item["assets"], "빈 초안이 아닙니다.")
+    item = wait_for_draft(tag, sha, preview)
     gh("release", "upload", tag, *map(str, files.values()), "--repo", REPO)
     remote = json.loads(gh("api", f"{API}/releases/{item['id']}"))
     require(remote["tag_name"] == tag, "릴리스 태그가 바뀌었습니다.")
