@@ -25,8 +25,22 @@
 컴퓨터용 통합 패키지에는 세 앱이, Android에는 인스트루먼트와 플레이어가 들어 있습니다. Linux에서는 앱을 하나씩 받을 수도 있습니다.
 
 - **Windows 10·11** — 64비트용 MSI 파일을 열고 설치한 뒤 시작 메뉴에서 원하는 앱을 실행하세요. 포터블 ZIP을 받았다면 압축을 모두 풀고 폴더 안의 앱을 실행하세요.
-- **Linux** — Ubuntu에서는 DEB, Flatpak을 사용하는 환경에서는 Flatpak 번들을 받아 소프트웨어 관리자로 여세요. 설치 후 앱 메뉴에서 실행할 수 있습니다.
+- **Linux** — Ubuntu에서는 아래 PPA 설치 방법을 따르거나 DEB 파일을 받으세요. Flatpak을 사용한다면 Flatpak 번들을 소프트웨어 관리자로 여세요.
 - **Android 8 이상** — 휴대폰의 다운로드 폴더에서 APK 파일을 열어 설치하세요. 설치 후 앱 목록에 두 앱이 따로 나타납니다.
+
+### Ubuntu에서 Launchpad PPA로 설치하기
+
+Ubuntu 24.04 LTS와 26.04 LTS의 **amd64(x86-64)** 환경에서는 [아미고 공식 PPA](https://launchpad.net/~baram-infotech/+archive/ubuntu/amigo)로 뮤지션, 인스트루먼트, 플레이어를 한 번에 설치할 수 있습니다. 이 저장소에는 알파 버전도 올라옵니다.
+
+```sh
+sudo add-apt-repository ppa:baram-infotech/amigo
+sudo apt update
+sudo apt install amigo-suite
+```
+
+설치 후 앱 메뉴에서 원하는 앱을 여세요. 이후에는 Ubuntu의 소프트웨어 업데이트로 새 버전을 받을 수 있습니다. 설치된 버전과 업데이트 후보는 `apt policy amigo-suite`로 확인하세요.
+
+`add-apt-repository` 명령을 찾을 수 없다면 `sudo apt update`와 `sudo apt install software-properties-common`을 먼저 실행하세요.
 
 ### Linux에서 한 앱만 실행하기
 

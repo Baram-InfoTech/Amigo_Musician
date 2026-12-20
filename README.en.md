@@ -25,8 +25,22 @@ Play drums on your phone and add a melody with your computer keyboard. You can s
 The desktop suite includes all three apps. Individual apps are also available for Linux. Android includes Instrument and Player.
 
 - **Windows 10 or 11** — Open the 64-bit MSI and launch an app from the Start menu. For the portable ZIP, extract the entire folder before launching an app.
-- **Linux** — Open the Ubuntu DEB or Flatpak bundle in your software manager. Launch the apps from the applications menu.
+- **Linux** — On Ubuntu, follow the PPA instructions below or download the DEB file. If you use Flatpak, open the Flatpak bundle in your software manager.
 - **Android 8 or later** — Open the APK in your Downloads folder. Instrument and Player appear separately in the app list.
+
+### Install on Ubuntu from the Launchpad PPA
+
+On **amd64 (x86-64)** systems running Ubuntu 24.04 LTS or 26.04 LTS, install Musician, Instrument and Player together from the [official Amigo PPA](https://launchpad.net/~baram-infotech/+archive/ubuntu/amigo). This repository also publishes alpha builds.
+
+```sh
+sudo add-apt-repository ppa:baram-infotech/amigo
+sudo apt update
+sudo apt install amigo-suite
+```
+
+Open any of the three apps from the applications menu. Future versions arrive through Ubuntu’s Software Updater. Run `apt policy amigo-suite` to see the installed version and the upgrade candidate.
+
+If `add-apt-repository` is missing, first run `sudo apt update` and `sudo apt install software-properties-common`.
 
 ### Run a single app on Linux
 
