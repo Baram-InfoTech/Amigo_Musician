@@ -31,7 +31,17 @@ case "$target" in
         fi
         exit ;;
     flatpak)
-        apt_install flatpak desktop-file-utils
+        # build-export는 SDK 밖에서 GdkPixbuf로 아이콘을 다시 읽는다.
+        apt_install flatpak desktop-file-utils librsvg2-common python3-gi gir1.2-gdkpixbuf-2.0
+        /usr/bin/python3 - packaging/linux/amigo-{instrument,musician,player}.svg <<'PY'
+import sys
+import gi
+gi.require_version("GdkPixbuf", "2.0")
+from gi.repository import GdkPixbuf
+for path in sys.argv[1:]:
+    GdkPixbuf.Pixbuf.new_from_file_at_scale(path, 64, 64, True)
+    print("SVG OK:", path)
+PY
         flatpak remote-add --user --if-not-exists flathub https://dl.flathub.org/repo/flathub.flatpakrepo
         flatpak install --user -y --noninteractive flathub org.freedesktop.{Platform,Sdk,Sdk.Extension.rust-stable}//25.08
         make flatpak

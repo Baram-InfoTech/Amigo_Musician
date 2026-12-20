@@ -166,7 +166,7 @@ dpkg-deb --info dist/amigo-suite_*.deb
 
 ### Linux Flatpak
 
-Linux에서 `make flatpak`을 실행하기 전에 다음 SDK와 런타임을 준비합니다. 빌드는 SDK 안에서 잠긴 Cargo 의존성으로 진행됩니다. 설치 파일에 들어갈 소프트웨어 센터용 이름과 아이콘도 SDK에 포함된 `appstreamcli compose`로 만듭니다.
+Linux에서 `make flatpak`을 실행하기 전에 다음 SDK와 런타임을 준비합니다. 빌드는 SDK 안에서 잠긴 Cargo 의존성으로 진행됩니다. 설치 파일에 들어갈 소프트웨어 센터용 이름과 아이콘도 SDK에 포함된 `appstreamcli compose`로 만듭니다. Ubuntu 24.04에서 호스트가 SVG 아이콘을 검증할 수 있도록 `librsvg2-common`을 설치하세요.
 
 ```sh
 flatpak install flathub org.freedesktop.Platform//25.08 org.freedesktop.Sdk//25.08 org.freedesktop.Sdk.Extension.rust-stable//25.08
