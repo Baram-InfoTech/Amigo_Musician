@@ -31,7 +31,7 @@ case "$target" in
         fi
         exit ;;
     appimage)
-        apt_install squashfs-tools desktop-file-utils shared-mime-info
+        apt_install squashfs-tools desktop-file-utils shared-mime-info libglib2.0-bin
         make appimage
         bash tools/test-appimages.sh dist
         exit ;;

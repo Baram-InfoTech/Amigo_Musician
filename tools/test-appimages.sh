@@ -19,6 +19,12 @@ for app in Musician Player Instrument; do
     launcher="$XDG_DATA_HOME/applications/amigo-${app,,}-appimage.desktop"
     desktop-file-validate "$launcher"
     grep -Fq '100%%' "$launcher"
+    # desktop-file-validate만으로는 GIO가 실행 파일을 찾지 못하는 문제를 감지하지 못한다.
+    if command -v gio >/dev/null; then
+        sed 's/ %F$/ --version/' "$launcher" > "$work/test.desktop"
+        actual=$(timeout 15s gio launch "$work/test.desktop")
+        [[ "$actual" == "$version" ]]
+    fi
     grep -Fq 'Name[ko]=데스크톱 통합' "$launcher"
 done
 "${files[Musician]}" --mcp --version

@@ -23,7 +23,10 @@ def command(image):
     if any(ord(c) < 32 for c in path):
         raise ValueError("Invalid AppImage path")
     arg = re.sub(r'(["$`\\])', r'\\\1', path).replace("%", "%%")
-    return '"' + arg.replace("\\", "\\\\") + '"'
+    # GIO는 %%를 복원하기 전에 첫 토큰이 실행 파일인지 검사한다.
+    # 이 경우에만 env에 실제 경로를 넘긴다. 사용자 입력은 셸로 해석하지 않는다.
+    launcher = "/usr/bin/env -- " if "%" in path else ""
+    return launcher + '"' + arg.replace("\\", "\\\\") + '"'
 
 
 def files(app, image):
