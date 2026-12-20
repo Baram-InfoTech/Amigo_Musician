@@ -220,6 +220,7 @@ gh secret set PPA_GPG_PASSPHRASE --env launchpad-ppa
 - `X.Y.Z` 또는 `vX.Y.Z` 형식의 정식 GitHub 릴리스를 공개하면 `release-ppa.yml`이 `main`의 `ppa.yml`을 요청합니다. 단순 태그 푸시와 초안은 대상에서 빠집니다. 릴리스 커밋은 `main` 이력에 있어야 합니다. 릴리스를 기본 `GITHUB_TOKEN`으로 공개하여 이벤트가 전달되지 않으면 수동 실행하세요.
 - 프리릴리스는 직접 실행합니다. 예를 들어 `release_tag`에 `0.2.0-alpha`를 입력하고 `release_sha`는 비웁니다. `alpha`, `beta`, `rc` 및 `beta.1` 같은 번호를 지원합니다. `upload`를 켠 경우에만 검토 후 서명·전송합니다. 같은 PPA에 올리면 일반 사용자의 업데이트 대상이 되므로 시험판 전용 PPA가 필요하면 대상 설정을 먼저 검토하세요.
 - 승인 전 실행 요약의 커밋·해시, 업로드 대상과 두 환경의 빌드 로그를 확인하세요. 무서명 `ppa-source` 아티팩트는 7일 보관합니다. 승인 후 릴리스와 해시를 다시 확인하고 `debsign`과 `dput`으로 소스만 전송합니다. Launchpad의 수락 메일과 PPA의 **View package details** 에서 두 빌드가 모두 Published가 되었는지 확인하세요.
+- 첫 파일 `.dsc` 전송에서 Launchpad가 `550 Requested action not taken: internal server error`를 반환하면 해당 배포판만 30초, 90초 후 최대 두 번 더 시도합니다. 다른 오류나 접수 파일(`.changes`) 전송 결과가 불확실할 때는 중단합니다. 전체 작업을 재실행하기 전에 수락 메일과 PPA의 **View package details** 를 확인하세요. 예를 들어 24.04가 수락됐다면 같은 태그와 리비전에 `series=resolute`를 지정해 26.04만 전송합니다. 빌드 시험은 항상 두 환경에서 수행합니다.
 - 이미 수락된 버전은 재사용할 수 없습니다. 같은 태그에서 패키징만 고칠 때 `revision`을 1씩 올리고 최초 `.orig.tar.xz` 해시와 일치하는지 확인하세요. 한 배포판만 전송에 실패했다면 `series`에 해당 시리즈만 지정합니다. 앱 소스가 달라지면 새 버전을 사용하세요.
 - 설치는 `sudo add-apt-repository ppa:OWNER/NAME`, `sudo apt update`, `sudo apt install amigo-suite` 순서입니다. `apt-cache policy amigo-suite`에서 배포판과 설치 후보 버전을 확인할 수 있습니다.
 

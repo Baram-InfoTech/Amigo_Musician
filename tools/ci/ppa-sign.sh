@@ -40,7 +40,5 @@ for file in "${changes[@]}"; do
 done
 # 두 배포판의 서명이 모두 유효한 뒤에만 실제 전송한다.
 if [[ "$mode" == --upload ]]; then
-    for file in "${changes[@]}"; do
-        dput "ppa:$PPA_TARGET" "$file"
-    done
+    python3 "$(dirname "$0")/../ppa_upload.py" "ppa:$PPA_TARGET" "${changes[@]}"
 fi
