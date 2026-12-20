@@ -165,6 +165,56 @@ dpkg-deb --info dist/amigo-suite_*.deb
 
 `make deb`는 `Cargo.lock`을 사용해 release 바이너리를 만들고, 실행 파일과 한글 메뉴 항목, 아이콘, 프로젝트 MIME 등록 파일, 내장 음원·폰트 라이선스를 패키징합니다. 실제 바이너리에서 공유 라이브러리 의존성을 계산합니다. FFmpeg는 가져온 모듈의 원음 듣기에 쓰이는 권장 패키지입니다.
 
+### Launchpad PPA · Ubuntu 24.04 및 26.04
+
+GitHub 릴리스 공개 후 Launchpad에서 `amigo-suite`를 빌드할 수 있습니다. 같은 원본을 쓰는 두 소스 패키지를 만들고 Ubuntu 24.04 LTS(noble)와 26.04 LTS(resolute)의 amd64 컨테이너에서 각각 네트워크 없이 DEB를 재빌드합니다. 두 빌드가 모두 성공해야 서명을 요청합니다. 기존 GitHub 릴리스 자산과 서명은 독립적으로 유지됩니다.
+
+#### 최초 설정
+
+1. [Launchpad 계정](https://launchpad.net/)의 이메일을 확인하고 [OpenPGP 키 등록](https://ubuntu.com/docs/launchpad/user/how-to/import-openpgp-key/)을 마치세요. 암호가 설정된 PPA 전용 키와 메일 확인에 쓸 암호화 서브키를 권장합니다. 개인키는 공개 키 서버에 올리지 마세요.
+2. [PPA 만들기와 업로드](https://ubuntu.com/docs/launchpad/user/how-to/packaging/build-deb-packages-in-launchpad/)에 따라 공개 PPA를 만들고 서명자 계정에 업로드 권한을 부여하세요. 두 배포판에서 amd64, Universe와 Updates의 `rustc-1.97`, `cargo-1.97`을 사용할 수 있어야 합니다. `AMIGO_SUPPORT_EMAIL` 저장소 시크릿의 주소가 소스 메타데이터와 패키지에 공개됩니다. 실제 수신 가능한 주소를 사용하세요.
+3. GitHub **Settings → Environments** 에서 `launchpad-ppa`를 만듭니다. 배포 대상을 `main` 브랜치로 제한하고 Required reviewers에 승인자를 지정합니다. 단독 운영자가 직접 승인한다면 Prevent self-review는 끕니다. [환경 보호 규칙](https://docs.github.com/en/actions/how-tos/deploy/configure-and-manage-deployments/manage-environments)을 먼저 설정한 뒤 이 환경에만 아래 값을 추가하세요.
+   - 환경 변수 `PPA_GPG_FINGERPRINT`에 공백 없는 대문자 40자리 기본 키 지문을 입력합니다.
+   - 환경 시크릿 `PPA_GPG_PRIVATE_KEY`에는 바이너리 비밀 키 내보내기를 Base64로 인코딩해 넣습니다. `PPA_GPG_PASSPHRASE`에는 해당 암호를 넣습니다. 아래 명령은 내용을 터미널이나 파일에 출력하지 않습니다. 전용 키의 오프라인 백업을 보관하세요.
+
+```bash
+set -o pipefail
+gh repo view --json nameWithOwner
+read -r -p 'Launchpad key fingerprint: ' fingerprint
+gpg --list-secret-keys "$fingerprint"
+gh variable set PPA_GPG_FINGERPRINT --env launchpad-ppa --body "$fingerprint"
+gpg --export-secret-keys "$fingerprint" | base64 -w0 | gh secret set PPA_GPG_PRIVATE_KEY --env launchpad-ppa
+gh secret set PPA_GPG_PASSPHRASE --env launchpad-ppa
+```
+
+4. **Actions → Launchpad PPA → Run workflow** 에서 `main`과 기본값을 선택해 무서명 시험을 합니다. 마지막으로 **Settings → Secrets and variables → Actions → Variables** 에 저장소 변수 `PPA_TARGET`을 `소유자ID/PPA이름` 형식으로 설정하면 자동 요청이 활성화됩니다. `ppa:`와 `~`는 생략합니다. 변수를 제거하면 자동 요청과 새 업로드를 끌 수 있습니다.
+
+#### 배포와 재시도
+
+- `X.Y.Z` 또는 `vX.Y.Z` 형식의 정식 GitHub 릴리스를 공개하면 `release-ppa.yml`이 `main`의 `ppa.yml`을 요청합니다. 단순 태그 푸시와 초안은 대상에서 빠집니다. 릴리스 커밋은 `main` 이력에 있어야 합니다. 릴리스를 기본 `GITHUB_TOKEN`으로 공개하여 이벤트가 전달되지 않으면 수동 실행하세요.
+- 프리릴리스는 직접 실행합니다. 예를 들어 `release_tag`에 `0.1.4-alpha`를 입력하고 `release_sha`는 비웁니다. `alpha`, `beta`, `rc` 및 `beta.1` 같은 번호를 지원합니다. `upload`를 켠 경우에만 검토 후 서명·전송합니다. 같은 PPA에 올리면 일반 사용자의 업데이트 대상이 되므로 시험판 전용 PPA가 필요하면 대상 설정을 먼저 검토하세요.
+- 승인 전 실행 요약의 커밋·해시, 업로드 대상과 두 환경의 빌드 로그를 확인하세요. 무서명 `ppa-source` 아티팩트는 7일 보관합니다. 승인 후 릴리스와 해시를 다시 확인하고 `debsign`과 `dput`으로 소스만 전송합니다. Launchpad의 수락 메일과 PPA의 **View package details** 에서 두 빌드가 모두 Published가 되었는지 확인하세요.
+- 이미 수락된 버전은 재사용할 수 없습니다. 같은 태그에서 패키징만 고칠 때 `revision`을 1씩 올리고 최초 `.orig.tar.xz` 해시와 일치하는지 확인하세요. 한 배포판만 전송에 실패했다면 `series`에 해당 시리즈만 지정합니다. 앱 소스가 달라지면 새 버전을 사용하세요.
+- 설치는 `sudo add-apt-repository ppa:OWNER/NAME`, `sudo apt update`, `sudo apt install amigo-suite` 순서입니다. `apt-cache policy amigo-suite`에서 배포판과 설치 후보 버전을 확인할 수 있습니다.
+
+#### 로컬에서 소스 패키지 만들기
+
+Linux amd64에서 Python 3.11 이상, Git, Cargo 1.100.1, dpkg-dev, xz-utils와 `AMIGO_SUPPORT_EMAIL`을 준비합니다. `make ppa-source`는 현재 커밋을 사용하고, 아래 명령은 기존 태그를 지정하는 예시입니다. 출력 디렉터리는 비어 있어야 합니다.
+
+```sh
+python3 tools/ppa.py --ref refs/tags/0.1.4-alpha --tag 0.1.4-alpha --revision 1
+python3 tools/ppa_verify.py dist/ppa 0.1.4-alpha 1
+for base in 24.04 26.04; do
+  docker build --build-arg "base=$base" -t "amigo-ppa:$base" - < packaging/ppa/Dockerfile
+  docker run --rm --network none --cap-drop ALL --security-opt=no-new-privileges \
+    --user 1000:1000 -e TMPDIR=/tmp -v "$PWD/dist/ppa:/input:ro" \
+    -v "$PWD/tools/ci/ppa-test.sh:/test:ro" "amigo-ppa:$base" bash /test /input "$base"
+done
+```
+
+공용 `.orig.tar.xz`에는 지정한 커밋의 Linux 빌드 입력과 Cargo.lock에 고정된 의존성이 들어갑니다. 소스 준비와 컨테이너 이미지 설치에만 네트워크를 사용합니다. 배포판별 `.dsc`, `.debian.tar.xz`, `_source.buildinfo`, `_source.changes`와 원본을 함께 보관하세요.
+
+
 ### Linux Flatpak
 
 Linux에서 `make flatpak`을 실행하기 전에 다음 SDK와 런타임을 준비합니다. 빌드는 SDK 안에서 잠긴 Cargo 의존성으로 진행됩니다. 설치 파일에 들어갈 소프트웨어 센터용 이름과 아이콘도 SDK에 포함된 `appstreamcli compose`로 만듭니다. Ubuntu 24.04에서 호스트가 SVG 아이콘을 검증할 수 있도록 `librsvg2-common`을 설치하세요.

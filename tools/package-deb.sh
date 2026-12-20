@@ -29,36 +29,8 @@ arch=$(dpkg-architecture -qDEB_HOST_ARCH)
 pkg=amigo-suite
 musician=amigo-musician
 tree="$stage/$pkg"
-doc="$tree/usr/share/doc/$pkg"
-for program in "$musician" amigo-player amigo-instrument amigo-mcp; do
-    file="$tree/usr/bin/$program"
-    install -Dm755 "$bin/$program" "$file"
-    if [[ $# == 2 ]]; then
-        # DEB는 시스템의 libopenmpt를 사용한다. Steam 전용 $ORIGIN/lib 검색 경로를 남기지 않는다.
-        patchelf --remove-rpath "$file"
-    fi
-done
+bash tools/stage-deb.sh "$tree" "$bin" "${1:-}"
 strip --strip-unneeded "$tree/usr/bin/"{amigo-musician,amigo-player,amigo-instrument,amigo-mcp}
-check_musician_build "$tree/usr/bin/$musician"
-bash tools/stage-ai.sh "$tree/usr/share/$pkg"
-install -Dm644 packaging/linux/amigo-instrument.desktop "$tree/usr/share/applications/amigo-instrument.desktop"
-desktop-file-validate "$tree/usr/share/applications/amigo-instrument.desktop"
-install -Dm644 packaging/linux/amigo-player.desktop "$tree/usr/share/applications/amigo-player.desktop"
-desktop-file-validate "$tree/usr/share/applications/amigo-player.desktop"
-install -Dm644 "packaging/linux/$musician.desktop" "$tree/usr/share/applications/$musician.desktop"
-desktop-file-validate "$tree/usr/share/applications/$musician.desktop"
-install -Dm644 packaging/linux/amigo-instrument.svg "$tree/usr/share/icons/hicolor/scalable/apps/amigo-instrument.svg"
-install -Dm644 packaging/linux/amigo-player.svg "$tree/usr/share/icons/hicolor/scalable/apps/amigo-player.svg"
-install -Dm644 "packaging/linux/$musician.svg" "$tree/usr/share/icons/hicolor/scalable/apps/$musician.svg"
-install -Dm644 "packaging/linux/$musician.xml" "$tree/usr/share/mime/packages/$musician.xml"
-install -Dm644 packaging/linux/amigo-amm.desktop "$tree/usr/share/kio/servicemenus/amigo-amm.desktop"
-install -Dm644 assets/libFLAC-LICENSE.txt "$doc/FLAC-LICENSE.txt"
-install -Dm644 assets/FluidR3-LICENSE.txt "$doc/FluidR3-LICENSE.txt"
-install -Dm644 assets/fonts/Unifont-OFL.txt "$doc/Unifont-OFL.txt"
-install -Dm644 assets/fonts/Bravura-LICENSE.txt "$doc/Bravura-LICENSE.txt"
-install -Dm644 assets/Korean-font-LICENSE.txt "$doc/Korean-font-LICENSE.txt"
-install -Dm644 LICENSE "$doc/copyright"
-install -m644 README.md MUSIC.md assets/licenses/*.txt android/assets/vendor/{zip,fzstd}-LICENSE.txt "$doc/"
 mkdir -p "$tree/DEBIAN" "$stage/debian"
 # dpkg-shlibdeps uses the host distribution's symbol/version tables.
 cat > "$stage/debian/control" <<EOF

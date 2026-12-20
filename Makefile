@@ -1,4 +1,4 @@
-.PHONY: packages release engine-packages steam-linux appimage deb flatpak msi apk apk-unsigned aab icons version-check version-sync version-plan version-next
+.PHONY: packages release engine-packages steam-linux appimage deb ppa-source flatpak msi apk apk-unsigned aab icons version-check version-sync version-plan version-next
 packages: deb flatpak appimage msi apk
 
 # 기본 엔진 대상은 빌드 호스트다. ENGINE_TARGETS로 같은 릴리스에 포함할 대상을 선택한다.
@@ -12,6 +12,9 @@ engine-packages:
 # Steam depot은 일반 배포본과 달리 Valve SDK 안에서만 빌드한다.
 steam-linux:
 	bash tools/package-steam-linux.sh
+
+ppa-source: version-check
+	python3 tools/ppa.py
 
 deb:
 	./tools/package-deb.sh

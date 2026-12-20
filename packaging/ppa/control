@@ -1,0 +1,21 @@
+Source: amigo-suite
+Section: sound
+Priority: optional
+Maintainer: Baram InfoTech LLC. <@EMAIL@>
+Build-Depends: debhelper-compat (= 13), cargo-1.97, rustc-1.97, cmake, pkg-config,
+ libasound2-dev, libudev-dev, libwayland-dev, desktop-file-utils, python3
+Standards-Version: 4.6.2
+Rules-Requires-Root: no
+Homepage: https://github.com/Baram-InfoTech/Amigo_Musician
+
+Package: amigo-suite
+Architecture: amd64
+Depends: ${shlibs:Depends}, ${misc:Depends}, libopenmpt0t64, libegl1, libgl1,
+ libxkbcommon0, libxkbcommon-x11-0, libx11-6, libxcb1, libxcursor1, libxi6,
+ libxrandr2, libwayland-client0, xdg-desktop-portal
+Recommends: pulseaudio-utils, xdg-utils
+Description: Sample instruments, music editor and player
+ Create and play music using Amigo Musician, Instrument and Player.
+ Includes the Musician MCP server and companion skill.
+ Optional ACE Music integration (https://acemusic.ai) requires separate
+ model downloads after accepting the terms.

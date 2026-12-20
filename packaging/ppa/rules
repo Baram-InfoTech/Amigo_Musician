@@ -1,0 +1,35 @@
+#!/usr/bin/make -f
+# PPA 빌더에는 네트워크가 없다. Ubuntu archive의 버전 지정 도구만 사용한다.
+export PATH := /usr/lib/rust-1.97/bin:$(PATH)
+export CARGO_HOME := $(CURDIR)/debian/cargo
+export CARGO_NET_OFFLINE := true
+export CARGO_INCREMENTAL := 0
+export AMIGO_SUPPORT_EMAIL := @EMAIL@
+export DEB_BUILD_MAINT_OPTIONS := hardening=+all
+export RUSTFLAGS := --remap-path-prefix=$(CURDIR)=/amigo
+export CARGO_BUILD_JOBS := $(or $(patsubst parallel=%,%,$(filter parallel=%,$(DEB_BUILD_OPTIONS))),2)
+
+%:
+	dh $@
+
+# Cargo 원본의 *.orig와 빌드 보조 파일을 그대로 보존한다.
+override_dh_update_autotools_config:
+override_dh_autoreconf:
+override_dh_clean:
+	dh_clean -Xvendor/ target/ debian/cargo/
+
+override_dh_auto_configure:
+
+override_dh_auto_build:
+	cargo build --frozen --release --bins --features ace-flash
+
+override_dh_auto_test:
+	target/release/amigo-mcp --version
+
+override_dh_auto_install:
+	bash debian/stage-deb.sh "$(CURDIR)/debian/amigo-suite" "$(CURDIR)/target/release"
+
+override_dh_auto_clean:
+
+override_dh_strip:
+	dh_strip --no-automatic-dbgsym
