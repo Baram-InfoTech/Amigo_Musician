@@ -1,5 +1,5 @@
-.PHONY: packages release engine-packages steam-linux deb flatpak msi apk apk-unsigned aab icons version-check version-sync version-plan version-next
-packages: deb flatpak msi apk
+.PHONY: packages release engine-packages steam-linux appimage deb flatpak msi apk apk-unsigned aab icons version-check version-sync version-plan version-next
+packages: deb flatpak appimage msi apk
 
 # 기본 엔진 대상은 빌드 호스트다. ENGINE_TARGETS로 같은 릴리스에 포함할 대상을 선택한다.
 ENGINE_KIT ?= build/amm-engines/release.zip
@@ -15,6 +15,9 @@ steam-linux:
 
 deb:
 	./tools/package-deb.sh
+
+appimage:
+	bash tools/package-appimages.sh
 
 flatpak:
 	./tools/package-flatpak.sh

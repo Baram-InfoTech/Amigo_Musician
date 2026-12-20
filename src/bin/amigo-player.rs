@@ -55,9 +55,7 @@ fn main() -> eframe::Result {
         .expect("bundled player icon");
     // Wayland looks up the icon by the installed desktop file ID.
     let app_id = if cfg!(target_os = "linux") {
-        std::env::var("FLATPAK_ID")
-            .map(|id| format!("{id}.Player"))
-            .unwrap_or_else(|_| "amigo-player".into())
+        single_instance::linux_desktop_id("amigo-player", ".Player")
     } else {
         "studio.amigo.Player".into()
     };

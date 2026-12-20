@@ -22,11 +22,24 @@ Play drums on your phone and add a melody with your computer keyboard. You can s
 
 ## Installation
 
-One installer includes all three apps on a computer. Android includes Instrument and Player.
+The desktop suite includes all three apps. Individual apps are also available for Linux. Android includes Instrument and Player.
 
 - **Windows 10 or 11** — Open the 64-bit MSI and launch an app from the Start menu. For the portable ZIP, extract the entire folder before launching an app.
 - **Linux** — Open the Ubuntu DEB or Flatpak bundle in your software manager. Launch the apps from the applications menu.
 - **Android 8 or later** — Open the APK in your Downloads folder. Instrument and Player appear separately in the app list.
+
+### Run a single app on Linux
+
+If the release includes AppImages, choose the x86_64 file for Musician, Player or Instrument. Save it to a permanent location, allow execution in its file properties and double-click it. Instrument opens in your default browser.
+
+To add the app to your menu and **Open With**, run these commands in the download folder, adjusting the filename to match your version.
+
+```sh
+chmod +x Amigo-Player-0.1.4-x86_64.AppImage
+./Amigo-Player-0.1.4-x86_64.AppImage --desktop-integration
+```
+
+Run the second command again to remove the entries. Without a dialog utility, use `--integrate` or `--unintegrate`. Register the new file after moving or replacing it. If FUSE is unavailable, prefix each invocation with `APPIMAGE_EXTRACT_AND_RUN=1`. Desktop integration requires Python 3.
 
 ## Display language
 

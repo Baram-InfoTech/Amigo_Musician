@@ -34,6 +34,21 @@ pub struct Primary {
     pub initial: Arguments,
 }
 
+// Wayland는 창 ID와 .desktop 파일명이 일치해야 등록한 아이콘과 창을 연결한다.
+pub(crate) fn linux_desktop_id(app: &str, flatpak_suffix: &str) -> String {
+    if let Ok(id) = std::env::var("FLATPAK_ID") {
+        return format!("{id}{flatpak_suffix}");
+    }
+    let bundled = std::env::var_os("APPDIR").is_some_and(|root| {
+        std::env::current_exe().is_ok_and(|exe| exe == Path::new(&root).join("usr/bin").join(app))
+    });
+    if bundled {
+        format!("{app}-appimage")
+    } else {
+        app.to_owned()
+    }
+}
+
 pub(crate) fn directory(app: &str) -> io::Result<PathBuf> {
     #[cfg(windows)]
     let base = std::env::var_os("LOCALAPPDATA").map(PathBuf::from);

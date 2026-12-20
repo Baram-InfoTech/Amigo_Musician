@@ -90,7 +90,7 @@ fn main() -> eframe::Result {
     let icon = eframe::icon_data::from_png_bytes(include_bytes!("../assets/amigo-musician.png"))
         .expect("bundled app icon");
     let app_id = if cfg!(target_os = "linux") {
-        std::env::var("FLATPAK_ID").unwrap_or_else(|_| "amigo-musician".into())
+        single_instance::linux_desktop_id("amigo-musician", "")
     } else {
         "studio.amigo.Musician".into()
     };

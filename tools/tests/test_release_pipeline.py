@@ -48,7 +48,7 @@ class ReleasePipelineTests(unittest.TestCase):
 
     def test_exact_set_and_no_symlinks(self):
         names = assets.packages(self.version, False)
-        self.assertEqual(len(names), 9)
+        self.assertEqual(len(names), 12)
         for name in names:
             (self.root / name).write_text("sample")
         assets.check_files(self.root, names)
@@ -80,7 +80,7 @@ class ReleasePipelineTests(unittest.TestCase):
         (self.root / "tools/ci").mkdir(parents=True)
         (self.root / "tools/ci/release-notes.md").write_text("credits")
         names = assets.packages(self.version, True) + assets.SIGNATURES
-        self.assertEqual(len(names), 12)
+        self.assertEqual(len(names), 15)
         files = {name: folder / name for name in names}
         for name, path in files.items():
             path.write_text(name)

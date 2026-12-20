@@ -72,7 +72,7 @@ def verify(release, work):
             "기존 정식 Android 인증서와 다릅니다.")
     for scheme in ("v2", "v3"):
         require(re.search(rf"Verified using {scheme} .*: true", certs), f"APK {scheme} 검증 실패")
-    print(f"{release.version}: Android v2/v3, GPG, 9 checksums OK")
+    print(f"{release.version}: Android v2/v3, GPG, {len(names)} checksums OK")
 
 
 def main():

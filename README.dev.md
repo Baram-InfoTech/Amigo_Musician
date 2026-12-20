@@ -8,7 +8,7 @@
 
 ## 데스크톱 AI 연동과 배포
 
-[ACE Music](https://acemusic.ai) V1 Flash와 ACE-Step 1.5 Base의 Lego 연동은 기본 Cargo 기능입니다. `ace-flash`가 `ace-lego`를 포함합니다. DEB, Flatpak, Windows MSI·포터블, Steam Linux의 뮤지션과 MCP는 같은 설정을 사용합니다. Android에는 뮤지션이 없습니다.
+[ACE Music](https://acemusic.ai) V1 Flash와 ACE-Step 1.5 Base의 Lego 연동은 기본 Cargo 기능입니다. `ace-flash`가 `ace-lego`를 포함합니다. DEB, Flatpak, AppImage, Windows MSI·포터블, Steam Linux의 뮤지션과 MCP는 같은 설정을 사용합니다. Android에는 뮤지션이 없습니다.
 
 - 기본 빌드는 `cargo build --locked --bins`입니다. 패키징은 두 기능을 명시하고 실행 파일에서 두 연동을 확인합니다.
 - 연동 없는 개발 빌드는 `cargo build --locked --bins --no-default-features`, Lego만 쓸 때는 여기에 `--features ace-lego`를 붙입니다. 패키지 스크립트에서 각각 `AMIGO_ACE_FLASH=0`, `AMIGO_ACE_FLASH=0 AMIGO_ACE_LEGO=1`을 사용하면 `build/local-packages/` 아래로 분리합니다. Flatpak store 프로필은 전체 연동만 허용합니다.
@@ -45,7 +45,7 @@ cargo run --locked --bin amigo-instrument
 
 세 실행 명령 중 하나를 선택합니다. 인스트루먼트는 기본 브라우저에서 열립니다. 실행 중인 플레이어에 곡을 추가하려면 설치된 프로그램으로 `amigo-player --enqueue "첫 번째.amm" "두 번째.amm"`을 실행합니다.
 
-Linux에서 소스로 실행하려면 libopenmpt 런타임이 필요합니다(Ubuntu의 `libopenmpt0t64` 또는 `libopenmpt0`). Flatpak과 Windows MSI 빌드에는 디코더가 포함됩니다. 처음 패키징할 때 공식 libopenmpt 소스를 받아 SHA-256을 검증하고 이후 빌드에서 재사용합니다. [libopenmpt 공식 배포본](https://lib.openmpt.org/libopenmpt/download/)
+Linux에서 소스로 실행하려면 libopenmpt 런타임이 필요합니다(Ubuntu의 `libopenmpt0t64` 또는 `libopenmpt0`). Flatpak, Player AppImage와 Windows MSI 빌드에는 디코더가 포함됩니다. 처음 패키징할 때 공식 libopenmpt 소스를 받아 SHA-256을 검증하고 이후 빌드에서 재사용합니다. [libopenmpt 공식 배포본](https://lib.openmpt.org/libopenmpt/download/)
 
 ### 앱별 빌드
 
@@ -103,11 +103,12 @@ Git 이력이 필요한 검사와 태그 작업은 원래 클론에서 수행합
 ```sh
 make deb              # Ubuntu DEB
 make flatpak          # Linux Flatpak
+make appimage         # Linux x86_64 앱별 3종
 make msi              # Windows x64 MSI와 포터블 ZIP
 make apk              # Android 통합 APK, 키 미지정 시 로컬 시험용
 make apk-unsigned     # 외부 서명용으로 정렬한 APK
 make aab              # Google Play 업로드 키로 서명하기 전의 번들
-make packages         # 위 네 가지 앱 빌드
+make packages         # DEB, Flatpak, AppImage, MSI·ZIP, APK
 make steam-linux      # Steam Runtime 4 SDK에서 별도 실행
 make engine-packages  # 기본값은 호스트용 Godot, Unity, Unreal 런타임
 make release          # 앱과 엔진 패키지
@@ -174,6 +175,21 @@ make flatpak
 ```
 
 기본 번들은 홈 읽기 권한이 있습니다. 접근 범위를 줄인 스토어 후보는 `AMIGO_DIST_DIR="$PWD/dist/store" AMIGO_FLATPAK_PROFILE=store make flatpak`으로 따로 만듭니다. 두 파일의 이름이 같으므로 권한을 확인한 뒤 한 종류만 릴리스에 넣습니다.
+
+### Linux AppImage
+
+Linux x86_64 호스트에서 Docker, Rust의 GNU x86_64 툴체인, Python 3, curl, binutils, squashfs-tools(zstd), desktop-file-utils, shared-mime-info가 필요합니다. 사용자 계정으로 Docker가 실행되는지 먼저 확인하세요.
+
+```sh
+make appimage
+bash tools/test-appimages.sh dist
+```
+
+Debian 11 컨테이너에서 앱을 한 번 컴파일하고 `dist/Amigo-{Musician,Player,Instrument}-<버전>-x86_64.AppImage`를 만듭니다. 소스와 Cargo 캐시는 읽기 전용이며 컴파일 단계에서는 네트워크가 차단됩니다. [Type 2 런타임 소스와 빌드 안내](https://github.com/AppImage/type2-runtime/tree/dd6cebedcbddde9c82f89b011e8e1d40b6e43868)를 참고하세요. 런타임과 라이선스는 고정한 SHA-256으로 검사합니다. 런타임을 갱신할 때 `tools/release_assets.py`의 크기와 지문도 함께 검토하세요. 승인 전에는 SquashFS 내부의 앱 이름과 버전, ELF 아키텍처, glibc 요구 버전(최대 2.31)을 대조합니다.
+
+- 뮤지션은 `--mcp` 뒤의 인자를 내장 MCP 서버로 전달합니다. 플레이어는 libopenmpt를 포함합니다. 인스트루먼트는 시스템 브라우저를 사용합니다. 실제 데스크톱의 그래픽 드라이버, X11 또는 Wayland, ALSA와 udev가 필요합니다. 최소 X11 환경에서는 Xcursor, Xi, Xrandr, xkbcommon 등도 설치하세요.
+- FUSE를 사용할 수 없으면 `APPIMAGE_EXTRACT_AND_RUN=1 ./Amigo-Player-0.1.4-x86_64.AppImage`처럼 임시 압축 해제로 실행하세요. 이 변수는 해당 실행에만 적용됩니다. 앱 메뉴에서도 사용하려면 그래픽 세션에 설정해야 합니다.
+- 통합은 선택 사항입니다. Python 3.8 이상과 desktop-file-utils, shared-mime-info를 준비합니다. `--desktop-integration`은 KDialog 또는 Zenity로 등록·해제를 확인합니다. `--integrate`와 `--unintegrate`는 대화 상자 없이 동작합니다. `XDG_DATA_HOME` 아래에 앱별 아이콘과 실행 항목, MIME 정보, Dolphin용 AMM 동작(뮤지션 편집, 플레이어 열기·목록 추가)을 등록합니다. 기본 연결을 직접 지정하지 않으며 수동 편집된 파일은 보호합니다. 등록 해제는 현재 등록한 파일에서 실행하세요.
 
 ### Windows MSI와 포터블 ZIP
 
@@ -459,9 +475,9 @@ test "$(git rev-parse HEAD)" = "$(git rev-parse origin/main)" &&
   git push origin "refs/tags/$tag"
 ```
 
-- Actions의 **Prepare Amigo release** 실행에서 커밋과 `verify` 요약의 9개 파일을 확인하고 **Review deployments → release-signing → Approve and deploy**를 선택하세요. 승인 대기 중 패키지 보관 기간은 3일입니다. 만료되면 새 빌드로 다시 검토합니다. 태그와 커밋 불일치, 이미 있는 릴리스, 파일 변경, 키 누락 또는 인증서 불일치 시 중단합니다.
-- APK에 정식 서명을 적용하고 9개 최종 파일의 `SHA256SUMS`에 GPG 서명합니다. Windows Authenticode, APT·Flatpak 저장소 서명은 포함하지 않습니다. 공개 저장소의 Actions 아티팩트는 로그인한 읽기 권한자도 내려받을 수 있습니다. 서명본은 작업 간 전달에 2일간 보관합니다.
-- 공개키로 검증한 앱 5개, 플러그인 3개, 오프라인 설명서, 체크섬·서명·공개키까지 12개 파일을 초안에 첨부하고 서버의 크기와 SHA-256을 대조합니다. [기본 안내](tools/ci/release-notes.md)와 자동 생성된 변경 내역을 검토하고 설치·업데이트를 확인한 뒤 사람이 **Publish release**를 누르면 Pages가 갱신됩니다.
+- Actions의 **Prepare Amigo release** 실행에서 커밋과 `verify` 요약의 12개 파일을 확인하고 **Review deployments → release-signing → Approve and deploy**를 선택하세요. 승인 대기 중 패키지 보관 기간은 3일입니다. 만료되면 새 빌드로 다시 검토합니다. 태그와 커밋 불일치, 이미 있는 릴리스, 파일 변경, 키 누락 또는 인증서 불일치 시 중단합니다.
+- APK에 정식 서명을 적용하고 12개 최종 파일의 `SHA256SUMS`에 GPG 서명합니다. Windows Authenticode, APT·Flatpak 저장소 서명은 포함하지 않습니다. 공개 저장소의 Actions 아티팩트는 로그인한 읽기 권한자도 내려받을 수 있습니다. 서명본은 작업 간 전달에 2일간 보관합니다.
+- 공개키로 검증한 앱 8개, 플러그인 3개, 오프라인 설명서, 체크섬·서명·공개키까지 15개 파일을 초안에 첨부하고 서버의 크기와 SHA-256을 대조합니다. [기본 안내](tools/ci/release-notes.md)와 자동 생성된 변경 내역을 검토하고 설치·업데이트를 확인한 뒤 사람이 **Publish release**를 누르면 Pages가 갱신됩니다.
 - 같은 태그에서 일시적으로 실패하면 해당 실행의 **Re-run all jobs**를 사용하세요. 일부 파일만 붙은 초안은 자동으로 덮어쓰지 않습니다. 기존 초안을 검토하고 누락된 파일과 체크섬을 확인하기 전에는 공개하지 마세요. 태그를 다른 커밋으로 강제 이동하지 마세요.
 
 아래는 자동화 대신 직접 작업할 때의 절차입니다. 태그를 푸시하면 자동 빌드도 시작하므로 수동 배포 시에는 해당 실행을 취소하고 초안을 중복 생성하지 마세요.
@@ -486,7 +502,7 @@ if ($LASTEXITCODE -ne 0) { throw "Verification failed" }
 
 - Windows는 설치·제거와 포터블 실행을 각각 확인합니다. Android는 `apksigner verify --verbose --print-certs 파일.apk`로 배포 인증서 지문을 대조하고 신규 설치와 업데이트를 확인합니다. `-local.apk`, `-unsigned.apk`, AAB, 서명키는 올리지 않습니다.
 - Linux 설치본은 깨끗한 환경에서 설치하고 엔진 플러그인은 새 프로젝트에서 데모와 내보내기를 시험합니다. 아래의 체크섬 서명은 다운로드 파일을 검증하기 위한 것입니다. Windows 코드 서명, Android 앱 서명, APT·Flatpak 저장소 서명과 구분합니다.
-- 모든 서명과 압축을 마친 **최종 파일만** 저장소 밖의 빈 폴더에 모읍니다. 아래 예시는 앱 5개, 엔진 3개와 오프라인 설명서입니다. 파일을 바꾸면 체크섬과 서명도 다시 만듭니다. GPG 공개키와 지문은 사용자가 대조할 수 있게 별도 신뢰 경로에도 게시합니다.
+- 모든 서명과 압축을 마친 **최종 파일만** 저장소 밖의 빈 폴더에 모읍니다. 아래 예시는 앱 8개, 엔진 3개와 오프라인 설명서입니다. 파일을 바꾸면 체크섬과 서명도 다시 만듭니다. GPG 공개키와 지문은 사용자가 대조할 수 있게 별도 신뢰 경로에도 게시합니다.
 
 아래 명령은 **공개 저장소에 소스를 커밋한 뒤**, 공개 저장소 루트의 같은 Bash 세션에서 단계별로 실행합니다. `ASSET_DIR`에는 최종 파일 폴더의 절대 경로를, `SIGNING_KEY`에는 서명할 GPG 키 지문을 설정합니다.
 
@@ -499,6 +515,9 @@ rev=$(git rev-parse HEAD)
 assets=(
   "amigo-suite_${v}-1_amd64.deb"
   "amigo-suite-$v-x86_64.flatpak"
+  "Amigo-Musician-$v-x86_64.AppImage"
+  "Amigo-Player-$v-x86_64.AppImage"
+  "Amigo-Instrument-$v-x86_64.AppImage"
   "amigo-suite-$v-x64.msi"
   "amigo-suite-$v-windows-x64-portable.zip"
   "amigo-suite-$v-release.apk"

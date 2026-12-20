@@ -21,7 +21,7 @@ INTERNAL = {"docs/distribution.md", "docs/unity-listing.md",
             "docs/store-readiness.md", "tools/music_credits.py"}
 FORBIDDEN = {".eml", ".msg",
              ".p12", ".pem", ".pfx", ".jks", ".keystore", ".key", ".aab", ".apk", ".dll", ".so",
-             ".msi", ".exe", ".flatpak", ".deb", ".unitypackage", ".rar", ".7z"}
+             ".msi", ".exe", ".flatpak", ".appimage", ".deb", ".unitypackage", ".rar", ".7z"}
 SECRET = re.compile(rb"-----BEGIN (?:[A-Z]+ )?PRIVATE KEY-----|\b(?:github_pat_|gh[pousr]_)[\w-]{30,}")
 # 소스와 매뉴얼은 공개한다. 설치된 모델, 실행 도구, 가상 환경은 배포 경계에서 거른다.
 MODEL_SUFFIXES = {".safetensors", ".ckpt", ".gguf", ".pt", ".pth", ".onnx", ".bin", ".whl", ".tflite"}

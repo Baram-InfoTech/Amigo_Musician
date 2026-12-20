@@ -4,6 +4,7 @@ import json
 from pathlib import Path
 import re
 import sys
+import subprocess
 import tarfile
 import zipfile
 
@@ -11,6 +12,7 @@ from amm_engine_targets import ANDROID_ABI, APPLE, TARGETS, godot_file, unity_fi
 from release_version import ROOT, check
 
 DIST = ROOT / "dist"
+APPIMAGES = ("Musician", "Player", "Instrument")
 SIGNATURES = ("SHA256SUMS", "SHA256SUMS.asc", "amigo-release-public.asc")
 
 
@@ -24,6 +26,7 @@ def packages(v, signed):
         f"com.amigo.audio-{v}.tgz",
         f"AmigoAudio-Unreal-{v}.zip",
         "amigo-handbook.zip",
+        *(f"Amigo-{app}-{v}-x86_64.AppImage" for app in APPIMAGES),
         f"amigo-suite-{v}-{'release' if signed else 'unsigned'}.apk",
     )
 
@@ -55,10 +58,36 @@ def linux_abi(data, limit):
     require(versions and max(versions) <= (2, limit), f"GLIBC 요구 버전 확인 필요: {set(versions)}")
 
 
+def verify_appimage(path, app, version):
+    # 승인 전에는 내려받은 프로그램을 실행하지 않고 파일 시스템을 읽는다.
+    with path.open("rb") as stream:
+        runtime = stream.read(944632)
+    require(hashlib.sha256(runtime).hexdigest() ==
+            "2fca8b443c92510f1483a883f60061ad09b46b978b2631c807cd873a47ec260d", path)
+
+    def read(name):
+        return subprocess.check_output(["unsquashfs", "-cat", "-o", str(len(runtime)), path, name])
+
+    binary = "amigo-" + app.lower()
+    require(read("app-name").strip() == binary.encode() and read("version").strip() == version.encode(), path)
+    require(read("AppRun").startswith(b"#!/bin/sh") and read("desktop.py"), path)
+    targets = ["usr/bin/" + binary]
+    if app == "Musician":
+        targets.append("usr/bin/amigo-mcp")
+    if app == "Player":
+        targets.append("usr/lib/libopenmpt.so.0")
+    for target in targets:
+        elf = read(target)
+        require(elf[:6] == b"\x7fELF\x02\x01" and elf[18:20] == b"\x3e\x00", target)
+        linux_abi(elf, 31)
+
+
 def verify_packages(folder, v, signed=False):
     names = packages(v, signed)
     check_files(folder, names)
-    deb, flatpak, msi, portable, godot, unity, unreal, guide, apk = (folder / n for n in names)
+    deb, flatpak, msi, portable, godot, unity, unreal, guide, *images, apk = (folder / n for n in names)
+    for app, image in zip(APPIMAGES, images, strict=True):
+        verify_appimage(image, app, v)
     for path, magic in [(deb, b"!<arch>\n"), (msi, bytes.fromhex("d0cf11e0a1b11ae1"))]:
         with path.open("rb") as f:
             require(f.read(len(magic)) == magic, path)

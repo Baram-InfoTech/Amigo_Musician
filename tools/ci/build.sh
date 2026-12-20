@@ -30,6 +30,11 @@ case "$target" in
             cargo test --workspace --locked
         fi
         exit ;;
+    appimage)
+        apt_install squashfs-tools desktop-file-utils shared-mime-info
+        make appimage
+        bash tools/test-appimages.sh dist
+        exit ;;
     flatpak)
         # build-export는 SDK 밖에서 GdkPixbuf로 아이콘을 다시 읽는다.
         apt_install flatpak desktop-file-utils librsvg2-common python3-gi gir1.2-gdkpixbuf-2.0

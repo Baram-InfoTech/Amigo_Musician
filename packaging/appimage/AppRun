@@ -1,0 +1,17 @@
+#!/bin/sh
+set -eu
+root=${APPDIR:-$(dirname "$(readlink -f "$0")")}
+app=$(cat "$root/app-name")
+case "${1:-}" in
+    --integrate|--unintegrate|--desktop-integration)
+        exec python3 -I "$root/desktop.py" "$1" ;;
+    --mcp)
+        if [ "$app" = amigo-musician ]; then
+            shift
+            exec "$root/usr/bin/amigo-mcp" "$@"
+        fi
+        exit 2 ;;
+    --version) cat "$root/version"; exit 0 ;;
+esac
+# 현재 작업 디렉터리를 유지해야 상대 경로로 전달한 AML과 파일 인자가 유효하다.
+exec "$root/usr/bin/$app" "$@"

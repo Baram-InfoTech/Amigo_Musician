@@ -1,4 +1,4 @@
-"""태그의 커밋을 확인하고 승인된 12개 파일만 GitHub 초안에 첨부한다."""
+"""태그의 커밋을 확인하고 승인된 파일만 GitHub 초안에 첨부한다."""
 import json
 import os
 from pathlib import Path
@@ -73,7 +73,7 @@ def draft(tag, version, sha, pushed):
     verify_remote(remote, files, preview)
     print(remote["html_url"])
     with Path(os.environ["GITHUB_STEP_SUMMARY"]).open("a") as summary:
-        summary.write(f"[{tag} 릴리스 초안]({remote['html_url']}) · 12개 파일 SHA-256 확인 완료\n")
+        summary.write(f"[{tag} 릴리스 초안]({remote['html_url']}) · {len(files)}개 파일 SHA-256 확인 완료\n")
 
 
 def main():
