@@ -1,6 +1,8 @@
 // 두 페이지가 URL, 저장한 선택, 브라우저 언어 순으로 같은 설정을 사용한다.
 const Guide = (() => {
     const langKey = 'amigo-handbook-language';
+    // 정적 페이지의 출처 링크를 언어·화면 전환 후에도 같은 주소와 이름으로 표시한다.
+    const credit = document.querySelector('#main .music-credit').outerHTML;
     const logo = document.querySelector('#mast svg');
     const url = new URL(location.href);
     const { languages, strings, rtl } = handbook;
@@ -152,7 +154,7 @@ const Guide = (() => {
         document.title = (page === 'manual' ? manual : tutorial) + ' · Amigo Musician';
         document.querySelector('#mast').innerHTML =
             `<a class="skip" href="#main">${tr('본문으로', 'Skip to content')}</a><div class="bar">
-            <a class="brand" href="${link('index.html')}">Amigo Musician <bdi>0.1.4</bdi></a>
+            <a class="brand" href="${link('index.html')}">Amigo Musician <bdi>${handbook.version}</bdi></a>
             <nav aria-label="${tr('문서', 'Documentation')}"><a href="${link('index.html')}" ${page === 'manual' ? 'aria-current="page"' : ''}>${manual}</a>
             <a href="${link('tutorial.html')}" ${page === 'tutorial' ? 'aria-current="page"' : ''}>${tutorial}</a></nav>
             <label class="language">${icon('globe')}<select aria-label="${tr('문서 언어', 'Documentation language')}">
@@ -189,7 +191,7 @@ const Guide = (() => {
         if (location.hash) document.getElementById(location.hash.slice(1))?.scrollIntoView();
     }
     const sample = (name) => document.body.dataset.examples + name;
-    return { tr, figureLabel, english, comparison, link, icon, start, sample, word,
+    return { credit, tr, figureLabel, english, comparison, link, icon, start, sample, word,
         get actions() { return handbook.actions[activeLanguage]; },
         get lessonText() { return handbook.lessons[activeLanguage]; },
         get localized() { return !!this.lessonText; }

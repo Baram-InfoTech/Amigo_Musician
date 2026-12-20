@@ -1,8 +1,10 @@
-# Amigo Suite · 0.1.4 · [アイヌ イタㇰ](README.md)
+# Amigo Suite · 0.2.0 · [アイヌ イタㇰ](README.md)
 
 [マニュアル](https://baram-infotech.github.io/Amigo_Musician/index.html?lang=ain) · [レッスン](https://baram-infotech.github.io/Amigo_Musician/tutorial.html?lang=ain)
 
 ## Amigo Musician
+
+[ACE Music](https://acemusic.ai) V1 Flash
 
 [![Amigo Musician](../guide/videos/Timeline-preview.webp)](../guide/videos/AmigoTimeline.mp4)
 

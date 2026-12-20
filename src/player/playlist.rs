@@ -169,7 +169,7 @@ pub(super) enum Import {
     Song(PathBuf),
     Replace(Vec<PathBuf>),
     Folder(PlaylistFile),
-    Error(String),
+    Error(anyhow::Error),
 }
 
 // AML 파싱, 포털 원본 조회와 상대 경로 확인은 모두 느린 파일 시스템을 만날 수 있다.
@@ -180,7 +180,7 @@ pub(super) fn read_files(paths: Vec<PathBuf>, portal: Option<&Path>) -> Vec<Impo
                 return Import::Song(path);
             }
             match PlaylistFile::read(path.clone(), portal) {
-                Err(e) => Import::Error(format!("{} · {e}", path.display())),
+                Err(e) => Import::Error(e.context(path.display().to_string())),
                 Ok(file) if portal.is_some_and(|root| file.needs_folder(root)) => {
                     Import::Folder(file)
                 }
@@ -194,8 +194,15 @@ impl PlaylistFile {
     // 상대 경로 자체를 보존해서 포털에서 선택한 폴더를 기준으로 해석할 수 있게 한다.
     pub fn read(path: PathBuf, portal_root: Option<&Path>) -> Result<Self> {
         let body = std::fs::read_to_string(&path)?;
-        let manifest: Manifest = json5::from_str(body.trim_start_matches('\u{feff}'))?;
-        ensure!(manifest.version == AML_VERSION, "지원하지 않는 AML 버전");
+        // JSON5가 소수 버전을 정수로 잘라 읽지 않도록 숫자 타입을 먼저 확인한다.
+        // 경로 필드의 형식이 바뀌어도 상위 규격 안내가 우선한다.
+        let root: serde_json::Value = json5::from_str(body.trim_start_matches('\u{feff}'))?;
+        let Some(version) = root.get("version").and_then(serde_json::Value::as_u64) else {
+            anyhow::bail!("지원하지 않는 AML 버전");
+        };
+        amm_runtime::archive::NewerFormat::check("AML", version, AML_VERSION)?;
+        ensure!(version == u64::from(AML_VERSION), "지원하지 않는 AML 버전");
+        let manifest: Manifest = serde_json::from_value(root)?;
         let names = manifest.paths;
         let mut entries = Vec::with_capacity(names.len());
         for name in names {
@@ -458,13 +465,35 @@ mod tests {
             [PathBuf::from("a.amm")]
         );
         for body in [
-            r#"["a.amm"]"#,
             "{version:2,paths:[]}",
+            "{tracks:[],version:2}",
+            "{paths:{},version:2}",
+        ] {
+            std::fs::write(&path, body)?;
+            assert!(
+                PlaylistFile::read(path.clone(), None)
+                    .err()
+                    .unwrap()
+                    .is::<amm_runtime::archive::NewerFormat>()
+            );
+        }
+        for body in [
+            r#"["a.amm"]"#,
+            "[2,[]]",
+            "{version:1.5,paths:[]}",
+            "{version:2.5,paths:[]}",
+            "{version:0,paths:[]}",
+            "{version:'2',paths:[]}",
             "{paths:[]}",
             "{version:1,paths:['loop.AML']}",
         ] {
             std::fs::write(&path, body)?;
-            assert!(PlaylistFile::read(path.clone(), None).is_err());
+            assert!(
+                !PlaylistFile::read(path.clone(), None)
+                    .err()
+                    .unwrap()
+                    .is::<amm_runtime::archive::NewerFormat>()
+            );
         }
         Ok(())
     }

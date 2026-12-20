@@ -1,8 +1,10 @@
-# Amigo Suite · 0.1.4 · [Íslenska](README.md)
+# Amigo Suite · 0.2.0 · [Íslenska](README.md)
 
 [Handbók](https://baram-infotech.github.io/Amigo_Musician/index.html?lang=is) · [Æfing](https://baram-infotech.github.io/Amigo_Musician/tutorial.html?lang=is)
 
 ## Amigo Musician
+
+[ACE Music](https://acemusic.ai) V1 Flash
 
 [![Amigo Musician](../guide/videos/Timeline-preview.webp)](../guide/videos/AmigoTimeline.mp4)
 

@@ -1,4 +1,6 @@
-# Amigo Suite · 0.1.4
+# Amigo Suite · 0.2.0
+
+[ACE Music](https://acemusic.ai) V1 Flash
 
 - [한국어](../../README.md) · 샘플 곡 듣기
 - [English](../../README.en.md) · Listen to the sample songs

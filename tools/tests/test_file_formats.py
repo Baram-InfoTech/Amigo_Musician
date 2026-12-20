@@ -48,6 +48,17 @@ class FormatTests(unittest.TestCase):
             frames = sample["frames"]
             self.assertIs(type(frames), int)
             self.assertGreaterEqual(frames, 0)
+            if "pcm_ref" in sample:
+                owner = sample["pcm_ref"]
+                self.assertIs(type(owner), int)
+                self.assertTrue(0 <= owner < i)
+                original = data["samples"][owner]
+                self.assertNotIn("pcm_ref", original)
+                for field in ("codec", "frames", "format", "channels", "rate"):
+                    self.assertEqual(original[field], sample[field])
+                self.assertNotIn(f"samples/{i}.pcm", archive.NameToInfo)
+                self.assertNotIn(f"samples/{i}.flac", archive.NameToInfo)
+                continue
             if sample["codec"] == "flac":
                 info = archive.getinfo(f"samples/{i}.flac")
                 self.assertEqual(info.compress_type, zipfile.ZIP_STORED)

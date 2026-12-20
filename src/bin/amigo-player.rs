@@ -7,6 +7,8 @@ mod acceleration;
 mod artwork;
 #[path = "../audio_gpu.rs"]
 mod audio_gpu;
+#[path = "../browser.rs"]
+mod browser;
 #[path = "../busy.rs"]
 mod busy;
 #[path = "../credits.rs"]
@@ -95,8 +97,8 @@ fn main() -> eframe::Result {
     });
     #[cfg(target_os = "linux")]
     {
-        let mut app = eframe::create_native(title, options, create, &event_loop);
-        event_loop.run_app(&mut app)?;
+        let app = eframe::create_native(title, options, create, &event_loop);
+        event_loop.run_app(&mut browser::linux::Handler(app))?;
         Ok(())
     }
     #[cfg(not(target_os = "linux"))]

@@ -78,6 +78,7 @@ class PublicReleaseTests(unittest.TestCase):
                            ("packaging/store.txt", b"AMIGO_ACE_LEGO"),
                            ("AGENTS.override.md", b""),
                            ("README.md", b"ACE Music without link"),
+                           ("docs/readme/ja.md", b"Missing credit"),
                            ("bin/acemusic", b""), ("weights.PT", b""),
                            ("checkpoints/vae/config.json", b""),
                            (".venv/python", b""), ("model.onnx", b""),
@@ -96,7 +97,8 @@ class PublicReleaseTests(unittest.TestCase):
         with zipfile.ZipFile(archive, "w") as bundle:
             bundle.writestr(public_source.LOCK, "")
             for name in ("README.md", "README.en.md", "docs/ai-integration.md",
-                         "skills/amigo-musician/SKILL.md", "docs/guide/manual.js"):
+                         "skills/amigo-musician/SKILL.md", "docs/guide/manual.js",
+                         *(p.relative_to(ROOT).as_posix() for p in (ROOT / "docs/readme").glob("*.md"))):
                 text = (ROOT / name).read_text()
                 self.assertIn("https://acemusic.ai", text)
                 bundle.writestr(name, text)

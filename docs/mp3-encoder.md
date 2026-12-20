@@ -2,6 +2,17 @@
 
 **파일 → 오디오 내보내기 → MP3**에서 전체 믹스, 선택 구간 또는 트랙별 스템을 저장한다. 출력은 48 kHz 스테레오, 고정 비트레이트 128·160·192·224·256·320 kbps 중 선택한다. 기본값은 320 kbps다. 분당 약 0.96~2.4 MB가 필요하다. 원본을 다시 편집하거나 스템을 합칠 때는 WAV 또는 FLAC을 권장한다. 구간 길이가 맞더라도 MP3를 여러 번 인코딩하면 손실이 누적된다.
 
+## 개별 악기 음원 저장
+
+1. 악기 모드에서 악기를 고른다. 여러 음원이 배정된 악기는 샘플 맵에서 원하는 음원을 선택하고 표시된 파형을 확인한다.
+2. 파형 패널에서 **MP3 ↓** 를 누르고 비트레이트를 고른다. 기본값은 320 kbps다.
+3. **전체 · MP3…** 를 누르면 표시 중인 음원의 모든 프레임이 저장된다. 일부분만 필요하면 **파형 편집** 에서 구간을 드래그한 다음 **MP3 ↓ → 선택 구간 · MP3…** 를 고른다. 시작 프레임은 포함하고 끝 프레임은 제외한다.
+4. 파일 이름 끝에 `.mp3`를 붙여 저장한다. 원본 파형이나 AMI·AMM은 변경되지 않는다.
+
+음원의 현재 파형에 반영한 편집은 포함되며 연주 중의 루프, 이조, 엔벌로프, 채널 및 마스터 효과는 적용하지 않는다. 연주 결과를 들려주려면 곡 내보내기를 사용한다. 샘플레이트 변환과 다채널의 스테레오 변환은 재생 엔진과 같은 필터 및 채널 규칙을 사용한다. 모노는 양쪽에 같은 신호를 보낸다.
+
+**English.** Choose an instrument and its sample in the waveform panel. Open **MP3 ↓**, choose a bitrate and save the entire sample, or drag a range in the waveform editor and export the selection. The export includes waveform edits and excludes playback loops, pitch changes, envelopes and mixer effects. It creates a separate 48 kHz stereo MP3 without modifying the project or bank.
+
 ## 동작과 의존성
 
 - [내장 인코더](../src/audio_export/mp3.rs)는 Rust 표준 라이브러리만 사용한다. 앱에서 별도 프로세스를 실행하거나 LAME을 링크하지 않는다. 렌더러가 보낸 스테레오 PCM을 두 프레임 분량씩 버퍼링해 곡 길이에 관계없이 순차 출력한다.

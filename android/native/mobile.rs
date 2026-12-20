@@ -66,6 +66,7 @@ unsafe extern "C" fn mobile_open(
     ) -> i32,
     meter: *mut std::ffi::c_void,
     report: extern "C" fn(*mut std::ffi::c_void, u8),
+    newer_format: &mut bool,
 ) -> *mut Mobile {
     let bytes = unsafe { slice::from_raw_parts(data, len) };
     let name = unsafe { CStr::from_ptr(name) }.to_string_lossy();
@@ -93,7 +94,7 @@ unsafe extern "C" fn mobile_open(
                     };
                     anyhow::ensure!(fd >= 0, "악기 연결 취소");
                     let file = unsafe { std::fs::File::from_raw_fd(fd) };
-                    Ok(amm_runtime::bank::Bank::read(file).ok())
+                    amm_runtime::linked::bank_candidate(amm_runtime::bank::Bank::read(file))
                 },
             )?;
             let p = amm_runtime::Player::from_project(project, 48000, Layout::Stereo)?;
@@ -119,7 +120,10 @@ unsafe extern "C" fn mobile_open(
                 spectrum: Default::default(),
             }))
         }
-        Err(_) => ptr::null_mut(),
+        Err(error) => {
+            *newer_format = error.is::<amm_runtime::archive::NewerFormat>();
+            ptr::null_mut()
+        }
     }
 }
 #[unsafe(no_mangle)]

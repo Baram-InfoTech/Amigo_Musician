@@ -161,6 +161,7 @@ pub struct Studio {
     pub(crate) wave_focus: Option<u64>,
     pub song_editor: crate::song_editor::Editor,
     pub about: crate::about::Dialog,
+    browser: crate::browser::Browser,
     pub loading: Option<crate::file_load::FileLoad>,
     pub dropped: Vec<PathBuf>,
     #[cfg(target_os = "linux")]
@@ -201,6 +202,7 @@ pub struct Studio {
     pub removal: Option<Removal>,
     docks: Vec<DockState<View>>,
     pub status: Status,
+    pub format_notice: crate::dialogs::FormatNotice,
     pub mic: Option<Mic>,
     pub mic_target: usize,
     pub path: Option<PathBuf>,
@@ -278,6 +280,7 @@ impl Studio {
             rhythm: Default::default(),
             song_editor: Default::default(),
             about: Default::default(),
+            browser: Default::default(),
             dropped: Vec::new(),
             #[cfg(target_os = "linux")]
             wayland_drop: None,
@@ -309,6 +312,7 @@ impl Studio {
             dirty: false,
             docks,
             status: "준비".into(),
+            format_notice: Default::default(),
             mic: None,
             mic_target: 0,
             path: None,
@@ -1217,7 +1221,7 @@ impl eframe::App for Studio {
         }
         self.process_launches();
     }
-    fn ui(&mut self, ui: &mut Ui, _: &mut eframe::Frame) {
+    fn ui(&mut self, ui: &mut Ui, frame: &mut eframe::Frame) {
         if std::mem::take(&mut self.clear_formulas) {
             crate::formula_input::clear(ui.ctx());
         }
@@ -1358,6 +1362,7 @@ impl eframe::App for Studio {
                 }
             }
         }
+        self.browser.update(ui.ctx(), frame, false);
         if self.confirm_quit
             && crate::dialogs::modal(ui.ctx(), "confirm-quit", |ui| {
                 ui.heading(crate::i18n::tr("종료하기"));
@@ -1395,6 +1400,7 @@ impl eframe::App for Studio {
             };
             crate::busy::playback(ui, percent);
         }
+        self.format_notice.show(ui.ctx());
         if let Some(err) = self.history.storage_warning() {
             self.status =
                 Status::Error(format!("임시 기록을 쓰지 못해 메모리에 보관합니다 · {err}"));

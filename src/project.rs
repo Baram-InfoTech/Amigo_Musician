@@ -31,6 +31,32 @@ impl Sample {
     pub fn frames(&self) -> usize {
         self.pcm.len() / usize::from(self.channels.max(1))
     }
+    /// 연주 엔진과 같은 스테레오 다운믹스·sinc 필터를 사용한다. 경계의 필터 탭은
+    /// 선택 안쪽에 고정해서 옆 음이 새지 않게 하고 긴 녹음도 변환본을 통째로 만들지 않는다.
+    pub fn stereo_frames(
+        &self,
+        range: std::ops::Range<usize>,
+        rate: u32,
+    ) -> Result<impl ExactSizeIterator<Item = [f32; 2]> + '_> {
+        ensure!(
+            self.rate > 0
+                && rate > 0
+                && (1..=32).contains(&self.channels)
+                && !range.is_empty()
+                && range.end <= self.frames(),
+            "잘못된 음원 구간"
+        );
+        let step = f64::from(self.rate) / f64::from(rate);
+        let len = ((range.len() as u128 * u128::from(rate) + u128::from(self.rate / 2))
+            / u128::from(self.rate))
+        .max(1);
+        let reader = crate::resample::Reader::new(step);
+        let ch = usize::from(self.channels);
+        let pcm = &self.pcm[range.start * ch..range.end * ch];
+        Ok((0..usize::try_from(len)?)
+            .map(move |i| reader.frame(pcm, ch, i as f64 * step, 0, range.len())))
+    }
+
     pub fn bytes_per_value(&self) -> usize {
         if self.format == PcmFormat::I16 { 2 } else { 4 }
     }

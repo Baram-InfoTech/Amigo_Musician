@@ -5,7 +5,7 @@ on:
   workflow_dispatch:
     inputs:
       release_tag:
-        description: "이미 공개한 릴리스 태그 (예: 0.1.4-alpha)"
+        description: "이미 공개한 릴리스 태그 (예: 0.2.0-alpha)"
         type: string
         required: true
 

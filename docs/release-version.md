@@ -102,4 +102,4 @@ Publish the supplied file at the origin root on a dedicated domain. For project 
 
 ## 파일 규격과 릴리스 번호
 
-AMM·AMI·AML·AMR은 모두 규격 1만 읽고 쓴다. 앱을 업데이트해도 파일 규격 번호는 자동으로 오르지 않는다. 통신 규약과 ABI, 엔진·SDK 및 외부 의존성 버전은 독립적으로 관리한다.
+AMM·AMI·AML·AMR은 모두 [규격 1](file-formats.md)만 읽고 쓴다. AMI·AMM의 중복 음원 참조(`pcm_ref`)는 규격 1 안에서 추가한 선택 필드다. 개별 음원의 MP3 내보내기는 별도 파일을 만들며 저장 규격에 영향을 주지 않는다. 앱을 업데이트해도 파일 규격 번호는 자동으로 오르지 않는다. 통신 규약과 ABI, 엔진·SDK 및 외부 의존성 버전은 독립적으로 관리한다.

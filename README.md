@@ -2,7 +2,7 @@
 
 **한국어** · [English](README.en.md) · [다른 언어 24개](docs/readme/README.md)
 
-이 안내와 화면은 **0.1.4** 기준입니다. 이전 버전에서는 AI 작곡 등 일부 기능을 사용할 수 없습니다.
+이 안내는 **0.2.0** 기준입니다. 같은 음원을 공유하는 새 AMI·AMM 파일은 0.2.0 이상에서 열어 주세요. 일부 화면은 0.1.4에서 촬영했습니다.
 
 휴대폰으로 드럼을 치고, 컴퓨터 키보드로 멜로디를 얹어 한 곡을 만들어 보세요. 악기 없이도 시작할 수 있습니다. 음악을 듣고 싶다면 플레이어에서 곡을 바로 열어 보세요.
 
@@ -35,8 +35,8 @@
 앱 메뉴와 파일 관리자의 **다른 앱으로 열기**에 추가하려면 받은 폴더에서 아래처럼 실행하세요. 파일명은 받은 버전에 맞추세요.
 
 ```sh
-chmod +x Amigo-Player-0.1.4-x86_64.AppImage
-./Amigo-Player-0.1.4-x86_64.AppImage --desktop-integration
+chmod +x Amigo-Player-0.2.0-x86_64.AppImage
+./Amigo-Player-0.2.0-x86_64.AppImage --desktop-integration
 ```
 
 같은 명령으로 등록을 해제할 수 있습니다. 대화 상자가 없는 환경에서는 `--integrate`로 등록하고 `--unintegrate`로 해제하세요. 파일을 옮기거나 교체했다면 새 파일에서 다시 등록하세요. [FUSE 없이 실행하는 방법과 필요한 도구](README.dev.md#linux-appimage)

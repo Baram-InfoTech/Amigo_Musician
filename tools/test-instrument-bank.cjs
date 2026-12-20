@@ -20,7 +20,7 @@ zip.registerCodec({...codec, CompressionStream:class extends TransformStream {
   }
 }});
 
-async function archive(badMap = false, version = 1, shared = false) {
+async function archive(badMap = false, version = 1, shared = false, refs = {}) {
   const writer = new zip.ZipWriter(new zip.BlobWriter(),{compressionMethod:93});
   const patches = ['Solo','Section','Layer'].map((name,sample) => ({
     name,sample,family:'Strings',root:60,mode:'Gate',points:[0,0,8,8],gain:1,attack:0,release:.1
@@ -29,15 +29,34 @@ async function archive(badMap = false, version = 1, shared = false) {
   if (shared) patches[1].keymap[62]=0;
   patches[1].note_map = {61:72};
   const manifest = {version,roots:[0,1],patches,samples:patches.map(() => ({rate:44100,channels:1,format:"I16",codec:"zstd",frames:8}))};
+  for (const [id, fields] of Object.entries(refs)) Object.assign(manifest.samples[id], fields);
   await writer.add('instruments.json',new zip.TextReader(JSON.stringify(manifest)));
   for (let i=0;i<3;i++) {
+    if (manifest.samples[i].pcm_ref != null) continue;
     await writer.add('samples/'+i+'.pcm',new zip.Uint8ArrayReader(new Uint8Array(16).fill(i)));
   }
   return writer.close();
 }
 
+test('a selected alias keeps its own source and shares one decoded payload',async () => {
+  const file = await bank.read(await archive(false,1,false,{1:{pcm_ref:0,source:'snare'},2:{pcm_ref:0}}));
+  try {
+    for (const {sounds} of [await file.extract(1),await file.pack([1])]) {
+      assert.equal(sounds[0],undefined);
+      assert.equal(sounds[1].source,'snare');
+      assert.equal(sounds[1].blob,sounds[2].blob);
+      assert.equal(sounds[1].blob.size,16);
+    }
+  } finally { await file.close(); }
+  for (const bad of [{1:{pcm_ref:1}},{1:{pcm_ref:2}},{1:{pcm_ref:0,rate:22050}},
+                     {1:{pcm_ref:0},2:{pcm_ref:1}}]) {
+    await assert.rejects(bank.read(await archive(false,1,false,bad)), /잘못된 샘플/);
+  }
+});
+
 test('rejects other AMI versions', async () => {
-  for (const version of [0,2,3,4,5]) await assert.rejects(bank.read(await archive(false, version)), /버전/);
+  for (const version of [2,3,4,5]) await assert.rejects(bank.read(await archive(false, version)), /업데이트/);
+  for (const version of [0,-1,'2',2.5,null]) await assert.rejects(bank.read(await archive(false, version)), /지원하지 않는 악기 모음 버전/);
 });
 
 test('choosing a root keeps its mapped PCM and excludes other instruments',async() => {

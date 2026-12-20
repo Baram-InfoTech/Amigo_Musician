@@ -407,6 +407,14 @@ mod tests {
                     ..Default::default()
                 },
                 |ui| {
+                    let message = amm_runtime::archive::UPDATE_MESSAGE;
+                    assert_eq!(DATA.strings[message].len(), 25);
+                    let line = paragraph(ui, message);
+                    let notice = ui.add(egui::Label::new(line).wrap());
+                    assert!(
+                        notice.rect.right() <= 320. && notice.rect.height() <= 160.,
+                        "{code}"
+                    );
                     for key in [
                         "언어",
                         "시스템 설정",

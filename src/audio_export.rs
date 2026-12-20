@@ -53,6 +53,39 @@ impl Default for Output {
     }
 }
 
+/// 악기의 루프, 엔벌로프, 채널 효과를 거치지 않은 편집 파형을 별도 파일로 내보낸다.
+pub fn sample_mp3(
+    sample: &crate::project::Sample,
+    range: std::ops::Range<usize>,
+    kbps: u16,
+    path: &Path,
+) -> Result<()> {
+    ensure!(
+        path.extension()
+            .is_some_and(|s| s.eq_ignore_ascii_case("mp3")),
+        "파일 이름 끝에 .mp3 확장자를 붙여 주세요"
+    );
+    let frames = sample.stereo_frames(range, RATE)?;
+    let total = frames.len() as u64;
+    let mut file = NamedTempFile::new_in(path.parent().context("저장 폴더 없음")?)?;
+    let mut encoder = mp3::Encoder::with_rate(file.as_file_mut(), kbps)?;
+    let mut block = Vec::with_capacity(8192);
+    for (i, frame) in frames.enumerate() {
+        block.extend_from_slice(&frame);
+        if block.len() == 8192 {
+            encoder.push(&block)?;
+            block.clear();
+            amm_runtime::progress::report(i as u64, total);
+        }
+    }
+    encoder.push(&block)?;
+    encoder.finish()?;
+    file.as_file().sync_all()?;
+    file.persist(path)?;
+    amm_runtime::progress::report(total, total);
+    Ok(())
+}
+
 fn quantize(value: f32, bits: u16) -> i32 {
     let scale = f64::from(1u32 << (bits - 1));
     (f64::from(value) * scale).round().clamp(-scale, scale - 1.) as i32
@@ -445,6 +478,50 @@ mod tests {
         fx::{Chain, Equalizer},
         project::Control,
     };
+
+    #[test]
+    fn single_sample_mp3_keeps_range_duration_and_isolates_its_edges() -> Result<()> {
+        use crate::project::Sample;
+        let dir = tempfile::tempdir()?;
+        let file = dir.path().join("sample.MP3");
+        let mut values = vec![30000; 4900];
+        for (i, v) in values[200..4610].iter_mut().enumerate() {
+            *v = ((std::f32::consts::TAU * 440. * i as f32 / 44100.).sin() * 12000.) as i16;
+        }
+        let sample = Sample::from_i16(44100, values);
+        let expected: Vec<_> = sample.stereo_frames(200..4610, RATE)?.flatten().collect();
+        for kbps in MP3_RATES {
+            sample_mp3(&sample, 200..4610, kbps, &file)?;
+            let decoded = decode_export(&file)?;
+            assert_eq!(
+                (decoded.rate, decoded.channels, decoded.frames()),
+                (48000, 2, 4800)
+            );
+            let power: f64 = expected.iter().map(|&v| f64::from(v).powi(2)).sum();
+            let error: f64 = expected
+                .iter()
+                .zip(decoded.pcm.iter())
+                .map(|(a, b)| f64::from(a - b).powi(2))
+                .sum();
+            assert!(
+                power > 1. && error < 0.001 * power,
+                "{kbps} kbps: {error}/{power}"
+            );
+        }
+        let silence = Sample::from_i16(22050, vec![30000, 0, 0, 0, 0, 30000]);
+        sample_mp3(&silence, 1..5, 320, &file)?;
+        let tiny = decode_export(&file)?;
+        assert_eq!(tiny.frames(), 9);
+        assert!(tiny.pcm.iter().all(|&x| x.abs() < 1e-6));
+        let before = std::fs::read(&file)?;
+        for r in [1..1, 0..7] {
+            assert!(sample_mp3(&silence, r, 320, &file).is_err());
+        }
+        assert!(sample_mp3(&silence, 0..6, 99, &file).is_err());
+        assert_eq!(before, std::fs::read(&file)?);
+        assert!(sample_mp3(&silence, 0..6, 320, &dir.path().join("song.amm")).is_err());
+        Ok(())
+    }
 
     #[test]
     fn builtin_encoders_write_decodable_stereo_and_stems() -> Result<()> {

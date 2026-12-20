@@ -593,7 +593,7 @@
         document.querySelector('#main').innerHTML = `<div class="wrap">
     <section class="hero"><div><h1>${tr('뮤지션 사용 설명서', 'Musician handbook')}</h1><p>${tr('샘플을 악기로 만들고, 건반 연주를 녹음해 한 곡으로 완성하는 방법.', 'Build an instrument from a sample, record your keyboard and turn a take into a song.')}</p>
     <div class="manual-links"><a class="primary" href="${link('tutorial.html')}">${icon('play')}${tr('첫 연주 튜토리얼', 'Record your first take')}</a>
-    <a class="secondary" href="#demos">${icon('wave')}${tr('연주 영상', 'Performance videos')}</a></div><p><a href="https://acemusic.ai">ACE Music</a> · <a href="#model-setup">${Guide.word('선택형 로컬 음악 생성')}</a></p></div>${heroArt()}</section>
+    <a class="secondary" href="#demos">${icon('wave')}${tr('연주 영상', 'Performance videos')}</a></div><p>${Guide.credit} · <a href="#model-setup">${Guide.word('선택형 로컬 음악 생성')}</a></p></div>${heroArt()}</section>
     <div class="book-layout"><aside class="contents"><h2>${tr('목차', 'Contents')}</h2><nav><a href="#demos">${icon('play')}${tr('연주 영상', 'Performance videos')}</a>${list}<a href="${link('instruments.html')}">${icon('wave')}${tr('배포용 AMI 악기 목록', 'AMI instrument catalog')}</a><a href="#samples">${icon('download')}${tr('연습 파일', 'Practice files')}</a></nav></aside>
     <div class="chapters">${sections.map(([id, i, title, items]) => `<section class="chapter" id="${id}"><h2>${icon(i)}${title}</h2>${Screens.chapter(id)}${items.map(subsection).join('')}${id === 'input' ? keys() : id === 'instrument' ? loopDiagram() : ''}${Workshop.illustration(id)}</section>`).join('')}
     ${demos()}

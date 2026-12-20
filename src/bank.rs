@@ -1,5 +1,5 @@
 use crate::{
-    archive::{self, Codec, DiskSample},
+    archive::{self, DiskSample, Location},
     project::{Patch, Project, Sample, validate_patches},
 };
 use anyhow::{Context, Result, ensure};
@@ -13,6 +13,7 @@ use std::{
 
 #[derive(Deserialize)]
 struct DiskBank {
+    #[serde(deserialize_with = "archive::read_version")]
     version: u32,
     roots: Vec<usize>,
     patches: Vec<Patch>,
@@ -39,7 +40,7 @@ pub struct Bank {
 pub struct BankCatalog<R = File> {
     zip: zip::ZipArchive<R>,
     manifest: Bank,
-    storage: Vec<(Codec, u64)>,
+    storage: Vec<Location>,
 }
 
 impl BankCatalog {
@@ -56,12 +57,7 @@ impl<R: Read + std::io::Seek> BankCatalog<R> {
             disk.version == archive::FORMAT_VERSION,
             "지원하지 않는 악기 모음 버전"
         );
-        let mut storage = Vec::with_capacity(disk.samples.len());
-        let mut samples = Vec::with_capacity(disk.samples.len());
-        for entry in disk.samples {
-            storage.push(entry.storage.descriptor(&entry.sample)?);
-            samples.push(entry.sample);
-        }
+        let (samples, storage) = archive::sample_table(disk.samples)?;
         let manifest = Bank {
             version: archive::FORMAT_VERSION,
             roots: disk.roots,
@@ -85,13 +81,25 @@ impl<R: Read + std::io::Seek> BankCatalog<R> {
 
     fn selected(&mut self, ids: &[usize]) -> Result<Bank> {
         let bank = &self.manifest;
+        // 선택 순서가 파일 순서와 달라도 같은 멤버를 한 번만 디코딩한다.
+        let mut decoded = HashMap::new();
         Bank::subset(
             &bank.patches,
             &bank.samples,
             ids,
             |index, sample, done, count| {
                 crate::progress::report(done as u64, count as u64);
-                archive::read_stored_sample(&mut self.zip, index, sample, self.storage[index])
+                let location = self.storage[index];
+                match decoded.entry(location.owner) {
+                    std::collections::hash_map::Entry::Occupied(entry) => {
+                        sample.pcm = std::sync::Arc::clone(entry.get());
+                    }
+                    std::collections::hash_map::Entry::Vacant(entry) => {
+                        location.read(&mut self.zip, sample)?;
+                        entry.insert(sample.pcm.clone());
+                    }
+                }
+                Ok(())
             },
         )
     }
@@ -433,7 +441,13 @@ mod tests {
             for version in [0, 2, 3, 4, 5] {
                 data["version"] = version.into();
                 write(&data, CompressionMethod::Zstd);
-                assert!(read().unwrap_err().to_string().contains("버전"));
+                let error = read().unwrap_err();
+                assert!(error.to_string().contains("버전"));
+                assert_eq!(
+                    error.is::<archive::NewerFormat>(),
+                    version > 1,
+                    "{manifest} {version} {error:?}"
+                );
             }
             for field in ["format", "channels", "codec", "frames"] {
                 data = original.clone();

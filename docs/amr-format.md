@@ -80,6 +80,10 @@
 
 차이가 있으면 **차이를 기록에 추가**로 현재 AMM을 한 번의 새 편집으로 연결하거나 **AMM만 열기**로 새 이력을 시작한다. 이때 비교 대상은 메타데이터·채널·음표·제어 명령을 포함한 악보다. 외부 AMI 악기를 식별하는 소리 해시와 AMR의 패치 이름 목록은 각각 독립적으로 사용한다.
 
+예를 들어 헤더가 `41 4D 52 02`이면 규격 1 뮤지션은 [업데이트를 안내](file-formats.md#newer-files)하고 AMM만 연다. 새 편집 기록을 저장하려면 다른 파일 이름을 사용한다. 상위 규격의 AMR 위에 새 이력을 기록하지 않는다.
+
+**English.** For a header such as `41 4D 52 02`, a v1 editor prompts an update and opens the AMM without its history. Save new history under a different name to preserve the newer AMR.
+
 헤더의 매직과 규격 번호가 맞지 않거나 유효한 색인이 없으면 해당 이력은 열지 않는다. AMM의 음표나 악기 데이터는 이력 파일에 의존하지 않는다.
 
 **English.** Match the AMM against the restored *selected* score. Prefer a matching name at the original patch index, otherwise require a unique name among the available patches for each referenced slot. A mismatch can become a new history node or the user can open the song alone. Write magic `41 4D 52 01` and two slots. Reject unknown versions and files without a valid committed index.

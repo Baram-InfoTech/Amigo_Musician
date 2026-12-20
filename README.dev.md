@@ -14,7 +14,7 @@
 - 연동 없는 개발 빌드는 `cargo build --locked --bins --no-default-features`, Lego만 쓸 때는 여기에 `--features ace-lego`를 붙입니다. 패키지 스크립트에서 각각 `AMIGO_ACE_FLASH=0`, `AMIGO_ACE_FLASH=0 AMIGO_ACE_LEGO=1`을 사용하면 `build/local-packages/` 아래로 분리합니다. Flatpak store 프로필은 전체 연동만 허용합니다.
 - 공식 CLI, 모델, 외부 Python 환경을 동봉하지 마세요. [설치 절차](docs/ai-integration.md)는 사용자 동의와 직접 다운로드를 전제로 합니다. Flatpak 안에서 실행할 수 있는 도구와 쓰기 가능한 경로가 필요합니다. 호스트의 CLI나 GPU가 자동으로 보인다고 가정하지 마세요.
 - `python3 tools/public_source.py --check-payload 경로`로 패키지 트리를 검사하고, 커밋 후 `python3 tools/public_source.py 공개본.zip`으로 공개 소스를 검사합니다. 파일명 검사와 별개로 배포 파일 목록과 외부 의존성을 검토하세요.
-- [Flash 약관 제3조](https://huggingface.co/ACE-Music/ACE-Music-V1-Flash/blob/main/LICENSE)에 따라 생성·재생 화면과 앱 정보, README, 다운로드·스토어 페이지에 [ACE Music](https://acemusic.ai)을 표시합니다. 링크를 지원하지 않는 곳에는 전체 주소를 적습니다. 주소도 금지된 스토어는 허용되는 표기 방식을 서면으로 확인한 후 공개하세요.
+- [Flash 약관 제3조](https://huggingface.co/ACE-Music/ACE-Music-V1-Flash/blob/main/LICENSE)에 따라 생성·재생 화면과 앱 정보, README, 다운로드·스토어 페이지에 [ACE Music](https://acemusic.ai)을 표시합니다. 링크를 지원하지 않는 곳에는 전체 주소를 적습니다. 아미고 뮤지션의 Steam 상점 설명에는 [별도 표기 방식](#steam-attribution)을 적용합니다. 다른 스토어에서 주소도 금지하면 먼저 별도 서면 승인을 받으세요.
 
 ## 공통 언어팩
 
@@ -124,6 +124,24 @@ make release          # 앱과 엔진 패키지
 
 `make packages`와 `make release`는 GitHub에 업로드하지 않습니다. `AMIGO_DIST_DIR`는 앱용이며 엔진 출력 경로는 `ENGINE_PACKAGE_ARGS="--output-dir 경로"`로 지정합니다.
 
+<a id="steam-attribution"></a>
+
+### Steam 상점의 출처 표기 / Steam listing credit
+
+2026년 12월 20일에 받은 서면 승인은 **아미고 뮤지션의 Steam 상점 설명**에서만 주소를 생략하도록 허용합니다. 다른 제품이나 포크, 다른 스토어에 이 예외를 적용하지 마세요. [Flash 이용 조건](https://huggingface.co/ACE-Music/ACE-Music-V1-Flash/blob/main/LICENSE)과 다운로드 전 동의 절차는 그대로 유지합니다. 승인 메일 원본은 저장소 밖에서 보관합니다.
+
+1. [Steamworks 상점 설명 지침](https://partner.steamgames.com/doc/store/page/description)에 따라 긴 설명의 작곡 기능 소개에 `ACE Music` 이름을 그대로 넣습니다. 아래 인용문 중 해당 언어의 문장만 사용하세요. 본문이나 홍보 이미지에는 URL, 도메인, QR 코드를 넣지 않습니다.
+2. 공식 웹사이트(Website) 입력란에는 `https://baram-infotech.github.io/Amigo_Musician/`을 지정합니다. 제품 페이지 첫 화면의 [ACE Music](https://acemusic.ai) 링크가 공식 사이트로 직접 연결되어야 합니다.
+3. 심사 요청 전에 Steam 미리보기에서 웹사이트를 열어 위 경로를 확인합니다. 실제 배포 빌드의 생성 및 재생 화면과 앱 정보, README, 매뉴얼에서도 링크를 확인합니다. 이 승인은 Valve의 상점 심사와 별개입니다. [콘텐츠 설문](https://partner.steamgames.com/doc/gettingstarted/contentsurvey)에는 실제 빌드의 선택형 로컬 생성 기능을 반영하세요.
+
+**한국어**
+
+> 아미고 뮤지션은 ACE Music V1 Flash를 이용한 로컬 작곡 기능을 선택 사항으로 제공합니다. 모델은 앱에 포함되지 않으며, 이용 조건에 동의한 뒤 별도로 내려받을 수 있습니다.
+
+**English**
+
+> Amigo Musician offers optional local music generation with ACE Music V1 Flash. The model is not bundled with the app. You can download it separately after accepting its license terms.
+
 ### Steam Linux용 디렉터리
 
 Steam Linux Runtime SDK는 빌드용이며 [Steamworks SDK](https://partner.steamgames.com/doc/sdk)는 업로드와 Steam 기능 연동에 사용합니다.
@@ -200,7 +218,7 @@ gh secret set PPA_GPG_PASSPHRASE --env launchpad-ppa
 #### 배포와 재시도
 
 - `X.Y.Z` 또는 `vX.Y.Z` 형식의 정식 GitHub 릴리스를 공개하면 `release-ppa.yml`이 `main`의 `ppa.yml`을 요청합니다. 단순 태그 푸시와 초안은 대상에서 빠집니다. 릴리스 커밋은 `main` 이력에 있어야 합니다. 릴리스를 기본 `GITHUB_TOKEN`으로 공개하여 이벤트가 전달되지 않으면 수동 실행하세요.
-- 프리릴리스는 직접 실행합니다. 예를 들어 `release_tag`에 `0.1.4-alpha`를 입력하고 `release_sha`는 비웁니다. `alpha`, `beta`, `rc` 및 `beta.1` 같은 번호를 지원합니다. `upload`를 켠 경우에만 검토 후 서명·전송합니다. 같은 PPA에 올리면 일반 사용자의 업데이트 대상이 되므로 시험판 전용 PPA가 필요하면 대상 설정을 먼저 검토하세요.
+- 프리릴리스는 직접 실행합니다. 예를 들어 `release_tag`에 `0.2.0-alpha`를 입력하고 `release_sha`는 비웁니다. `alpha`, `beta`, `rc` 및 `beta.1` 같은 번호를 지원합니다. `upload`를 켠 경우에만 검토 후 서명·전송합니다. 같은 PPA에 올리면 일반 사용자의 업데이트 대상이 되므로 시험판 전용 PPA가 필요하면 대상 설정을 먼저 검토하세요.
 - 승인 전 실행 요약의 커밋·해시, 업로드 대상과 두 환경의 빌드 로그를 확인하세요. 무서명 `ppa-source` 아티팩트는 7일 보관합니다. 승인 후 릴리스와 해시를 다시 확인하고 `debsign`과 `dput`으로 소스만 전송합니다. Launchpad의 수락 메일과 PPA의 **View package details** 에서 두 빌드가 모두 Published가 되었는지 확인하세요.
 - 이미 수락된 버전은 재사용할 수 없습니다. 같은 태그에서 패키징만 고칠 때 `revision`을 1씩 올리고 최초 `.orig.tar.xz` 해시와 일치하는지 확인하세요. 한 배포판만 전송에 실패했다면 `series`에 해당 시리즈만 지정합니다. 앱 소스가 달라지면 새 버전을 사용하세요.
 - 설치는 `sudo add-apt-repository ppa:OWNER/NAME`, `sudo apt update`, `sudo apt install amigo-suite` 순서입니다. `apt-cache policy amigo-suite`에서 배포판과 설치 후보 버전을 확인할 수 있습니다.
@@ -210,8 +228,8 @@ gh secret set PPA_GPG_PASSPHRASE --env launchpad-ppa
 Linux amd64에서 Python 3.11 이상, Git, Cargo 1.100.1, dpkg-dev, xz-utils와 `AMIGO_PUBLISH_EMAIL`, `AMIGO_SUPPORT_EMAIL`을 준비합니다. Git 이력이 있는 클론에서 실행하세요. `make ppa-source`는 현재 커밋을 사용하고, 아래 명령은 기존 태그를 지정하는 예시입니다. 출력 디렉터리는 비어 있어야 합니다.
 
 ```sh
-python3 tools/ppa.py --ref refs/tags/0.1.4-alpha --tag 0.1.4-alpha --revision 1
-python3 tools/ppa_verify.py dist/ppa 0.1.4-alpha 1
+python3 tools/ppa.py --ref refs/tags/0.2.0-alpha --tag 0.2.0-alpha --revision 1
+python3 tools/ppa_verify.py dist/ppa 0.2.0-alpha 1
 for base in 24.04 26.04; do
   docker build --build-arg "base=$base" -t "amigo-ppa:$base" - < packaging/ppa/Dockerfile
   docker run --rm --network none --cap-drop ALL --security-opt=no-new-privileges \
@@ -246,7 +264,7 @@ bash tools/test-appimages.sh dist
 Debian 11 컨테이너에서 앱을 한 번 컴파일하고 `dist/Amigo-{Musician,Player,Instrument}-<버전>-x86_64.AppImage`를 만듭니다. 소스와 Cargo 캐시는 읽기 전용이며 컴파일 단계에서는 네트워크가 차단됩니다. [Type 2 런타임 소스와 빌드 안내](https://github.com/AppImage/type2-runtime/tree/dd6cebedcbddde9c82f89b011e8e1d40b6e43868)를 참고하세요. 런타임과 라이선스는 고정한 SHA-256으로 검사합니다. 런타임을 갱신할 때 `tools/release_assets.py`의 크기와 지문도 함께 검토하세요. 승인 전에는 SquashFS 내부의 앱 이름과 버전, ELF 아키텍처, glibc 요구 버전(최대 2.31)을 대조합니다.
 
 - 뮤지션은 `--mcp` 뒤의 인자를 내장 MCP 서버로 전달합니다. 플레이어는 libopenmpt를 포함합니다. 인스트루먼트는 시스템 브라우저를 사용합니다. 실제 데스크톱의 그래픽 드라이버, X11 또는 Wayland, ALSA와 udev가 필요합니다. 최소 X11 환경에서는 Xcursor, Xi, Xrandr, xkbcommon 등도 설치하세요.
-- FUSE를 사용할 수 없으면 `APPIMAGE_EXTRACT_AND_RUN=1 ./Amigo-Player-0.1.4-x86_64.AppImage`처럼 임시 압축 해제로 실행하세요. 이 변수는 해당 실행에만 적용됩니다. 앱 메뉴에서도 사용하려면 그래픽 세션에 설정해야 합니다.
+- FUSE를 사용할 수 없으면 `APPIMAGE_EXTRACT_AND_RUN=1 ./Amigo-Player-0.2.0-x86_64.AppImage`처럼 임시 압축 해제로 실행하세요. 이 변수는 해당 실행에만 적용됩니다. 앱 메뉴에서도 사용하려면 그래픽 세션에 설정해야 합니다.
 - 통합은 선택 사항입니다. Python 3.8 이상과 desktop-file-utils, shared-mime-info를 준비합니다. `--desktop-integration`은 KDialog 또는 Zenity로 등록·해제를 확인합니다. `--integrate`와 `--unintegrate`는 대화 상자 없이 동작합니다. `XDG_DATA_HOME` 아래에 앱별 아이콘과 실행 항목, MIME 정보, Dolphin용 AMM 동작(뮤지션 편집, 플레이어 열기·목록 추가)을 등록합니다. 기본 연결을 직접 지정하지 않으며 수동 편집된 파일은 보호합니다. 등록 해제는 현재 등록한 파일에서 실행하세요.
 
 ### Windows MSI와 포터블 ZIP
@@ -348,7 +366,7 @@ SVG 문구는 앱 언어팩을 우선 사용합니다. 그림에서만 쓰는 �
 
 추가 언어의 접이식 조작 목록은 [상세 절차](docs/guide/details.json)와 [언어별 동작 표현](docs/guide/actions.json)을 조합합니다. [문서 제목](docs/guide/lessons.json)의 첫 두 값은 매뉴얼과 튜토리얼 제목입니다. 본문 수정 후 아래의 빌드 검사와 브라우저 검사를 모두 실행하세요.
 
-[샘플 번역](docs/guide/songs.json)의 파일명으로 안내서와 README의 곡 목록을 함께 만듭니다. 신규 곡은 출처와 이용 조건을 [MUSIC.md](MUSIC.md)에 적고, 배포할 AMM의 SHA-256을 `packaging/public-media.sha256`에 등록하세요. 26개 언어의 설명을 채운 뒤 `--refresh`로 한·영 README의 곡 목록과 [다국어 빠른 시작](docs/readme/README.md)을 갱신합니다. 용어 파일 `docs/guide/terms.json`에는 0.1.4 설명서에 쓰이는 앱 용어를 담습니다. 앱 언어팩이 없는 소스에서도 같은 문서를 만들 수 있습니다. 영어로 남은 일부 전문어는 [문서 용어집](docs/guide/glossary.json)에서 보충합니다.
+[샘플 번역](docs/guide/songs.json)의 파일명으로 안내서와 README의 곡 목록을 함께 만듭니다. 신규 곡은 출처와 이용 조건을 [MUSIC.md](MUSIC.md)에 적고, 배포할 AMM의 SHA-256을 `packaging/public-media.sha256`에 등록하세요. 26개 언어의 설명을 채운 뒤 `--refresh`로 한·영 README의 곡 목록과 [다국어 빠른 시작](docs/readme/README.md)을 갱신합니다. 용어 파일 `docs/guide/terms.json`에는 현재 설명서에 쓰이는 앱 용어를 담습니다. 앱 언어팩이 없는 소스에서도 같은 문서를 만들 수 있습니다. 영어로 남은 일부 전문어는 [문서 용어집](docs/guide/glossary.json)에서 보충합니다.
 
 Linux에서 녹화한 뮤지션과 플레이어 연주 영상은 [videos](docs/guide/videos)의 웹용 MP4와 WebP 미리보기를 사용합니다. 영상을 교체하면 `tools/build-guide.py`의 `VIDEOS`에서 미리보기 높이와 재생 시간을 갱신하고 한·영 README의 시간과 용량을 확인하세요. `--refresh`로 HTML과 README용 SVG를 함께 생성합니다. 미리보기는 HTML에 포함되며, 로컬에서 재생하려면 `index.html` 옆에 `videos/` 폴더와 두 MP4가 필요합니다. Pages 주소를 바꾸면 두 README의 `#demo-musician`, `#demo-player` 링크도 갱신하세요.
 
@@ -390,7 +408,7 @@ node tools/test-instrument-surface.cjs
 - **재배포** · 공개한 버전을 다시 올릴 때는 아래 명령을 사용합니다. 문서만 긴급 수정한 경우에는 Publish Musician handbook을 `main`에서 입력값 없이 직접 실행할 수도 있습니다.
 
 ```sh
-gh workflow run release-guide.yml --ref main -f release_tag=0.1.4-alpha
+gh workflow run release-guide.yml --ref main -f release_tag=0.2.0-alpha
 ```
 
 GitHub 웹이나 개인 인증으로 실행한 CLI에서 공개하면 [release.published](https://docs.github.com/en/actions/reference/workflows-and-actions/events-that-trigger-workflows#release) 이벤트가 발생합니다. 나중에 Actions의 기본 `GITHUB_TOKEN`으로 릴리스까지 자동화한다면 [후속 실행 제한](https://docs.github.com/en/actions/how-tos/write-workflows/choose-when-workflows-run/trigger-a-workflow#triggering-a-workflow-from-a-workflow)이 있으므로 공개 직후 위 재배포 명령도 호출해야 합니다.

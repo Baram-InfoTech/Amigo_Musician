@@ -26,6 +26,7 @@ pub struct InstrumentRef {
 }
 #[derive(Serialize, Deserialize)]
 pub struct Performance {
+    #[serde(deserialize_with = "archive::read_version")]
     version: u32,
     instruments: Vec<InstrumentRef>,
     title: String,
@@ -307,6 +308,7 @@ fn manifest(zip: &mut zip::ZipArchive<impl Read + Seek>) -> Result<Option<Perfor
 pub fn score_summary(reader: impl Read + Seek, rate: u32) -> Result<(String, f64)> {
     #[derive(Deserialize)]
     struct Score {
+        #[serde(deserialize_with = "archive::read_version")]
         version: u32,
         title: String,
         bpm: f64,
@@ -356,10 +358,17 @@ pub fn open_path(
         } else {
             path.parent().unwrap_or(Path::new(".")).join(hint)
         };
-        Ok(Bank::open(&candidate)
-            .ok()
-            .map(|bank| (bank, Some(candidate))))
+        Ok(bank_candidate(Bank::open(&candidate))?.map(|bank| (bank, Some(candidate))))
     })
+}
+
+/// 다시 연결할 수 있는 경로 오류와 앱 업데이트가 필요한 형식 오류를 구분한다.
+pub fn bank_candidate(result: Result<Bank>) -> Result<Option<Bank>> {
+    match result {
+        Ok(bank) => Ok(Some(bank)),
+        Err(e) if e.is::<archive::NewerFormat>() => Err(e),
+        Err(_) => Ok(None),
+    }
 }
 
 pub fn read_with_banks(
@@ -523,6 +532,50 @@ mod tests {
         Ok(())
     }
 
+    #[test]
+    fn newer_formats_survive_schema_changes_and_must_not_prompt_for_relink() -> Result<()> {
+        let dir = tempfile::tempdir()?;
+        let bank = dir.path().join("test.ami");
+        let song = dir.path().join("test.amm");
+        let p = music();
+        Bank::collect(&p, &[0, 1])?.save(&bank)?;
+        save(&p, &song, std::slice::from_ref(&bank))?;
+        let newer = serde_json::json!({"samples":"changed","tracks":{}, "version":2});
+        archive::save_encoded(&bank, "instruments.json", &newer, &[], |_, _| Ok(None))?;
+        let err = open_path(&song, |_, _| panic!("unexpected relink"))
+            .err()
+            .unwrap();
+        assert_eq!(
+            err.downcast_ref::<archive::NewerFormat>().unwrap().format,
+            "AMI"
+        );
+        for name in [MANIFEST, "song.json"] {
+            archive::save_encoded(&song, name, &newer, &[], |_, _| Ok(None))?;
+            for err in [
+                score_summary(File::open(&song)?, 48000).unwrap_err(),
+                Project::open(&song).err().unwrap(),
+            ] {
+                let info = err.downcast_ref::<archive::NewerFormat>().unwrap();
+                assert_eq!((info.format, info.version, info.supported), ("AMM", 2, 1));
+            }
+            for invalid in [
+                serde_json::json!([2]),
+                serde_json::json!({"version":"2"}),
+                serde_json::json!({"version":1}),
+                serde_json::json!({"nested":{"version":2}}),
+            ] {
+                archive::save_encoded(&song, name, &invalid, &[], |_, _| Ok(None))?;
+                assert!(
+                    !Project::open(&song)
+                        .err()
+                        .unwrap()
+                        .is::<archive::NewerFormat>()
+                );
+            }
+        }
+        Ok(())
+    }
+
     fn music() -> Project {
         let mut p = Project::empty();
         p.add("Strings", 44100, vec![4100; 8192], 60, Family::Strings);
@@ -548,6 +601,55 @@ mod tests {
         let mut out = vec![0.; 16000];
         play.render(&mut out);
         out
+    }
+
+    #[test]
+    fn duplicate_pcm_preserves_independent_patches_audio_and_links() -> Result<()> {
+        let dir = tempfile::tempdir()?;
+        let bank_path = dir.path().join("pair.ami");
+        let embedded = dir.path().join("pair.amm");
+        let linked = dir.path().join("linked.amm");
+        let mut p = music();
+        // 서로 다른 할당에서 시작해야 포인터 비교만 하는 회귀를 잡을 수 있다.
+        for (i, s) in p.samples.iter_mut().enumerate() {
+            *s = Sample::from_i16(
+                44100,
+                (0..8192)
+                    .map(|n| ((n * 137) % 20000 - 10000) as i16)
+                    .collect(),
+            );
+            s.source = format!("take {i}");
+        }
+        p.patches[1].points = [25, 120, 256, 4096];
+        p.patches[1].mode = crate::project::PlayMode::Loop;
+        let expected = audio(p.clone());
+        assert!(expected[8000..].iter().any(|&x| x.abs() > 1e-4));
+        let bank = Bank::collect(&p, &[0, 1])?;
+        bank.save(&bank_path)?;
+        p.save(&embedded)?;
+        for path in [&bank_path, &embedded] {
+            let mut zip = zip::ZipArchive::new(File::open(path)?)?;
+            zip.by_name("samples/0.flac")?;
+            assert!(zip.by_name("samples/1.flac").is_err());
+        }
+        let mut catalog = crate::bank::BankCatalog::open(&bank_path)?;
+        let selected = catalog.read_selected(&[false, true])?;
+        assert_eq!(selected.samples.len(), 1);
+        assert_eq!(selected.samples[0].source, "take 1");
+        assert_eq!(selected.patches[0].points, p.patches[1].points);
+        let both = catalog.read_selected(&[true, true])?;
+        assert!(Arc::ptr_eq(&both.samples[0].pcm, &both.samples[1].pcm));
+        save(&p, &linked, &[bank_path])?;
+        assert_eq!(audio(Project::open(&linked)?), expected);
+        let mut loaded = Project::open(&embedded)?;
+        assert!(Arc::ptr_eq(&loaded.samples[0].pcm, &loaded.samples[1].pcm));
+        assert_eq!(audio(loaded.clone()), expected);
+        loaded.replace_sample(1, Sample::from_i16(44100, vec![0; 64]));
+        assert_eq!(
+            loaded.samples[loaded.patches[0].sample].pcm,
+            p.samples[0].pcm
+        );
+        Ok(())
     }
 
     #[test]

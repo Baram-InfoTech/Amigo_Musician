@@ -21,9 +21,9 @@ In Amigo Musician choose **File → Open Song / Import**, inspect the notes and 
 | MusicXML (.xml too) | 파트 악보 / Partwise | —                       | —                        |
 | AMI, SFZ, SF2, SF3  | —                    | 가능 / Yes              | —                        |
 
-IT를 **곡 열기 / 가져오기**로 열면 첫 서브송의 연주 순서를 따라 각 채널에 편집 가능한 음표를 만든다. 같은 패턴을 두 번 방문하면 두 구간을 독립적으로 편집할 수 있다. **악기 가져오기**에서는 악기만 추출한다. AMI·SF2·SF3는 **악기 가져오기**에서 목록을 연 뒤 여러 악기를 골라 현재 프로젝트에 추가한다. SF2·SF3의 목록 단위는 프리셋이다. SFZ는 매핑과 그 매핑이 참조하는 음원을 읽는다. 소리를 AMM에 내장할 때는 복원 가능한 정수 PCM을 FLAC으로, 그 밖의 샘플을 zstd로 저장한다.
+IT를 **곡 열기 / 가져오기**로 열면 첫 서브송의 연주 순서를 따라 각 채널에 편집 가능한 음표를 만든다. 같은 패턴을 두 번 방문하면 두 구간을 독립적으로 편집할 수 있다. **악기 가져오기**에서는 악기만 추출한다. AMI·SF2·SF3는 **악기 가져오기**에서 목록을 연 뒤 여러 악기를 골라 현재 프로젝트에 추가한다. SF2·SF3의 목록 단위는 프리셋이다. SFZ는 매핑과 그 매핑이 참조하는 음원을 읽는다. 소리를 AMM에 내장할 때는 복원 가능한 정수 PCM을 FLAC으로, 그 밖의 샘플을 zstd로 저장한다. 음원 형식과 PCM이 완전히 일치하면 [규격 1의 `pcm_ref`](amm-ami-format.md#shared-pcm)로 압축 데이터만 공유하고 악기별 음정과 반복점은 유지한다.
 
-**English.** Open an IT module as a project to flatten the first subsong into editable channel notes. Instrument import extracts the patches separately. AMI and SF2/SF3 offer a selection list. SFZ imports its mapping and referenced samples. When embedding these instruments in an AMM, the writer chooses a lossless codec per sample.
+**English.** Open an IT module as a project to flatten the first subsong into editable channel notes. Instrument import extracts the patches separately. AMI and SF2/SF3 offer a selection list. SFZ imports its mapping and referenced samples. When embedding these instruments in an AMM, the writer chooses a lossless codec per sample. Version 1 can share identical PCM through `pcm_ref` while preserving each patch’s tuning and loop points.
 
 ### IT의 틱과 보이스 / IT ticks and voices
 

@@ -379,10 +379,16 @@ public final class PlayerActivity extends Activity implements PlaybackService.Co
         }
     }
     private void showProblem(String message) {
+        boolean update = PlaylistDocuments.UPDATE_MESSAGE.equals(message);
         message = lang.tr(message);
         open.setIcon(Icon.WARNING);
         hint(open, lang.tr("곡 열기") + " · " + message);
-        Toast.makeText(this, message, Toast.LENGTH_SHORT).show();
+        if (update && !isFinishing() && !isDestroyed()) {
+            new android.app.AlertDialog.Builder(this).setMessage(message)
+                .setPositiveButton(lang.tr("확인"), null).show();
+        } else {
+            Toast.makeText(this, message, Toast.LENGTH_SHORT).show();
+        }
     }
     // UI 스레드에서만 변경한다. 목록 읽기와 위치 복원이 겹쳐도 마지막 작업까지 표시한다.
     private int pendingTasks;
@@ -778,6 +784,7 @@ public final class PlayerActivity extends Activity implements PlaybackService.Co
         final int token;
         final boolean interactive;
         String missing;
+        boolean newerFormat; // JNI openSong의 요청별 결과
         BankResolver(Uri source, int token, boolean interactive) {
             this.source = source; this.token = token; this.interactive = interactive;
         }
@@ -1153,6 +1160,7 @@ public final class PlayerActivity extends Activity implements PlaybackService.Co
             if (progress != null) progress.set(-1);
             BankResolver banks = new BankResolver(entry.uri, token, interactive);
             long handle = openSong(temp.getPath(), (entry.name + "\0").getBytes(StandardCharsets.UTF_8), banks, progress);
+            if (banks.newerFormat) throw new IOException(PlaylistDocuments.UPDATE_MESSAGE);
             if (handle == 0) throw new IOException(banks.missing != null ? banks.missing : "지원하지 않거나 손상된 곡입니다.");
             return handle;
         } finally { temp.delete(); }

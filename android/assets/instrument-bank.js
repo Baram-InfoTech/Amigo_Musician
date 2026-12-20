@@ -54,7 +54,10 @@ const InstrumentBank = (() => {
       const manifest = entries.get('instruments.json');
       check(manifest && manifest.compressionMethod === 93, '악기 목록을 읽을 수 없습니다');
       const bank = JSON.parse(await manifest.getData(new zip.TextWriter(), {checkSignature:true}));
-      check(bank.version === 1, '지원하지 않는 악기 모음 버전입니다');
+      const supportedVersion = 1;
+      check(!Number.isSafeInteger(bank?.version) || bank.version <= supportedVersion,
+        '새 버전의 파일입니다. 앱을 업데이트해 주세요.');
+      check(bank?.version === supportedVersion, '지원하지 않는 악기 모음 버전입니다');
       const {roots, patches, samples} = bank;
       check(Array.isArray(patches) && Array.isArray(samples) && Array.isArray(roots) &&
         roots.length && roots.every(i => index(i, patches.length)) && new Set(roots).size === roots.length,
@@ -63,7 +66,14 @@ const InstrumentBank = (() => {
         const codec = s.codec;
         const flac = codec === 'flac';
         check(flac || codec === 'zstd', '지원하지 않는 샘플 코덱입니다');
-        const item = entries.get('samples/'+i+(flac?'.flac':'.pcm'));
+        // 원본 악기를 선택하지 않아도 참조한 음원을 직접 찾는다. 다단 참조는 허용하지 않는다.
+        const owner = s.pcm_ref ?? i;
+        if (s.pcm_ref != null) {
+          const first = samples[owner];
+          check(index(owner,i) && first.pcm_ref == null &&
+            ['codec','format','frames','channels','rate'].every(k => first[k] === s[k]), '잘못된 샘플입니다');
+        }
+        const item = entries.get('samples/'+owner+(flac?'.flac':'.pcm'));
         check(item && item.compressionMethod === (flac ? 0 : 93) && ["I16","F32"].includes(s.format) &&
           Number.isInteger(s.channels) && index(s.channels - 1, 32) &&
           (s.source === undefined || typeof s.source === 'string') &&
@@ -72,7 +82,7 @@ const InstrumentBank = (() => {
         check(Number.isSafeInteger(frames) && frames >= 0 &&
           (flac ? s.channels <= 8 && frames > 0 : frames * frameBytes(s) === item.uncompressedSize), '잘못된 샘플 길이입니다');
         check(Number.isSafeInteger(frames * frameBytes(s)), '잘못된 샘플 크기입니다');
-        return {item,frames,flac};
+        return {item,frames,flac,owner};
       });
       for (const p of patches) {
         if (p.tone != null) {
@@ -120,10 +130,15 @@ const InstrumentBank = (() => {
           check(selected.length && selected.every(id => valid.has(id)), '악기를 선택하세요');
           const {voices, sampleIds} = references(patches,selected), sounds = {};
           let done = 0;
+          const blobs = new Map();
           for (const id of sampleIds) {
-            const {item,frames,flac} = pcm[id];
-            const blob = await item.getData(new zip.BlobWriter(), {checkSignature:true});
-            if (flac) flacBits(new Uint8Array(await blob.slice(0,42).arrayBuffer()),samples[id],frames);
+            const {item,frames,flac,owner} = pcm[id];
+            if (!blobs.has(owner)) {
+              const blob = await item.getData(new zip.BlobWriter(), {checkSignature:true});
+              if (flac) flacBits(new Uint8Array(await blob.slice(0,42).arrayBuffer()),samples[id],frames);
+              blobs.set(owner, blob);
+            }
+            const blob = blobs.get(owner);
             sounds[id] = {...samples[id], frames, packedFlac:flac, blob};
             progress?.(++done,sampleIds.size);
           }
@@ -132,18 +147,23 @@ const InstrumentBank = (() => {
         async extract(root, audio) {
           check(roots.includes(root), '악기를 선택하세요');
           const {voices,sampleIds} = references(patches,[root]), sounds = {};
-          const decoders = new Map();
+          const decoders = new Map(), decoded = new Map();
           async function loadSample(id) {
+            const {owner} = pcm[id];
+            if (!decoded.has(owner)) decoded.set(owner, loadPcm(owner));
+            sounds[id] = {...samples[id], ...await decoded.get(owner)};
+          }
+          async function loadPcm(id) {
             const {item, frames, flac} = pcm[id], sample = samples[id];
             let encoded;
             if (flac) encoded = await item.getData(new zip.Uint8ArrayWriter(), {checkSignature:true});
             if (audio && flac) {
               const buffer = await nativeFlac(audio, decoders, sample, frames, encoded);
-              if (buffer) { sounds[id] = {...sample, buffer}; return; }
+              if (buffer) return {buffer};
             }
             const blob = flac ? await decodeFlac(encoded, sample, frames) :
               await item.getData(new zip.BlobWriter(), {checkSignature:true});
-            sounds[id] = audio ? {...sample, buffer:await pcmBuffer(audio, sample, blob)} : {...sample, blob};
+            return audio ? {buffer:await pcmBuffer(audio, sample, blob)} : {blob};
           }
           const ids = [...sampleIds], batch = audio ? 4 : 1;
           for (let i = 0; i < ids.length; i += batch) {

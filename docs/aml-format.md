@@ -30,6 +30,10 @@
 
 ## 오류 처리 / Failure handling
 
+예를 들어 `{"version":2,"paths":[]}`은 규격 1 플레이어에서 [업데이트 안내](file-formats.md#newer-files)를 표시한다. 빈 목록으로 교체하지 않는다. 반대로 규격 1 목록 안에서 개별 AMM만 더 높은 규격이면 자동 재생 시 그 곡에만 경고가 붙는다.
+
+**English.** A newer AML prompts an update and leaves the existing playlist intact. If only a song in a supported playlist is newer, automatic playback flags that entry and continues.
+
 `{"version":1,"paths":["a.amm","b.AML"]}`은 목록을 중첩하므로 전체가 잘못된 입력이다. 반면 `{"version":1,"paths":["a.amm","b.amm"]}`에서 첫 파일만 찾을 수 없는 경우 목록 자체는 유효하다. 이때 두 번째 곡의 위치는 처음부터 두 번째로 유지한다.
 
 **English.** Reject a nested playlist at parse time. Keep a valid list intact when resolving one of its songs fails. Preserve the original indices for playback and diagnostics.

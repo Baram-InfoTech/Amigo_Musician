@@ -34,6 +34,12 @@
   </screenshots>
   <content_rating type="oars-1.1"/>
   <releases>
+    <release version="0.2.0" date="2026-12-20">
+      <description>
+        <p>Identical samples share lossless audio data within each AMI or AMM file. Export individual samples as MP3 in Musician. The apps now prompt you to update when a file requires a newer format.</p>
+        <p xml:lang="ko">AMI와 AMM 파일 안에서 동일한 음원은 무손실로 한 번만 저장합니다. 뮤지션에서 개별 음원을 MP3로 내보낼 수 있습니다. 더 높은 파일 규격이 필요하면 앱 업데이트를 안내합니다.</p>
+      </description>
+    </release>
     <release version="0.1.4" date="2026-12-20">
       <description>
         <p>Play through several audio devices at once in Musician and Player. Choose a light or dark theme across all three apps. Musician adds a tracker layout and optional local composition with ACE Music V1 Flash and Lego.</p>

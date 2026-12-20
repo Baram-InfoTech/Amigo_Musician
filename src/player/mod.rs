@@ -78,10 +78,12 @@ pub struct App {
     filename: String,
     pending_title: bool,
     file_error: String,
+    format_notice: crate::dialogs::FormatNotice,
     audio_error: String,
     selected: usize,
     show_stage: bool,
     about: crate::about::Dialog,
+    browser: crate::browser::Browser,
     show_info: bool,
     cover: Option<egui::TextureHandle>,
 }
@@ -129,6 +131,7 @@ impl App {
             filename: String::new(),
             pending_title: false,
             file_error: String::new(),
+            format_notice: Default::default(),
             audio_error,
             launcher: None,
             loading: None,
@@ -153,6 +156,7 @@ impl App {
             selected: 0,
             show_stage: false,
             about: Default::default(),
+            browser: Default::default(),
             show_info: false,
             cover: None,
         }
@@ -215,7 +219,11 @@ impl App {
             let (songs, interactive) = match item {
                 Import::Song(path) => (vec![path], true),
                 Import::Error(error) => {
-                    self.file_error = error;
+                    self.file_error = if self.format_notice.capture(&error) {
+                        error.root_cause().to_string()
+                    } else {
+                        format!("{error:#}")
+                    };
                     continue;
                 }
                 Import::Folder(file) => {
@@ -366,6 +374,7 @@ impl App {
                             let reason = format!("{e:#}");
                             entry.error = Some(reason.clone());
                             if self.wanted == Some((load.id, true)) {
+                                self.format_notice.capture(&e);
                                 self.file_error = reason;
                             }
                             if self.wanted == Some((load.id, false)) {
@@ -734,10 +743,12 @@ impl eframe::App for App {
         }
         self.info_dialog(ui.ctx());
         self.about.show(ui.ctx(), "player");
+        self.browser.update(ui.ctx(), frame, self.pinned);
         if self.show_stage {
             stage::show(self, ui.ctx());
         }
         view::playlist_folder(self, ui.ctx());
+        self.format_notice.show(ui.ctx());
         if self.saving.is_some() && ui.input(|i| i.viewport().close_requested()) {
             ui.ctx()
                 .send_viewport_cmd(egui::ViewportCommand::CancelClose);
@@ -856,6 +867,16 @@ mod tests {
         assert_eq!(app.list.current, Some(old_id));
         assert!(!app.playlist_open);
         assert!(!app.file_error.is_empty());
+
+        let newer = directory.path().join("newer.aml");
+        std::fs::write(&newer, r#"{"version":3,"items":[]}"#)?;
+        app.add_files([newer], usize::MAX, true);
+        finish_imports(&mut app);
+        assert_eq!(app.list.current, Some(old_id));
+        assert!(
+            app.file_error
+                .starts_with(amm_runtime::archive::UPDATE_MESSAGE)
+        );
 
         app.add_files([list.clone()], usize::MAX, true);
         finish_imports(&mut app);

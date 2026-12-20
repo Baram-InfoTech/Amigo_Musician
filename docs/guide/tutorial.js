@@ -552,6 +552,7 @@
             `<div class="wrap workshop"><header class="intro"><h1>${tr('첫 연주 녹음하기', 'Record your first take')}</h1>
     <p>${tr('First Light에 벨 멜로디를 한 줄 더합니다. 커서와 키 입력을 따라간 뒤 뮤지션에서 같은 과정을 연주해 보세요.', 'Add a second bell melody to First Light. Watch the pointer and keystrokes, then try the same steps in Musician.')}</p></header>
     <div class="practice"><a class="secondary" href="${sample('first-light.amm')}" download>${icon('download')}First Light · AMM</a>
+    ${Guide.credit}
     <a href="${link('index.html', '#samples')}">${tr('연습 파일과 이용 조건', 'Practice files and terms')}</a></div>
     <div class="studio"><section class="democard"><div class="stage-top"><strong>First Light</strong><span>${tr('조작 시연', 'Interaction demo')}</span></div>
     <svg id="screen" viewBox="0 0 640 296" role="img" aria-labelledby="lesson-title" aria-describedby="directions"><g id="scene"></g><g id="cursor"><circle id="click-ring" fill="none" stroke="#ffb455" stroke-width="2"/><path d="m0 0 3 21 5-7 7 8 4-3-7-8 8-2z" fill="#fff4dd" stroke="#21182c" stroke-width="1.5"/></g></svg>

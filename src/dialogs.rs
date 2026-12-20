@@ -98,6 +98,43 @@ pub fn modal(ctx: &Context, name: &'static str, contents: impl FnOnce(&mut Ui)) 
             && ctx.input_mut(|i| i.consume_key(Modifiers::NONE, Key::Escape)))
 }
 
+/// 직접 열기에서만 모달을 띄운다. 자동 재생 중에는 목록 경고만 남긴다.
+#[derive(Default)]
+pub struct FormatNotice(Option<amm_runtime::archive::NewerFormat>);
+
+impl FormatNotice {
+    pub fn capture(&mut self, error: &anyhow::Error) -> bool {
+        if let Some(info) = error.downcast_ref::<amm_runtime::archive::NewerFormat>() {
+            self.0 = Some(*info);
+            return true;
+        }
+        false
+    }
+
+    pub fn show(&mut self, ctx: &Context) {
+        let Some(info) = self.0 else { return };
+        if modal(ctx, "newer-file-format", |ui| {
+            ui.set_width((ctx.content_rect().width() - 44.).clamp(120., 340.));
+            ui.heading(format!(
+                "{} v{} > v{}",
+                info.format, info.version, info.supported
+            ));
+            ui.add(
+                eframe::egui::Label::new(crate::i18n::paragraph(
+                    ui,
+                    amm_runtime::archive::UPDATE_MESSAGE,
+                ))
+                .wrap(),
+            );
+            if ui.button(crate::i18n::tr("확인")).clicked() {
+                ui.close();
+            }
+        }) {
+            self.0 = None;
+        }
+    }
+}
+
 pub fn window(ctx: &Context, title: &'static str) -> Window<'static> {
     let id = Id::new(title);
     let (at, opening) = placement(ctx, LayerId::new(Order::Middle, id));

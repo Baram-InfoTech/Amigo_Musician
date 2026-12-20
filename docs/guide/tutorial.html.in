@@ -11,6 +11,7 @@
 <header id="mast">{{logo}}</header>
 <main id="main"><div class="wrap">
 <h1>첫 연주 녹음하기 · Record your first take</h1>
+<p>{{credit}}</p>
 <p>First Light 예제를 열고 건반으로 연주를 녹음한 뒤 음표의 위치와 길이를 편집합니다. 곡과 이력을 저장하고 네 박을 WAV로 내보냅니다.</p>
 <p lang="en">Open First Light, record with your keyboard, then change note timing and duration. Save your project and history and export four beats to WAV.</p>
 <a href="index.html">사용 설명서 · Amigo Musician handbook</a>

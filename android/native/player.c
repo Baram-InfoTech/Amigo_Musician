@@ -26,7 +26,7 @@ static void report(void *context, uint8_t percent) {
     if (progress->set && !(*env)->ExceptionCheck(env))
         (*env)->CallVoidMethod(env, progress->value, progress->set, (jint)percent);
 }
-extern Mobile *mobile_open(const uint8_t *, size_t, const char *, void *, BankFd, void *, Report);
+extern Mobile *mobile_open(const uint8_t *, size_t, const char *, void *, BankFd, void *, Report, bool *);
 typedef struct { JNIEnv *env; jobject resolver; jmethodID method; } BankRequest;
 static int bank_fd(void *ctx, const uint8_t *hint, size_t nh, const uint8_t *names, size_t nn, bool retry) {
     BankRequest *req = ctx;
@@ -93,9 +93,15 @@ JNIEXPORT jlong JNICALL JNI_METHOD(openSong)(JNIEnv *env, jclass cls, jstring pa
     if (data == MAP_FAILED) return 0;
     // Java supplies a NUL-terminated UTF-8 display name, independent of the temporary path.
     jbyte *filename = (*env)->GetByteArrayElements(env, display, NULL);
-    Mobile *s = filename ? mobile_open(data, st.st_size, (const char *)filename,&request,bank_fd,&progress,report) : NULL;
+    bool newer_format = false;
+    Mobile *s = filename ? mobile_open(data, st.st_size, (const char *)filename,&request,bank_fd,&progress,report,&newer_format) : NULL;
     if (filename) (*env)->ReleaseByteArrayElements(env, display, filename, JNI_ABORT);
     munmap(data, st.st_size);
+    // 결과는 이번 요청에만 전달한다. 미리 읽는 곡과 직접 여는 곡 사이에 오류가 섞이지 않는다.
+    if (newer_format && !(*env)->ExceptionCheck(env)) {
+        jfieldID field = (*env)->GetFieldID(env, type, "newerFormat", "Z");
+        if (field) (*env)->SetBooleanField(env, resolver, field, JNI_TRUE);
+    }
     return (jlong)(intptr_t)s;
 }
 JNIEXPORT void JNICALL JNI_METHOD(closeSong)(JNIEnv *env, jclass cls, jlong handle) { mobile_free(SONG); }

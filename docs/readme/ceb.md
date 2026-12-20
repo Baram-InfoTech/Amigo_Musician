@@ -1,8 +1,10 @@
-# Amigo Suite · 0.1.4 · [Cebuano](README.md)
+# Amigo Suite · 0.2.0 · [Cebuano](README.md)
 
 [Giya](https://baram-infotech.github.io/Amigo_Musician/index.html?lang=ceb) · [Leksyon](https://baram-infotech.github.io/Amigo_Musician/tutorial.html?lang=ceb)
 
 ## Amigo Musician
+
+[ACE Music](https://acemusic.ai) V1 Flash
 
 [![Amigo Musician](../guide/videos/Timeline-preview.webp)](../guide/videos/AmigoTimeline.mp4)
 

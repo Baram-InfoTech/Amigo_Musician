@@ -81,10 +81,11 @@ def main(source, out, library):
                 for t in targets:
                     v = patches[t]
                     sid = v["sample"]
-                    meta = data["samples"][sid]
+                    meta = data["samples"][sid].copy()
+                    owner = meta.pop("pcm_ref", sid)
                     dtype, fmt = {"F32": ("<f4", "f32le"), "I16": ("<i2", "s16le")}[meta["format"]]
                     pcm = subprocess.run(["ffmpeg", "-v", "error", "-i", "pipe:0", "-f", fmt, "pipe:1"],
-                                         input=bank.read(f"samples/{sid}.flac"), capture_output=True, check=True).stdout
+                                         input=bank.read(f"samples/{owner}.flac"), capture_output=True, check=True).stdout
                     x = np.frombuffer(pcm, dtype).reshape(-1, meta["channels"])
                     rate = meta["rate"]
                     candidate = steady_violin(v | dict(mode="Loop", points=[0,0,len(x),len(x)]),

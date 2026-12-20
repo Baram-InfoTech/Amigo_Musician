@@ -1,8 +1,10 @@
-# Amigo Suite · 0.1.4 · [العربية](README.md)
+# Amigo Suite · 0.2.0 · [العربية](README.md)
 
 [دليل الاستخدام](https://baram-infotech.github.io/Amigo_Musician/index.html?lang=ar) · [درس عملي](https://baram-infotech.github.io/Amigo_Musician/tutorial.html?lang=ar)
 
 ## Amigo Musician
+
+[ACE Music](https://acemusic.ai) V1 Flash
 
 [![Amigo Musician](../guide/videos/Timeline-preview.webp)](../guide/videos/AmigoTimeline.mp4)
 

@@ -2,7 +2,7 @@
 
 [한국어](README.md) · **English** · [24 more languages](docs/readme/README.md)
 
-This guide shows **0.1.4**. Some features, including AI composition, are unavailable in earlier builds.
+This guide covers **0.2.0**. Use version 0.2.0 or later to open new AMI and AMM files with shared samples. Some screenshots show 0.1.4.
 
 Play drums on your phone and add a melody with your computer keyboard. You can start without a musical instrument. To listen to a finished song, open it in Amigo Player.
 
@@ -35,8 +35,8 @@ If the release includes AppImages, choose the x86_64 file for Musician, Player o
 To add the app to your menu and **Open With**, run these commands in the download folder, adjusting the filename to match your version.
 
 ```sh
-chmod +x Amigo-Player-0.1.4-x86_64.AppImage
-./Amigo-Player-0.1.4-x86_64.AppImage --desktop-integration
+chmod +x Amigo-Player-0.2.0-x86_64.AppImage
+./Amigo-Player-0.2.0-x86_64.AppImage --desktop-integration
 ```
 
 Run the second command again to remove the entries. Without a dialog utility, use `--integrate` or `--unintegrate`. Register the new file after moving or replacing it. If FUSE is unavailable, prefix each invocation with `APPIMAGE_EXTRACT_AND_RUN=1`. Desktop integration requires Python 3.

@@ -11,6 +11,7 @@
 <header id="mast">{{logo}}</header>
 <main id="main"><div class="wrap">
 <h1>아미고 뮤지션 사용 설명서 · Amigo Musician handbook</h1>
+<p>{{credit}}</p>
 <p>샘플로 악기를 만들어 연주를 녹음하세요. 구절과 보간 곡선을 편집하고 믹서에서 음량을 맞춘 뒤 오디오로 내보내는 방법을 안내합니다.</p>
 <p lang="en">Learn to build sample instruments, record and edit phrases, shape pitch curves, balance a mix and export audio.</p>
 <a href="tutorial.html">첫 연주 튜토리얼 · First recording tutorial</a>

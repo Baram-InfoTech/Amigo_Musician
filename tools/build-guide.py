@@ -12,9 +12,11 @@ from pathlib import Path
 from shutil import copyfile
 
 from release_contacts import address
+from release_version import Release
 
 ROOT = Path(__file__).resolve().parents[1]
 GUIDE = ROOT / "docs/guide"
+VERSION = Release.read((ROOT / "release.toml").read_text(encoding="utf8")).version
 PAGES = ("index.html", "tutorial.html")
 SCRIPTS = ("guide.js", "steps.js", "screens.js", "workshop.js", "manual.js", "tutorial.js")
 # 원본 녹화는 배포하지 않는다. 아래에 명시한 웹용 MP4만 Pages로 복사한다.
@@ -198,7 +200,7 @@ def render_page(name, terms, songs):
                       f"src:url(data:font/woff2;base64,{data}) format('woff2')}}")
     # 앱과 중복되는 문구는 실제로 사용하는 행만 내장한다. 엄격한 JSON은 Rust, Java와 공유한다.
     scripts = [read(filename) for filename in SCRIPTS]
-    pack = {**terms, "songs": songs, "strings": {key: row.copy() for key, row in terms["strings"].items()}}
+    pack = {**terms, "version": VERSION, "songs": songs, "strings": {key: row.copy() for key, row in terms["strings"].items()}}
     # 앱에 영어만 남은 전문어에는 설명서 전용 번역을 사용한다. 앱에서 번역이 채워지면 그 표현이 우선한다.
     codes = [code for code, _ in pack["languages"][1:]]
     for key, translations in json.loads(read("glossary.json")).items():
@@ -252,6 +254,7 @@ def render_page(name, terms, songs):
     scripts.insert(0, "const handbook = " + data + ";")
     # 화면을 DOM에서 가져오는 스크립트는 정적 갤러리를 모두 읽은 뒤 실행한다.
     parts = {
+        "credit": '<a class="music-credit" dir="ltr" href="https://acemusic.ai">ACE Music</a>',
         "styles": "<style>\n" + "\n".join(styles) + "\n</style>",
         "logo": read("mark.svg").replace("<svg ", '<svg width="34" height="34" aria-hidden="true" ', 1),
         "licenses": escape(read("fonts/NOTICE.txt")),
@@ -320,7 +323,8 @@ def readmes(languages, songs):
     """한·영 소개의 곡 목록과 다른 언어의 빠른 시작 문서를 같은 자료로 만든다."""
     lessons = json.loads((GUIDE / "lessons.json").read_text(encoding="utf8"))
     pages = "https://baram-infotech.github.io/Amigo_Musician/"
-    index = ["# Amigo Suite · 0.1.4", ""]
+    credit = "[ACE Music](https://acemusic.ai) V1 Flash"
+    index = [f"# Amigo Suite · {VERSION}", "", credit, ""]
     for code, native in languages:
         row = songs["locales"][code]
         primary = code in {"ko", "en"}
@@ -342,9 +346,9 @@ def readmes(languages, songs):
         else:
             guide, tutorial, *steps = lessons[code]
             intro = [
-                f"# Amigo Suite · 0.1.4 · [{native}](README.md)", "",
+                f"# Amigo Suite · {VERSION} · [{native}](README.md)", "",
                 f"[{guide}]({pages}index.html?lang={code}) · [{tutorial}]({pages}tutorial.html?lang={code})",
-                "", "## Amigo Musician", "",
+                "", "## Amigo Musician", "", credit, "",
                 "[![Amigo Musician](../guide/videos/Timeline-preview.webp)](../guide/videos/AmigoTimeline.mp4)",
                 "", f"### {tutorial} · [First Light](../../examples/first-light.amm)", "",
                 *(f"{i}. {step}" for i, step in enumerate(steps, 1)),

@@ -38,13 +38,20 @@ ACE_REFERENCE = re.compile(
 LOCAL_SETTINGS = re.compile(rb"AMIGO_ACE_|AMIGO_LEGO_HOME|ACEMUSIC_HOST|--ace-worker|ace[-_]flash|ace[-_]lego", re.I)
 
 
+def credit_page(path):
+    # 언어별 빠른 시작 문서도 원문과 동일한 링크를 요구한다.
+    return path.as_posix() in CREDIT_PAGES or (
+        path.parent == PurePosixPath("docs/readme") and path.suffix == ".md"
+    )
+
+
 def allows_credit(path, data):
     # 빌드 플래그는 개발 문서에서 설명하고 사용자용 안내에는 출처 링크만 허용한다.
     if path.as_posix() == "README.dev.md":
         return b"[ACE Music](https://acemusic.ai)" in data
     if LOCAL_SETTINGS.search(data):
         return False
-    if path.as_posix() in CREDIT_PAGES:
+    if credit_page(path):
         return b"[ACE Music](https://acemusic.ai)" in data
     if path.as_posix() in {"docs/guide/manual.js", "docs/guide/index.html", "docs/guide/tutorial.html"}:
         return b'href="https://acemusic.ai"' in data
@@ -103,7 +110,7 @@ def validate(archive):
                     or item.external_attr >> 28 == 10 or item.file_size > 100 * 1024**2):
                 raise ValueError(f"공개 불가 경로 또는 크기: {path}")
             data = bundle.read(item)
-            if item.filename in CREDIT_PAGES and b"[ACE Music](https://acemusic.ai)" not in data:
+            if credit_page(path) and b"[ACE Music](https://acemusic.ai)" not in data:
                 raise ValueError(f"ACE Music 출처 링크 누락: {path}")
             if SECRET.search(data):
                 raise ValueError(f"비공개 키 형식 발견: {path}")

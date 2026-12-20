@@ -6,6 +6,7 @@ use anyhow::{Context, Result, ensure};
 pub use flac::write_flac;
 use serde::{Deserialize, Serialize, de::DeserializeOwned};
 use std::{
+    collections::HashMap,
     io::{BufReader, BufWriter, Read, Seek, Write},
     path::Path,
     sync::Arc,
@@ -14,6 +15,42 @@ use zip::{CompressionMethod, ZipArchive, ZipWriter, write::SimpleFileOptions};
 
 /// 제품 버전과 독립적으로 관리하는 AMM·AMI 공개 규격 번호.
 pub const FORMAT_VERSION: u32 = 1;
+
+pub const UPDATE_MESSAGE: &str = "새 버전의 파일입니다. 앱을 업데이트해 주세요.";
+
+/// 상위 규격은 잘못된 파일이나 누락된 외부 AMI와 구분하여 UI까지 전달한다.
+#[derive(Debug, Clone, Copy)]
+pub struct NewerFormat {
+    pub format: &'static str,
+    pub version: u64,
+    pub supported: u32,
+}
+
+impl NewerFormat {
+    pub fn check(format: &'static str, version: u64, supported: u32) -> Result<()> {
+        if version > u64::from(supported) {
+            return Err(Self {
+                format,
+                version,
+                supported,
+            }
+            .into());
+        }
+        Ok(())
+    }
+}
+
+impl std::fmt::Display for NewerFormat {
+    fn fmt(&self, f: &mut std::fmt::Formatter<'_>) -> std::fmt::Result {
+        write!(
+            f,
+            "{UPDATE_MESSAGE} · {} v{} > v{}",
+            self.format, self.version, self.supported
+        )
+    }
+}
+
+impl std::error::Error for NewerFormat {}
 
 pub fn read_version<'de, D: serde::Deserializer<'de>>(reader: D) -> Result<u32, D::Error> {
     match u32::deserialize(reader)? {
@@ -24,7 +61,7 @@ pub fn read_version<'de, D: serde::Deserializer<'de>>(reader: D) -> Result<u32, 
     }
 }
 
-#[derive(Deserialize, Clone, Copy)]
+#[derive(Deserialize, Clone, Copy, PartialEq)]
 #[serde(rename_all = "lowercase")]
 pub(crate) enum Codec {
     Flac,
@@ -35,6 +72,7 @@ pub(crate) enum Codec {
 pub(crate) struct StorageFields {
     codec: Codec,
     frames: u64,
+    pcm_ref: Option<usize>,
 }
 
 impl StorageFields {
@@ -51,6 +89,43 @@ impl StorageFields {
     }
 }
 
+#[derive(Clone, Copy)]
+pub(crate) struct Location {
+    pub owner: usize,
+    descriptor: (Codec, u64),
+}
+
+impl Location {
+    pub fn read(self, zip: &mut ZipArchive<impl Read + Seek>, sample: &mut Sample) -> Result<()> {
+        read_stored_sample(zip, self.owner, sample, self.descriptor)
+    }
+}
+
+// 참조는 앞쪽의 실제 멤버로 한 번만 연결한다. AMI의 일부 악기만 가져올 때도
+// 선택되지 않은 원본의 위치를 바로 찾을 수 있고 순환·다단 참조가 생기지 않는다.
+pub(crate) fn sample_table(entries: Vec<DiskSample>) -> Result<(Vec<Sample>, Vec<Location>)> {
+    let mut samples: Vec<Sample> = Vec::with_capacity(entries.len());
+    let mut locations: Vec<Location> = Vec::with_capacity(entries.len());
+    for DiskSample { sample, storage } in entries {
+        let descriptor = storage.descriptor(&sample)?;
+        let owner = storage.pcm_ref.unwrap_or(samples.len());
+        if storage.pcm_ref.is_some() {
+            let original = samples.get(owner).context("잘못된 PCM 참조")?;
+            ensure!(
+                locations[owner].owner == owner
+                    && locations[owner].descriptor == descriptor
+                    && original.format == sample.format
+                    && original.rate == sample.rate
+                    && original.channels == sample.channels,
+                "PCM 참조와 원본의 형식이 다릅니다"
+            );
+        }
+        locations.push(Location { owner, descriptor });
+        samples.push(sample);
+    }
+    Ok((samples, locations))
+}
+
 pub(crate) fn save_with_codecs<T: Serialize>(
     path: &Path,
     name: &str,
@@ -59,8 +134,32 @@ pub(crate) fn save_with_codecs<T: Serialize>(
 ) -> Result<()> {
     let mut manifest = serde_json::to_value(data)?;
     manifest["version"] = FORMAT_VERSION.into();
-    let precision: Vec<_> = samples.iter().map(flac::precision).collect();
+    // PCM 본문만 공유한다. 출처, 패치 참조, 편집 기록의 논리 인덱스는 건드리지 않는다.
+    // 길이가 유일하면 본문 해시를 아예 생략하고 후보는 빌린 바이트 전체로 비교한다.
+    // 따라서 해시가 충돌하거나 +0과 -0이 섞여도 다른 PCM을 합치지 않는다.
+    let shape = |s: &Sample| (s.rate, s.channels, s.bytes_per_value(), s.pcm.len());
+    let mut counts = HashMap::new();
+    for s in samples {
+        *counts.entry(shape(s)).or_insert(0usize) += 1;
+    }
+    let mut owners = HashMap::new();
+    let mut unique = Vec::new();
+    let mut precision = Vec::with_capacity(samples.len());
     for (index, sample) in samples.iter().enumerate() {
+        let key = shape(sample);
+        let owner = if counts[&key] > 1 {
+            let bytes = bytemuck::cast_slice::<f32, u8>(&sample.pcm);
+            *owners.entry((key, bytes)).or_insert(index)
+        } else {
+            index
+        };
+        if owner == index {
+            unique.push(index);
+            precision.push(flac::precision(sample));
+        } else {
+            precision.push(precision[owner]);
+            manifest["samples"][index]["pcm_ref"] = owner.into();
+        }
         let entry = &mut manifest["samples"][index];
         entry["frames"] = sample.frames().into();
         entry["codec"] = if precision[index].is_some() {
@@ -70,9 +169,13 @@ pub(crate) fn save_with_codecs<T: Serialize>(
         }
         .into();
     }
-    save_encoded(path, name, &manifest, samples, |i, s| {
-        precision[i].map(|bits| flac::encode(s, bits)).transpose()
-    })
+    write_archive(
+        path,
+        name,
+        &manifest,
+        unique.into_iter().map(|i| (i, &samples[i])),
+        |i, s| precision[i].map(|bits| flac::encode(s, bits)).transpose(),
+    )
 }
 
 pub fn save<T: Serialize>(path: &Path, manifest: &str, data: &T, samples: &[Sample]) -> Result<()> {
@@ -87,8 +190,19 @@ pub fn save_encoded<T: Serialize>(
     manifest: &str,
     data: &T,
     samples: &[Sample],
+    encode: impl FnMut(usize, &Sample) -> Result<Option<Vec<u8>>>,
+) -> Result<()> {
+    write_archive(path, manifest, data, samples.iter().enumerate(), encode)
+}
+
+fn write_archive<'a, T: Serialize>(
+    path: &Path,
+    manifest: &str,
+    data: &T,
+    samples: impl ExactSizeIterator<Item = (usize, &'a Sample)>,
     mut encode: impl FnMut(usize, &Sample) -> Result<Option<Vec<u8>>>,
 ) -> Result<()> {
+    let has_samples = samples.len() > 0;
     let parent = path
         .parent()
         .filter(|p| !p.as_os_str().is_empty())
@@ -104,7 +218,7 @@ pub fn save_encoded<T: Serialize>(
             writer.flush()?;
         }
         let mut bytes = Vec::with_capacity(32768 * 4);
-        for (i, sample) in crate::progress::items(samples.iter().enumerate()) {
+        for (i, sample) in crate::progress::items(samples) {
             if let Some(flac) = encode(i, sample)? {
                 zip.start_file(
                     format!("samples/{i}.flac"),
@@ -137,7 +251,7 @@ pub fn save_encoded<T: Serialize>(
                 zip.write_all(&bytes)?;
             }
         }
-        if !samples.is_empty() {
+        if has_samples {
             zip.start_file("licenses/FluidR3.txt", options)?;
             zip.write_all(include_bytes!("../assets/FluidR3-LICENSE.txt"))?;
         }
@@ -176,20 +290,14 @@ pub(crate) fn read_project(
         details,
         linked_banks,
     } = read_manifest::<ProjectData<DiskSample>>(zip, "song.json")?;
-    let mut decoded = Vec::with_capacity(samples.len());
-    for (
-        i,
-        DiskSample {
-            mut sample,
-            storage,
-        },
-    ) in crate::progress::items(samples.into_iter().enumerate())
-    {
-        let descriptor = storage.descriptor(&sample)?;
-        read_stored_sample(zip, i, &mut sample, descriptor)?;
-        decoded.push(sample);
+    let (mut samples, locations) = sample_table(samples)?;
+    for (i, location) in crate::progress::items(locations.into_iter().enumerate()) {
+        if i == location.owner {
+            location.read(zip, &mut samples[i])?;
+        } else {
+            samples[i].pcm = samples[location.owner].pcm.clone();
+        }
     }
-    let samples = decoded;
     let project = Project {
         version,
         title,
@@ -209,6 +317,60 @@ pub(crate) fn read_project(
 }
 
 pub fn read_manifest<T: DeserializeOwned>(
+    zip: &mut ZipArchive<impl Read + Seek>,
+    manifest: &str,
+) -> Result<T> {
+    let result = read_body(zip, manifest);
+    // 새 규격에서 본문 구조가 바뀌면 version을 만나기 전에 역직렬화가 실패할 수 있다.
+    // 정상 경로의 이중 파싱을 피하고 오류가 났을 때만 루트 번호를 독립적으로 읽는다.
+    if result.as_ref().is_err_and(|e| {
+        e.downcast_ref::<serde_json::Error>()
+            .is_some_and(serde_json::Error::is_data)
+    }) && let Ok(header) = read_body::<VersionHeader>(zip, manifest)
+    {
+        let kind = if manifest == "instruments.json" {
+            "AMI"
+        } else {
+            "AMM"
+        };
+        NewerFormat::check(kind, header.version, FORMAT_VERSION)?;
+    }
+    result
+}
+
+// 구조체의 기본 역직렬화는 [2] 같은 배열도 허용한다. 루트 객체에 명시된
+// 번호만 인정하고 나머지 본문은 큰 메모리 할당 없이 건너뛴다.
+struct VersionHeader {
+    version: u64,
+}
+impl<'de> Deserialize<'de> for VersionHeader {
+    fn deserialize<D: serde::Deserializer<'de>>(reader: D) -> Result<Self, D::Error> {
+        struct Root;
+        impl<'de> serde::de::Visitor<'de> for Root {
+            type Value = VersionHeader;
+            fn expecting(&self, f: &mut std::fmt::Formatter<'_>) -> std::fmt::Result {
+                f.write_str("manifest object")
+            }
+            fn visit_map<M: serde::de::MapAccess<'de>>(
+                self,
+                map: M,
+            ) -> Result<Self::Value, M::Error> {
+                #[derive(Deserialize)]
+                struct Header {
+                    version: u64,
+                }
+                let header =
+                    Header::deserialize(serde::de::value::MapAccessDeserializer::new(map))?;
+                Ok(VersionHeader {
+                    version: header.version,
+                })
+            }
+        }
+        reader.deserialize_map(Root)
+    }
+}
+
+fn read_body<T: DeserializeOwned>(
     zip: &mut ZipArchive<impl Read + Seek>,
     manifest: &str,
 ) -> Result<T> {
@@ -276,6 +438,80 @@ pub(crate) fn read_stored_sample(
 mod tests {
     use super::*;
     use crate::project::{Pcm, Project};
+
+    #[test]
+    fn rejects_forward_chained_and_mismatched_pcm_refs() {
+        use serde_json::json;
+        let sample = json!({"rate":48000,"channels":1,"format":"F32","frames":8,"codec":"flac"});
+        let parse = |values| sample_table(serde_json::from_value(values).unwrap());
+        for change in [
+            json!({"pcm_ref":1}),
+            json!({"pcm_ref":2}),
+            json!({"rate":24000}),
+            json!({"format":"I16"}),
+            json!({"channels":2,"frames":4}),
+            json!({"frames":7}),
+            json!({"codec":"zstd"}),
+        ] {
+            let mut alias = sample.clone();
+            alias["pcm_ref"] = 0.into();
+            alias
+                .as_object_mut()
+                .unwrap()
+                .extend(change.as_object().unwrap().clone());
+            assert!(parse(json!([sample, alias])).is_err());
+        }
+        let mut alias = sample.clone();
+        alias["pcm_ref"] = 0.into();
+        let mut chain = sample.clone();
+        chain["pcm_ref"] = 1.into();
+        assert!(parse(json!([sample, alias, chain])).is_err());
+    }
+
+    #[test]
+    fn lossless_aliases_preserve_float_bits_and_sample_identity() -> Result<()> {
+        let mut p = Project::empty();
+        for (rate, channels, v) in [
+            (44100, 1, -0.),
+            (44100, 1, -0.),
+            (44100, 1, 0.),
+            (48000, 1, -0.),
+            (44100, 2, -0.),
+        ] {
+            p.samples.push(Sample {
+                rate,
+                channels,
+                format: PcmFormat::F32,
+                source: format!("wave {}", p.samples.len()),
+                pcm: Arc::new(Pcm::from_values(vec![v, 1., 0., 0.])),
+            });
+        }
+        let dir = tempfile::tempdir()?;
+        let patch = p.add_sample_patch("float", 0, 60, crate::project::Family::Keys);
+        p.track("test", patch);
+        let path = dir.path().join("float.amm");
+        p.save(&path)?;
+        let mut zip = ZipArchive::new(std::fs::File::open(&path)?)?;
+        let manifest: serde_json::Value = read_manifest(&mut zip, "song.json")?;
+        assert_eq!(manifest["samples"][1]["pcm_ref"], 0);
+        assert!(zip.by_name("samples/1.pcm").is_err());
+        for i in [0, 2, 3, 4] {
+            zip.by_name(&format!("samples/{i}.pcm"))?;
+        }
+        let restored = Project::open(&path)?;
+        assert!(Arc::ptr_eq(
+            &restored.samples[0].pcm,
+            &restored.samples[1].pcm
+        ));
+        for (a, b) in p.samples.iter().zip(&restored.samples) {
+            assert_eq!(a.source, b.source);
+            assert_eq!(
+                bytemuck::cast_slice::<f32, u8>(&a.pcm),
+                bytemuck::cast_slice::<f32, u8>(&b.pcm)
+            );
+        }
+        Ok(())
+    }
 
     #[test]
     fn precision_uses_the_smallest_lossless_grid() {

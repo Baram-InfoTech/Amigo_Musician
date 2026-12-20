@@ -316,6 +316,11 @@ async function verifyLanguages(browser) {
             assert.ok(metrics.title, lang);
             assert.equal(metrics.overflow, 0, lang + ' ' + screen);
             if (lang !== 'ko') assert.deepEqual(metrics.korean, [], lang);
+            // Steam 공식 웹사이트에서 연결되는 출처가 언어별로 사라지거나 바뀌면 실패한다.
+            const credit = page.locator('.hero .music-credit, .practice .music-credit');
+            assert.equal(await credit.innerText(), 'ACE Music', lang);
+            assert.equal(await credit.getAttribute('href'), 'https://acemusic.ai', lang);
+            assert.ok(await credit.isVisible(), lang);
             if (screen === 'manual') {
                 assert.equal(metrics.chapters, 14);
                 const cards = page.locator('#song-downloads a[download]');
@@ -326,8 +331,6 @@ async function verifyLanguages(browser) {
                 assert.deepEqual(rows, Object.keys(catalog.titles).map(file =>
                     [file, catalog.locales[lang][file], false]), lang);
                 await checkLayout(page);
-                const credit = page.locator('.hero a[href^="https://"]');
-                assert.ok(await credit.isVisible(), lang);
                 assert.equal(await credit.getAttribute('href'),
                     await page.locator('#model-setup h4 a').getAttribute('href'), lang);
                 const setup = page.locator('#model-setup');

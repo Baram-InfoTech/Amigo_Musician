@@ -52,15 +52,16 @@ def write_song(source, output, arrange_song, *, alternatives=()):
             if old not in indices:
                 indices[old] = len(samples)
                 sample = bank["samples"][old].copy()
+                owner = sample.pop("pcm_ref", old)
                 codec = sample.pop("codec")
                 frames = sample.pop("frames")
                 if codec == "flac":
                     fmt = {"I16":"s16le", "F32":"f32le"}[sample["format"]]
                     pcm = subprocess.run(["ffmpeg", "-v", "error", "-i", "pipe:0", "-f", fmt,
-                                          "pipe:1"], input=bank_file.read(f"samples/{old}.flac"),
+                                          "pipe:1"], input=bank_file.read(f"samples/{owner}.flac"),
                                          capture_output=True, check=True).stdout
                 else:
-                    pcm = bank_file.read(f"samples/{old}.pcm")
+                    pcm = bank_file.read(f"samples/{owner}.pcm")
                 assert len(pcm) == frames * sample["channels"] * {"I16":2, "F32":4}[sample["format"]]
                 song.writestr(f"samples/{len(samples)}.pcm", pcm)
                 samples.append(dict(sample, codec="zstd", frames=frames))

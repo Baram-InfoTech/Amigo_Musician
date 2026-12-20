@@ -82,6 +82,11 @@ impl Studio {
                 },
                 |app, result| match result {
                     Ok(dialog) => app.bank_selection = Some(dialog),
+                    Err(e) if app.format_notice.capture(&e) => {
+                        app.status = Status::Error(
+                            crate::i18n::tr(amm_runtime::archive::UPDATE_MESSAGE).into(),
+                        );
+                    }
                     Err(e) => app.status = Status::Error(format!("악기 목록 읽기 실패 · {e}")),
                 },
             );

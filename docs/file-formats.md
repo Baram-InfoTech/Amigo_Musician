@@ -1,8 +1,8 @@
 # 아미고 파일 규격 1 / Amigo file formats 1
 
-아미고 0.1.0에서 새로 쓰는 파일은 모두 규격 **1**을 사용한다. 제품의 버전, 파일 규격 번호, 악기 모음의 발행 번호는 각각 독립적이다. 번호를 읽기 전에 먼저 형식을 식별한다.
+아미고가 저장하는 AMI·AMM·AML·AMR 파일은 모두 규격 **1**을 사용한다. 제품의 버전, 파일 규격 번호, 악기 모음의 발행 번호는 각각 독립적이다. 번호를 읽기 전에 먼저 형식을 식별한다.
 
-**English.** All four formats written by Amigo 0.1.0 use public version **1**. Identify the format first. Application, file and sound library releases advance independently.
+**English.** Amigo writes all four formats at version **1**. Identify the format first. Application, file and sound library releases advance independently.
 
 ## 어떤 파일을 보내야 하나요? / What to share
 
@@ -33,13 +33,27 @@ concert/
 
 ### 판독 순서 / Read order
 
-앱의 공개 버전 `0.1.0`, 플랫폼 빌드 번호 `1`, 파일 규격 번호 `1`은 독립된 값이다. AMM의 곡 정보, AMI의 악기 정보, AML의 경로 목록은 각각 자기 파일의 버전만 검사한다. AMR의 슬롯 세대는 저장할 때마다 달라질 수 있다. 파일을 다시 저장할 때 세대 번호나 악기 번호를 규격 번호에 맞춰 바꾸지 않는다.
+앱의 [공개 버전과 플랫폼 빌드 번호](../release.toml)는 파일 규격 번호와 별도로 관리한다. AMM의 곡 정보, AMI의 악기 정보, AML의 경로 목록은 각각 자기 파일의 버전만 검사한다. AMR의 슬롯 세대는 저장할 때마다 달라질 수 있다. 파일을 다시 저장할 때 세대 번호나 악기 번호를 규격 번호에 맞춰 바꾸지 않는다.
 
 **English.** Check each file independently. Product releases, platform builds, AMR commit generations and instrument indices do not identify a file format.
 
 AMM·AMI는 ZIP 루트의 매니페스트, AML은 UTF-8 JSON 루트 객체의 정수 `version`이 **1**이어야 한다. AMR은 네 번째 바이트가 **0x01**이다. 숫자 1의 ASCII 문자(`0x31`)와 다르다. 버전이 없거나 잘못된 파일은 확장자나 앱 버전으로 추정해서 읽지 않는다. 이 규격의 JSON 예제는 표준 JSON을 사용한다.
 
 **English.** Require integer `version` 1 in the ZIP root manifest for AMM/AMI and in the root JSON object for AML. Check the AMR signature including byte 0x01. A missing or unsupported version is an error. Do not infer it from a filename or a product version.
+
+<a id="newer-files"></a>
+
+### 지원 범위를 넘는 파일 / Newer files
+
+파일 규격이 지원하는 번호보다 높으면 “새 버전의 파일입니다. 앱을 업데이트해 주세요.”라는 안내를 표시한다. 예를 들어 `AMI v3 > v1`은 모음이 규격 3이고 앱이 지원하는 규격은 1이라는 뜻이다. 이미 읽을 수 있는 곡에 연결된 AMI가 원인일 수도 있다. 파일 안의 번호만 고쳐도 본문은 바뀌지 않으므로 지원 앱에서 다시 연다.
+
+- 파일이 없거나 형식이 잘못된 경우와 구분한다. 번호 누락, 문자열 `"2"`, 손상된 압축 데이터만으로는 업데이트가 필요하다고 판단하지 않는다.
+- AML 자체가 새 규격이면 현재 목록을 유지한다. 자동 재생 중 개별 곡이나 연결 악기를 열 수 없으면 목록에 경고와 사유를 남기고 다음 곡을 시도한다.
+- AMR만 새 규격이면 AMM을 열고 이력을 복원하지 않는다. 해당 AMR은 덮어쓰지 않는다.
+
+**English.** A recognized format number above the supported version prompts an app update. For example, `AMI v3 > v1` means a bank requires format 3 and the reader supports 1. A missing or invalid version is a different error. Keep the current queue if the playlist itself is newer. During automatic playback, mark an unreadable song or bank with a warning and try the next song. A newer AMR leaves its song usable and its original history untouched.
+
+### 파일 사이의 관계 / Resolving references
 
 1. **목록**을 열면 [AML의 경로](aml-format.md)를 등장 순서대로 해석한다. 똑같은 경로가 두 번 들어 있어도 두 번째 항목을 유지한다.
 2. 각 **곡**의 ZIP 루트에서 [내장형 또는 외부 연결형](amm-ami-format.md)을 판별한다. 내장형은 음원을 읽고, 연결형은 곡 파일의 부모 경로와 악기 모음의 상대 경로를 합친다.
@@ -50,11 +64,11 @@ AMM·AMI는 ZIP 루트의 매니페스트, AML은 UTF-8 JSON 루트 객체의 �
 
 ## 구현할 때 구분할 값 / Values with distinct meanings
 
-- **곡과 음원** — [AMM과 AMI](amm-ami-format.md#storage)의 매니페스트는 ZIP 방식 93(Zstandard)으로 압축한다. 개별 음원의 저장 코덱은 `samples[i].codec`에서, 복원할 PCM 자료형은 `format`에서 읽는다. FLAC 스트림은 ZIP 방식 0으로 저장한다. 악기의 해시는 ZIP 파일 전체의 체크섬과 다르다.
+- **곡과 음원** — [AMM과 AMI](amm-ami-format.md#storage)의 매니페스트는 ZIP 방식 93(Zstandard)으로 압축한다. 개별 음원의 저장 코덱은 `samples[i].codec`에서, 복원할 PCM 자료형은 `format`에서 읽는다. [`pcm_ref`](amm-ami-format.md#shared-pcm)가 있으면 해당 번호의 원본 멤버를 읽는다. FLAC 스트림은 ZIP 방식 0으로 저장한다. 악기의 해시는 ZIP 파일 전체의 체크섬과 다르다.
 - **번호와 단위** — [연주 영역](amm-ami-format.md#zones)의 장치 번호와 MIDI 채널은 1부터, 트랙·악기·음원 배열의 인덱스는 0부터 시작한다. 음표 위치와 길이는 박 단위, 파형 좌표는 프레임 단위, [LRC 가사](amm-ami-format.md#enhanced-lrc-a2)는 곡 시작부터의 시간이다.
 - **경로와 이력** — [AML](aml-format.md)은 재생 순서와 곡 경로를, [AMR](amr-format.md)은 악보 변경분과 편집 시점을 담는다. 재생 목록에 이력이나 악기 모음을 직접 추가하지 않는다. [다른 파일에서 변환하는 법](module-conversion.md)은 별도 문서에 정리했다.
 
-**English.** ZIP storage, decoded PCM type and instrument identity serve different purposes. Device and MIDI channel numbers are one-based. Array indices are zero-based. Notes use beats, waveform coordinates use frames and lyrics use elapsed time. Playlists carry paths and history files carry score edits.
+**English.** ZIP storage, decoded PCM type and instrument identity serve different purposes. In version 1, follow an optional `pcm_ref` to the earlier sample that owns the audio member. Device and MIDI channel numbers are one-based. Array indices are zero-based. Notes use beats, waveform coordinates use frames and lyrics use elapsed time. Playlists carry paths and history files carry score edits.
 
 <a id="checks"></a>
 

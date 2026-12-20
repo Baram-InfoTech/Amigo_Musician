@@ -76,8 +76,27 @@ song.amm                          instruments.ami
 ```
 
 - 매니페스트는 UTF-8 표준 JSON 객체다. 필드명과 열거값은 대소문자를 구별한다. 작성기는 세 매니페스트 모두 정수 `version`을 1로 쓴다. 판독기는 다른 번호를 거부한다. **English.** Write case-sensitive UTF-8 JSON with integer `version` 1. Reject unsupported versions.
-- 샘플 배열의 인덱스 `i`마다 코덱에 따라 `samples/{i}.pcm` 또는 `samples/{i}.flac`이 필요하다. 번호는 0부터 시작하는 십진수이며 앞에 0을 붙이지 않는다. 모든 트랙·패치·샘플 참조도 해당 파일 **안의** 배열 인덱스다. **English:** Provide one audio member per sample array entry. Use unpadded decimal indices. Track, patch and sample references are zero-based and local to the archive.
+- `song.json`, `performance.json`, `instruments.json`의 최상위 `version`이 지원 범위보다 높으면 [앱 업데이트를 안내](file-formats.md#newer-files)한다. 외부 모음의 버전은 그 모음을 열 때 확인한다. 상위 규격의 AMI를 경로 누락으로 취급하지 않는다.
+- **English.** Check the root version of each manifest independently. Report a newer linked bank as requiring an app update, even if it was found at the correct relative path.
+- `pcm_ref`가 없는 샘플 배열의 인덱스 `i`마다 코덱에 따라 `samples/{i}.pcm` 또는 `samples/{i}.flac`이 필요하다. 번호는 0부터 시작하는 십진수이며 앞에 0을 붙이지 않는다. 모든 트랙·패치·샘플 참조도 해당 파일 **안의** 배열 인덱스다. **English:** Provide one audio member per sample array entry without `pcm_ref`. Use unpadded decimal indices. Track, patch and sample references are zero-based and local to the archive.
 - AMI·AMM에는 파일 크기, 매니페스트 크기, 복원 PCM 합계에 대한 별도의 상한이 없다. ZIP의 32비트 크기·오프셋이나 16비트 엔트리 개수로 표현할 수 없으면 ZIP64를 사용한다. 열 수 있는 규모는 기기의 주소 공간, 메모리와 임시 디스크 여유에 따라 달라진다. 라이선스나 크레디트는 별도 멤버에 넣을 수 있다. 재생에는 필요하지 않으며 편집 후 저장할 때 임의의 부가 멤버가 유지된다는 보장은 없다. **English:** AMI and AMM impose no fixed archive, manifest or aggregate PCM size cap. Use ZIP64 when a member size, offset or entry count exceeds classic ZIP fields. Readers are subject to available address space, memory and storage. Optional credits and license files do not affect playback. Editors may omit extra members on resave.
+
+<a id="shared-pcm"></a>
+
+**중복 PCM 공유 / Shared PCM**
+
+`pcm_ref`는 **규격 1**의 선택 필드다. 이 필드를 사용해도 `version`은 1이다. AMI와 내장형 AMM은 샘플의 출처와 논리 인덱스를 유지하면서 같은 PCM을 한 번만 저장할 수 있다. 같은 파일에서 `rate`, `channels`, `format`, `frames` 및 모든 PCM 값의 비트가 일치하면 처음 등장한 샘플에만 음원 멤버를 쓰고, 이후 샘플에 그 인덱스를 선택 필드 `pcm_ref`로 기록한다. `source`, 패치의 기준음·반복점·엔벌로프 등은 공유 대상이 아니다.
+
+```json
+[
+  {"rate":44100,"channels":1,"format":"I16","frames":44100,"codec":"flac","source":"A.wav"},
+  {"rate":44100,"channels":1,"format":"I16","frames":44100,"codec":"flac","source":"B.wav","pcm_ref":0}
+]
+```
+
+위 두 항목의 실데이터는 `samples/0.flac` 하나다. 두 번째만 불러오더라도 첫 번째의 데이터를 읽고 두 번째의 출처와 설정을 적용한다. 참조 `j`는 `0 ≤ j < i`인 정수여야 하며 대상에 `pcm_ref`가 있거나 두 항목의 `rate`, `channels`, `format`, `frames`, `codec` 중 하나라도 다르면 거부한다. 앞선 파일처럼 참조가 없는 항목은 자기 인덱스를 사용한다. 같은 규격 번호라도 `pcm_ref` 도입 전의 판독기는 참조된 멤버를 찾지 못할 수 있다. 이 경우 구형 앱에서 규격 번호만으로 업데이트 필요 여부를 감지할 수 없다.
+
+**English.** The format number stays at 1 with or without shared PCM. In AMI and embedded AMM, an optional integer `pcm_ref` on sample `i` points directly to the first identical PCM entry `j` in the same file. Require `0 ≤ j < i`, no reference on `j` and identical `rate`, `channels`, `format`, `frames` and `codec`. Reject invalid references. Compare PCM bit for bit before sharing. Store only member `j`. Decode it even if only `i` was selected. Preserve the logical index, source label and all patch settings separately. Entries without this field own their audio. Older readers may fail to load archives with shared PCM.
 
 **음원별 무손실 판정 / Lossless selection per sample**
 
@@ -97,7 +116,7 @@ Check the expected manifest name, compression, size and version first. Check fra
 
 ### AMM·AMI v1 샘플 저장 / Sample storage
 
-내장형 AMM v1과 AMI v1에서는 각 샘플에 문자열 `codec`과 정수 `frames`(채널당 프레임 수)가 필수다. `format`은 복원할 논리 PCM 형식이다. `codec: "flac"`은 헤더를 포함한 네이티브 FLAC 스트림을 `samples/{i}.flac`에 ZIP Stored(방식 0)로 담는다. `codec: "zstd"`는 아래에 정의된 인터리브 PCM을 `samples/{i}.pcm`에 ZIP 방식 93으로 담는다. 복원할 바이트 수는 두 코덱 모두 `frames × channels × 논리 값당 바이트`로 계산한다. FLAC의 채널·레이트·디코딩 프레임 수는 매니페스트와 일치해야 한다.
+내장형 AMM v1과 AMI v1에서는 각 샘플에 문자열 `codec`과 정수 `frames`(채널당 프레임 수)가 필수다. `format`은 복원할 논리 PCM 형식이다. 아래 `i`는 참조를 해석한 실제 멤버 번호다. `codec: "flac"`은 헤더를 포함한 네이티브 FLAC 스트림을 `samples/{i}.flac`에 ZIP Stored(방식 0)로 담는다. `codec: "zstd"`는 아래에 정의된 인터리브 PCM을 `samples/{i}.pcm`에 ZIP 방식 93으로 담는다. 복원할 바이트 수는 두 코덱 모두 `frames × channels × 논리 값당 바이트`로 계산한다. FLAC의 채널·레이트·디코딩 프레임 수는 매니페스트와 일치해야 한다.
 
 I16은 16비트 FLAC을 쓴다. F32는 모든 값에 대해 16, 24, 32비트 중 가장 작은 공통 정밀도에서 부호 있는 정수로 변환한 뒤 같은 F32 비트로 복원되는지 검사한다. 디코딩은 정수 × 2^(1−비트 수)다. 음의 0, 정수 격자 밖의 값, FLAC 범위 밖의 채널 수·레이트, 빈 샘플은 zstd 경로를 쓴다. 현재 작성기가 FLAC을 선택하는 샘플 범위는 1–8채널, 1–1,048,575 Hz, 1 이상 2³⁶ 미만 프레임이다. 각 샘플을 독립적으로 읽을 수 있다.
 

@@ -121,7 +121,8 @@ def make_loops(bank, archive):
 
     @lru_cache(maxsize=20)
     def waveform(i):
-        raw = archive.read(f'samples/{i}.flac')
+        owner = bank['samples'][i].get('pcm_ref', i)
+        raw = archive.read(f'samples/{owner}.flac')
         pcm = concert.ffmpeg(['-i','pipe:0','-f','s32le','pipe:1'], raw)
         return np.frombuffer(pcm, '<i4').reshape(-1, bank['samples'][i]['channels'])
 
@@ -206,6 +207,8 @@ def build(source, credits, dest, donor):
             for i, s in enumerate(bank['samples']):
                 if s['codec'] != 'flac':
                     raise ValueError('expected lossless FLAC')
+                if 'pcm_ref' in s:
+                    continue
                 name = f'samples/{i}.flac'
                 payload = concert.compact_flac(z.read(name))
                 expected[name] = sha256(payload).digest()

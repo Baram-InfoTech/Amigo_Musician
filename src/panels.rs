@@ -604,6 +604,11 @@ impl Studio {
                 }
             }
             self.ensemble_button(ui, crate::ensemble_ui::Target::Instrument(root));
+            if let Some((kbps, _)) =
+                crate::mix_ui::sample_menu(ui, self.idle() && !self.layout_edit, false)
+            {
+                self.export_sample(id, None, kbps);
+            }
             if ui
                 .add_enabled(self.idle(), Button::new(crate::i18n::tr("음원 교체…")))
                 .clicked()

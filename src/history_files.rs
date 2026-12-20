@@ -15,25 +15,29 @@ impl Studio {
             move || -> anyhow::Result<_> {
                 let project = crate::import::file(&path)?;
                 let (history, conflict, status) = match History::read_companion(&path, &project) {
-                    Ok(Companion::Absent) => (History::new(&project), None, "곡 열림".into()),
+                    Ok(Companion::Absent) => (History::new(&project), None, Ok("곡 열림")),
                     Ok(Companion::Matched(history)) => {
-                        (history, None, "곡과 악보 편집 기록 열림".into())
+                        (history, None, Ok("곡과 악보 편집 기록 열림"))
                     }
-                    Ok(Companion::Different(history)) => (
-                        History::new(&project),
-                        Some(history),
-                        "편집 기록 확인".into(),
-                    ),
-                    Err(e) => (
-                        History::new(&project),
-                        None,
-                        Status::Error(format!("AMM을 열었지만 편집 기록을 읽지 못했습니다 · {e}")),
-                    ),
+                    Ok(Companion::Different(history)) => {
+                        (History::new(&project), Some(history), Ok("편집 기록 확인"))
+                    }
+                    Err(e) => (History::new(&project), None, Err(e)),
                 };
                 Ok((project, path, history, conflict, status))
             },
             |studio, result| match result {
                 Ok((project, path, history, conflict, status)) => {
+                    let status = match status {
+                        Ok(message) => message.into(),
+                        Err(e) if studio.format_notice.capture(&e) => Status::Error(format!(
+                            "AMM ✓ · AMR · {}",
+                            crate::i18n::tr(amm_runtime::archive::UPDATE_MESSAGE)
+                        )),
+                        Err(e) => Status::Error(format!(
+                            "AMM을 열었지만 편집 기록을 읽지 못했습니다 · {e}"
+                        )),
+                    };
                     studio.install_project(project, Some(path.clone()), history);
                     studio.record_conflict = conflict;
                     studio.status = if super::recovery::is_copy(&path) {
@@ -41,6 +45,10 @@ impl Studio {
                     } else {
                         status
                     };
+                }
+                Err(e) if studio.format_notice.capture(&e) => {
+                    studio.status =
+                        Status::Error(crate::i18n::tr(amm_runtime::archive::UPDATE_MESSAGE).into());
                 }
                 Err(e) => studio.status = Status::Error(format!("열기 실패 · {e}")),
             },
@@ -126,6 +134,9 @@ impl Studio {
                 studio.status = match result {
                     Ok(path) => {
                         Status::Message(format!("악보 편집 기록 저장됨 · {}", path.display()))
+                    }
+                    Err(err) if studio.format_notice.capture(&err) => {
+                        Status::Error(crate::i18n::tr(amm_runtime::archive::UPDATE_MESSAGE).into())
                     }
                     Err(err) => Status::Error(format!("편집 기록 저장 실패 · {err}")),
                 }

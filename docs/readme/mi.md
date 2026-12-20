@@ -1,8 +1,10 @@
-# Amigo Suite · 0.1.4 · [Māori](README.md)
+# Amigo Suite · 0.2.0 · [Māori](README.md)
 
 [Pukapuka ārahi](https://baram-infotech.github.io/Amigo_Musician/index.html?lang=mi) · [Akoranga](https://baram-infotech.github.io/Amigo_Musician/tutorial.html?lang=mi)
 
 ## Amigo Musician
+
+[ACE Music](https://acemusic.ai) V1 Flash
 
 [![Amigo Musician](../guide/videos/Timeline-preview.webp)](../guide/videos/AmigoTimeline.mp4)
 

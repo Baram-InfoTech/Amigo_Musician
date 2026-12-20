@@ -1,8 +1,10 @@
-# Amigo Suite · 0.1.4 · [Tiếng Việt](README.md)
+# Amigo Suite · 0.2.0 · [Tiếng Việt](README.md)
 
 [Hướng dẫn](https://baram-infotech.github.io/Amigo_Musician/index.html?lang=vi) · [Thực hành](https://baram-infotech.github.io/Amigo_Musician/tutorial.html?lang=vi)
 
 ## Amigo Musician
+
+[ACE Music](https://acemusic.ai) V1 Flash
 
 [![Amigo Musician](../guide/videos/Timeline-preview.webp)](../guide/videos/AmigoTimeline.mp4)
 

@@ -431,6 +431,11 @@ impl Editor {
             } else {
                 self.zoom_buttons(ui);
             }
+            if let Some((kbps, selected)) =
+                crate::mix_ui::sample_menu(ui, app.idle(), !self.plot.range.is_empty())
+            {
+                action = Some(Action::Export(kbps, selected));
+            }
             if !compact {
                 self.amplitude_button(ui);
             }
@@ -528,6 +533,7 @@ fn clipboard_key(event: &Event) -> Option<Action> {
 
 #[derive(Clone, Copy)]
 enum Action {
+    Export(u16, bool),
     Copy,
     Process(Operation),
     Split,
@@ -861,6 +867,10 @@ impl Editor {
         let id = self.id;
         let label = match action {
             Action::Copy => return,
+            Action::Export(kbps, selected) => {
+                app.export_sample(id, selected.then_some(start..end), kbps);
+                return;
+            }
             Action::Process(op) => {
                 process(app, self.view_id, id, start, end, op);
                 return;

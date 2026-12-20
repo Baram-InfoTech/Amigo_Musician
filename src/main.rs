@@ -12,6 +12,7 @@ mod audio;
 mod audio_export;
 mod audio_gpu;
 mod bank_ui;
+mod browser;
 mod busy;
 mod command_ui;
 mod compute;
@@ -123,8 +124,8 @@ fn main() -> eframe::Result {
     });
     #[cfg(target_os = "linux")]
     {
-        let mut app = eframe::create_native(i18n::tr("아미고 뮤지션"), opts, create, &event_loop);
-        event_loop.run_app(&mut app)?;
+        let app = eframe::create_native(i18n::tr("아미고 뮤지션"), opts, create, &event_loop);
+        event_loop.run_app(&mut browser::linux::Handler(app))?;
         Ok(())
     }
     #[cfg(not(target_os = "linux"))]

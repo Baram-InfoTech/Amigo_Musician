@@ -20,6 +20,7 @@ import org.json.JSONException;
 final class PlaylistDocuments {
     // 빌드 번호와 별개인 AML 규격 번호를 읽기와 쓰기에 같이 사용한다.
     private static final int AML_VERSION = 1;
+    static final String UPDATE_MESSAGE = "새 버전의 파일입니다. 앱을 업데이트해 주세요.";
     private final ContentResolver resolver;
     PlaylistDocuments(ContentResolver resolver) { this.resolver = resolver; }
 
@@ -85,7 +86,11 @@ final class PlaylistDocuments {
         }
         if (text.length() > 0 && text.charAt(0) == '\ufeff') text.deleteCharAt(0);
         JSONObject manifest = new JSONObject(text.toString());
-        if (!Integer.valueOf(AML_VERSION).equals(manifest.opt("version")))
+        Object version = manifest.opt("version");
+        if ((version instanceof Integer || version instanceof Long)
+                && ((Number) version).longValue() > AML_VERSION)
+            throw new IOException(UPDATE_MESSAGE);
+        if (!Integer.valueOf(AML_VERSION).equals(version))
             throw new IOException("지원하지 않는 AML 버전입니다.");
         JSONArray array = manifest.getJSONArray("paths");
         List<PlayerQueue.Entry> result = new ArrayList<>(array.length());

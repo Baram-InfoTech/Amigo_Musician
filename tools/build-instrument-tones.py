@@ -64,7 +64,8 @@ def make_tone(source, manifest, root, kind, provenance, output):
     keyboard_range(patches[0], kind)
     for region in patches[0]["regions"]:
         region["gain"] *= LEVELS[kind]
-    samples = [manifest["samples"][i] for i in sample_ids]
+    samples = [manifest["samples"][i].copy() for i in sample_ids]
+    owners = [sample.pop("pcm_ref", old) for old, sample in zip(sample_ids, samples)]
     bank = dict(version=1, roots=[0], patches=patches, samples=samples)
 
     def put(archive, name, data, method=ZIP_ZSTANDARD):
@@ -75,7 +76,7 @@ def make_tone(source, manifest, root, kind, provenance, output):
         for old, new in sample_ids.items():
             if samples[new]["codec"] != "flac":
                 raise ValueError(f"{kind} sample {old} is not a published FLAC recording")
-            put(archive, f"samples/{new}.flac", source.read(f"samples/{old}.flac"), ZIP_STORED)
+            put(archive, f"samples/{new}.flac", source.read(f"samples/{owners[new]}.flac"), ZIP_STORED)
         credits = ["credits/source/copyright", "credits/source/README"]
         if kind == "keys":
             credits.append("credits/VCSL-1.2.2-RC/README.md")

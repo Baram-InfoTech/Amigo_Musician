@@ -124,7 +124,8 @@ def build(args, stack):
         meta=metas[i]
         fmt='s16le' if meta['format']=='I16' else 's24le'
         options=['-f',fmt,'-ac',str(meta['channels']),'-ar',str(meta['rate'])]
-        original=compact_flac(source.read(f'samples/{i}.flac'))
+        owner=meta.get('pcm_ref', i)
+        original=compact_flac(source.read(f'samples/{owner}.flac'))
         if orchestra:
             wav=wave_sources[meta['source']].read(meta['source'])
             fields=dict(chunks(wav[12:]))
@@ -161,7 +162,7 @@ def build(args, stack):
                 if key not in shared:
                     shared[key]=len(kept)
                     out.writestr(f'samples/{len(kept)}.flac',payload,ZIP_STORED)
-                    kept.append(metas[i]);raw_bytes+=nbytes
+                    kept.append({k:v for k,v in metas[i].items() if k != "pcm_ref"});raw_bytes+=nbytes
                 remap[i]=shared[key]
                 for t,v in variants.items():
                     copies[t]=len(patches);patches.append(v)

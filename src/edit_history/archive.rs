@@ -11,6 +11,13 @@ use std::{
 
 const MAGIC: &[u8] = b"AMR\x01";
 
+fn check_revision(magic: &[u8; 4]) -> Result<()> {
+    if magic.starts_with(b"AMR") {
+        amm_runtime::archive::NewerFormat::check("AMR", magic[3].into(), MAGIC[3].into())?;
+    }
+    Ok(())
+}
+
 #[derive(Serialize, Deserialize)]
 struct Index {
     extents: Vec<Extent>,
@@ -181,6 +188,7 @@ impl History {
         let mut file = file;
         let mut magic = [0; 4];
         file.read_exact(&mut magic)?;
+        check_revision(&magic)?;
         ensure!(magic == MAGIC, "지원하지 않는 AMR 형식");
         RecordFile::read(file)?.open(p)
     }
@@ -206,7 +214,12 @@ impl RecordFile {
             file.try_lock()
                 .context("다른 작업에서 AMR을 사용 중입니다")?;
             let mut magic = [0; 4];
-            if file.read_exact(&mut magic).is_ok() && magic == MAGIC {
+            let has_header = file.read_exact(&mut magic).is_ok();
+            if has_header {
+                // 읽지 못한 미래 버전의 이력을 현재 세션으로 덮어쓰지 않는다.
+                check_revision(&magic)?;
+            }
+            if has_header && magic == MAGIC {
                 let (previous, index) = read_index(&mut file)?;
                 // 다른 악보 위에 '다른 이름으로 저장'하면 이전 악보의 내용까지 남기지 않는다.
                 let old_root = index
@@ -869,8 +882,27 @@ mod block_tests {
         let mut bytes = std::fs::read(&amr)?;
         assert_eq!(&bytes[..4], b"AMR\x01");
         bytes[3] = 2;
-        std::fs::write(&amr, bytes)?;
-        assert!(History::read_companion(&amm, &p).is_err());
+        std::fs::write(&amr, &bytes)?;
+        assert!(
+            History::read_companion(&amm, &p)
+                .err()
+                .unwrap()
+                .is::<amm_runtime::archive::NewerFormat>()
+        );
+        assert!(
+            h.record_file()
+                .save(&amr)
+                .unwrap_err()
+                .is::<amm_runtime::archive::NewerFormat>()
+        );
+        assert_eq!(std::fs::read(&amr)?, bytes);
+        std::fs::write(&amr, b"#!AMR\n")?;
+        assert!(
+            !History::read_companion(&amm, &p)
+                .err()
+                .unwrap()
+                .is::<amm_runtime::archive::NewerFormat>()
+        );
         Ok(())
     }
 

@@ -189,6 +189,103 @@ impl Studio {
 
 use crate::app::Status;
 use crate::audio_export::{Compression, Export, Format, MP3_RATES, Output};
+
+fn mp3_rates(ui: &mut egui::Ui, value: &mut u16) {
+    ui.horizontal_wrapped(|ui| {
+        for kbps in MP3_RATES {
+            ui.selectable_value(value, kbps, kbps.to_string());
+        }
+        ui.weak("kbps");
+    });
+}
+
+/// 기본 파형 패널에서는 원본 전체, 확대 편집기에서는 선택 구간도 내보낼 수 있다.
+pub(crate) fn sample_menu(
+    ui: &mut egui::Ui,
+    enabled: bool,
+    selection: bool,
+) -> Option<(u16, bool)> {
+    let mut export = None;
+    let button = ui
+        .add_enabled(enabled, Button::new("MP3 ↓"))
+        .on_hover_text(crate::i18n::tr("오디오 내보내기…"));
+    if !enabled {
+        return None;
+    }
+    // 비트레이트를 바꿀 때는 유지하고 내보낼 범위를 누르면 닫는다.
+    egui::Popup::menu(&button)
+        .close_behavior(egui::PopupCloseBehavior::CloseOnClickOutside)
+        .show(|ui| {
+            ui.set_max_width(290.);
+            ui.strong(crate::i18n::tr("오디오 내보내기"));
+            ui.weak(format!("48 kHz · {}", crate::i18n::tr("스테레오")));
+            let id = egui::Id::new("sample-mp3-kbps");
+            let mut kbps = ui
+                .data(|d| d.get_temp(id))
+                .unwrap_or_else(|| Output::default().mp3_kbps);
+            ui.label(crate::i18n::tr("비트레이트"));
+            mp3_rates(ui, &mut kbps);
+            ui.data_mut(|d| d.insert_temp(id, kbps));
+            ui.separator();
+            for (selected, label) in [(false, "전체"), (true, "선택 구간")] {
+                if selected && !selection {
+                    continue;
+                }
+                if ui
+                    .button(format!("{} · MP3…", crate::i18n::tr(label)))
+                    .clicked()
+                {
+                    export = Some((kbps, selected));
+                    ui.close();
+                }
+            }
+        });
+    export
+}
+
+impl Studio {
+    pub(crate) fn export_sample(
+        &mut self,
+        patch: usize,
+        range: Option<std::ops::Range<usize>>,
+        kbps: u16,
+    ) {
+        let p = &self.p.patches[patch];
+        let sample = self.p.samples[p.sample].clone();
+        let name = std::path::Path::new(&sample.source)
+            .file_stem()
+            .and_then(|s| s.to_str())
+            .filter(|s| !s.trim().is_empty())
+            .unwrap_or(&p.name);
+        let suffix = range
+            .as_ref()
+            .map(|r| format!("-{}-{}", r.start, r.end))
+            .unwrap_or_default();
+        let Some(path) = self
+            .file_dialog
+            .clone()
+            .add_filter("MP3", &["mp3"])
+            .set_file_name(format!(
+                "{}{suffix}.mp3",
+                crate::audio_export::file_label(name)
+            ))
+            .save_file()
+        else {
+            return;
+        };
+        let range = range.unwrap_or(0..sample.frames());
+        self.read_file(
+            "오디오 내보내는 중 · MP3".into(),
+            move || crate::audio_export::sample_mp3(&sample, range, kbps, &path).map(|()| path),
+            |app, result| {
+                app.status = match result {
+                    Ok(path) => Status::Message(format!("오디오 저장됨 · {}", path.display())),
+                    Err(e) => Status::Error(format!("내보내기 실패 · {e:#}")),
+                }
+            },
+        );
+    }
+}
 use amm_runtime::spatial::Layout;
 
 pub struct ExportDialog {
@@ -338,16 +435,7 @@ impl Studio {
                         }
                     } else if dialog.format == Format::Mp3 {
                         ui.label(crate::i18n::tr("비트레이트"));
-                        ui.horizontal(|ui| {
-                            for kbps in MP3_RATES {
-                                ui.selectable_value(
-                                    &mut dialog.output.mp3_kbps,
-                                    kbps,
-                                    kbps.to_string(),
-                                );
-                            }
-                            ui.weak("kbps");
-                        });
+                        mp3_rates(ui, &mut dialog.output.mp3_kbps);
                         ui.end_row();
                     }
                     ui.label(crate::i18n::tr("범위"));

@@ -29,6 +29,7 @@ a:focus-visible,button:focus-visible,select:focus-visible,input:focus-visible {o
 h1,h2,h3,p {margin:0}
 h1 {font-size:clamp(2.25rem,4.1vw,3.9rem);line-height:1.14;letter-spacing:-.065em;text-wrap:balance}
 .hero p,.intro p {color:var(--sub);font-size:clamp(1.02rem,1.5vw,1.18rem);line-height:1.65;margin:18px 0 24px;max-width:48em}
+.music-credit {display:inline-block;font-weight:700;text-decoration:underline;text-decoration-thickness:.1em}
 .manual-links {display:flex;flex-wrap:wrap;gap:10px}
 .heroart {display:block;width:100%;box-shadow:0 12px 30px -22px #24462c;border-radius:14px}
 .primary,.secondary,.step-buttons button {min-height:42px;display:inline-flex;align-items:center;justify-content:center;gap:9px;text-decoration:none;font-weight:650;line-height:1.35;border-radius:8px;border:1px solid var(--line);padding:10px 15px}

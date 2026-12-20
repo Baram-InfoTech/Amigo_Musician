@@ -909,11 +909,17 @@ impl Studio {
                             // 상태 메시지가 길어도 하단 바 안에서 줄을 바꿔 전체 내용을 표시한다.
                             ui.add(egui::Label::new(crate::i18n::tr(text)).wrap());
                         }
-                        Status::Error(text) => crate::ui_components::feedback(
-                            ui,
-                            crate::ui_components::Feedback::Error,
-                            text,
-                        ),
+                        Status::Error(text) => {
+                            // 남은 폭이 몇 글자뿐이면 경고가 세로로 늘어나 작업 공간을 가린다.
+                            if ui.available_size_before_wrap().x < 240. {
+                                ui.end_row();
+                            }
+                            crate::ui_components::feedback(
+                                ui,
+                                crate::ui_components::Feedback::Error,
+                                text,
+                            );
+                        }
                     }
                     if self.tr.record {
                         badge(
