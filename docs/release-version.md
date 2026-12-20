@@ -79,13 +79,14 @@ make release ENGINE_TARGETS="linux-x86_64 android-arm64" ENGINE_PREPARE_ARGS='--
 
 새 앱이나 플러그인을 제품군에 편입할 때는 해당 매니페스트를 `tools/release_version.py`의 동기화 대상에 추가하고 패키저가 빌드 전에 같은 동기화를 호출하도록 한다.
 
-## 스토어 등록 연락처 / Store contacts
+## 배포 및 기술지원 연락처 / Publishing and support contacts
 
-- `AMIGO_SUPPORT_EMAIL`은 공개할 제품 문의 주소다. 배포 환경 또는 GitHub Actions secret으로 설정한다. 앱 정보와 매뉴얼이 이 값을 사용하며, DEB는 필수 `Maintainer`에 넣는다. 소스에서 바로 실행하면 주소가 생략되고 매뉴얼은 GitHub 링크를 표시한다.
-- Flatpak AppStream의 `update_contact`도 공개 문의 주소만 사용한다. 스토어 등록 계정과 개발 계정은 빌드에 전달하지 않는다. 배포한 메타데이터와 바이너리에 넣은 주소는 열람할 수 있다. 웹의 클릭 후 표시는 단순 평문 수집만 줄인다.
+- `AMIGO_PUBLISH_EMAIL`은 DEB와 PPA의 `Maintainer`, PPA의 변경 이력과 `Changed-By`에 쓰는 배포 담당자 주소다. Launchpad 서명 키의 이메일과 일치시킨다.
+- `AMIGO_SUPPORT_EMAIL`은 앱 정보, 매뉴얼, 개인정보 처리방침과 Flatpak AppStream의 `update_contact`에 쓰는 기술지원 주소다. 소스에서 바로 실행하면 설정하지 않은 주소는 생략된다.
+- DEB와 PPA는 두 주소가 모두 필요하다. 배포 환경이나 GitHub Actions의 저장소 Secret으로 제공한다. 두 주소는 공개되는 소스 패키지, 메타데이터 또는 실행 파일에서 열람할 수 있다. 웹에서 클릭 후 표시하는 방식은 단순 평문 수집만 줄인다.
 - 공개 저장소를 새로 만들 때는 검증한 커밋을 `git archive <commit>`으로 내보내 새 이력으로 시작한다. 이전 비공개 이력과 기존 패키지에도 과거 연락처가 있을 수 있다.
 
-Supply `AMIGO_SUPPORT_EMAIL` in the release environment for About, the handbook and the required Debian maintainer field. Flatpak AppStream uses the public support address. Keep publisher and developer logins out of the build. Recipients can recover contacts from published artifacts. Start the new public repository from an audited Git archive to keep historical contacts out of its commit history.
+Set `AMIGO_PUBLISH_EMAIL` for the Debian maintainer and PPA changelog and `Changed-By` fields. Match the email on the Launchpad signing key. Set `AMIGO_SUPPORT_EMAIL` for About, the handbook, privacy notices and Flatpak AppStream. Both addresses are required for DEB and PPA builds. Supply them via the release environment or GitHub Actions repository secrets. Recipients can recover contacts from published artifacts. Start the new public repository from an audited Git archive to keep historical contacts out of its commit history.
 
 ## GitHub Pages 검색 정책 / Search crawler policy
 

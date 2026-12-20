@@ -4,7 +4,7 @@ export PATH := /usr/lib/rust-1.97/bin:$(PATH)
 export CARGO_HOME := $(CURDIR)/debian/cargo
 export CARGO_NET_OFFLINE := true
 export CARGO_INCREMENTAL := 0
-export AMIGO_SUPPORT_EMAIL := @EMAIL@
+export AMIGO_SUPPORT_EMAIL := @SUPPORT_EMAIL@
 export DEB_BUILD_MAINT_OPTIONS := hardening=+all
 export RUSTFLAGS := --remap-path-prefix=$(CURDIR)=/amigo
 export CARGO_BUILD_JOBS := $(or $(patsubst parallel=%,%,$(filter parallel=%,$(DEB_BUILD_OPTIONS))),2)

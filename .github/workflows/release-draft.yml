@@ -40,6 +40,7 @@ jobs:
     needs: validate
     uses: ./.github/workflows/release-build.yml
     secrets:
+      AMIGO_PUBLISH_EMAIL: ${{ secrets.AMIGO_PUBLISH_EMAIL }}
       AMIGO_SUPPORT_EMAIL: ${{ secrets.AMIGO_SUPPORT_EMAIL }}
 
   sign:

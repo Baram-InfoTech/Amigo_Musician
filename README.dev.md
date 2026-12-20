@@ -80,7 +80,14 @@ make version-check
 
 모든 앱과 플러그인은 [release.toml](release.toml)의 버전을 공유합니다. `main` 머지 전에 전체 변경을 한 번 분류하고 [버전 정책](docs/release-version.md)에 따라 `make version-plan`으로 확인한 뒤 같은 인자로 `make version-next`를 실행합니다. 패키징과 재빌드에서는 확정된 버전을 그대로 사용합니다.
 
-배포 시 문의 주소는 `AMIGO_SUPPORT_EMAIL`로 전달합니다. DEB의 Maintainer 필드에 필요하므로 `make deb`, `make packages`, `make release` 실행 전에는 반드시 설정하세요. 스토어 등록 계정과 개발 계정은 빌드에 전달하지 않습니다. 서명 없이 Android 산출물을 확인할 때는 `make apk-unsigned`와 `make aab`를 사용하세요. 실제 주소와 서명키는 저장소에 넣지 않습니다.
+DEB와 PPA는 아래 두 환경변수가 모두 필요합니다. `make deb`, `make ppa-source`, `make packages`, `make release` 전에 설정하세요. 한쪽이 비어 있으면 빌드를 중단합니다.
+
+- `AMIGO_PUBLISH_EMAIL`은 일반 DEB와 PPA의 `Maintainer`, PPA 변경 이력과 `Changed-By`에 사용합니다. Launchpad에 등록한 서명 키의 이메일과 일치시키세요.
+- `AMIGO_SUPPORT_EMAIL`은 앱 정보, 매뉴얼, 개인정보 처리방침과 Flatpak AppStream의 문의처에 사용합니다. PPA도 이 주소를 `debian/rules`에서 앱 빌드로 전달합니다.
+
+두 주소는 배포 결과물에서 열람할 수 있습니다. GitHub의 **Settings → Secrets and variables → Actions → Secrets** 에 위 이름 그대로 저장소 Secret 두 개를 등록하세요. 개발 계정이나 메일 비밀번호는 입력하지 않습니다.
+
+서명 없이 Android 산출물을 확인할 때는 `make apk-unsigned`와 `make aab`를 사용하세요. 실제 주소와 서명키는 저장소에 넣지 않습니다.
 
 ## 패키지 만들기
 
@@ -94,8 +101,9 @@ git archive "$revision" | tar -x -C "$work"
 printf '%s %s\n' "$revision" "$work"
 cd "$work"
 make version-check
-read -rp '배포본에 표시할 공개 문의 이메일: ' AMIGO_SUPPORT_EMAIL
-export AMIGO_SUPPORT_EMAIL
+read -rp 'DEB·PPA 배포 담당 이메일 입력 > ' AMIGO_PUBLISH_EMAIL
+read -rp '앱과 설명서의 기술지원 이메일 입력 > ' AMIGO_SUPPORT_EMAIL
+export AMIGO_PUBLISH_EMAIL AMIGO_SUPPORT_EMAIL
 ```
 
 Git 이력이 필요한 검사와 태그 작업은 원래 클론에서 수행합니다. 기본 출력 위치는 `dist/`입니다. 앱 설치본은 `AMIGO_DIST_DIR`로 출력 위치를 지정할 수 있습니다. 아래에서 원하는 패키지의 준비 단계를 확인한 뒤 해당 명령을 실행하세요.
@@ -172,7 +180,7 @@ GitHub 릴리스 공개 후 Launchpad에서 `amigo-suite`를 빌드할 수 있�
 #### 최초 설정
 
 1. [Launchpad 계정](https://launchpad.net/)의 이메일을 확인하고 [OpenPGP 키 등록](https://ubuntu.com/docs/launchpad/user/how-to/import-openpgp-key/)을 마치세요. 암호가 설정된 PPA 전용 키와 메일 확인에 쓸 암호화 서브키를 권장합니다. 개인키는 공개 키 서버에 올리지 마세요.
-2. [PPA 만들기와 업로드](https://ubuntu.com/docs/launchpad/user/how-to/packaging/build-deb-packages-in-launchpad/)에 따라 공개 PPA를 만들고 서명자 계정에 업로드 권한을 부여하세요. 두 배포판에서 amd64, Universe와 Updates의 `rustc-1.97`, `cargo-1.97`을 사용할 수 있어야 합니다. `AMIGO_SUPPORT_EMAIL` 저장소 시크릿의 주소가 소스 메타데이터와 패키지에 공개됩니다. 실제 수신 가능한 주소를 사용하세요.
+2. [PPA 만들기와 업로드](https://ubuntu.com/docs/launchpad/user/how-to/packaging/build-deb-packages-in-launchpad/)에 따라 공개 PPA를 만들고 서명자 계정에 업로드 권한을 부여하세요. 두 배포판에서 amd64, Universe와 Updates의 `rustc-1.97`, `cargo-1.97`을 사용할 수 있어야 합니다. 소스 업로드에 사용하는 `AMIGO_PUBLISH_EMAIL`과 앱의 기술지원용 `AMIGO_SUPPORT_EMAIL`은 모두 수신 가능한 주소로 설정하세요.
 3. GitHub **Settings → Environments** 에서 `launchpad-ppa`를 만듭니다. 배포 대상을 `main` 브랜치로 제한하고 Required reviewers에 승인자를 지정합니다. 단독 운영자가 직접 승인한다면 Prevent self-review는 끕니다. [환경 보호 규칙](https://docs.github.com/en/actions/how-tos/deploy/configure-and-manage-deployments/manage-environments)을 먼저 설정한 뒤 이 환경에만 아래 값을 추가하세요.
    - 환경 변수 `PPA_GPG_FINGERPRINT`에 공백 없는 대문자 40자리 기본 키 지문을 입력합니다.
    - 환경 시크릿 `PPA_GPG_PRIVATE_KEY`에는 바이너리 비밀 키 내보내기를 Base64로 인코딩해 넣습니다. `PPA_GPG_PASSPHRASE`에는 해당 암호를 넣습니다. 아래 명령은 내용을 터미널이나 파일에 출력하지 않습니다. 전용 키의 오프라인 백업을 보관하세요.
@@ -199,7 +207,7 @@ gh secret set PPA_GPG_PASSPHRASE --env launchpad-ppa
 
 #### 로컬에서 소스 패키지 만들기
 
-Linux amd64에서 Python 3.11 이상, Git, Cargo 1.100.1, dpkg-dev, xz-utils와 `AMIGO_SUPPORT_EMAIL`을 준비합니다. `make ppa-source`는 현재 커밋을 사용하고, 아래 명령은 기존 태그를 지정하는 예시입니다. 출력 디렉터리는 비어 있어야 합니다.
+Linux amd64에서 Python 3.11 이상, Git, Cargo 1.100.1, dpkg-dev, xz-utils와 `AMIGO_PUBLISH_EMAIL`, `AMIGO_SUPPORT_EMAIL`을 준비합니다. Git 이력이 있는 클론에서 실행하세요. `make ppa-source`는 현재 커밋을 사용하고, 아래 명령은 기존 태그를 지정하는 예시입니다. 출력 디렉터리는 비어 있어야 합니다.
 
 ```sh
 python3 tools/ppa.py --ref refs/tags/0.1.4-alpha --tag 0.1.4-alpha --revision 1
@@ -499,7 +507,7 @@ GitHub 릴리스 본문 상단에 다음 크레딧을 넣고 미리보기에서 
 **처음 한 번 하는 설정**
 
 1. GitHub의 **Settings → Environments → release-signing**에서 승인자를 `Baram-InfoTech` 한 명으로 지정합니다. 배포 대상은 브랜치 `main`만 허용하고 관리자의 보호 규칙 우회도 끕니다. 혼자 운영할 때는 본인 실행 승인 금지를 끕니다. 운영자가 늘면 별도 승인자를 지정하고 등록 스크립트의 확인 조건도 함께 조정하세요.
-2. 빌드에는 기존 저장소 Secret `AMIGO_SUPPORT_EMAIL`을 사용합니다. 서명용 값은 반드시 `release-signing`의 **Environment secrets**에만 등록합니다. 등록하면 GitHub가 키와 암호를 보관하고 승인된 작업에서 둘 다 사용할 수 있으므로, 승인 전 해당 커밋의 워크플로와 서명 코드를 검토하세요. 암호나 키를 소스, 로그, 채팅에 붙이지 마세요.
+2. `release-draft.yml`이 `release-build.yml`에 두 저장소 Secret을 전달합니다. 앱 빌드 중 DEB 작업만 `AMIGO_PUBLISH_EMAIL` 값을 받습니다. `AMIGO_SUPPORT_EMAIL`은 각 앱과 설명서에 사용합니다. 서명용 값은 반드시 `release-signing`의 **Environment secrets**에만 등록합니다. 등록하면 GitHub가 키와 암호를 보관하고 승인된 작업에서 둘 다 사용할 수 있으므로, 승인 전 해당 커밋의 워크플로와 서명 코드를 검토하세요. 암호나 키를 소스, 로그, 채팅에 붙이지 마세요.
 3. 신뢰할 수 있는 관리 PC에서 공식 저장소 루트를 열고 다음을 실행합니다. [등록 도구](tools/ci/register-signing.sh)는 계정과 환경을 조회하고 `YES`를 입력한 경우에만 진행합니다. PKCS12의 `amigo` 별칭, 키와 저장소의 동일한 암호, [고정한 지문](tools/release_sign.py)에 해당하는 GPG 비밀키와 암호가 필요합니다. 네 값은 순서대로 갱신하므로 전송 도중 실패하면 모두 다시 등록합니다.
 
 ```bash

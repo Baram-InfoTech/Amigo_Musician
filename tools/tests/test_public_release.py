@@ -25,7 +25,7 @@ class PublicReleaseTests(unittest.TestCase):
         self.addCleanup(temp.cleanup)
         self.path = Path(temp.name)
         self.env = {k: v for k, v in os.environ.items()
-                    if k not in ("AMIGO_SUPPORT_EMAIL", "AMIGO_STORE_EMAIL")}
+                    if k not in ("AMIGO_SUPPORT_EMAIL", "AMIGO_PUBLISH_EMAIL", "AMIGO_STORE_EMAIL")}
 
     def tool(self, name, *args, check=True):
         return subprocess.run([sys.executable, ROOT / "tools" / name, *args],
@@ -148,7 +148,7 @@ check_musician_build "$1"
     def test_guide_release_and_rebuild(self):
         support = "reader@example.org"
         store = "publisher@example.org"
-        self.env.update(AMIGO_SUPPORT_EMAIL=support, AMIGO_STORE_EMAIL=store)
+        self.env.update(AMIGO_SUPPORT_EMAIL=support, AMIGO_PUBLISH_EMAIL=store)
         self.tool("build-guide.py", "--publish", "--output", self.path)
         catalog = json.loads((ROOT / "docs/guide/songs.json").read_text())
         approved = public_source.read_approvals((ROOT / public_source.LOCK).read_text())
@@ -176,6 +176,7 @@ check_musician_build "$1"
             self.assertIn(f'data-contact="{encoded}"', html)
             self.assertNotIn(support, html)
             self.assertNotIn(store, html)
+            self.assertNotIn(base64.b64encode(store.encode()).decode(), html)
         self.env.pop("AMIGO_SUPPORT_EMAIL")
         self.tool("build-guide.py", "--output", self.path)
         for name in ("index.html", "tutorial.html", "privacy.html"):
@@ -212,7 +213,9 @@ check_musician_build "$1"
         self.tool(tool, "android-catalog", catalog)
         self.assertNotIn("contact_email", json.loads(catalog.read_text())["developer"])
         self.env.update(AMIGO_SUPPORT_EMAIL="reader@example.org", AMIGO_STORE_EMAIL="store@example.org")
-        self.assertEqual(self.tool(tool, "deb-maintainer").stdout.strip(), self.env["AMIGO_SUPPORT_EMAIL"])
+        self.assertNotEqual(self.tool(tool, "deb-maintainer", check=False).returncode, 0)
+        self.env["AMIGO_PUBLISH_EMAIL"] = "publisher@example.org"
+        self.assertEqual(self.tool(tool, "deb-maintainer").stdout.strip(), self.env["AMIGO_PUBLISH_EMAIL"])
         self.tool(tool, "android-catalog", catalog)
         self.assertEqual(json.loads(catalog.read_text())["developer"]["contact_email"], self.env["AMIGO_SUPPORT_EMAIL"])
         self.assertNotIn(self.env["AMIGO_STORE_EMAIL"], catalog.read_text())
@@ -221,5 +224,14 @@ check_musician_build "$1"
         self.tool(tool, "appstream", meta)
         self.assertEqual(ElementTree.parse(meta).findtext("update_contact"), self.env["AMIGO_SUPPORT_EMAIL"])
         self.assertNotIn(self.env["AMIGO_STORE_EMAIL"], meta.read_text())
-        self.env["AMIGO_SUPPORT_EMAIL"] += "\nInvalid: header"
+        for path in (catalog, meta):
+            self.assertNotIn(self.env["AMIGO_PUBLISH_EMAIL"], path.read_text())
+        self.env["AMIGO_PUBLISH_EMAIL"] += "\nInvalid: header"
+        self.assertNotEqual(self.tool(tool, "deb-maintainer", check=False).returncode, 0)
+        self.env["AMIGO_PUBLISH_EMAIL"] = "publisher@example.org"
+        self.env.pop("AMIGO_SUPPORT_EMAIL")
+        self.assertNotEqual(self.tool(tool, "deb-maintainer", check=False).returncode, 0)
+        self.tool(tool, "android-catalog", catalog)
+        self.assertNotIn("contact_email", json.loads(catalog.read_text())["developer"])
+        self.env["AMIGO_SUPPORT_EMAIL"] = "reader@example.org\nInvalid: header"
         self.assertNotEqual(self.tool(tool, "deb-maintainer", check=False).returncode, 0)

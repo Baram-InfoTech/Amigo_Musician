@@ -64,6 +64,7 @@ jobs:
           rustup toolchain install 1.100.1 --profile minimal
       - id: pack
         env:
+          AMIGO_PUBLISH_EMAIL: ${{ secrets.AMIGO_PUBLISH_EMAIL }}
           AMIGO_SUPPORT_EMAIL: ${{ secrets.AMIGO_SUPPORT_EMAIL }}
           RUSTUP_TOOLCHAIN: 1.100.1
           COMMIT: ${{ steps.ref.outputs.sha }}

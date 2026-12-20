@@ -17,6 +17,16 @@ def address(variable):
     return value
 
 
+def debian_contacts():
+    """DEB와 PPA에 쓰는 두 공개 주소를 확인한다. 누락된 역할은 서로 대체하지 않는다."""
+    publish = address("AMIGO_PUBLISH_EMAIL")
+    support = address("AMIGO_SUPPORT_EMAIL")
+    for name, email in (("AMIGO_PUBLISH_EMAIL", publish), ("AMIGO_SUPPORT_EMAIL", support)):
+        if not email:
+            raise ValueError(f"Set {name} for Debian packaging")
+    return publish, support
+
+
 def main():
     parser = argparse.ArgumentParser(description=__doc__)
     commands = parser.add_subparsers(dest="command", required=True)
@@ -24,7 +34,14 @@ def main():
     for command in ("android-catalog", "appstream", "privacy"):
         commands.add_parser(command).add_argument("output", type=Path)
     args = parser.parse_args()
-    # 공개 메타데이터에는 등록 계정 주소를 넣지 않는다.
+    if args.command == "deb-maintainer":
+        try:
+            publish, _ = debian_contacts()
+        except ValueError as error:
+            parser.error(str(error))
+        print(publish)
+        return
+    # 앱과 설명서의 사용자 문의처에는 기술지원 주소만 넣는다.
     support = address("AMIGO_SUPPORT_EMAIL")
     if args.command == "appstream":
         if support:
@@ -35,10 +52,6 @@ def main():
         page = (CATALOG.parents[3] / "docs/guide/privacy.html").read_text(encoding="utf-8")
         contact = b64encode(support.encode("ascii")).decode()
         args.output.write_text(page.replace('data-contact=""', f'data-contact="{contact}"'), encoding="utf-8")
-    elif args.command == "deb-maintainer":
-        if not support:
-            parser.error("Set AMIGO_SUPPORT_EMAIL for the required Debian Maintainer field")
-        print(support)
     else:
         catalog = json.loads(CATALOG.read_text(encoding="utf-8"))
         if support:

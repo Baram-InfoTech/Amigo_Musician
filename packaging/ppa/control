@@ -1,7 +1,7 @@
 Source: amigo-suite
 Section: sound
 Priority: optional
-Maintainer: Baram InfoTech LLC. <@EMAIL@>
+Maintainer: Baram InfoTech LLC. <@PUBLISH_EMAIL@>
 Build-Depends: debhelper-compat (= 13), cargo-1.97, rustc-1.97, cmake, pkg-config,
  libasound2-dev, libudev-dev, libwayland-dev, desktop-file-utils, python3
 Standards-Version: 4.6.2

@@ -2,6 +2,8 @@
 set -euo pipefail
 cd "$(dirname "$0")/.."
 maintainer_email=$(python3 tools/release_contacts.py deb-maintainer)
+# 배포 주소는 Debian 메타데이터에만 필요하다.
+unset AMIGO_PUBLISH_EMAIL
 version=$(python3 tools/release_version.py sync)
 python3 tools/file_associations.py --check
 root="$PWD"
@@ -16,7 +18,7 @@ if [[ $# == 2 && $1 == --from-steamrt4 ]]; then
     bin=$(realpath "$2")
     [[ $(basename "$bin") == "amigo-suite-$version-steamrt4-"* && $(dpkg --print-architecture) == amd64 ]]
     command -v patchelf >/dev/null
-    grep -aFq -- "$maintainer_email" "$bin/amigo-musician" || { echo "Contact mismatch" >&2; exit 1; }
+    grep -aFq -- "$AMIGO_SUPPORT_EMAIL" "$bin/amigo-musician" || { echo "Contact mismatch" >&2; exit 1; }
 elif [[ $# == 0 ]]; then
     cargo build --release --locked --bins "${amigo_features[@]}"
     metadata=$(cargo metadata --format-version 1 --no-deps --locked)
@@ -61,6 +63,7 @@ EOF
 filename="${pkg}_${version}-1_${arch}.deb"
 python3 tools/public_source.py --check-payload "$tree"
 dpkg-deb --root-owner-group --build "$tree" "$stage/$filename"
+test "$(dpkg-deb -f "$stage/$filename" Maintainer)" = "Baram InfoTech LLC. <$maintainer_email>"
 python3 tools/release_version.py check --expect "$version" > /dev/null
 mv -f -- "$stage/$filename" "$dist/$filename"
 echo "$dist/$filename"

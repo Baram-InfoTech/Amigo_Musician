@@ -11,7 +11,7 @@ import subprocess
 import tempfile
 import tomllib
 
-from release_contacts import address
+from release_contacts import debian_contacts
 from release_draft import TAG
 from release_version import ROOT, version_tuple
 
@@ -87,10 +87,17 @@ def vendor(src, temp):
         "x86_64-unknown-linux-gnu", cwd=src, stdout=subprocess.DEVNULL)
 
 
+def write_packaging(deb, publish, support):
+    # control은 패키지 관리자를 지정하고 rules는 앱의 기술지원 주소만 빌드에 넘긴다.
+    control = (TEMPLATE / "control").read_text().replace("@PUBLISH_EMAIL@", publish)
+    rules = (TEMPLATE / "rules").read_text().replace("@SUPPORT_EMAIL@", support)
+    (deb / "control").write_text(control)
+    (deb / "rules").write_text(rules)
+    (deb / "rules").chmod(0o755)
+
+
 def source(ref, tag, revision, dest):
-    email = address("AMIGO_SUPPORT_EMAIL")
-    if not email or not re.fullmatch(r"[a-zA-Z0-9_.+-]+@[a-zA-Z0-9.-]+", email):
-        raise ValueError("공개할 AMIGO_SUPPORT_EMAIL 주소가 필요합니다.")
+    publish, support = debian_contacts()
     commit = output("git", "rev-parse", "--verify", "--end-of-options", ref + "^{commit}")
     epoch = output("git", "show", "-s", "--format=%ct", commit)
     date = formatdate(int(epoch), localtime=False).replace("-0000", "+0000")
@@ -117,16 +124,14 @@ def source(ref, tag, revision, dest):
         deb = src / "debian"
         (deb / "source").mkdir(parents=True)
         (deb / "source/format").write_text("3.0 (quilt)\n")
-        for name in ("rules", "control"):
-            (deb / name).write_text((TEMPLATE / name).read_text().replace("@EMAIL@", email))
-        (deb / "rules").chmod(0o755)
+        write_packaging(deb, publish, support)
         shutil.copyfile(ROOT / "tools/stage-deb.sh", deb / "stage-deb.sh")
         shutil.copyfile(src / "LICENSE", deb / "copyright")
         for series, debversion in builds.items():
             (deb / "changelog").write_text(
                 f"{NAME} ({debversion}) {series}; urgency=medium\n\n"
                 f"  * Build {tag or version} for Ubuntu {SERIES[series]} from {commit}.\n\n"
-                f" -- Baram InfoTech LLC. <{email}>  {date}\n")
+                f" -- Baram InfoTech LLC. <{publish}>  {date}\n")
             run("dpkg-buildpackage", "-S", "-sa", "-us", "-uc", "-d", "-nc", cwd=src)
         dest.mkdir(parents=True, exist_ok=True)
         for f in work.glob(NAME + "_*"):

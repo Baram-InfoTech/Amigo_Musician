@@ -9,12 +9,24 @@ import unittest
 from unittest.mock import patch
 
 sys.path.insert(0, str(Path(__file__).resolve().parents[1]))
-from ppa import versions
+from ppa import versions, write_packaging
 from ppa_ref import resolve
 from ppa_verify import inspect_control
 
 
 class PpaTests(unittest.TestCase):
+    def test_package_contacts(self):
+        with tempfile.TemporaryDirectory() as tmp:
+            directory = Path(tmp)
+            publish, support = "publisher@example.org", "help@example.org"
+            write_packaging(directory, publish, support)
+            control = (directory / "control").read_text()
+            rules = (directory / "rules").read_text()
+            self.assertIn(f"Maintainer: Baram InfoTech LLC. <{publish}>", control.splitlines())
+            self.assertNotIn(support, control)
+            self.assertIn(f"export AMIGO_SUPPORT_EMAIL := {support}", rules.splitlines())
+            self.assertNotIn(publish, rules)
+
     def test_order(self):
         def package(tag, revision=1, series="noble"):
             return versions("0.1.4", tag, revision)[1][series]
