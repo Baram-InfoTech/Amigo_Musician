@@ -34,6 +34,56 @@ class ArrangementTests(unittest.TestCase):
         self.assertAlmostEqual(grid[0], .25, delta=.07)
         self.assertAlmostEqual(grid[-1], 8.25, delta=.07)
 
+    def test_flash_excess_bars_do_not_set_tempo_or_cadence(self):
+        # 실제 재현 조건과 같은 120 BPM, 16초 음원과 92마디 악보.
+        pitch = np.zeros((3201, 96))
+        lead = [(i, 60+i%7, .5) for i in range(31)] + [(31, 72, 2)]
+        for at, key, _ in lead:
+            i = int(at * 100) + 50
+            pitch[i:i+36, key] = 1
+        future = [(i, 88, .5) for i in range(32, 368)]
+        parts = [lead + future, [(0, 36, 32)] + future, [(1, 60, 31)] + future]
+        bpm, grid, end, fitted = arrange.fit_score(parts, 120, 16, pitch, None, quartet=True)
+        self.assertAlmostEqual(bpm, 120., delta=.2)
+        self.assertAlmostEqual(grid[0], .25, delta=.07)
+        self.assertAlmostEqual(end, 31.5, delta=.15)
+        self.assertEqual([len(part) for part in fitted], [32, 1, 1])
+        for part in fitted:
+            self.assertAlmostEqual(part[-1][0] + part[-1][2], end)
+        self.assertEqual(parts[0][-1][0], 367)
+
+    def test_meter_for_repeated_phrases(self):
+        self.assertEqual(arrange.bar_length("X:1\nM: 6/8\nK:C"), 3)
+        self.assertEqual(arrange.bar_length("M:C|"), 4)
+        bar = arrange.bar_length("M:2/4")
+        parts = [[(0, 60, 5)], [(0, 36, 1)], [(1, 60, 1)]]
+        pitch = np.zeros((1201, 96))
+        _, _, _, (_, bass, _) = arrange.fit_score(
+            parts, 120, 6, pitch, None, quartet=True, bar=bar)
+        self.assertEqual([at for at, _, _ in bass], [0, 6])
+
+    def test_short_score_repeats_parts_on_shared_barlines(self):
+        flux = np.zeros(2101)
+        flux[::100] = 1
+        parts = [[(1, 72, 2), (5, 74, 1)], [(0, 36, 1)], [(1, 60, 6.5)]]
+        _, _, end, (lead, bass, chords) = arrange.fit_score(
+            parts, 120, 10.5, None, flux, quartet=False)
+        self.assertAlmostEqual(end, 21, delta=.1)
+        self.assertEqual([at for at, _, _ in bass], [0, 8, 16])
+        self.assertEqual([at for at, _, _ in chords], [1, 9, 17])
+        self.assertEqual(lead[:5], parts[0] + [(9, 72, 2), (13, 74, 1), (17, 72, 2)])
+        self.assertAlmostEqual(chords[-1][2], end-17)
+
+    def test_do_not_fill_short_release_or_invent_missing_melody(self):
+        pitch = np.zeros((1701, 96))
+        parts = [[(0, 72, 1)], [(0, 36, 1)], [(1, 60, 14.5)]]
+        _, _, _, fitted = arrange.fit_score(parts, 120, 8.5, pitch, None, quartet=True)
+        self.assertEqual(fitted, parts)
+        with self.assertRaisesRegex(ValueError, "No melody"):
+            arrange.fit_score([[(18, 72, 1)], *parts[1:]], 120, 8.5, pitch, None, quartet=True)
+        with self.assertRaisesRegex(ValueError, "tempo"):
+            arrange.fit_score(parts, 0, 8.5, pitch, None, quartet=True)
+
     def test_reject_unrelated_tone(self):
         t = np.arange(arrange.RATE) / arrange.RATE
         x = np.cos(2*np.pi*440*t) + np.cos(2*np.pi*587*t)
@@ -82,6 +132,20 @@ class ArrangementTests(unittest.TestCase):
                 lead = song["patches"][song["tracks"][0]["patch"]]
                 self.assertEqual((lead["family"], lead["mode"]), ("Keys", "Gate"))
                 self.assertGreater(len(z.read("samples/0.pcm")), 2*arrange.RATE)
+            # 잘라 둔 입력 없이 전체 ABC → MIDI → AMM → 실제 렌더까지 확인한다.
+            long_score = base/"long.abc"
+            full = abc.read_text().replace('</abc>', '"C"c8|"G"g8|'*12 + '\n</abc>')
+            long_score.write_text(full)
+            for quartet in (False, True):
+                directory = base/f"long-{quartet}"
+                arrange.generate(long_score, mix, directory, "길이 보정", quartet=quartet)
+                with ZipFile(directory/"arranged.amm") as z:
+                    song = json.loads(z.read("song.json"))
+                end = max(n["at"] + n["len"] for t in song["tracks"] for n in t["notes"])
+                self.assertGreater(end * 60/song["bpm"], 3.5)
+                self.assertLessEqual(end * 60/song["bpm"], 4.00001)
+                self.assertAlmostEqual(song["bpm"], 120, delta=6)
+            self.assertEqual(long_score.read_text(), full)
             with self.assertRaises(FileExistsError):
                 arrange.generate(abc, mix, out, "보존")
 

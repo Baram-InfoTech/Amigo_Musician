@@ -15,6 +15,17 @@ import ace_hybrid as hybrid
 
 
 class HybridTests(unittest.TestCase):
+    def test_trailing_noise_is_not_an_extra_verse(self):
+        t = np.arange(12 * arrange.RATE) / arrange.RATE
+        mix = np.sin(2*np.pi*440*t)
+        mix[6*arrange.RATE:] *= .002
+        hybrid.check_duration(mix, 6.)
+        mix[10*arrange.RATE:10*arrange.RATE+hybrid.WINDOW] *= 100
+        with self.assertRaisesRegex(ValueError, "duration"):
+            hybrid.check_duration(mix, 6.)
+        with self.assertRaisesRegex(ValueError, "duration"):
+            hybrid.check_duration(mix, 14.)
+
     def test_best_is_mixed(self):
         rate = arrange.RATE
         t = np.arange(rate*2)/rate

@@ -1,4 +1,4 @@
-# Amigo Suite · 0.2.0 · [Français](README.md)
+# Amigo Suite · 0.2.1 · [Français](README.md)
 
 [Manuel](https://baram-infotech.github.io/Amigo_Musician/index.html?lang=fr) · [Tutoriel](https://baram-infotech.github.io/Amigo_Musician/tutorial.html?lang=fr)
 
@@ -38,5 +38,10 @@ Chaque fichier AMM contient ses instruments. Un seul fichier suffit pour écoute
 - [Swan Lake · Scene from Act II](../../samples/modules/swan-lake-scene.amm) (89.2 MB) — Le hautbois expose le thème sur un accompagnement de harpe. Explorez les 25 pistes de la scène du deuxième acte.
 - [Switchyard at Dawn](../../samples/modules/switchyard-at-dawn.amm) (0.7 MB) — Le synthé répond à la ligne de basse syncopée.
 - [Parallax Postcard](../../samples/modules/parallax-postcard.amm) (0.8 MB) — L’orgue joue à contretemps sur une nappe stéréo.
+- [Tracker Three · Solo Demo](../../samples/modules/tracker-three-solo.amm) (1.5 MB) — Écoutez 70 instruments un à un. Leurs noms défilent dans les paroles.
+- [Night Relay](../../samples/modules/night-relay.amm) (0.5 MB) — À 0:58, la mélodie glisse vers l’aigu.
+- [Glass Orbit](../../samples/modules/glass-orbit.amm) (0.5 MB) — À 1:31, la grosse caisse s’arrête. Il reste la basse et le chœur.
+- [Letters on the Wind](../../samples/modules/letters-on-the-wind.amm) (0.2 MB) — La guitare et les cloches alternent pendant les huit premières mesures.
+- [Light Routes · AML](../../samples/modules/light-routes.aml) (113 B) — Enregistrez cette liste de lecture et les trois morceaux juste au-dessus dans le même dossier.
 
 [Sources et conditions d’utilisation par morceau](../../MUSIC.md)

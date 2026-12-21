@@ -1,4 +1,4 @@
-# Amigo Suite · 0.2.0 · [Māori](README.md)
+# Amigo Suite · 0.2.1 · [Māori](README.md)
 
 [Pukapuka ārahi](https://baram-infotech.github.io/Amigo_Musician/index.html?lang=mi) · [Akoranga](https://baram-infotech.github.io/Amigo_Musician/tutorial.html?lang=mi)
 
@@ -38,5 +38,10 @@ Kei ia kōnae AMM ngā taonga puoro katoa. Kia kotahi noa te kōnae hei whakaron
 - [Swan Lake · Scene from Act II](../../samples/modules/swan-lake-scene.amm) (89.2 MB) — Ka whakatangi te oboe i te rangi matua, ko te hapa hei hoa. Tūhuratia ngā hongere 25 o te whakaaturanga tuarua.
 - [Switchyard at Dawn](../../samples/modules/switchyard-at-dawn.amm) (0.7 MB) — Ka whakautu te whakatangi hiko ki ngā taki kōaro o te panguru.
 - [Parallax Postcard](../../samples/modules/parallax-postcard.amm) (0.8 MB) — Ka rangona te ōkana i waenga i ngā taki, i runga i te paparanga oro tīwharawhara.
+- [Tracker Three · Solo Demo](../../samples/modules/tracker-three-solo.amm) (1.5 MB) — Whakarongo takitahi ki ngā taonga puoro e 70. Ka kitea ngā ingoa i ngā kupu waiata.
+- [Night Relay](../../samples/modules/night-relay.amm) (0.5 MB) — I te 0:58 ka paheke whakarunga te rangi matua.
+- [Glass Orbit](../../samples/modules/glass-orbit.amm) (0.5 MB) — I te 1:31 ka mutu te pahū panguru, ka toe te panguru me te tira waiata.
+- [Letters on the Wind](../../samples/modules/letters-on-the-wind.amm) (0.2 MB) — Ka tākaro tauutuutu te kitā me ngā pere i ngā pae tuatahi e waru.
+- [Light Routes · AML](../../samples/modules/light-routes.aml) (113 B) — Tiakina tēnei rārangipāpāho me ngā waiata e toru kei runga tata ake ki te kōpaki kotahi.
 
 [Ngā pūtake me ngā tikanga whakamahi mō ia waiata](../../MUSIC.md)

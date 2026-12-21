@@ -1,4 +1,4 @@
-# Amigo Suite · 0.2.0 · [Íslenska](README.md)
+# Amigo Suite · 0.2.1 · [Íslenska](README.md)
 
 [Handbók](https://baram-infotech.github.io/Amigo_Musician/index.html?lang=is) · [Æfing](https://baram-infotech.github.io/Amigo_Musician/tutorial.html?lang=is)
 
@@ -38,5 +38,10 @@
 - [Swan Lake · Scene from Act II](../../samples/modules/swan-lake-scene.amm) (89.2 MB) — Óbóið leikur stefið við undirleik hörpu. Kannaðu allar 25 rásirnar í atriðinu úr öðrum þætti.
 - [Switchyard at Dawn](../../samples/modules/switchyard-at-dawn.amm) (0.7 MB) — Hljóðgervill svarar synkóperaðri bassalínu.
 - [Parallax Postcard](../../samples/modules/parallax-postcard.amm) (0.8 MB) — Orgel leikur á veiku slögunum yfir mjúkum hljómum í víðómi.
+- [Tracker Three · Solo Demo](../../samples/modules/tracker-three-solo.amm) (1.5 MB) — Hlustaðu á 70 hljóðfæri, eitt í einu. Nöfnin birtast í lagatextanum.
+- [Night Relay](../../samples/modules/night-relay.amm) (0.5 MB) — Við 0:58 rennur aðallaglínan upp á við.
+- [Glass Orbit](../../samples/modules/glass-orbit.amm) (0.5 MB) — Við 1:31 þagnar bassatromman og bassi og kór verða eftir.
+- [Letters on the Wind](../../samples/modules/letters-on-the-wind.amm) (0.2 MB) — Gítar og bjöllur skiptast á í fyrstu átta taktunum.
+- [Light Routes · AML](../../samples/modules/light-routes.aml) (113 B) — Vistaðu þennan spilunarlista og lögin þrjú beint fyrir ofan í sömu möppu.
 
 [Heimildir og notkunarskilmálar hvers lags](../../MUSIC.md)

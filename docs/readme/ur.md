@@ -1,4 +1,4 @@
-# Amigo Suite · 0.2.0 · [اردو](README.md)
+# Amigo Suite · 0.2.1 · [اردو](README.md)
 
 [رہنما](https://baram-infotech.github.io/Amigo_Musician/index.html?lang=ur) · [مشق](https://baram-infotech.github.io/Amigo_Musician/tutorial.html?lang=ur)
 
@@ -38,5 +38,10 @@
 - [Swan Lake · Scene from Act II](../../samples/modules/swan-lake-scene.amm) (89.2 MB) — ہارپ کی سنگت میں اوبو مرکزی دھن بجاتا ہے۔ دوسرے ایکٹ کے اس منظر کو 25 چینلوں میں سنیں۔
 - [Switchyard at Dawn](../../samples/modules/switchyard-at-dawn.amm) (0.7 MB) — سنتھیسائزر بیس کی سنکوپیٹڈ لے کا جواب دیتا ہے۔
 - [Parallax Postcard](../../samples/modules/parallax-postcard.amm) (0.8 MB) — اسٹیریو پیڈ کے ساتھ ہلکی ضربوں پر آرگن بجتا ہے۔
+- [Tracker Three · Solo Demo](../../samples/modules/tracker-three-solo.amm) (1.5 MB) — 70 ساز ایک ایک کر کے سنیں۔ نام گانے کے بولوں میں دکھائی دیتے ہیں۔
+- [Night Relay](../../samples/modules/night-relay.amm) (0.5 MB) — 0:58 پر مرکزی دھن کا سُر نرمی سے اوپر جاتا ہے۔
+- [Glass Orbit](../../samples/modules/glass-orbit.amm) (0.5 MB) — 1:31 پر کِک ڈرم رک جاتا ہے اور صرف بیس اور کورس رہ جاتے ہیں۔
+- [Letters on the Wind](../../samples/modules/letters-on-the-wind.amm) (0.2 MB) — پہلی آٹھ میزانوں میں گٹار اور گھنٹیاں باری باری بجتی ہیں۔
+- [Light Routes · AML](../../samples/modules/light-routes.aml) (113 B) — یہ پلے لسٹ اور اس کے عین اوپر کے تینوں گانے ایک ہی فولڈر میں محفوظ کریں۔
 
 [ہر گیت کے ماخذ اور استعمال کی شرائط](../../MUSIC.md)

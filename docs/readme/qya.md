@@ -1,4 +1,4 @@
-# Amigo Suite · 0.2.0 · [Quenya](README.md)
+# Amigo Suite · 0.2.1 · [Quenya](README.md)
 
 [Parma](https://baram-infotech.github.io/Amigo_Musician/index.html?lang=qya) · [Lindalë](https://baram-infotech.github.io/Amigo_Musician/tutorial.html?lang=qya)
 
@@ -38,5 +38,10 @@ Ilya AMM file samë ilyë tyalmar. Er file farya lastien mi Player hya vistien i
 - [Swan Lake · Scene from Act II](../../samples/modules/swan-lake-scene.amm) (89.2 MB) — Oboe linda i héra lírë as nandë. I attëa metta samë 25 tiër.
 - [Switchyard at Dawn](../../samples/modules/switchyard-at-dawn.amm) (0.7 MB) — I synth nanquetë i núra óman imbi i palpi.
 - [Parallax Postcard](../../samples/modules/parallax-postcard.amm) (0.8 MB) — Organ ar stereo pad ólamir, organ mi i milyë palpi.
+- [Tracker Three · Solo Demo](../../samples/modules/tracker-three-solo.amm) (1.5 MB) — Á lasta 70 tyalmar er er. I essi nar mi i quettar i lindëo.
+- [Night Relay](../../samples/modules/night-relay.amm) (0.5 MB) — 0:58 lúmessë i minya óma orta mussë.
+- [Glass Orbit](../../samples/modules/glass-orbit.amm) (0.5 MB) — 1:31 lúmessë i tambor quilda ná. I núra óma ar i lië lindar.
+- [Letters on the Wind](../../samples/modules/letters-on-the-wind.amm) (0.2 MB) — Mi i minyë 8 lestar i guitar ar i nyelli tyalir er apa er.
+- [Light Routes · AML](../../samples/modules/light-routes.aml) (113 B) — Á varya sina AML ar i 3 lindar ara sa or i lambë mi er folder.
 
 [Lindelion etyelar ar hanyar yúmava](../../MUSIC.md)

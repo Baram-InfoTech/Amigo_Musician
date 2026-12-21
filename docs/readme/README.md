@@ -1,4 +1,4 @@
-# Amigo Suite · 0.2.0
+# Amigo Suite · 0.2.1
 
 [ACE Music](https://acemusic.ai) V1 Flash
 

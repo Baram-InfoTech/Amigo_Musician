@@ -154,7 +154,14 @@ check_musician_build "$1"
         self.tool("build-guide.py", "--publish", "--output", self.path)
         catalog = json.loads((ROOT / "docs/guide/songs.json").read_text())
         approved = public_source.read_approvals((ROOT / public_source.LOCK).read_text())
-        songs = {p.name for p in (self.path / "samples/modules").glob("*.amm")}
+        modules = self.path / "samples/modules"
+        songs = {p.name for p in modules.iterdir() if p.is_file()}
+        for playlist in modules.glob("*.aml"):
+            tracks = json.loads(playlist.read_text())["paths"]
+            self.assertTrue(tracks)
+            for track in tracks:
+                self.assertIn(track, songs)
+                self.assertTrue(track.endswith(".amm"))
         self.assertEqual(songs, set(catalog["titles"]))
         self.assertEqual(songs, {Path(name).name for name in approved if name.startswith("samples/modules/")})
         # APK와 웹 설명서가 같은 승인본을 쓰는지 연락처를 넣은 최종 문서로 비교한다.

@@ -12,6 +12,10 @@
 !/examples/linked/first-light.amm
 !/samples/modules/switchyard-at-dawn.amm
 !/samples/modules/parallax-postcard.amm
+!/samples/modules/tracker-three-solo.amm
+!/samples/modules/glass-orbit.amm
+!/samples/modules/letters-on-the-wind.amm
+!/samples/modules/night-relay.amm
 !/samples/modules/jingle-bells-banjo-steel.amm
 !/samples/modules/bayshore-2200.amm
 !/samples/modules/saui-chanmi.amm
@@ -68,6 +72,7 @@ acemusic.exe
 /samples/**/non-distributable/
 /samples/instruments/*.ami
 !/samples/instruments/Amigo-Tracker-Originals.ami
+!/samples/instruments/Amigo-Tracker-Three.ami
 /samples/modules/public-carols/
 /examples/public-carols/
 /examples/replacement-orchestra/

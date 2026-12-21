@@ -1,4 +1,4 @@
-# Amigo Suite · 0.2.0 · [Cymraeg](README.md)
+# Amigo Suite · 0.2.1 · [Cymraeg](README.md)
 
 [Llawlyfr](https://baram-infotech.github.io/Amigo_Musician/index.html?lang=cy) · [Gwers](https://baram-infotech.github.io/Amigo_Musician/tutorial.html?lang=cy)
 
@@ -38,5 +38,10 @@ Mae’r offerynnau ym mhob ffeil AMM. Un ffeil sydd ei hangen i wrando yn Player
 - [Swan Lake · Scene from Act II](../../samples/modules/swan-lake-scene.amm) (89.2 MB) — Mae’r obo yn canu’r thema i gyfeiliant y delyn. Archwiliwch 25 sianel yr olygfa o’r ail act.
 - [Switchyard at Dawn](../../samples/modules/switchyard-at-dawn.amm) (0.7 MB) — Mae syntheseisydd yn ateb llinell fas drawsacennog.
 - [Parallax Postcard](../../samples/modules/parallax-postcard.amm) (0.8 MB) — Mae’r organ yn chwarae ar y curiadau gwan dros bad stereo.
+- [Tracker Three · Solo Demo](../../samples/modules/tracker-three-solo.amm) (1.5 MB) — Gwrandewch ar 70 offeryn fesul un. Mae’r enwau yn y geiriau.
+- [Night Relay](../../samples/modules/night-relay.amm) (0.5 MB) — Yn 0:58 mae’r brif alaw yn llithro i fyny.
+- [Glass Orbit](../../samples/modules/glass-orbit.amm) (0.5 MB) — Yn 1:31 daw’r drwm bas i ben a’r bas a’r côr yn unig sydd ar ôl.
+- [Letters on the Wind](../../samples/modules/letters-on-the-wind.amm) (0.2 MB) — Mae’r gitâr a’r clychau’n cymryd eu tro yn yr wyth bar cyntaf.
+- [Light Routes · AML](../../samples/modules/light-routes.aml) (113 B) — Cadwch y rhestr chwarae hon a’r tair cân yn union uwch ei phen yn yr un ffolder.
 
 [Ffynonellau a thelerau defnyddio pob cân](../../MUSIC.md)

@@ -585,9 +585,10 @@
         const { titles, locales, sizes } = handbook.songs;
         const copy = locales[lang];
         const mb = new Intl.NumberFormat(lang, { minimumFractionDigits: 1, maximumFractionDigits: 1 });
+        const sizeLabel = bytes => bytes < 100000 ? bytes + ' B' : mb.format(bytes / 1e6) + ' MB';
         const songs = Object.entries(titles).map(([file, names]) => download(
             document.body.dataset.songs + file,
-            `<bdi>${escapeText(names[lang === 'ko' ? 0 : 1])}</bdi> · <bdi dir="ltr">${mb.format(sizes[file] / 1e6)} MB</bdi>`,
+            `<bdi>${escapeText(names[lang === 'ko' ? 0 : 1])}</bdi> · <bdi dir="ltr">${sizeLabel(sizes[file])}</bdi>`,
             escapeText(copy[file])
         ) + Guide.comparison(locales.en[file])).join('');
         document.querySelector('#main').innerHTML = `<div class="wrap">

@@ -1,4 +1,4 @@
-# Amigo Suite · 0.2.0 · [العربية](README.md)
+# Amigo Suite · 0.2.1 · [العربية](README.md)
 
 [دليل الاستخدام](https://baram-infotech.github.io/Amigo_Musician/index.html?lang=ar) · [درس عملي](https://baram-infotech.github.io/Amigo_Musician/tutorial.html?lang=ar)
 
@@ -38,5 +38,10 @@
 - [Swan Lake · Scene from Act II](../../samples/modules/swan-lake-scene.amm) (89.2 MB) — يعزف الأوبوا اللحن الرئيسي بمصاحبة الهارب. استكشف مشهد الفصل الثاني عبر 25 مسارًا.
 - [Switchyard at Dawn](../../samples/modules/switchyard-at-dawn.amm) (0.7 MB) — يردّ المُركِّب على إيقاع الباص المتزامن خارج النبضات القوية.
 - [Parallax Postcard](../../samples/modules/parallax-postcard.amm) (0.8 MB) — يعزف الأرغن بين النبضات فوق خلفية ستيريو ممتدة.
+- [Tracker Three · Solo Demo](../../samples/modules/tracker-three-solo.amm) (1.5 MB) — استمع إلى 70 آلة على التوالي. تظهر أسماؤها في قسم الكلمات.
+- [Night Relay](../../samples/modules/night-relay.amm) (0.5 MB) — عند 0:58 ترتفع نغمة اللحن الرئيسي بانزلاق سلس.
+- [Glass Orbit](../../samples/modules/glass-orbit.amm) (0.5 MB) — عند 1:31 تتوقف الطبلة الكبيرة ويبقى صوت الباص والكورال.
+- [Letters on the Wind](../../samples/modules/letters-on-the-wind.amm) (0.2 MB) — يتناوب الغيتار والأجراس في الموازير الثمانية الأولى.
+- [Light Routes · AML](../../samples/modules/light-routes.aml) (113 B) — احفظ قائمة التشغيل هذه والمقطوعات الثلاث التي تسبقها مباشرة في مجلد واحد.
 
 [مصادر كل مقطوعة وشروط استخدامها](../../MUSIC.md)

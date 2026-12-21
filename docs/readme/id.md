@@ -1,4 +1,4 @@
-# Amigo Suite · 0.2.0 · [Bahasa Indonesia](README.md)
+# Amigo Suite · 0.2.1 · [Bahasa Indonesia](README.md)
 
 [Panduan](https://baram-infotech.github.io/Amigo_Musician/index.html?lang=id) · [Tutorial](https://baram-infotech.github.io/Amigo_Musician/tutorial.html?lang=id)
 
@@ -38,5 +38,10 @@ Setiap berkas AMM sudah memuat instrumennya. Unduh satu berkas untuk mendengarka
 - [Swan Lake · Scene from Act II](../../samples/modules/swan-lake-scene.amm) (89.2 MB) — Obo memainkan tema diiringi harpa. Jelajahi 25 trek untuk adegan babak kedua.
 - [Switchyard at Dawn](../../samples/modules/switchyard-at-dawn.amm) (0.7 MB) — Synth menjawab alunan bas bersinkopasi.
 - [Parallax Postcard](../../samples/modules/parallax-postcard.amm) (0.8 MB) — Organ berbunyi pada ketukan lemah di atas pad stereo.
+- [Tracker Three · Solo Demo](../../samples/modules/tracker-three-solo.amm) (1.5 MB) — Dengarkan 70 alat musik satu per satu. Namanya tampil di bagian lirik.
+- [Night Relay](../../samples/modules/night-relay.amm) (0.5 MB) — Pada 0:58, nada melodi utama meluncur naik.
+- [Glass Orbit](../../samples/modules/glass-orbit.amm) (0.5 MB) — Pada 1:31, kick berhenti dan hanya bas serta paduan suara yang tersisa.
+- [Letters on the Wind](../../samples/modules/letters-on-the-wind.amm) (0.2 MB) — Gitar dan lonceng bergantian selama delapan birama pertama.
+- [Light Routes · AML](../../samples/modules/light-routes.aml) (113 B) — Simpan daftar putar ini dan tiga lagu tepat di atasnya dalam satu folder.
 
 [Sumber dan ketentuan penggunaan tiap lagu](../../MUSIC.md)

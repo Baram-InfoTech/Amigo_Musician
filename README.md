@@ -2,7 +2,7 @@
 
 **한국어** · [English](README.en.md) · [다른 언어 24개](docs/readme/README.md)
 
-이 안내는 **0.2.0** 기준입니다. 같은 음원을 공유하는 새 AMI·AMM 파일은 0.2.0 이상에서 열어 주세요. 일부 화면은 0.1.4에서 촬영했습니다.
+이 안내는 **0.2.1** 기준입니다. 같은 음원을 공유하는 새 AMI·AMM 파일은 0.2.0 이상에서 열어 주세요. 일부 화면은 0.1.4에서 촬영했습니다.
 
 휴대폰으로 드럼을 치고, 컴퓨터 키보드로 멜로디를 얹어 한 곡을 만들어 보세요. 악기 없이도 시작할 수 있습니다. 음악을 듣고 싶다면 플레이어에서 곡을 바로 열어 보세요.
 
@@ -157,6 +157,11 @@ chmod +x Amigo-Player-0.2.0-x86_64.AppImage
 - [백조의 호수 · 제2막 정경](samples/modules/swan-lake-scene.amm) (89.2 MB) — 하프 위로 오보에가 주제를 연주합니다. 제2막 정경을 25개 채널로 나눴습니다.
 - [새벽의 분기선](samples/modules/switchyard-at-dawn.amm) (0.7 MB) — 당김음으로 연주하는 베이스에 신시사이저가 답합니다.
 - [시차 엽서](samples/modules/parallax-postcard.amm) (0.8 MB) — 엇박으로 울리는 오르간에 스테레오 패드가 겹칩니다.
+- [Tracker Three · 악기별 시연](samples/modules/tracker-three-solo.amm) (1.5 MB) — 악기 70개를 하나씩 들으며 가사에 표시되는 이름을 확인하세요.
+- [밤의 중계소](samples/modules/night-relay.amm) (0.5 MB) — 0:58에 리드 음이 위로 미끄러집니다.
+- [유리 궤도](samples/modules/glass-orbit.amm) (0.5 MB) — 1:31에 킥이 멈추고 베이스와 합창이 남습니다.
+- [바람의 편지](samples/modules/letters-on-the-wind.amm) (0.2 MB) — 첫 여덟 마디에서 기타와 종이 번갈아 연주합니다.
+- [빛의 경로 · AML](samples/modules/light-routes.aml) (113 B) — 이 재생 목록과 바로 위 세 곡을 같은 폴더에 저장하세요.
 
 [곡별 출처와 이용 조건](MUSIC.md)
 <!-- /songs -->

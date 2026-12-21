@@ -1,4 +1,4 @@
-# Amigo Suite · 0.2.0 · [アイヌ イタㇰ](README.md)
+# Amigo Suite · 0.2.1 · [アイヌ イタㇰ](README.md)
 
 [マニュアル](https://baram-infotech.github.io/Amigo_Musician/index.html?lang=ain) · [レッスン](https://baram-infotech.github.io/Amigo_Musician/tutorial.html?lang=ain)
 
@@ -38,5 +38,10 @@ AMM ファイル オㇿ タ イェイェㇷ゚ オカ。シネ ファイル Play
 - [Swan Lake · Scene from Act II](../../samples/modules/swan-lake-scene.amm) (89.2 MB) — ハープ トゥラ オーボエ シノッチャ。第2幕「情景」オㇿ タ 25 チャンネル アヌ。
 - [Switchyard at Dawn](../../samples/modules/switchyard-at-dawn.amm) (0.7 MB) — ベース シンコペーション オㇿ タ シンセ エイタㇰ。
 - [Parallax Postcard](../../samples/modules/parallax-postcard.amm) (0.8 MB) — オルガン ウラハ ポン タㇷ゚、ステレオ パッド トゥラ アヌ。
+- [Tracker Three · Solo Demo](../../samples/modules/tracker-three-solo.amm) (1.5 MB) — 70 イェイェㇷ゚ シネㇷ゚ シネㇷ゚ アヌ。ウポポ イタㇰ オㇿ タ レヘ アヌカㇻ。
+- [Night Relay](../../samples/modules/night-relay.amm) (0.5 MB) — 0:58 タ リード ハウェ リㇰ オマン。
+- [Glass Orbit](../../samples/modules/glass-orbit.amm) (0.5 MB) — 1:31 タ キック イサㇺ。ベース ネワ コーラス アヌ。
+- [Letters on the Wind](../../samples/modules/letters-on-the-wind.amm) (0.2 MB) — パテㇰ 8 小節 ギター ネワ ベル シネㇷ゚ シネㇷ゚ アヌ。
+- [Light Routes · AML](../../samples/modules/light-routes.aml) (113 B) — タㇺ AML ネワ エトコ タ アン 3 ウポポ シネ フォルダー オㇿ タ アヌ。
 
 [ウポポ ウパㇱクマ、利用条件](../../MUSIC.md)

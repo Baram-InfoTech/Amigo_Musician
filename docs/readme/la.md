@@ -1,4 +1,4 @@
-# Amigo Suite · 0.2.0 · [Latina](README.md)
+# Amigo Suite · 0.2.1 · [Latina](README.md)
 
 [Enchiridion](https://baram-infotech.github.io/Amigo_Musician/index.html?lang=la) · [Exercitatio](https://baram-infotech.github.io/Amigo_Musician/tutorial.html?lang=la)
 
@@ -38,5 +38,10 @@ Singula documenta AMM omnia instrumenta continent. Unum recipe ut carmen in Play
 - [Swan Lake · Scene from Act II](../../samples/modules/swan-lake-scene.amm) (89.2 MB) — Tibia oboa cantum praecipuum canit cithara comitante. Scaena actus secundi in 25 canales divisa est.
 - [Switchyard at Dawn](../../samples/modules/switchyard-at-dawn.amm) (0.7 MB) — Instrumentum electronicum pulsibus syncopatis vocis gravis respondet.
 - [Parallax Postcard](../../samples/modules/parallax-postcard.amm) (0.8 MB) — Organum in partibus infirmis mensurae sonat super sonum continuum stereophonicum.
+- [Tracker Three · Solo Demo](../../samples/modules/tracker-three-solo.amm) (1.5 MB) — Audi septuaginta instrumenta singula. Nomina in verbis cantus apparent.
+- [Night Relay](../../samples/modules/night-relay.amm) (0.5 MB) — Ad 0:58 vox princeps leniter ascendit.
+- [Glass Orbit](../../samples/modules/glass-orbit.amm) (0.5 MB) — Ad 1:31 tympanum tacet, vox gravis et chorus manent.
+- [Letters on the Wind](../../samples/modules/letters-on-the-wind.amm) (0.2 MB) — In primis octo mensuris cithara et tintinnabula alternant.
+- [Light Routes · AML](../../samples/modules/light-routes.aml) (113 B) — Hunc indicem et tria carmina proxime supra posita in eadem capsa serva.
 
 [Fontes et condiciones usus singulorum carminum](../../MUSIC.md)

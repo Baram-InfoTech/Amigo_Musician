@@ -1,4 +1,4 @@
-# Amigo Suite · 0.2.0 · [粵語](README.md)
+# Amigo Suite · 0.2.1 · [粵語](README.md)
 
 [使用手冊](https://baram-infotech.github.io/Amigo_Musician/index.html?lang=yue) · [教學](https://baram-infotech.github.io/Amigo_Musician/tutorial.html?lang=yue)
 
@@ -38,5 +38,10 @@
 - [Swan Lake · Scene from Act II](../../samples/modules/swan-lake-scene.amm) (89.2 MB) — 雙簧管喺豎琴伴奏下奏出主題。第二幕嘅場景分咗做 25 個聲道，可以逐個細聽。
 - [Switchyard at Dawn](../../samples/modules/switchyard-at-dawn.amm) (0.7 MB) — 低音結他彈出切分節奏，合成器跟住回應。
 - [Parallax Postcard](../../samples/modules/parallax-postcard.amm) (0.8 MB) — 風琴喺弱拍響起，同立體聲鋪底音色疊埋一齊。
+- [Tracker Three · Solo Demo](../../samples/modules/tracker-three-solo.amm) (1.5 MB) — 逐件聽吓70件樂器，歌詞欄會顯示樂器名。
+- [Night Relay](../../samples/modules/night-relay.amm) (0.5 MB) — 去到0:58，主音會滑上去。
+- [Glass Orbit](../../samples/modules/glass-orbit.amm) (0.5 MB) — 去到1:31，底鼓停咗，淨返低音結他同合唱。
+- [Letters on the Wind](../../samples/modules/letters-on-the-wind.amm) (0.2 MB) — 頭8個小節由結他同鐘聲輪流演奏。
+- [Light Routes · AML](../../samples/modules/light-routes.aml) (113 B) — 將呢個播放清單同正上面嗰3首歌放喺同一個資料夾。
 
 [各首樂曲嘅來源同使用條款](../../MUSIC.md)

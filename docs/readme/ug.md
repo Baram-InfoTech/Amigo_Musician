@@ -1,4 +1,4 @@
-# Amigo Suite · 0.2.0 · [ئۇيغۇرچە](README.md)
+# Amigo Suite · 0.2.1 · [ئۇيغۇرچە](README.md)
 
 [قوللانما](https://baram-infotech.github.io/Amigo_Musician/index.html?lang=ug) · [مەشىق](https://baram-infotech.github.io/Amigo_Musician/tutorial.html?lang=ug)
 
@@ -38,5 +38,10 @@
 - [Swan Lake · Scene from Act II](../../samples/modules/swan-lake-scene.amm) (89.2 MB) — ئوبوي ئارفا تەڭكەشلىكىدە ئاساسىي مېلودىيەنى چالىدۇ. ئىككىنچى پەردىدىكى بۇ كۆرۈنۈش 25 قانالغا ئايرىلغان.
 - [Switchyard at Dawn](../../samples/modules/switchyard-at-dawn.amm) (0.7 MB) — سىنتېزاتور باسنىڭ سىنكوپىلىق رىتىمىغا جاۋاب قايتۇرىدۇ.
 - [Parallax Postcard](../../samples/modules/parallax-postcard.amm) (0.8 MB) — ئورگاننىڭ ئاجىز زەربىدىكى ئاۋازى ستېرېئو پەد ئاۋازىغا قوشۇلىدۇ.
+- [Tracker Three · Solo Demo](../../samples/modules/tracker-three-solo.amm) (1.5 MB) — 70 چالغۇنى بىرلەپ ئاڭلاڭ. ناملىرى ناخشا تېكىستىدە كۆرۈنىدۇ.
+- [Night Relay](../../samples/modules/night-relay.amm) (0.5 MB) — 0:58 دە ئاساسىي مېلودىيەنىڭ ئاھاڭى سىلىق ئۆرلەيدۇ.
+- [Glass Orbit](../../samples/modules/glass-orbit.amm) (0.5 MB) — 1:31 دە چوڭ دۇمباق توختاپ، باس بىلەن خورلا قالىدۇ.
+- [Letters on the Wind](../../samples/modules/letters-on-the-wind.amm) (0.2 MB) — دەسلەپكى 8 تاكتتا گىتار بىلەن قوڭغۇراق نۆۋەتلىشىدۇ.
+- [Light Routes · AML](../../samples/modules/light-routes.aml) (113 B) — بۇ قويۇش تىزىملىكى بىلەن ئۇنىڭ ئۈستىدىكى ئۈچ ناخشىنى بىر ھۆججەت قىسقۇچقا ساقلاڭ.
 
 [ھەر بىر ئەسەرنىڭ مەنبەسى ۋە ئىشلىتىش شەرتلىرى](../../MUSIC.md)

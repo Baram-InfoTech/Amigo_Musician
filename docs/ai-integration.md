@@ -88,6 +88,8 @@ Desktop releases include the [ACE Music](https://acemusic.ai) V1 Flash and Lego 
 2. For Lego, choose a device and folder, review the [code](https://github.com/ACE-Music/ACE-Step-1.5/blob/main/LICENSE), [Base](https://huggingface.co/ACE-Music/acestep-v15-base) and [shared model](https://huggingface.co/ACE-Music/Ace-Step1.5) terms, accept them and authorize the download. The installer fetches and verifies the files. You can also connect an existing installation. A sandbox may limit which tools and devices are available.
 3. Close setup, allow access to the current song, then call `get_ai_status`. Check each model’s `modes` and `reason`. Use `compose_by_ai` with the current revision to request `song` (Flash), `add` or `rewrite`. The user starts generation and reviews results in Musician. MCP cannot accept licenses, download models or approve results.
 
+Flash can return an ABC score that spans more or fewer bars than the recording. Amigo follows the recorded tempo and duration. It omits notes beyond the audio and repeats a short score in whole bars to cover a long gap. The final mix check allows a quiet tail but still flags missing music. The original ABC and audio files stay unchanged.
+
 Build both desktop binaries, register the absolute path of `amigo-mcp` as a stdio server and install the [companion skill](../skills/amigo-musician/SKILL.md). Use the same OS user and data directory. Open a song and choose **AI → 현재 곡 연결 허용** to enable access for that project. Local processes with access to the session file can query it. An AI client may forward the results to a remote service.
 
 Read the current revision and track IDs before staging edits. Use beats from zero. Compare the same interval with and without a preview ID. The offline WAV is limited to 30 seconds and excludes repeat jumps. The server retains up to eight drafts and eight temporary files per session. **apply_preview** only requests review. Audition the alternatives and choose **새 AI 브랜치에 적용** to create a separate purple-ringed history node, or **거절** to reject. Return to the parent before accepting another alternative. Save the song and matching AMR separately to reopen the branches. Disconnect or change songs to end access.
@@ -98,6 +100,8 @@ Read the current revision and track IDs before staging edits. Use beats from zer
 
 - **Flash** — 뮤지션의 **AI → 설치 및 연결…** 메뉴에서 [공식 CLI](https://github.com/ACE-Music/ACE-Music-V1-Flash/releases)를 지정합니다. [Community License](https://huggingface.co/ACE-Music/ACE-Music-V1-Flash/blob/main/LICENSE)의 제5조와 부록 A를 포함한 약관을 수락하고 다운로드에 동의한 후 설치합니다. 공식 CLI가 사용자 기기에 직접 내려받습니다. 로컬 서비스를 시작하세요. Flash 편곡에는 Python 3.14 이상, NumPy, abc2midi와 FFmpeg가 필요하며 새 곡에는 AMI도 필요합니다.
 - **Lego** — [코드](https://github.com/ACE-Music/ACE-Step-1.5/blob/main/LICENSE), [Base](https://huggingface.co/ACE-Music/acestep-v15-base), [VAE·Qwen](https://huggingface.co/ACE-Music/Ace-Step1.5)의 조건을 확인하세요. 장치와 설치 위치를 고르고 약관과 다운로드에 동의한 후 설치를 시작하면 공식 배포처에서 내려받은 모델의 SHA-256을 확인합니다. 기존 설치 폴더를 연결해도 됩니다. Flatpak에서는 샌드박스 안에서 실행 가능한 도구와 저장 위치가 필요합니다.
+
+Flash가 생성한 ABC 악보와 음원의 길이가 다르면 음원의 박자와 길이에 맞춰 편곡합니다. 음원 끝을 넘는 음표는 그 지점에서 자르고, 악보가 짧아 긴 공백이 생기면 선율과 반주를 같은 마디 단위로 반복합니다. 최종 비교에서는 곡 끝의 긴 무음을 허용하고 연주가 누락된 경우에는 알려 줍니다. 원본 악보와 음원은 그대로 남습니다.
 
 아미고 연동 코드의 MIT 라이선스와 외부 도구·모델의 라이선스는 별개입니다. 설정 창을 닫고 현재 곡 연결을 허용하세요.
 

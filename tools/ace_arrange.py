@@ -4,7 +4,9 @@ Python 3.14+, NumPy, FFmpeg, abc2midi and Cargo.
 """
 import argparse
 import json
+import math
 import os
+import re
 import shutil
 import subprocess
 import tempfile
@@ -143,16 +145,66 @@ def melody_clock(pitch, melody, bpm, beats):
     return round(float(tempo), 3), start + np.arange(int(np.ceil(beats))+1)*60/tempo
 
 
-def arrange(score, x, *, quartet=False):
-    melody, bass, chords = voices(score)
-    pitch, flux, taps = spectrum(x)
-    beats = max(n[0] + n[2] for n in melody + bass + chords)
-    if not .8 <= beats * 60 / score["bpm"] / (len(x) / RATE) <= 1.2:
-        raise ValueError("The score and reference differ by more than 20% in duration")
+def bar_length(abc):
+    """Flash의 고정 박자 헤더를 MIDI 기준 4분음표 단위로 읽는다."""
+    meter = re.search(r"^M:[ \t]*(\d+)[ \t]*/[ \t]*(\d+)", abc, re.MULTILINE)
+    if meter:
+        numerator, denominator = map(int, meter.groups())
+        if 1 <= numerator <= 32 and denominator in (1, 2, 4, 8, 16, 32):
+            return 4 * numerator / denominator
+    return 4  # 공통박자 C, 자른박자 C|, 박자 생략 시 기본값
+
+
+def fit_score(parts, bpm, seconds, pitch, flux, *, quartet, bar=4):
+    """Flash의 ABC와 실제 음원에 공통으로 쓸 박자 격자와 연주 구간을 구한다."""
+    if not math.isfinite(bpm) or bpm <= 0:
+        raise ValueError("Invalid ABC tempo")
+    written = max(at + length for part in parts for at, _, length in part)
+    if not math.isfinite(written) or written <= 0:
+        raise ValueError("Invalid ABC duration")
+    target = seconds * bpm / 60
+    # Flash가 짧은 요청에도 여러 절을 모두 쓸 수 있다. 악보 전체를 압축하면
+    # 템포가 급격히 빨라진다. 녹음에 들어갈 선율만으로 첫 박과 속도를 찾는다.
+    lead = [note for note in parts[0] if note[0] < target]
+    if not lead:
+        raise ValueError("No melody within the reference duration")
     if quartet:
-        bpm, grid = melody_clock(pitch, melody, score["bpm"], beats)
+        tempo, grid = melody_clock(pitch, lead, bpm, target)
     else:
-        bpm, grid = clock(flux, score["bpm"], beats)
+        tempo, grid = clock(flux, bpm, target)
+
+    # 빠르게 연주된 경우에도 음원 끝에서 마지막 박을 보간할 수 있게 한다.
+    if grid[-1] < seconds:
+        step = 60 / tempo
+        grid = np.r_[grid, grid[-1] + step * np.arange(1, math.ceil((seconds-grid[-1])/step)+1)]
+    end = float(np.interp(seconds, grid, np.arange(len(grid))))
+    # 한 마디와 전체 길이의 20% 중 더 짧은 값까지는 끝 쉼표로 둔다.
+    # 각 성부를 따로 반복하면 못갖춘마디나 끝 쉼표 때문에 화성이 어긋난다.
+    period = bar * math.ceil(written / bar)
+    repeat = end - written > min(bar, .2 * end)
+    repeats = math.ceil(end / period) if repeat else 1
+    beats = min(end, (repeats-1) * period + written)
+    fitted = []
+    for part in parts:
+        notes = []
+        for i in range(repeats):
+            for at, key, length in part:
+                start = i * period + at
+                if start >= beats:
+                    break
+                notes.append((start, key, min(length, beats-start)))
+        if not notes:
+            raise ValueError("Missing melody or accompaniment within the reference duration")
+        fitted.append(notes)
+    return tempo, grid, beats, fitted
+
+
+def arrange(score, x, *, quartet=False, bar=4):
+    lines = voices(score)
+    pitch, flux, taps = spectrum(x)
+    seconds = len(x)/RATE
+    bpm, grid, beats, (melody, bass, chords) = fit_score(
+        lines, score["bpm"], seconds, pitch, flux, quartet=quartet, bar=bar)
     ticks = np.arange(len(grid))
 
     def time(beat):
@@ -167,7 +219,7 @@ def arrange(score, x, *, quartet=False):
         registers = [("bass", 34, 48, .56), ("arp", 48, 57, .55), ("arp", 57, 73, .55)]
 
     def put(role, at, key, length, level):
-        length = min(length, len(x)/RATE - at)
+        length = min(length, seconds - at)
         if length > .055 and level > .025:
             events[role].append((at, int(key), length, float(level)))
 
@@ -179,9 +231,11 @@ def arrange(score, x, *, quartet=False):
     # the written lead an octave below, particularly before the winds enter.
     for beat, key, length in melody:
         at = time(beat)
-        if at+.06 >= len(x)/RATE:
+        if at+.06 >= seconds:
             continue
         duration = time(beat+length) - at
+        if duration < HOP:
+            continue
         power = energy(at+.03, min(.19, duration*.8))
         if key >= len(power):
             raise ValueError("Lead is outside the supported register")
@@ -201,7 +255,7 @@ def arrange(score, x, *, quartet=False):
     pickup = bass[0][0] % 2 if quartet else 0.
     for beat in np.arange(pickup % .5, beats, .5):
         at = time(beat)
-        if at+.10 >= len(x)/RATE:
+        if at+.10 >= seconds:
             break
         power = energy(at+.035)
         prev = energy(max(0, at-.12), .095)
@@ -234,14 +288,13 @@ def arrange(score, x, *, quartet=False):
                 put("tap", max(0, i*HOP-.015), 60, .105, min(1., .32*taps[i]/threshold))
     # Let the cadence decay. Chord tones that continue ringing after the last
     # attack should not be cut short by the regular picking pattern.
+    cadence = time(melody[-1][0]) - .55
     for part, notes in events.items():
         if part in ("wind", "tap"):
             continue
         for j, (at, k, length, level) in enumerate(notes):
-            if at > time(melody[-1][0]) - .55:
-                sustain = max(.93, length)
-                if quartet:
-                    sustain = min(sustain, len(x)/RATE - at)
+            if at > cadence:
+                sustain = min(max(.93, length), seconds - at)
                 notes[j] = (at, k, sustain, level)
     if not lead:
         raise ValueError("No melody found in the reference")
@@ -404,7 +457,8 @@ def generate(abc, reference, output, title, *, quartet=False):
     with tempfile.TemporaryDirectory() as tmp:
         work = Path(tmp)
         score = work/"input.abc"
-        score.write_text(abc.read_text().strip().removesuffix("</abc>").rstrip()+"\n")
+        text = abc.read_text().strip().removesuffix("</abc>").rstrip()+"\n"
+        score.write_text(text)
         midi = work/"input.mid"
         conversion = subprocess.run(["abc2midi", score, "-o", midi], text=True,
                                     stdout=subprocess.PIPE, stderr=subprocess.STDOUT, check=True)
@@ -414,7 +468,7 @@ def generate(abc, reference, output, title, *, quartet=False):
         # midi_score is the runtime's strict JSON interchange format.
         project = json.loads((work/"input.json").read_bytes())
         x = read_mix(reference)
-        bpm, events, pitch = arrange(project, x, quartet=quartet)
+        bpm, events, pitch = arrange(project, x, quartet=quartet, bar=bar_length(text))
         roots, patches, samples, pcm = instruments(events, x, pitch)
         tracks = make_tracks(events, roots, bpm)
         song = dict(version=1, patches=patches, samples=samples, title=title, bpm=bpm,

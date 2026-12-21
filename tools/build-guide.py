@@ -305,9 +305,15 @@ def song_catalog(languages):
         raise ValueError("Check the language list in songs.json")
     songs["sizes"] = {}
     for name, pair in titles.items():
-        if not re.fullmatch(r"[a-z0-9-]+\.amm", name) or len(pair) != 2 or not all(pair):
+        if not re.fullmatch(r"[a-z0-9-]+\.(?:amm|aml)", name) or len(pair) != 2 or not all(pair):
             raise ValueError(f"Invalid song title or filename: {name}")
-        songs["sizes"][name] = (ROOT / "samples/modules" / name).stat().st_size
+        path = ROOT / "samples/modules" / name
+        songs["sizes"][name] = path.stat().st_size
+        if path.suffix == ".aml":
+            # 목록만 따로 배포하면 재생할 수 없으므로 상대 경로가 모두 공개 곡을 가리키는지 확인한다.
+            tracks = json.loads(path.read_text(encoding="utf8"))["paths"]
+            if not tracks or any(track not in titles or not track.endswith(".amm") for track in tracks):
+                raise ValueError(f"Missing playlist track: {name}")
     for code, row in locales.items():
         if set(row) != {"heading", "intro", "credits", *titles}:
             raise ValueError(f"Check the song list for {code}")
@@ -335,8 +341,9 @@ def readmes(languages, songs):
         lines = [f"## {row['heading']}", "", row["intro"], ""]
         for file, pair in songs["titles"].items():
             title = pair[0 if code == "ko" else 1]
-            size = songs["sizes"][file] / 1_000_000
-            lines.append(f"- [{title}]({base}samples/modules/{file}) ({size:.1f} MB) — {row[file]}")
+            size = songs["sizes"][file]
+            display_size = f"{size} B" if size < 100_000 else f"{size / 1_000_000:.1f} MB"
+            lines.append(f"- [{title}]({base}samples/modules/{file}) ({display_size}) — {row[file]}")
         lines.extend(["", f"[{row['credits']}]({base}MUSIC.md)"])
         if primary:
             original = (ROOT / name).read_text(encoding="utf8")

@@ -1,4 +1,4 @@
-# Amigo Suite · 0.2.0 · [Tiếng Việt](README.md)
+# Amigo Suite · 0.2.1 · [Tiếng Việt](README.md)
 
 [Hướng dẫn](https://baram-infotech.github.io/Amigo_Musician/index.html?lang=vi) · [Thực hành](https://baram-infotech.github.io/Amigo_Musician/tutorial.html?lang=vi)
 
@@ -38,5 +38,10 @@ Mỗi tệp AMM đã có sẵn nhạc cụ. Chỉ cần tải một tệp để 
 - [Swan Lake · Scene from Act II](../../samples/modules/swan-lake-scene.amm) (89.2 MB) — Kèn oboe chơi chủ đề trên nền đàn hạc. Khám phá 25 đường tiếng của cảnh trong màn II.
 - [Switchyard at Dawn](../../samples/modules/switchyard-at-dawn.amm) (0.7 MB) — Tiếng synth đáp lại câu bass đảo phách.
 - [Parallax Postcard](../../samples/modules/parallax-postcard.amm) (0.8 MB) — Tiếng organ nhấn phách yếu trên nền pad stereo.
+- [Tracker Three · Solo Demo](../../samples/modules/tracker-three-solo.amm) (1.5 MB) — Nghe lần lượt 70 nhạc cụ. Tên từng nhạc cụ hiện ở phần lời bài hát.
+- [Night Relay](../../samples/modules/night-relay.amm) (0.5 MB) — Ở 0:58, giai điệu chính lướt lên cao.
+- [Glass Orbit](../../samples/modules/glass-orbit.amm) (0.5 MB) — Ở 1:31, trống kick ngừng, chỉ còn tiếng bass và hợp xướng.
+- [Letters on the Wind](../../samples/modules/letters-on-the-wind.amm) (0.2 MB) — Ghi-ta và chuông luân phiên trong 8 ô nhịp đầu.
+- [Light Routes · AML](../../samples/modules/light-routes.aml) (113 B) — Lưu danh sách phát này và ba bản nhạc ngay phía trên vào cùng một thư mục.
 
 [Nguồn và điều kiện sử dụng từng bản nhạc](../../MUSIC.md)

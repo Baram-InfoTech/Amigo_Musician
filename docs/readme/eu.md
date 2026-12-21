@@ -1,4 +1,4 @@
-# Amigo Suite · 0.2.0 · [Euskara](README.md)
+# Amigo Suite · 0.2.1 · [Euskara](README.md)
 
 [Eskuliburua](https://baram-infotech.github.io/Amigo_Musician/index.html?lang=eu) · [Tutoriala](https://baram-infotech.github.io/Amigo_Musician/tutorial.html?lang=eu)
 
@@ -38,5 +38,10 @@ AMM fitxategi bakoitzak bere tresnak dakartza. Fitxategi bakarra behar duzu Play
 - [Swan Lake · Scene from Act II](../../samples/modules/swan-lake-scene.amm) (89.2 MB) — Oboeak gaia jotzen du harparen laguntzaz. Arakatu bigarren ekitaldiko eszenaren 25 kanalak.
 - [Switchyard at Dawn](../../samples/modules/switchyard-at-dawn.amm) (0.7 MB) — Sintetizadore batek baxuaren lerro sinkopatuari erantzuten dio.
 - [Parallax Postcard](../../samples/modules/parallax-postcard.amm) (0.8 MB) — Organoak kontradenboran jotzen du pad estereo baten gainean.
+- [Tracker Three · Solo Demo](../../samples/modules/tracker-three-solo.amm) (1.5 MB) — Entzun 70 musika-tresna banan-banan. Izenak letran agertzen dira.
+- [Night Relay](../../samples/modules/night-relay.amm) (0.5 MB) — 0:58an melodia nagusiaren tonua leunki igotzen da.
+- [Glass Orbit](../../samples/modules/glass-orbit.amm) (0.5 MB) — 1:31n bonboa isildu eta baxua eta abesbatza geratzen dira.
+- [Letters on the Wind](../../samples/modules/letters-on-the-wind.amm) (0.2 MB) — Gitarra eta kanpaiak txandaka entzuten dira lehen zortzi konpasetan.
+- [Light Routes · AML](../../samples/modules/light-routes.aml) (113 B) — Gorde erreprodukzio-zerrenda hau eta gaineko hiru abestiak karpeta berean.
 
 [Abesti bakoitzaren iturriak eta erabilera-baldintzak](../../MUSIC.md)

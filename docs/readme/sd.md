@@ -1,4 +1,4 @@
-# Amigo Suite · 0.2.0 · [سنڌي](README.md)
+# Amigo Suite · 0.2.1 · [سنڌي](README.md)
 
 [رهنما](https://baram-infotech.github.io/Amigo_Musician/index.html?lang=sd) · [مشق](https://baram-infotech.github.io/Amigo_Musician/tutorial.html?lang=sd)
 
@@ -38,5 +38,10 @@
 - [Swan Lake · Scene from Act II](../../samples/modules/swan-lake-scene.amm) (89.2 MB) — هارپ جي سنگت ۾ اوبو مک ڌُن وڄائي ٿو. ٻئي ايڪٽ جو هي منظر 25 چينلن ۾ ورهايل آهي.
 - [Switchyard at Dawn](../../samples/modules/switchyard-at-dawn.amm) (0.7 MB) — سنٿيسائزر بيس جي ابتڙ تال جو جواب ڏئي ٿو.
 - [Parallax Postcard](../../samples/modules/parallax-postcard.amm) (0.8 MB) — اسٽيريو پيڊ سان گڏ ڪمزور ضربن تي آرگن وڄي ٿو.
+- [Tracker Three · Solo Demo](../../samples/modules/tracker-three-solo.amm) (1.5 MB) — 70 ساز هڪ هڪ ڪري ٻڌو. انهن جا نالا گيت جي ٻولن ۾ ڏسو.
+- [Night Relay](../../samples/modules/night-relay.amm) (0.5 MB) — 0:58 تي مکيه ڌُن جو سُر آهستي مٿي وڃي ٿو.
+- [Glass Orbit](../../samples/modules/glass-orbit.amm) (0.5 MB) — 1:31 تي ڪِڪ ڊرم بند ٿئي ٿو ۽ رڳو بيس ۽ ڪورس بچن ٿا.
+- [Letters on the Wind](../../samples/modules/letters-on-the-wind.amm) (0.2 MB) — پهرين اٺن ميزانن ۾ گٽار ۽ گهنٽيون واري وٽي وڄن ٿا.
+- [Light Routes · AML](../../samples/modules/light-routes.aml) (113 B) — هي پلي لسٽ ۽ ان جي بلڪل مٿان وارا ٽي گيت ساڳئي فولڊر ۾ محفوظ ڪريو.
 
 [هر گيت جا ماخذ ۽ استعمال جا شرط](../../MUSIC.md)

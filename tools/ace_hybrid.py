@@ -151,6 +151,22 @@ def build(paths, stages, ref, pairs, work, name):
     return dict(stages=stages, hashes=hashes, lufs=lufs, peak_dbTP=peak)
 
 
+def check_duration(ref, end):
+    """편곡이 실제 연주를 놓친 경우와 Flash가 끝에 붙인 긴 무음을 구별한다."""
+    seconds = len(ref) / RATE
+    if end - .1 <= seconds <= end * 1.2 + 2:
+        return
+    if seconds > end * 1.2 + 2:
+        # 마지막 음 뒤 2초는 감쇠 구간으로 둔다. 100 ms 단위로 확인해
+        # 긴 무음 중간에 짧게 다시 등장한 연주도 전체 평균에 묻히지 않게 한다.
+        blocks = np.pad(ref, (0, -len(ref) % WINDOW)).reshape(-1, WINDOW)
+        levels = blocks.std(axis=1)
+        tail = levels[int((end + 2) * RATE / WINDOW):]
+        if levels.max() > 0 and tail.max() < levels.max() * .01:  # 가장 큰 구간보다 40 dB 이상 작은 잔향
+            return
+    raise ValueError("Check reference duration")
+
+
 def generate(first, second, reference, output, alternate=False):
     if output.exists():
         raise FileExistsError(output)
@@ -158,8 +174,7 @@ def generate(first, second, reference, output, alternate=False):
     songs = list(map(manifest, paths))
     end = check_scores(*songs)
     ref = read_mix(reference)
-    if len(ref)/RATE < end-.1 or len(ref)/RATE > end*1.2+2:
-        raise ValueError("Check reference duration")
+    check_duration(ref, end)
     with tempfile.TemporaryDirectory() as tmp:
         work = Path(tmp)
         pairs = solos(paths, songs, work)

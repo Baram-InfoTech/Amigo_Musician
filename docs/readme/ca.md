@@ -1,4 +1,4 @@
-# Amigo Suite · 0.2.0 · [Català](README.md)
+# Amigo Suite · 0.2.1 · [Català](README.md)
 
 [Manual](https://baram-infotech.github.io/Amigo_Musician/index.html?lang=ca) · [Tutorial](https://baram-infotech.github.io/Amigo_Musician/tutorial.html?lang=ca)
 
@@ -38,5 +38,10 @@ Cada AMM inclou els instruments. Amb un sol fitxer pots escoltar la peça al Pla
 - [Swan Lake · Scene from Act II](../../samples/modules/swan-lake-scene.amm) (89.2 MB) — L’oboè toca el tema amb l’acompanyament de l’arpa. Explora els 25 canals de l’escena del segon acte.
 - [Switchyard at Dawn](../../samples/modules/switchyard-at-dawn.amm) (0.7 MB) — Un sintetitzador respon a la línia de baix sincopada.
 - [Parallax Postcard](../../samples/modules/parallax-postcard.amm) (0.8 MB) — L’orgue toca a contratemps sobre un fons de sintetitzador en estèreo.
+- [Tracker Three · Solo Demo](../../samples/modules/tracker-three-solo.amm) (1.5 MB) — Escolta 70 instruments un per un. Els noms apareixen a la lletra.
+- [Night Relay](../../samples/modules/night-relay.amm) (0.5 MB) — Al minut 0:58 la melodia llisca cap a l’agut.
+- [Glass Orbit](../../samples/modules/glass-orbit.amm) (0.5 MB) — A 1:31 el bombo s’atura i queden el baix i el cor.
+- [Letters on the Wind](../../samples/modules/letters-on-the-wind.amm) (0.2 MB) — La guitarra i les campanes s’alternen durant els vuit primers compassos.
+- [Light Routes · AML](../../samples/modules/light-routes.aml) (113 B) — Desa aquesta llista de reproducció i les tres peces de just a sobre a la mateixa carpeta.
 
 [Fonts i condicions d’ús de cada peça](../../MUSIC.md)

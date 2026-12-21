@@ -1,4 +1,4 @@
-# Amigo Suite · 0.2.0 · [Cebuano](README.md)
+# Amigo Suite · 0.2.1 · [Cebuano](README.md)
 
 [Giya](https://baram-infotech.github.io/Amigo_Musician/index.html?lang=ceb) · [Leksyon](https://baram-infotech.github.io/Amigo_Musician/tutorial.html?lang=ceb)
 
@@ -38,5 +38,10 @@ Apil na ang mga instrumento sa matag AMM. Usa ra ka file ang kinahanglan aron ma
 - [Swan Lake · Scene from Act II](../../samples/modules/swan-lake-scene.amm) (89.2 MB) — Ang oboe motukar sa tema duyog sa harpa. Susihon ang 25 ka channel sa talan-awon sa ikaduhang yugto.
 - [Switchyard at Dawn](../../samples/modules/switchyard-at-dawn.amm) (0.7 MB) — Motubag ang synthesizer sa sininkopang linya sa baho.
 - [Parallax Postcard](../../samples/modules/parallax-postcard.amm) (0.8 MB) — Magdungan ang organ sa huyang nga mga kumpas ug ang stereo pad.
+- [Tracker Three · Solo Demo](../../samples/modules/tracker-three-solo.amm) (1.5 MB) — Paminawa ang 70 ka instrumento sa tinagsa. Makita ang mga ngalan sa liriko.
+- [Night Relay](../../samples/modules/night-relay.amm) (0.5 MB) — Sa 0:58, hapsay nga mosaka ang tono sa nag-unang melodiya.
+- [Glass Orbit](../../samples/modules/glass-orbit.amm) (0.5 MB) — Sa 1:31, mohunong ang kick ug mabilin ang baho ug koro.
+- [Letters on the Wind](../../samples/modules/letters-on-the-wind.amm) (0.2 MB) — Magpuli-puli ang gitara ug mga kampana sa unang walo ka kumpas.
+- [Light Routes · AML](../../samples/modules/light-routes.aml) (113 B) — I-save kining playlist ug ang tulo ka kanta sa ibabaw niini sa samang folder.
 
 [Mga tinubdan ug kondisyon sa paggamit sa matag kanta](../../MUSIC.md)

@@ -1,4 +1,4 @@
-# Amigo Suite · 0.2.0 · [Español](README.md)
+# Amigo Suite · 0.2.1 · [Español](README.md)
 
 [Manual](https://baram-infotech.github.io/Amigo_Musician/index.html?lang=es) · [Tutorial](https://baram-infotech.github.io/Amigo_Musician/tutorial.html?lang=es)
 
@@ -38,5 +38,10 @@ Cada AMM incluye sus instrumentos. Descarga un solo archivo para escucharlo en P
 - [Swan Lake · Scene from Act II](../../samples/modules/swan-lake-scene.amm) (89.2 MB) — El oboe presenta el tema sobre el arpa. Explora las 25 pistas de la escena del segundo acto.
 - [Switchyard at Dawn](../../samples/modules/switchyard-at-dawn.amm) (0.7 MB) — El sintetizador responde a un bajo sincopado.
 - [Parallax Postcard](../../samples/modules/parallax-postcard.amm) (0.8 MB) — El órgano toca a contratiempo sobre un colchón estéreo.
+- [Tracker Three · Solo Demo](../../samples/modules/tracker-three-solo.amm) (1.5 MB) — Escucha 70 instrumentos uno a uno. Sus nombres aparecen en la letra.
+- [Night Relay](../../samples/modules/night-relay.amm) (0.5 MB) — En 0:58 la melodía sube con un deslizamiento.
+- [Glass Orbit](../../samples/modules/glass-orbit.amm) (0.5 MB) — En 1:31 el bombo se detiene y quedan el bajo y el coro.
+- [Letters on the Wind](../../samples/modules/letters-on-the-wind.amm) (0.2 MB) — La guitarra y las campanas se alternan en los primeros ocho compases.
+- [Light Routes · AML](../../samples/modules/light-routes.aml) (113 B) — Guarda esta lista y las tres pistas justo encima en la misma carpeta.
 
 [Fuentes y condiciones de uso de cada pieza](../../MUSIC.md)

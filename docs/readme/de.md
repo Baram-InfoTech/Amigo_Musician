@@ -1,4 +1,4 @@
-# Amigo Suite · 0.2.0 · [Deutsch](README.md)
+# Amigo Suite · 0.2.1 · [Deutsch](README.md)
 
 [Handbuch](https://baram-infotech.github.io/Amigo_Musician/index.html?lang=de) · [Übung](https://baram-infotech.github.io/Amigo_Musician/tutorial.html?lang=de)
 
@@ -38,5 +38,10 @@ Jede AMM-Datei enthält alle Instrumente. Eine einzige Datei genügt zum Anhöre
 - [Swan Lake · Scene from Act II](../../samples/modules/swan-lake-scene.amm) (89.2 MB) — Die Oboe spielt das Thema zur Harfe. Entdecken Sie die 25 Spuren der Szene aus dem zweiten Akt.
 - [Switchyard at Dawn](../../samples/modules/switchyard-at-dawn.amm) (0.7 MB) — Der Synthesizer antwortet auf die synkopierte Basslinie.
 - [Parallax Postcard](../../samples/modules/parallax-postcard.amm) (0.8 MB) — Die Orgel spielt auf den Zwischenzählzeiten über einer breiten Stereofläche.
+- [Tracker Three · Solo Demo](../../samples/modules/tracker-three-solo.amm) (1.5 MB) — Höre 70 Instrumente nacheinander. Ihre Namen stehen im Liedtext.
+- [Night Relay](../../samples/modules/night-relay.amm) (0.5 MB) — Bei 0:58 gleitet die Melodiestimme nach oben.
+- [Glass Orbit](../../samples/modules/glass-orbit.amm) (0.5 MB) — Bei 1:31 setzt die Kickdrum aus. Bass und Chor bleiben.
+- [Letters on the Wind](../../samples/modules/letters-on-the-wind.amm) (0.2 MB) — In den ersten acht Takten wechseln sich Gitarre und Glocken ab.
+- [Light Routes · AML](../../samples/modules/light-routes.aml) (113 B) — Speichere diese Wiedergabeliste mit den drei Titeln direkt darüber im selben Ordner.
 
 [Quellen und Nutzungsbedingungen je Stück](../../MUSIC.md)

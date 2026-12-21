@@ -2,7 +2,7 @@
 
 [한국어](README.md) · **English** · [24 more languages](docs/readme/README.md)
 
-This guide covers **0.2.0**. Use version 0.2.0 or later to open new AMI and AMM files with shared samples. Some screenshots show 0.1.4.
+This guide covers **0.2.1**. Use version 0.2.0 or later to open new AMI and AMM files with shared samples. Some screenshots show 0.1.4.
 
 Play drums on your phone and add a melody with your computer keyboard. You can start without a musical instrument. To listen to a finished song, open it in Amigo Player.
 
@@ -153,6 +153,11 @@ Each AMM includes its instruments. Download a single file to listen in Player or
 - [Swan Lake · Scene from Act II](samples/modules/swan-lake-scene.amm) (89.2 MB) — The oboe plays the theme over the harp. Explore the scene from Act II across 25 tracks.
 - [Switchyard at Dawn](samples/modules/switchyard-at-dawn.amm) (0.7 MB) — A synth answers a syncopated bass line.
 - [Parallax Postcard](samples/modules/parallax-postcard.amm) (0.8 MB) — An offbeat organ plays over a stereo pad.
+- [Tracker Three · Solo Demo](samples/modules/tracker-three-solo.amm) (1.5 MB) — Listen to 70 instruments one at a time. Their names appear in the lyrics.
+- [Night Relay](samples/modules/night-relay.amm) (0.5 MB) — At 0:58 the lead slides up in pitch.
+- [Glass Orbit](samples/modules/glass-orbit.amm) (0.5 MB) — At 1:31 the kick drops out, leaving bass and choir.
+- [Letters on the Wind](samples/modules/letters-on-the-wind.amm) (0.2 MB) — Guitar and bells take turns in the first eight bars.
+- [Light Routes · AML](samples/modules/light-routes.aml) (113 B) — Save this playlist and the three tracks directly above it in the same folder.
 
 [Sources and terms for each song](MUSIC.md)
 <!-- /songs -->

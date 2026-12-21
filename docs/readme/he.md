@@ -1,4 +1,4 @@
-# Amigo Suite · 0.2.0 · [עברית](README.md)
+# Amigo Suite · 0.2.1 · [עברית](README.md)
 
 [מדריך](https://baram-infotech.github.io/Amigo_Musician/index.html?lang=he) · [תרגול](https://baram-infotech.github.io/Amigo_Musician/tutorial.html?lang=he)
 
@@ -38,5 +38,10 @@
 - [Swan Lake · Scene from Act II](../../samples/modules/swan-lake-scene.amm) (89.2 MB) — האבוב מנגן את הנושא בליווי נבל. גלו את 25 הערוצים של הסצנה מהמערכה השנייה.
 - [Switchyard at Dawn](../../samples/modules/switchyard-at-dawn.amm) (0.7 MB) — הסינתיסייזר עונה לקו בס מסונקף.
 - [Parallax Postcard](../../samples/modules/parallax-postcard.amm) (0.8 MB) — האורגן מנגן בין הפעימות על רקע צליל סטריאו מתמשך.
+- [Tracker Three · Solo Demo](../../samples/modules/tracker-three-solo.amm) (1.5 MB) — האזינו ל־70 כלי נגינה בזה אחר זה. שמותיהם מופיעים במילות השיר.
+- [Night Relay](../../samples/modules/night-relay.amm) (0.5 MB) — ב־0:58 הצליל המוביל גולש כלפי מעלה.
+- [Glass Orbit](../../samples/modules/glass-orbit.amm) (0.5 MB) — ב־1:31 תוף הבס משתתק ונשארים הבס והמקהלה.
+- [Letters on the Wind](../../samples/modules/letters-on-the-wind.amm) (0.2 MB) — הגיטרה והפעמונים מתחלפים בשמונה התיבות הראשונות.
+- [Light Routes · AML](../../samples/modules/light-routes.aml) (113 B) — שמרו את רשימת ההשמעה ואת שלושת הקטעים שמיד מעליה באותה תיקייה.
 
 [מקורות ותנאי שימוש לכל קטע](../../MUSIC.md)

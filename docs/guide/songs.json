@@ -27,6 +27,26 @@
     "parallax-postcard.amm": [
       "시차 엽서",
       "Parallax Postcard"
+    ],
+    "tracker-three-solo.amm": [
+      "Tracker Three · 악기별 시연",
+      "Tracker Three · Solo Demo"
+    ],
+    "night-relay.amm": [
+      "밤의 중계소",
+      "Night Relay"
+    ],
+    "glass-orbit.amm": [
+      "유리 궤도",
+      "Glass Orbit"
+    ],
+    "letters-on-the-wind.amm": [
+      "바람의 편지",
+      "Letters on the Wind"
+    ],
+    "light-routes.aml": [
+      "빛의 경로 · AML",
+      "Light Routes · AML"
     ]
   },
   "locales": {
@@ -40,7 +60,12 @@
       "sugar-plum-fairy.amm": "〈호두까기 인형〉에서 첼레스타와 손가락으로 뜯는 현악기 소리를 들어 보세요. 구절마다 해설이 나옵니다.",
       "swan-lake-scene.amm": "하프 위로 오보에가 주제를 연주합니다. 제2막 정경을 25개 채널로 나눴습니다.",
       "switchyard-at-dawn.amm": "당김음으로 연주하는 베이스에 신시사이저가 답합니다.",
-      "parallax-postcard.amm": "엇박으로 울리는 오르간에 스테레오 패드가 겹칩니다."
+      "parallax-postcard.amm": "엇박으로 울리는 오르간에 스테레오 패드가 겹칩니다.",
+      "tracker-three-solo.amm": "악기 70개를 하나씩 들으며 가사에 표시되는 이름을 확인하세요.",
+      "night-relay.amm": "0:58에 리드 음이 위로 미끄러집니다.",
+      "glass-orbit.amm": "1:31에 킥이 멈추고 베이스와 합창이 남습니다.",
+      "letters-on-the-wind.amm": "첫 여덟 마디에서 기타와 종이 번갈아 연주합니다.",
+      "light-routes.aml": "이 재생 목록과 바로 위 세 곡을 같은 폴더에 저장하세요."
     },
     "en": {
       "heading": "Listen to the sample songs",
@@ -52,7 +77,12 @@
       "sugar-plum-fairy.amm": "Listen for the celesta and plucked strings in this dance from The Nutcracker. Commentary appears with each phrase.",
       "swan-lake-scene.amm": "The oboe plays the theme over the harp. Explore the scene from Act II across 25 tracks.",
       "switchyard-at-dawn.amm": "A synth answers a syncopated bass line.",
-      "parallax-postcard.amm": "An offbeat organ plays over a stereo pad."
+      "parallax-postcard.amm": "An offbeat organ plays over a stereo pad.",
+      "tracker-three-solo.amm": "Listen to 70 instruments one at a time. Their names appear in the lyrics.",
+      "night-relay.amm": "At 0:58 the lead slides up in pitch.",
+      "glass-orbit.amm": "At 1:31 the kick drops out, leaving bass and choir.",
+      "letters-on-the-wind.amm": "Guitar and bells take turns in the first eight bars.",
+      "light-routes.aml": "Save this playlist and the three tracks directly above it in the same folder."
     },
     "ja": {
       "heading": "サンプル曲を聴く",
@@ -64,7 +94,12 @@
       "sugar-plum-fairy.amm": "『くるみ割り人形』のチェレスタと弦のピチカートを、演奏に合わせて表示される解説とともにお楽しみください。",
       "swan-lake-scene.amm": "ハープの伴奏に乗ってオーボエが主題を奏でます。第2幕の情景を25トラックで聴き比べられます。",
       "switchyard-at-dawn.amm": "シンコペーションを刻むベースにシンセが応えます。",
-      "parallax-postcard.amm": "ステレオのパッドに裏拍のオルガンが重なります。"
+      "parallax-postcard.amm": "ステレオのパッドに裏拍のオルガンが重なります。",
+      "tracker-three-solo.amm": "70種類の楽器を順に聴きながら、歌詞欄で名前を確認できます。",
+      "night-relay.amm": "0:58でリードの音が滑らかに上がります。",
+      "glass-orbit.amm": "1:31でキックが止まり、ベースと合唱が残ります。",
+      "letters-on-the-wind.amm": "冒頭の8小節はギターとベルが交互に鳴ります。",
+      "light-routes.aml": "このプレイリストとすぐ上の3曲を同じフォルダーに保存してください。"
     },
     "zh-Hans": {
       "heading": "试听示例曲目",
@@ -76,7 +111,12 @@
       "sugar-plum-fairy.amm": "跟随乐曲解说，聆听《胡桃夹子》中钢片琴与弦乐拨奏的呼应。",
       "swan-lake-scene.amm": "双簧管在竖琴伴奏下奏出主题。可分轨聆听第二幕场景的 25 条音轨。",
       "switchyard-at-dawn.amm": "合成器回应着贝斯的切分节奏。",
-      "parallax-postcard.amm": "管风琴在反拍上奏响，与立体声铺底音色交织。"
+      "parallax-postcard.amm": "管风琴在反拍上奏响，与立体声铺底音色交织。",
+      "tracker-three-solo.amm": "依次试听70种乐器，歌词区会显示乐器名称。",
+      "night-relay.amm": "0:58时，主奏的音高向上滑动。",
+      "glass-orbit.amm": "1:31时，底鼓停下，只剩贝斯与合唱。",
+      "letters-on-the-wind.amm": "开头8小节由吉他和铃声交替演奏。",
+      "light-routes.aml": "将此播放列表和上方紧邻的3首曲子保存在同一文件夹中。"
     },
     "zh-Hant": {
       "heading": "試聽範例曲目",
@@ -88,7 +128,12 @@
       "sugar-plum-fairy.amm": "搭配隨樂曲顯示的解說，聽聽《胡桃鉗》裡的鋼片琴和弦樂撥奏。",
       "swan-lake-scene.amm": "雙簧管在豎琴伴奏下奏出主題。試著分軌聆聽第二幕場景的 25 條音軌。",
       "switchyard-at-dawn.amm": "合成器回應著貝斯的切分節奏。",
-      "parallax-postcard.amm": "管風琴在反拍上響起，與立體聲鋪底音色交織。"
+      "parallax-postcard.amm": "管風琴在反拍上響起，與立體聲鋪底音色交織。",
+      "tracker-three-solo.amm": "依序試聽70種樂器，歌詞區會顯示樂器名稱。",
+      "night-relay.amm": "0:58時，主奏的音高往上滑。",
+      "glass-orbit.amm": "1:31時，大鼓停下，只剩貝斯與合唱。",
+      "letters-on-the-wind.amm": "開頭8小節由吉他和鈴聲交替演奏。",
+      "light-routes.aml": "將這份播放清單和正上方的3首曲子存放在同一個資料夾。"
     },
     "es": {
       "heading": "Escucha las canciones de ejemplo",
@@ -100,7 +145,12 @@
       "sugar-plum-fairy.amm": "Sigue los comentarios a medida que suenan la celesta y las cuerdas en pizzicato del ballet El cascanueces.",
       "swan-lake-scene.amm": "El oboe presenta el tema sobre el arpa. Explora las 25 pistas de la escena del segundo acto.",
       "switchyard-at-dawn.amm": "El sintetizador responde a un bajo sincopado.",
-      "parallax-postcard.amm": "El órgano toca a contratiempo sobre un colchón estéreo."
+      "parallax-postcard.amm": "El órgano toca a contratiempo sobre un colchón estéreo.",
+      "tracker-three-solo.amm": "Escucha 70 instrumentos uno a uno. Sus nombres aparecen en la letra.",
+      "night-relay.amm": "En 0:58 la melodía sube con un deslizamiento.",
+      "glass-orbit.amm": "En 1:31 el bombo se detiene y quedan el bajo y el coro.",
+      "letters-on-the-wind.amm": "La guitarra y las campanas se alternan en los primeros ocho compases.",
+      "light-routes.aml": "Guarda esta lista y las tres pistas justo encima en la misma carpeta."
     },
     "vi": {
       "heading": "Nghe các bản nhạc mẫu",
@@ -112,7 +162,12 @@
       "sugar-plum-fairy.amm": "Nghe tiếng celesta và tiếng gảy dây trong Kẹp hạt dẻ cùng lời chú giải hiện theo từng đoạn nhạc.",
       "swan-lake-scene.amm": "Kèn oboe chơi chủ đề trên nền đàn hạc. Khám phá 25 đường tiếng của cảnh trong màn II.",
       "switchyard-at-dawn.amm": "Tiếng synth đáp lại câu bass đảo phách.",
-      "parallax-postcard.amm": "Tiếng organ nhấn phách yếu trên nền pad stereo."
+      "parallax-postcard.amm": "Tiếng organ nhấn phách yếu trên nền pad stereo.",
+      "tracker-three-solo.amm": "Nghe lần lượt 70 nhạc cụ. Tên từng nhạc cụ hiện ở phần lời bài hát.",
+      "night-relay.amm": "Ở 0:58, giai điệu chính lướt lên cao.",
+      "glass-orbit.amm": "Ở 1:31, trống kick ngừng, chỉ còn tiếng bass và hợp xướng.",
+      "letters-on-the-wind.amm": "Ghi-ta và chuông luân phiên trong 8 ô nhịp đầu.",
+      "light-routes.aml": "Lưu danh sách phát này và ba bản nhạc ngay phía trên vào cùng một thư mục."
     },
     "id": {
       "heading": "Dengarkan lagu contoh",
@@ -124,7 +179,12 @@
       "sugar-plum-fairy.amm": "Ikuti penjelasan yang muncul seiring bunyi celesta dan petikan dawai dalam The Nutcracker.",
       "swan-lake-scene.amm": "Obo memainkan tema diiringi harpa. Jelajahi 25 trek untuk adegan babak kedua.",
       "switchyard-at-dawn.amm": "Synth menjawab alunan bas bersinkopasi.",
-      "parallax-postcard.amm": "Organ berbunyi pada ketukan lemah di atas pad stereo."
+      "parallax-postcard.amm": "Organ berbunyi pada ketukan lemah di atas pad stereo.",
+      "tracker-three-solo.amm": "Dengarkan 70 alat musik satu per satu. Namanya tampil di bagian lirik.",
+      "night-relay.amm": "Pada 0:58, nada melodi utama meluncur naik.",
+      "glass-orbit.amm": "Pada 1:31, kick berhenti dan hanya bas serta paduan suara yang tersisa.",
+      "letters-on-the-wind.amm": "Gitar dan lonceng bergantian selama delapan birama pertama.",
+      "light-routes.aml": "Simpan daftar putar ini dan tiga lagu tepat di atasnya dalam satu folder."
     },
     "de": {
       "heading": "Beispielstücke anhören",
@@ -136,7 +196,12 @@
       "sugar-plum-fairy.amm": "Hören Sie Celesta und gezupfte Streicher aus dem Nussknacker. Erläuterungen erscheinen passend zur Musik.",
       "swan-lake-scene.amm": "Die Oboe spielt das Thema zur Harfe. Entdecken Sie die 25 Spuren der Szene aus dem zweiten Akt.",
       "switchyard-at-dawn.amm": "Der Synthesizer antwortet auf die synkopierte Basslinie.",
-      "parallax-postcard.amm": "Die Orgel spielt auf den Zwischenzählzeiten über einer breiten Stereofläche."
+      "parallax-postcard.amm": "Die Orgel spielt auf den Zwischenzählzeiten über einer breiten Stereofläche.",
+      "tracker-three-solo.amm": "Höre 70 Instrumente nacheinander. Ihre Namen stehen im Liedtext.",
+      "night-relay.amm": "Bei 0:58 gleitet die Melodiestimme nach oben.",
+      "glass-orbit.amm": "Bei 1:31 setzt die Kickdrum aus. Bass und Chor bleiben.",
+      "letters-on-the-wind.amm": "In den ersten acht Takten wechseln sich Gitarre und Glocken ab.",
+      "light-routes.aml": "Speichere diese Wiedergabeliste mit den drei Titeln direkt darüber im selben Ordner."
     },
     "fr": {
       "heading": "Écouter les morceaux d’exemple",
@@ -148,7 +213,12 @@
       "sugar-plum-fairy.amm": "Découvrez le célesta et les pizzicatos des cordes de Casse-Noisette au fil des commentaires synchronisés.",
       "swan-lake-scene.amm": "Le hautbois expose le thème sur un accompagnement de harpe. Explorez les 25 pistes de la scène du deuxième acte.",
       "switchyard-at-dawn.amm": "Le synthé répond à la ligne de basse syncopée.",
-      "parallax-postcard.amm": "L’orgue joue à contretemps sur une nappe stéréo."
+      "parallax-postcard.amm": "L’orgue joue à contretemps sur une nappe stéréo.",
+      "tracker-three-solo.amm": "Écoutez 70 instruments un à un. Leurs noms défilent dans les paroles.",
+      "night-relay.amm": "À 0:58, la mélodie glisse vers l’aigu.",
+      "glass-orbit.amm": "À 1:31, la grosse caisse s’arrête. Il reste la basse et le chœur.",
+      "letters-on-the-wind.amm": "La guitare et les cloches alternent pendant les huit premières mesures.",
+      "light-routes.aml": "Enregistrez cette liste de lecture et les trois morceaux juste au-dessus dans le même dossier."
     },
     "ar": {
       "heading": "استمع إلى المقطوعات التجريبية",
@@ -160,7 +230,12 @@
       "sugar-plum-fairy.amm": "استمع إلى السيليستا ونقر الأوتار في كسارة البندق وتابع الشرح المتزامن مع الموسيقى.",
       "swan-lake-scene.amm": "يعزف الأوبوا اللحن الرئيسي بمصاحبة الهارب. استكشف مشهد الفصل الثاني عبر 25 مسارًا.",
       "switchyard-at-dawn.amm": "يردّ المُركِّب على إيقاع الباص المتزامن خارج النبضات القوية.",
-      "parallax-postcard.amm": "يعزف الأرغن بين النبضات فوق خلفية ستيريو ممتدة."
+      "parallax-postcard.amm": "يعزف الأرغن بين النبضات فوق خلفية ستيريو ممتدة.",
+      "tracker-three-solo.amm": "استمع إلى 70 آلة على التوالي. تظهر أسماؤها في قسم الكلمات.",
+      "night-relay.amm": "عند 0:58 ترتفع نغمة اللحن الرئيسي بانزلاق سلس.",
+      "glass-orbit.amm": "عند 1:31 تتوقف الطبلة الكبيرة ويبقى صوت الباص والكورال.",
+      "letters-on-the-wind.amm": "يتناوب الغيتار والأجراس في الموازير الثمانية الأولى.",
+      "light-routes.aml": "احفظ قائمة التشغيل هذه والمقطوعات الثلاث التي تسبقها مباشرة في مجلد واحد."
     },
     "he": {
       "heading": "האזנה לקטעים לדוגמה",
@@ -172,7 +247,12 @@
       "sugar-plum-fairy.amm": "האזינו לצ׳לסטה ולפריטה על כלי הקשת במפצח האגוזים וקראו את ההסברים שמופיעים בתיאום עם המוזיקה.",
       "swan-lake-scene.amm": "האבוב מנגן את הנושא בליווי נבל. גלו את 25 הערוצים של הסצנה מהמערכה השנייה.",
       "switchyard-at-dawn.amm": "הסינתיסייזר עונה לקו בס מסונקף.",
-      "parallax-postcard.amm": "האורגן מנגן בין הפעימות על רקע צליל סטריאו מתמשך."
+      "parallax-postcard.amm": "האורגן מנגן בין הפעימות על רקע צליל סטריאו מתמשך.",
+      "tracker-three-solo.amm": "האזינו ל־70 כלי נגינה בזה אחר זה. שמותיהם מופיעים במילות השיר.",
+      "night-relay.amm": "ב־0:58 הצליל המוביל גולש כלפי מעלה.",
+      "glass-orbit.amm": "ב־1:31 תוף הבס משתתק ונשארים הבס והמקהלה.",
+      "letters-on-the-wind.amm": "הגיטרה והפעמונים מתחלפים בשמונה התיבות הראשונות.",
+      "light-routes.aml": "שמרו את רשימת ההשמעה ואת שלושת הקטעים שמיד מעליה באותה תיקייה."
     },
     "ca": {
       "heading": "Escolta les peces d’exemple",
@@ -184,7 +264,12 @@
       "sugar-plum-fairy.amm": "Escolta la celesta i les cordes en pizzicato en aquesta dansa d’El trencanous. Els comentaris acompanyen cada frase.",
       "swan-lake-scene.amm": "L’oboè toca el tema amb l’acompanyament de l’arpa. Explora els 25 canals de l’escena del segon acte.",
       "switchyard-at-dawn.amm": "Un sintetitzador respon a la línia de baix sincopada.",
-      "parallax-postcard.amm": "L’orgue toca a contratemps sobre un fons de sintetitzador en estèreo."
+      "parallax-postcard.amm": "L’orgue toca a contratemps sobre un fons de sintetitzador en estèreo.",
+      "tracker-three-solo.amm": "Escolta 70 instruments un per un. Els noms apareixen a la lletra.",
+      "night-relay.amm": "Al minut 0:58 la melodia llisca cap a l’agut.",
+      "glass-orbit.amm": "A 1:31 el bombo s’atura i queden el baix i el cor.",
+      "letters-on-the-wind.amm": "La guitarra i les campanes s’alternen durant els vuit primers compassos.",
+      "light-routes.aml": "Desa aquesta llista de reproducció i les tres peces de just a sobre a la mateixa carpeta."
     },
     "cy": {
       "heading": "Gwrandewch ar y caneuon enghreifftiol",
@@ -196,7 +281,12 @@
       "sugar-plum-fairy.amm": "Gwrandewch ar y selesta a’r tannau wedi’u plycio yn y ddawns hon o’r bale The Nutcracker. Mae’r esboniadau’n dilyn yr ymadroddion cerddorol.",
       "swan-lake-scene.amm": "Mae’r obo yn canu’r thema i gyfeiliant y delyn. Archwiliwch 25 sianel yr olygfa o’r ail act.",
       "switchyard-at-dawn.amm": "Mae syntheseisydd yn ateb llinell fas drawsacennog.",
-      "parallax-postcard.amm": "Mae’r organ yn chwarae ar y curiadau gwan dros bad stereo."
+      "parallax-postcard.amm": "Mae’r organ yn chwarae ar y curiadau gwan dros bad stereo.",
+      "tracker-three-solo.amm": "Gwrandewch ar 70 offeryn fesul un. Mae’r enwau yn y geiriau.",
+      "night-relay.amm": "Yn 0:58 mae’r brif alaw yn llithro i fyny.",
+      "glass-orbit.amm": "Yn 1:31 daw’r drwm bas i ben a’r bas a’r côr yn unig sydd ar ôl.",
+      "letters-on-the-wind.amm": "Mae’r gitâr a’r clychau’n cymryd eu tro yn yr wyth bar cyntaf.",
+      "light-routes.aml": "Cadwch y rhestr chwarae hon a’r tair cân yn union uwch ei phen yn yr un ffolder."
     },
     "eu": {
       "heading": "Entzun adibideko abestiak",
@@ -208,7 +298,12 @@
       "sugar-plum-fairy.amm": "Entzun Intxaur-hauskailua balleteko dantza honen zelesta eta harien pizzicatoa. Azalpenak musika-esaldi bakoitzarekin agertuko dira.",
       "swan-lake-scene.amm": "Oboeak gaia jotzen du harparen laguntzaz. Arakatu bigarren ekitaldiko eszenaren 25 kanalak.",
       "switchyard-at-dawn.amm": "Sintetizadore batek baxuaren lerro sinkopatuari erantzuten dio.",
-      "parallax-postcard.amm": "Organoak kontradenboran jotzen du pad estereo baten gainean."
+      "parallax-postcard.amm": "Organoak kontradenboran jotzen du pad estereo baten gainean.",
+      "tracker-three-solo.amm": "Entzun 70 musika-tresna banan-banan. Izenak letran agertzen dira.",
+      "night-relay.amm": "0:58an melodia nagusiaren tonua leunki igotzen da.",
+      "glass-orbit.amm": "1:31n bonboa isildu eta baxua eta abesbatza geratzen dira.",
+      "letters-on-the-wind.amm": "Gitarra eta kanpaiak txandaka entzuten dira lehen zortzi konpasetan.",
+      "light-routes.aml": "Gorde erreprodukzio-zerrenda hau eta gaineko hiru abestiak karpeta berean."
     },
     "is": {
       "heading": "Hlustaðu á sýnishornin",
@@ -220,7 +315,12 @@
       "sugar-plum-fairy.amm": "Hlustaðu á selestu og plokkaða strengi í þessum dansi úr Hnotubrjótnum. Skýringar birtast við hverja hendingu.",
       "swan-lake-scene.amm": "Óbóið leikur stefið við undirleik hörpu. Kannaðu allar 25 rásirnar í atriðinu úr öðrum þætti.",
       "switchyard-at-dawn.amm": "Hljóðgervill svarar synkóperaðri bassalínu.",
-      "parallax-postcard.amm": "Orgel leikur á veiku slögunum yfir mjúkum hljómum í víðómi."
+      "parallax-postcard.amm": "Orgel leikur á veiku slögunum yfir mjúkum hljómum í víðómi.",
+      "tracker-three-solo.amm": "Hlustaðu á 70 hljóðfæri, eitt í einu. Nöfnin birtast í lagatextanum.",
+      "night-relay.amm": "Við 0:58 rennur aðallaglínan upp á við.",
+      "glass-orbit.amm": "Við 1:31 þagnar bassatromman og bassi og kór verða eftir.",
+      "letters-on-the-wind.amm": "Gítar og bjöllur skiptast á í fyrstu átta taktunum.",
+      "light-routes.aml": "Vistaðu þennan spilunarlista og lögin þrjú beint fyrir ofan í sömu möppu."
     },
     "mi": {
       "heading": "Whakarongo ki ngā waiata tauira",
@@ -232,7 +332,12 @@
       "sugar-plum-fairy.amm": "Whakarongo ki te celesta me ngā aho ka tīkaria i tēnei kanikani nō The Nutcracker. Ka puta he whakamārama mō ia wāhanga.",
       "swan-lake-scene.amm": "Ka whakatangi te oboe i te rangi matua, ko te hapa hei hoa. Tūhuratia ngā hongere 25 o te whakaaturanga tuarua.",
       "switchyard-at-dawn.amm": "Ka whakautu te whakatangi hiko ki ngā taki kōaro o te panguru.",
-      "parallax-postcard.amm": "Ka rangona te ōkana i waenga i ngā taki, i runga i te paparanga oro tīwharawhara."
+      "parallax-postcard.amm": "Ka rangona te ōkana i waenga i ngā taki, i runga i te paparanga oro tīwharawhara.",
+      "tracker-three-solo.amm": "Whakarongo takitahi ki ngā taonga puoro e 70. Ka kitea ngā ingoa i ngā kupu waiata.",
+      "night-relay.amm": "I te 0:58 ka paheke whakarunga te rangi matua.",
+      "glass-orbit.amm": "I te 1:31 ka mutu te pahū panguru, ka toe te panguru me te tira waiata.",
+      "letters-on-the-wind.amm": "Ka tākaro tauutuutu te kitā me ngā pere i ngā pae tuatahi e waru.",
+      "light-routes.aml": "Tiakina tēnei rārangipāpāho me ngā waiata e toru kei runga tata ake ki te kōpaki kotahi."
     },
     "yue": {
       "heading": "試聽示範樂曲",
@@ -244,7 +349,12 @@
       "sugar-plum-fairy.amm": "聽吓《胡桃夾子》呢段舞曲嘅鋼片琴同弦樂撥奏，每個樂句都有同步解說。",
       "swan-lake-scene.amm": "雙簧管喺豎琴伴奏下奏出主題。第二幕嘅場景分咗做 25 個聲道，可以逐個細聽。",
       "switchyard-at-dawn.amm": "低音結他彈出切分節奏，合成器跟住回應。",
-      "parallax-postcard.amm": "風琴喺弱拍響起，同立體聲鋪底音色疊埋一齊。"
+      "parallax-postcard.amm": "風琴喺弱拍響起，同立體聲鋪底音色疊埋一齊。",
+      "tracker-three-solo.amm": "逐件聽吓70件樂器，歌詞欄會顯示樂器名。",
+      "night-relay.amm": "去到0:58，主音會滑上去。",
+      "glass-orbit.amm": "去到1:31，底鼓停咗，淨返低音結他同合唱。",
+      "letters-on-the-wind.amm": "頭8個小節由結他同鐘聲輪流演奏。",
+      "light-routes.aml": "將呢個播放清單同正上面嗰3首歌放喺同一個資料夾。"
     },
     "nan": {
       "heading": "試聽範例樂曲",
@@ -256,7 +366,12 @@
       "sugar-plum-fairy.amm": "聽看覓《胡桃鉗》這段舞曲的鋼片琴佮弦樂撥奏，逐个樂句攏有解說。",
       "swan-lake-scene.amm": "雙簧管綴豎琴的伴奏奏出主題。第二幕的場景分做 25 个聲道。",
       "switchyard-at-dawn.amm": "貝斯彈出切分節奏，合成器隨咧應。",
-      "parallax-postcard.amm": "風琴佇弱拍響起，佮立體聲的襯底音疊做伙。"
+      "parallax-postcard.amm": "風琴佇弱拍響起，佮立體聲的襯底音疊做伙。",
+      "tracker-three-solo.amm": "70種樂器逐項聽，歌詞欄會顯示樂器名。",
+      "night-relay.amm": "到0:58，主旋律的音滑懸去。",
+      "glass-orbit.amm": "到1:31，大鼓停落來，賰貝斯佮合唱。",
+      "letters-on-the-wind.amm": "頭8小節吉他佮鐘聲輪流奏。",
+      "light-routes.aml": "共這份播放清單佮頂懸彼3首歌囥佇仝一个資料夾。"
     },
     "ain": {
       "heading": "ウポポ アヌ",
@@ -268,7 +383,12 @@
       "sugar-plum-fairy.amm": "「くるみ割り人形」オㇿ タ チェレスタ、ピチカート アヌ。ウポポ トゥラ 解説 アヌカㇻ。",
       "swan-lake-scene.amm": "ハープ トゥラ オーボエ シノッチャ。第2幕「情景」オㇿ タ 25 チャンネル アヌ。",
       "switchyard-at-dawn.amm": "ベース シンコペーション オㇿ タ シンセ エイタㇰ。",
-      "parallax-postcard.amm": "オルガン ウラハ ポン タㇷ゚、ステレオ パッド トゥラ アヌ。"
+      "parallax-postcard.amm": "オルガン ウラハ ポン タㇷ゚、ステレオ パッド トゥラ アヌ。",
+      "tracker-three-solo.amm": "70 イェイェㇷ゚ シネㇷ゚ シネㇷ゚ アヌ。ウポポ イタㇰ オㇿ タ レヘ アヌカㇻ。",
+      "night-relay.amm": "0:58 タ リード ハウェ リㇰ オマン。",
+      "glass-orbit.amm": "1:31 タ キック イサㇺ。ベース ネワ コーラス アヌ。",
+      "letters-on-the-wind.amm": "パテㇰ 8 小節 ギター ネワ ベル シネㇷ゚ シネㇷ゚ アヌ。",
+      "light-routes.aml": "タㇺ AML ネワ エトコ タ アン 3 ウポポ シネ フォルダー オㇿ タ アヌ。"
     },
     "ceb": {
       "heading": "Paminawa ang mga sampol nga kanta",
@@ -280,7 +400,12 @@
       "sugar-plum-fairy.amm": "Paminawa ang celesta ug ang kinutlo nga mga kuwerdas sa sayaw gikan sa The Nutcracker. Adunay pasabot sa matag hugpong sa musika.",
       "swan-lake-scene.amm": "Ang oboe motukar sa tema duyog sa harpa. Susihon ang 25 ka channel sa talan-awon sa ikaduhang yugto.",
       "switchyard-at-dawn.amm": "Motubag ang synthesizer sa sininkopang linya sa baho.",
-      "parallax-postcard.amm": "Magdungan ang organ sa huyang nga mga kumpas ug ang stereo pad."
+      "parallax-postcard.amm": "Magdungan ang organ sa huyang nga mga kumpas ug ang stereo pad.",
+      "tracker-three-solo.amm": "Paminawa ang 70 ka instrumento sa tinagsa. Makita ang mga ngalan sa liriko.",
+      "night-relay.amm": "Sa 0:58, hapsay nga mosaka ang tono sa nag-unang melodiya.",
+      "glass-orbit.amm": "Sa 1:31, mohunong ang kick ug mabilin ang baho ug koro.",
+      "letters-on-the-wind.amm": "Magpuli-puli ang gitara ug mga kampana sa unang walo ka kumpas.",
+      "light-routes.aml": "I-save kining playlist ug ang tulo ka kanta sa ibabaw niini sa samang folder."
     },
     "ug": {
       "heading": "ئۈلگە مۇزىكىلارنى ئاڭلاڭ",
@@ -292,7 +417,12 @@
       "sugar-plum-fairy.amm": "«ياڭاق چاققۇچ» تىكى بۇ ئۇسسۇلدا چېلېستا بىلەن چېكىپ چېلىنغان تارلىق چالغۇلارنى ئاڭلاڭ. ھەر بىر مۇزىكا جۈملىسىگە چۈشەندۈرۈش بېرىلىدۇ.",
       "swan-lake-scene.amm": "ئوبوي ئارفا تەڭكەشلىكىدە ئاساسىي مېلودىيەنى چالىدۇ. ئىككىنچى پەردىدىكى بۇ كۆرۈنۈش 25 قانالغا ئايرىلغان.",
       "switchyard-at-dawn.amm": "سىنتېزاتور باسنىڭ سىنكوپىلىق رىتىمىغا جاۋاب قايتۇرىدۇ.",
-      "parallax-postcard.amm": "ئورگاننىڭ ئاجىز زەربىدىكى ئاۋازى ستېرېئو پەد ئاۋازىغا قوشۇلىدۇ."
+      "parallax-postcard.amm": "ئورگاننىڭ ئاجىز زەربىدىكى ئاۋازى ستېرېئو پەد ئاۋازىغا قوشۇلىدۇ.",
+      "tracker-three-solo.amm": "70 چالغۇنى بىرلەپ ئاڭلاڭ. ناملىرى ناخشا تېكىستىدە كۆرۈنىدۇ.",
+      "night-relay.amm": "0:58 دە ئاساسىي مېلودىيەنىڭ ئاھاڭى سىلىق ئۆرلەيدۇ.",
+      "glass-orbit.amm": "1:31 دە چوڭ دۇمباق توختاپ، باس بىلەن خورلا قالىدۇ.",
+      "letters-on-the-wind.amm": "دەسلەپكى 8 تاكتتا گىتار بىلەن قوڭغۇراق نۆۋەتلىشىدۇ.",
+      "light-routes.aml": "بۇ قويۇش تىزىملىكى بىلەن ئۇنىڭ ئۈستىدىكى ئۈچ ناخشىنى بىر ھۆججەت قىسقۇچقا ساقلاڭ."
     },
     "ur": {
       "heading": "نمونے کے گیت سنیں",
@@ -304,7 +434,12 @@
       "sugar-plum-fairy.amm": "دی نٹ کریکر کے اس رقص میں سیلیسٹا اور انگلیوں سے چھیڑے گئے تاروں کی آواز سنیں۔ ہر حصے کے ساتھ تشریح ظاہر ہوتی ہے۔",
       "swan-lake-scene.amm": "ہارپ کی سنگت میں اوبو مرکزی دھن بجاتا ہے۔ دوسرے ایکٹ کے اس منظر کو 25 چینلوں میں سنیں۔",
       "switchyard-at-dawn.amm": "سنتھیسائزر بیس کی سنکوپیٹڈ لے کا جواب دیتا ہے۔",
-      "parallax-postcard.amm": "اسٹیریو پیڈ کے ساتھ ہلکی ضربوں پر آرگن بجتا ہے۔"
+      "parallax-postcard.amm": "اسٹیریو پیڈ کے ساتھ ہلکی ضربوں پر آرگن بجتا ہے۔",
+      "tracker-three-solo.amm": "70 ساز ایک ایک کر کے سنیں۔ نام گانے کے بولوں میں دکھائی دیتے ہیں۔",
+      "night-relay.amm": "0:58 پر مرکزی دھن کا سُر نرمی سے اوپر جاتا ہے۔",
+      "glass-orbit.amm": "1:31 پر کِک ڈرم رک جاتا ہے اور صرف بیس اور کورس رہ جاتے ہیں۔",
+      "letters-on-the-wind.amm": "پہلی آٹھ میزانوں میں گٹار اور گھنٹیاں باری باری بجتی ہیں۔",
+      "light-routes.aml": "یہ پلے لسٹ اور اس کے عین اوپر کے تینوں گانے ایک ہی فولڈر میں محفوظ کریں۔"
     },
     "sd": {
       "heading": "نموني وارا گيت ٻڌو",
@@ -316,7 +451,12 @@
       "sugar-plum-fairy.amm": "دي نٽ ڪريڪر جي هن ناچ ۾ سيليسٽا ۽ آڱرين سان ڇيڙيل تارن جو آواز ٻڌو. هر حصي سان وضاحت ڏيکاري وڃي ٿي.",
       "swan-lake-scene.amm": "هارپ جي سنگت ۾ اوبو مک ڌُن وڄائي ٿو. ٻئي ايڪٽ جو هي منظر 25 چينلن ۾ ورهايل آهي.",
       "switchyard-at-dawn.amm": "سنٿيسائزر بيس جي ابتڙ تال جو جواب ڏئي ٿو.",
-      "parallax-postcard.amm": "اسٽيريو پيڊ سان گڏ ڪمزور ضربن تي آرگن وڄي ٿو."
+      "parallax-postcard.amm": "اسٽيريو پيڊ سان گڏ ڪمزور ضربن تي آرگن وڄي ٿو.",
+      "tracker-three-solo.amm": "70 ساز هڪ هڪ ڪري ٻڌو. انهن جا نالا گيت جي ٻولن ۾ ڏسو.",
+      "night-relay.amm": "0:58 تي مکيه ڌُن جو سُر آهستي مٿي وڃي ٿو.",
+      "glass-orbit.amm": "1:31 تي ڪِڪ ڊرم بند ٿئي ٿو ۽ رڳو بيس ۽ ڪورس بچن ٿا.",
+      "letters-on-the-wind.amm": "پهرين اٺن ميزانن ۾ گٽار ۽ گهنٽيون واري وٽي وڄن ٿا.",
+      "light-routes.aml": "هي پلي لسٽ ۽ ان جي بلڪل مٿان وارا ٽي گيت ساڳئي فولڊر ۾ محفوظ ڪريو."
     },
     "la": {
       "heading": "Audi carmina ad exemplum data",
@@ -328,7 +468,12 @@
       "sugar-plum-fairy.amm": "Audi caelestam et chordas digitis pulsatas in hac saltatione ex Nucifrangibulo. Singulas partes comitantur explanationes.",
       "swan-lake-scene.amm": "Tibia oboa cantum praecipuum canit cithara comitante. Scaena actus secundi in 25 canales divisa est.",
       "switchyard-at-dawn.amm": "Instrumentum electronicum pulsibus syncopatis vocis gravis respondet.",
-      "parallax-postcard.amm": "Organum in partibus infirmis mensurae sonat super sonum continuum stereophonicum."
+      "parallax-postcard.amm": "Organum in partibus infirmis mensurae sonat super sonum continuum stereophonicum.",
+      "tracker-three-solo.amm": "Audi septuaginta instrumenta singula. Nomina in verbis cantus apparent.",
+      "night-relay.amm": "Ad 0:58 vox princeps leniter ascendit.",
+      "glass-orbit.amm": "Ad 1:31 tympanum tacet, vox gravis et chorus manent.",
+      "letters-on-the-wind.amm": "In primis octo mensuris cithara et tintinnabula alternant.",
+      "light-routes.aml": "Hunc indicem et tria carmina proxime supra posita in eadem capsa serva."
     },
     "qya": {
       "heading": "Á lasta i tengwi lindelion",
@@ -340,7 +485,12 @@
       "sugar-plum-fairy.amm": "Á lasta celesta ar i taltainë lingar mi sina lilta et The Nutcracker. Quettar tulir as ilya ranta.",
       "swan-lake-scene.amm": "Oboe linda i héra lírë as nandë. I attëa metta samë 25 tiër.",
       "switchyard-at-dawn.amm": "I synth nanquetë i núra óman imbi i palpi.",
-      "parallax-postcard.amm": "Organ ar stereo pad ólamir, organ mi i milyë palpi."
+      "parallax-postcard.amm": "Organ ar stereo pad ólamir, organ mi i milyë palpi.",
+      "tracker-three-solo.amm": "Á lasta 70 tyalmar er er. I essi nar mi i quettar i lindëo.",
+      "night-relay.amm": "0:58 lúmessë i minya óma orta mussë.",
+      "glass-orbit.amm": "1:31 lúmessë i tambor quilda ná. I núra óma ar i lië lindar.",
+      "letters-on-the-wind.amm": "Mi i minyë 8 lestar i guitar ar i nyelli tyalir er apa er.",
+      "light-routes.aml": "Á varya sina AML ar i 3 lindar ara sa or i lambë mi er folder."
     }
   }
 }
