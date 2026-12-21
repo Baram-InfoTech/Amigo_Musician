@@ -26,8 +26,8 @@ def validate_tag(tag, version):
     return bool(match[2])
 
 
-def releases():
-    pages = json.loads(gh("api", "--paginate", "--slurp", f"{API}/releases?per_page=100"))
+def releases(repo=REPO):
+    pages = json.loads(gh("api", "--paginate", "--slurp", f"repos/{repo}/releases?per_page=100"))
     return [item for page in pages for item in page]
 
 

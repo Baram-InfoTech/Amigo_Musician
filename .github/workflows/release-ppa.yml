@@ -1,4 +1,4 @@
-name: Request PPA for stable release
+name: Request PPA for published release
 on:
   release:
     types: [published]
@@ -9,16 +9,18 @@ permissions:
 
 jobs:
   request:
-    if: github.repository == 'Baram-InfoTech/Amigo_Musician' && !github.event.release.prerelease && vars.PPA_TARGET != ''
+    if: github.repository == 'Baram-InfoTech/Amigo_Musician' && vars.PPA_TARGET != ''
     runs-on: ubuntu-24.04
     steps:
+      # 태그의 코드 대신 서명 전 검사와 동일한 main의 정책을 사용한다.
+      - uses: actions/checkout@d23441a48e516b6c34aea4fa41551a30e30af803
+        with:
+          ref: main
+          sparse-checkout: |
+            /tools/*.py
+          sparse-checkout-cone-mode: false
+          persist-credentials: false
       - name: Request protected build on main
         env:
           GH_TOKEN: ${{ github.token }}
-          TAG: ${{ github.event.release.tag_name }}
-        run: |
-          set -euo pipefail
-          if [[ $TAG =~ ^v?[0-9]+\.[0-9]+\.[0-9]+$ ]]; then
-            gh workflow run ppa.yml --repo "$GITHUB_REPOSITORY" --ref main \
-              -f "release_tag=$TAG" -f "release_sha=$GITHUB_SHA" -f upload=true
-          fi
+        run: python3 tools/ppa_ref.py --request

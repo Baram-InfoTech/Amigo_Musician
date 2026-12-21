@@ -7,7 +7,7 @@ on:
         description: "공개한 릴리스 태그 (비우면 main 무서명 시험)"
         type: string
       release_sha:
-        description: "정식 릴리스 이벤트 전용 SHA (수동 실행은 비워 두세요)"
+        description: "공개 릴리스 이벤트 전용 SHA (수동 실행은 비워 두세요)"
         type: string
       revision:
         description: "PPA 리비전 (1~9999)"
