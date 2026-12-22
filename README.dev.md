@@ -554,6 +554,7 @@ test "$(git rev-parse HEAD)" = "$(git rev-parse origin/main)" &&
   git push origin "refs/tags/$tag"
 ```
 
+- [Apple 런타임 빌드](.github/workflows/amm-apple.yml)는 같은 커밋으로 macOS·iOS·tvOS·visionOS 번들을 만듭니다. `plugins` 작업은 기존 13개 대상과 Apple 4개 대상을 모아 엔진별로 한 번씩 패키징합니다. `verify`가 각 패키지의 대상 목록과 실제 파일, 기기·시뮬레이터 구성을 검사합니다. 배포 파일 수는 그대로입니다.
 - Actions의 **Prepare Amigo release** 실행에서 커밋과 `verify` 요약의 12개 파일을 확인하고 **Review deployments → release-signing → Approve and deploy**를 선택하세요. 승인 대기 중 패키지 보관 기간은 3일입니다. 만료되면 새 빌드로 다시 검토합니다. 태그와 커밋 불일치, 이미 있는 릴리스, 파일 변경, 키 누락 또는 인증서 불일치 시 중단합니다.
 - APK에 정식 서명을 적용하고 12개 최종 파일의 `SHA256SUMS`에 GPG 서명합니다. Windows Authenticode, APT·Flatpak 저장소 서명은 포함하지 않습니다. 공개 저장소의 Actions 아티팩트는 로그인한 읽기 권한자도 내려받을 수 있습니다. 서명본은 작업 간 전달에 2일간 보관합니다.
 - 공개키로 검증한 앱 8개, 플러그인 3개, 오프라인 설명서, 체크섬·서명·공개키까지 15개 파일을 초안에 첨부하고 서버의 크기와 SHA-256을 대조합니다. [기본 안내](tools/ci/release-notes.md)와 자동 생성된 변경 내역을 검토하고 설치·업데이트를 확인한 뒤 사람이 **Publish release**를 누르면 Pages가 갱신됩니다.

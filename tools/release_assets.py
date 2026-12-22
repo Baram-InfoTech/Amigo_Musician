@@ -1,13 +1,14 @@
 """GitHub 릴리스에 넣을 파일을 명시하고, 누락되거나 뒤섞인 빌드를 차단한다."""
 import hashlib
 import json
+import plistlib
 import re
 import sys
 import subprocess
 import tarfile
 import zipfile
 
-from amm_engine_targets import ANDROID_ABI, APPLE, TARGETS, godot_file, unity_file, unreal_files
+from amm_engine_targets import ANDROID_ABI, TARGETS, godot_file, unity_file, unreal_files
 from release_version import ROOT, check
 
 DIST = ROOT / "dist"
@@ -81,6 +82,25 @@ def verify_appimage(path, app, version):
         linux_abi(elf, 31)
 
 
+def verify_xcframework(path, platform, read, size):
+    # XCFramework는 디렉터리다. 각 슬라이스가 가리키는 바이너리까지 확인한다.
+    entries = plistlib.loads(read(path + "/Info.plist"))["AvailableLibraries"]
+    expected = {"device": {"arm64"}, "simulator": {"arm64", "x86_64"} if platform == "ios" else {"arm64"}}
+    sdk = "xros" if platform == "visionos" else platform
+    for item in entries:
+        variant = item.get("SupportedPlatformVariant", "device")
+        require(item["SupportedPlatform"] == sdk and variant in expected, f"{path}: {sdk}/{variant}")
+        require(set(item["SupportedArchitectures"]) == expected.pop(variant), f"{path}: {variant} CPU")
+        binary = f"{path}/{item['LibraryIdentifier']}/{item['BinaryPath']}"
+        require(size(binary) > 0, binary)
+    require(not expected, f"{path}: 누락된 슬라이스 {list(expected)}")
+
+
+def verify_targets(engine, manifest):
+    expected = [t.name for t in TARGETS.values() if engine in t.engines]
+    require(manifest.decode().splitlines() == expected, f"{engine}: platforms.txt 불일치")
+
+
 def verify_packages(folder, v, signed=False):
     names = packages(v, signed)
     check_files(folder, names)
@@ -108,18 +128,28 @@ def verify_packages(folder, v, signed=False):
         require(g.read("addons/amm/VERSION").decode().strip() == v, godot)
         require(json.load(t.extractfile("package/package.json"))["version"] == v, unity)
         require(json.loads(u.read("AmigoAudio/AmigoAudio.uplugin"))["VersionName"] == v, unreal)
-        # 대상별 ZIP이 통째로 빠져도 패키저 자체는 부분 패키지를 만들 수 있어 따로 대조한다.
+        # 부분 패키징도 가능한 도구이므로 릴리스에서는 엔진별 전체 목록과 파일을 모두 검사한다.
+        verify_targets("godot", g.read("addons/amm/platforms.txt"))
+        verify_targets("unity", t.extractfile("package/platforms.txt").read())
+        verify_targets("unreal", u.read("AmigoAudio/platforms.txt"))
+        require(t.getmember("package/Editor/AmmAppleBuild.cs").size > 0, "Unity Apple build hook")
         for target in TARGETS.values():
-            if target.os in APPLE:
-                continue
-            for variant in ("debug", "release"):
-                p = godot_file(target, variant).relative_to("godot").as_posix()
-                require(g.getinfo(p).file_size > 0, p)
-                if target.os == "linux":
-                    linux_abi(g.read(p), 31)
+            if "godot" in target.engines:
+                for variant in ("debug", "release"):
+                    p = godot_file(target, variant).relative_to("godot").as_posix()
+                    if p.endswith(".xcframework"):
+                        verify_xcframework(p, target.os, g.read, lambda name: g.getinfo(name).file_size)
+                    else:
+                        require(g.getinfo(p).file_size > 0, p)
+                    if target.os == "linux":
+                        linux_abi(g.read(p), 31)
             if "unity" in target.engines:
                 p = "package/Runtime/" + unity_file(target).relative_to("unity/Assets").as_posix()
-                require(t.getmember(p).size > 0, p)
+                if p.endswith(".xcframework"):
+                    verify_xcframework(p, target.os, lambda name: t.extractfile(name).read(),
+                                       lambda name: t.getmember(name).size)
+                else:
+                    require(t.getmember(p).size > 0, p)
                 if target.os == "linux":
                     linux_abi(t.extractfile(p).read(), 28)
             if "unreal" in target.engines:

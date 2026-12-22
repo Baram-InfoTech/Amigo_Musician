@@ -51,7 +51,7 @@ cargo run --release --bin amigo-player -- examples/first-light.amm
 python3 tools/package-amm-plugins.py dist/amigo-engine-runtimes.zip
 ```
 
-데모를 제외한 로컬 에디터 모듈을 빌드했다면 `--runtime-only --unreal-editor /path/to/UnrealEngine`을 추가한다. 도구가 모듈과 에디터의 Build ID를 대조한 뒤 일치하는 모듈을 포함한다. Apple 수동 워크플로는 성공한 네 플랫폼 빌드를 취합해 Godot·Unity·Unreal 설치 패키지를 각각 제공한다.
+데모를 제외한 로컬 에디터 모듈을 빌드했다면 `--runtime-only --unreal-editor /path/to/UnrealEngine`을 추가한다. 도구가 모듈과 에디터의 Build ID를 대조한 뒤 일치하는 모듈을 포함한다. 공식 릴리스는 Apple 번들을 포함해 Godot 15개, Unity 14개, Unreal 9개 대상을 엔진별 한 파일로 제공한다. 별도 Apple 패키지를 덧씌울 필요가 없다. Apple 전용 패키지만 필요하면 **Apple game engine runtimes**를 수동으로 실행한다. 특정 버전은 `release_tag`와 해당 커밋의 전체 해시 `release_sha`를 함께 입력한다. 둘 다 비우면 실행 브랜치의 커밋을 사용한다.
 
 ### 디스코상어와 공용 배포본
 

@@ -2,6 +2,7 @@
 import hashlib
 import json
 import os
+import plistlib
 from pathlib import Path
 import sys
 import tempfile
@@ -24,6 +25,32 @@ class ReleasePipelineTests(unittest.TestCase):
         out = tempfile.TemporaryDirectory()
         self.addCleanup(out.cleanup)
         self.root = Path(out.name)
+
+    def test_engine_targets_include_apple(self):
+        for engine in ("godot", "unity", "unreal"):
+            names = [t.name for t in assets.TARGETS.values() if engine in t.engines]
+            assets.verify_targets(engine, "\n".join(names).encode())
+            names.remove("ios")
+            with self.assertRaises(ValueError):
+                assets.verify_targets(engine, "\n".join(names).encode())
+
+    def test_xcframework_checks_slices_and_payload(self):
+        device = dict(SupportedPlatform="ios", SupportedArchitectures=["arm64"],
+                      LibraryIdentifier="device", BinaryPath="lib.a")
+        sim = dict(device, SupportedPlatformVariant="simulator", LibraryIdentifier="sim",
+                   SupportedArchitectures=["arm64", "x86_64"])
+
+        def check(*entries, size=1):
+            plist = plistlib.dumps({"AvailableLibraries": list(entries)})
+            assets.verify_xcframework("test.xcframework", "ios", lambda _: plist, lambda _: size)
+
+        check(sim, device)
+        for entries in ((device,), (sim, sim), (device, dict(sim, SupportedArchitectures=["arm64"])),
+                        (sim, dict(device, SupportedPlatform="tvos"))):
+            with self.assertRaises(ValueError):
+                check(*entries)
+        with self.assertRaises(ValueError):
+            check(device, sim, size=0)
 
     def test_channel(self):
         for tag in ("1.2.3", "v1.2.3"):
