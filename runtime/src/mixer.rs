@@ -33,6 +33,12 @@ fn sound_queue_slots_stay_compact() {
 #[derive(Clone, serde::Serialize, serde::Deserialize)]
 pub enum Sound {
     Section(Vec<Sound>),
+    #[serde(skip)]
+    StageLevel(usize, [f32; 2]),
+    #[serde(skip)]
+    StageExit(usize, usize, crate::spatial::Easing, bool),
+    #[serde(skip)]
+    StageClock(usize, f64),
     On(Box<NoteOn>),
     Off(u64),
     Tempo(f64),
@@ -229,6 +235,8 @@ struct MixedVoice {
     channel: Option<usize>,
     gain: GainRamp<8>,
     part: Option<Box<section::Part>>,
+    #[serde(skip)]
+    exit: Option<(usize, usize, crate::spatial::Easing, bool)>,
     finished: bool,
 }
 
@@ -277,6 +285,13 @@ struct Fader {
     note_volume: Option<f32>,
 }
 
+fn stage_balance(levels: &[[f32; 2]], channel: Option<usize>, input: [f32; 2]) -> [f32; 2] {
+    if let Some(scale) = channel.and_then(|i| levels.get(i)) {
+        [input[0] * scale[0], input[1] * scale[1]]
+    } else {
+        input
+    }
+}
 fn channel_gain(
     levels: &[f32],
     channel: Option<usize>,
@@ -314,6 +329,8 @@ struct Sequence {
 
 #[derive(serde::Serialize, serde::Deserialize)]
 struct Voice {
+    osc: Option<crate::synth::Oscillator>,
+    clip: Option<crate::project::ClipEnvelope>,
     macro_fx: Option<crate::tone::MacroFx>,
     low: [f32; 2],
     low_alpha: f32,
@@ -383,6 +400,10 @@ impl Voice {
             v.clamp(0., 1.).sqrt() * p.gain
         };
         Self {
+            osc: p
+                .synth
+                .map(|synth| crate::synth::Oscillator::new(synth, p.root, s.rate)),
+            clip: p.clip,
             tracker: p.tracker.clone().map(crate::tracker::Voice::new),
             sample_loops: p.sample_loops,
             reverse: false,
@@ -663,7 +684,8 @@ impl Voice {
         Some(self.tracker_gain.advance(frames)[0])
     }
     fn skip(&mut self, mut frames: usize) -> bool {
-        if self.pitch.is_some()
+        if self.osc.is_some()
+            || self.pitch.is_some()
             || self.tone.is_some()
             || self.tracker.as_ref().is_none_or(|t| {
                 !t.note.retrigger.is_empty()
@@ -769,7 +791,14 @@ impl Voice {
             }
             *elapsed = elapsed.saturating_add(1);
         }
-        let mut value = if let Some(w) =
+        let mut value = if let Some(osc) = &mut self.osc {
+            [osc.next(
+                self.stride,
+                self.age as f32 / self.rate,
+                &self.pcm,
+                self.channels,
+            ); 2]
+        } else if let Some(w) =
             loop_active.filter(|_| self.crossfade == 0 || self.sample_loops.is_some())
         {
             self.reader.loop_frame(
@@ -861,6 +890,12 @@ impl Voice {
             env *= *remaining as f32 / *total as f32;
             *remaining -= 1;
         }
+        if let Some(clip) = self.clip {
+            env *= clip.level(
+                self.pos - self.points[0] as f64,
+                self.points[3] - self.points[0],
+            );
+        }
         self.pos += if self.reverse {
             -self.stride
         } else {
@@ -908,7 +943,7 @@ pub trait Preview: Send {
 #[derive(serde::Serialize, serde::Deserialize)]
 pub struct Mixer {
     #[serde(skip)]
-    preview: Option<Box<dyn Preview>>,
+    preview: Vec<Box<dyn Preview>>,
     #[serde(skip)]
     worker: parallel::Pool,
     #[serde(skip)]
@@ -933,16 +968,22 @@ pub struct Mixer {
     limiter: crate::limiter::PeakLimiter,
     voices: Vec<MixedVoice>,
     levels: Vec<f32>,
+    #[serde(skip)]
+    pub(crate) stage_levels: Vec<[f32; 2]>,
     mix: Vec<ChannelMix>,
 }
 impl Mixer {
     pub fn preview(&mut self, preview: Option<Box<dyn Preview>>) {
-        self.preview = preview;
+        self.preview.clear();
+        self.preview.extend(preview);
+    }
+    pub fn preview_slots(&mut self) -> &mut Vec<Box<dyn Preview>> {
+        &mut self.preview
     }
     pub fn new(rate: u32, channels: usize) -> Self {
         crate::resample::prepare();
         Self {
-            preview: None,
+            preview: Vec::new(),
             worker: parallel::Pool::new(),
             budget: Default::default(),
             render_mode: RenderMode::Auto,
@@ -963,6 +1004,7 @@ impl Mixer {
             limiter: crate::limiter::PeakLimiter::new(rate),
             voices: Vec::new(),
             levels: vec![],
+            stage_levels: Vec::new(),
             mix: vec![],
         }
     }
@@ -1029,6 +1071,9 @@ impl Mixer {
     }
     fn refresh_gains(&mut self, refresh_mix: bool) {
         for v in &mut self.voices {
+            if v.exit.is_some() {
+                continue;
+            }
             let mut state = v
                 .channel
                 .and_then(|i| self.mix.get(i))
@@ -1051,6 +1096,7 @@ impl Mixer {
                 v.voice.tracker.is_some(),
             );
             let dynamic = dynamic_gain(v.voice.dynamic, state.dynamics);
+            let stereo = stage_balance(&self.stage_levels, v.channel, stereo);
             let stereo = stereo.map(|s| s * dynamic);
             let center = position_for(
                 v.channel,
@@ -1076,7 +1122,7 @@ impl Mixer {
     }
     pub(crate) fn take_song_state(&mut self, song: &mut Mixer) {
         self.voices.retain(|v| v.voice.id < 1 << 60);
-        if let Some(slot) = &mut self.preview {
+        for slot in &mut self.preview {
             for v in &song.voices {
                 if v.part.as_ref().is_none_or(|p| p.seat() == 0) && v.channel == Some(slot.track())
                 {
@@ -1089,6 +1135,7 @@ impl Mixer {
         std::mem::swap(&mut self.rack, &mut song.rack);
         std::mem::swap(&mut self.effects, &mut song.effects);
         std::mem::swap(&mut self.animated_positions, &mut song.animated_positions);
+        self.stage_levels = std::mem::take(&mut song.stage_levels);
         self.mix = std::mem::take(&mut song.mix);
         self.tempo = song.tempo;
         self.metronome.set_tempo(self.tempo);
@@ -1102,6 +1149,10 @@ impl Mixer {
             || self.effects.remaining > 0
             || self.rack.as_ref().is_some_and(|r| r.ringing())
     }
+    pub fn metronome_pulse(&self) -> Option<(u8, f32)> {
+        self.metronome.pulse()
+    }
+
     pub fn cursors(&self) -> impl Iterator<Item = Cursor> + '_ {
         self.voices.iter().map(|v| Cursor {
             voice: v.voice.id,
@@ -1115,6 +1166,30 @@ impl Mixer {
         let mut placement_changed = false;
         for cmd in commands {
             match cmd {
+                Sound::StageLevel(i, value) => {
+                    if self.stage_levels.len() <= i {
+                        self.stage_levels.resize(i + 1, [1.; 2]);
+                    }
+                    if self.stage_levels[i] != value {
+                        self.stage_levels[i] = value;
+                        placement_changed = true;
+                    }
+                }
+                Sound::StageClock(i, beat) => {
+                    if let Some(rack) = &mut self.rack {
+                        rack.clip_clock(i, Some(beat));
+                    }
+                }
+                Sound::StageExit(i, len, curve, equal) => {
+                    if let Some(rack) = &mut self.rack {
+                        rack.clip_clock(i, None);
+                    }
+                    for v in &mut self.voices {
+                        if v.channel == Some(i) && v.voice.id >= 1 << 60 && v.exit.is_none() {
+                            v.exit = Some((len.max(1), 0, curve, equal));
+                        }
+                    }
+                }
                 Sound::ChannelPositions(next) => {
                     self.positions = next;
                     placement_changed = true;
@@ -1182,7 +1257,8 @@ impl Mixer {
                     (self.rate * 0.005).round() as usize,
                 ),
                 Sound::ClearScheduled => {
-                    if let Some(slot) = &mut self.preview {
+                    self.stage_levels.clear();
+                    for slot in &mut self.preview {
                         slot.reset();
                     }
                     if let Some(rack) = &mut self.rack {
@@ -1204,7 +1280,7 @@ impl Mixer {
                     }
                 }
                 Sound::Clear => {
-                    if let Some(slot) = &mut self.preview {
+                    for slot in &mut self.preview {
                         slot.reset();
                     }
                     if let Some(rack) = &mut self.rack {
@@ -1212,12 +1288,13 @@ impl Mixer {
                     }
                     self.voices.clear();
                     self.effects.clear();
+                    self.stage_levels.clear();
                     self.animated_positions.clear();
                     self.bass = 0.;
                 }
                 Sound::Section(batch) => self.apply(batch),
                 Sound::Off(id) => {
-                    if let Some(slot) = &mut self.preview {
+                    for slot in &mut self.preview {
                         slot.off(id);
                     }
                     for active in &mut self.voices {
@@ -1258,11 +1335,14 @@ impl Mixer {
                         key,
                         velocity,
                     } = *note;
-                    if member.as_ref().is_none_or(|m| m.seat == 0)
-                        && let Some(slot) = &mut self.preview
-                        && channel == Some(slot.track())
-                    {
-                        slot.on(id, identity.1, velocity);
+                    if member.as_ref().is_none_or(|m| m.seat == 0) {
+                        for slot in self
+                            .preview
+                            .iter_mut()
+                            .filter(|s| channel == Some(s.track()))
+                        {
+                            slot.on(id, identity.1, velocity);
+                        }
                     }
                     let state = channel
                         .and_then(|i| self.mix.get(i))
@@ -1277,6 +1357,7 @@ impl Mixer {
                         patch.tracker.is_some(),
                     );
                     let dynamic = dynamic_gain(patch.dynamic, state.dynamics);
+                    let level = stage_balance(&self.stage_levels, channel, level);
                     let level = level.map(|s| s * dynamic);
                     let mut part = member.map(|m| Box::new(section::Part::new(*m, self.rate)));
                     let center = position_for(
@@ -1358,6 +1439,7 @@ impl Mixer {
                         sample_id,
                         part,
                         finished: false,
+                        exit: None,
                         voice,
                         channel,
                         gain: GainRamp::new(level),
@@ -1408,11 +1490,7 @@ impl Mixer {
                     channels,
                     Some(rack),
                 );
-                let preview = self.preview.as_deref_mut().map(|slot| {
-                    let gain = self.levels.get(slot.track()).copied().unwrap_or(1.);
-                    (slot, gain)
-                });
-                rack.sum_preview(pcm, channels, preview);
+                rack.sum_preview(pcm, channels, &mut self.preview, &self.levels);
             } else {
                 self.worker
                     .mix(self.render_mode, &mut self.voices, pcm, channels, None);
@@ -1517,6 +1595,16 @@ fn mix_frame(v: &mut MixedVoice, sum: &mut [f32; 10], channels: usize) -> bool {
         if pan > 0. {
             value[1] *= 1. + shift / pan;
         }
+    }
+    if let Some((frames, index, curve, equal)) = &mut v.exit {
+        if *index >= *frames {
+            return false;
+        }
+        let fade = (1. - curve.amount(*index as f32 / *frames as f32)).clamp(0., 1.);
+        let fade = if *equal { fade.sqrt() } else { fade };
+        value[0] *= fade;
+        value[1] *= fade;
+        *index += 1;
     }
     let levels = v.gain.advance(1);
     if v.voice.sends != [0.; 2] {

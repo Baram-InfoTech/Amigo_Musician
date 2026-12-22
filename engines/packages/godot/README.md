@@ -30,3 +30,32 @@ if not cue.is_empty():
 ```
 
 `cue.text`는 표식을 제거한 전체 구절이다. 표시 구간은 `start_seconds`부터 다음 구절의 `end_seconds`까지다. 같은 시각의 번역은 별도 행이고 `enhanced`가 참인 행은 `sung`을 강조색으로 표시한다. 전주에는 빈 사전, 가사를 지우는 시각에는 빈 `lines`를 가진 구절을 돌려준다.
+
+## 게임 상태와 장면 / Adaptive music
+
+실습용 `stage.amm`을 열고 재생한다. 각 줄은 독립적인 게임 이벤트에서 한 번 호출한다. 현재 장면과 채널은 `current_scene_index()`, `scene_name(i)`, `channel_name(i)`로 확인한다.
+
+```gdscript
+var music: AmmAudioPlayer = $AmmAudioPlayer
+# 전투 시작 / Enter combat on the next four-beat grid
+music.set_music_state("Battle", 4.0)
+# 긴장도 상승 / Fade the melody in over two beats
+music.channel_control(-1, AmmAudioPlayer.ChannelControl.INTENSITY, 1.0, 2.0, AmmAudioPlayer.StageCurve.EASE_IN_OUT)
+# 보상 획득 / Trigger a one-shot accent on the next beat
+music.stinger(2, 1.0)
+```
+
+Use `launch(scene, track, grid)` for indexed clips, `channel_xyz(track, Vector3(0.5, 0, 0))` for a manual position. Indices start at zero. Use -1 for all tracks when launching, 0 for immediate scheduling. Stop and seek clear live changes. [Generate the exercise score](https://github.com/Baram-InfoTech/Amigo_Musician/blob/main/engines/README.md)
+
+```gdscript
+# _process에서 이벤트를 읽는다. / Read once per game frame.
+for i in 64:
+    var event := music.poll_event()
+    if event.is_empty(): break
+    if event.kind == AmmAudioPlayer.StageEventKind.BAR:
+        print("Bar ", event.index + 1, " · ", event.beat)
+# 아래 명령은 게임 상태가 바뀐 순간에 한 번만 실행한다. / Trigger once on a state change.
+music.channel_control(0, AmmAudioPlayer.ChannelControl.EQ_GAIN, -3.0, 4.0, AmmAudioPlayer.StageCurve.EASE_IN_OUT)
+```
+
+`BEAT`, `BAR` (4/4), `SCENE`은 렌더 시점에 발생합니다. `index`는 0부터 시작하며 장면 정지는 -1입니다. `beat`는 이벤트 발생 위치입니다. Each call consumes one event. `ChannelControl` supports EQ_GAIN (−12…12 dB), COMPRESSOR_RATIO (1…20), DELAY_MIX and FIRST_SEND (0…1), ARTICULATION (integer ID 0…127), and POSITION_X, POSITION_Y, POSITION_Z (−1…1).

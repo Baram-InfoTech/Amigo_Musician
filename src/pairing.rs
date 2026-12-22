@@ -36,6 +36,7 @@ pub struct Request {
 }
 
 struct Grant {
+    pad: crate::live_pad::Peer,
     token: String,
     seen: Instant,
     session: String,
@@ -73,7 +74,11 @@ impl Pairing {
             None => format!("{:032x}", rand::random::<u128>()),
         };
         let active = Arc::new(AtomicBool::new(true));
+        // 재승인 없이 권한을 이어받을 수 있는 것은 유효한 재연결뿐이다.
+        // 입력 큐와 아직 전송하지 않은 화면은 세션마다 새로 만든다.
+        let resume_id = resume.and_then(|_| entries.get(id).map(|g| g.pad.id));
         let grant = Grant {
+            pad: crate::live_pad::Peer::new(resume_id),
             token: token.clone(),
             seen: Instant::now(),
             session: session.into(),
@@ -99,6 +104,22 @@ impl Pairing {
         self.resumes.lock().unwrap().get(id).is_some_and(|grant| {
             grant.seen.elapsed() < RESUME && session.is_none_or(|s| s == grant.session)
         })
+    }
+
+    pub fn pad(&self, id: &str, session: &str) -> Option<crate::live_pad::Peer> {
+        let entries = self.resumes.lock().unwrap();
+        let grant = entries.get(id)?;
+        (grant.session == session).then(|| grant.pad.clone())
+    }
+
+    pub fn pads(&self) -> Vec<(String, crate::live_pad::Peer)> {
+        self.resumes
+            .lock()
+            .unwrap()
+            .values()
+            .filter(|grant| grant.seen.elapsed() < RESUME)
+            .map(|g| (g.session.clone(), g.pad.clone()))
+            .collect()
     }
 
     pub fn disconnect(&self, id: &str) {

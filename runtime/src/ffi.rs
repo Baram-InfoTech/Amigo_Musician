@@ -429,3 +429,142 @@ mod tests {
         }
     }
 }
+
+// 게임 스레드와 렌더 호출은 기존 핸들 잠금 규칙을 따른다. 문자열은 곡 수명 동안 빌린다.
+mod stage_api {
+    use super::*;
+    use crate::stage::Request;
+    macro_rules! query {
+        ($name:ident, $p:ident,$expr:expr) => {
+            #[unsafe(no_mangle)]
+            unsafe extern "C" fn $name(handle: *const Player) -> i32 {
+                unsafe { handle.as_ref() }.map_or(-1, |$p| $expr)
+            }
+        };
+    }
+    #[unsafe(no_mangle)]
+    unsafe extern "C" fn amm_poll_event(
+        p: *mut Player,
+        kind: *mut i32,
+        index: *mut i32,
+        beat: *mut f64,
+    ) -> i32 {
+        if kind.is_null() || index.is_null() || beat.is_null() {
+            return 0;
+        }
+        let Some((k, i, b)) = unsafe { p.as_mut() }.and_then(Player::poll_event) else {
+            return 0;
+        };
+        unsafe {
+            kind.write(k);
+            index.write(i);
+            beat.write(b);
+        }
+        1
+    }
+    query!(amm_channel_count, p, p.project.tracks.len() as i32);
+    query!(amm_scene_count, p, p.project.song_info.scenes.len() as i32);
+    query!(
+        amm_scene_current,
+        p,
+        p.current_scene().map_or(-1, |i| i as i32)
+    );
+    macro_rules! name {
+        ($name:ident, $p:ident,$index:ident,$expr:expr) => {
+            #[unsafe(no_mangle)]
+            unsafe extern "C" fn $name(
+                handle: *const Player,
+                $index: i32,
+                out: *mut AmmUtf8,
+            ) -> i32 {
+                write_query(
+                    out,
+                    unsafe { handle.as_ref() }
+                        .and_then(|$p| $expr)
+                        .map(|s: &String| AmmUtf8::from(s.as_str())),
+                )
+            }
+        };
+    }
+    name!(
+        amm_scene_name,
+        p,
+        i,
+        p.project.song_info.scenes.get(i as usize).map(|s| &s.name)
+    );
+    name!(
+        amm_channel_name,
+        p,
+        i,
+        p.project.tracks.get(i as usize).map(|s| &s.name)
+    );
+    #[unsafe(no_mangle)]
+    unsafe extern "C" fn amm_launch(p: *mut Player, scene: i32, track: i32, grid: f64) -> i32 {
+        if scene < -1 || track < -1 {
+            return 0;
+        }
+        unsafe { p.as_mut() }.is_some_and(|p| {
+            p.stage_request(Request::Launch {
+                scene: scene.try_into().ok(),
+                track: track.try_into().ok(),
+                grid,
+                stinger: false,
+            })
+        }) as i32
+    }
+    #[unsafe(no_mangle)]
+    unsafe extern "C" fn amm_stinger(p: *mut Player, scene: i32, grid: f64) -> i32 {
+        unsafe { p.as_mut() }.is_some_and(|p| {
+            p.stage_request(Request::Launch {
+                scene: Some(scene as usize),
+                track: None,
+                grid,
+                stinger: true,
+            })
+        }) as i32
+    }
+    #[unsafe(no_mangle)]
+    unsafe extern "C" fn amm_channel_xyz(
+        p: *mut Player,
+        track: i32,
+        x: f32,
+        y: f32,
+        z: f32,
+    ) -> i32 {
+        let Some(p) = (unsafe { p.as_mut() }) else {
+            return 0;
+        };
+        if track as usize >= p.project.tracks.len()
+            || ![x, y, z].iter().all(|v| (-1.0..=1.).contains(v))
+        {
+            return 0;
+        }
+        p.set_stage_position(track as usize, [x, y, z]);
+        1
+    }
+    #[unsafe(no_mangle)]
+    unsafe extern "C" fn amm_channel_control(
+        p: *mut Player,
+        track: i32,
+        kind: i32,
+        value: f32,
+        beats: f64,
+        easing: i32,
+    ) -> i32 {
+        let Some(&easing) = crate::spatial::Easing::ALL.get(easing as usize) else {
+            return 0;
+        };
+        if track < -1 {
+            return 0;
+        }
+        unsafe { p.as_mut() }.is_some_and(|p| {
+            p.stage_request(Request::Control {
+                track: track.try_into().ok(),
+                kind,
+                value,
+                beats,
+                easing,
+            })
+        }) as i32
+    }
+}

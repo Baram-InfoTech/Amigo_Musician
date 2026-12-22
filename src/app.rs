@@ -21,6 +21,8 @@ use std::{
 #[cfg(feature = "ace-lego")]
 #[path = "ace.rs"]
 mod ace;
+#[cfg(feature = "ace-lego")]
+pub(crate) use ace::Lego;
 #[path = "ai.rs"]
 mod ai;
 #[path = "history_files.rs"]
@@ -33,7 +35,7 @@ pub(crate) mod shortcuts;
 mod song_range;
 #[path = "workspace_ui.rs"]
 mod workspace_ui;
-fn settings() -> PathBuf {
+pub(crate) fn settings() -> PathBuf {
     #[cfg(target_os = "windows")]
     if let Some(path) = std::env::var_os("APPDATA") {
         return PathBuf::from(path).join("Amigo Musician");
@@ -148,6 +150,10 @@ enum SongRequest {
 }
 
 pub struct Studio {
+    pub(crate) live: crate::live::State,
+    pub(crate) live_pad: crate::live_pad::State,
+    pub(crate) vocal: crate::vocal::State,
+    pub(crate) library: crate::library::State,
     pub(crate) timeline_index: Option<std::sync::Arc<crate::timeline::Index>>,
     #[cfg(feature = "ace-lego")]
     ace: ace::Panel,
@@ -178,6 +184,9 @@ pub struct Studio {
     pub(crate) show_inspector: bool,
     pub(crate) can_fold_inspector: bool,
     pub(crate) live_grid: crate::pattern_grid::Grid,
+    pub(crate) arrange: crate::arrange::State,
+    pub(crate) recording: Option<crate::arrange::Recording>,
+    pub(crate) composition: crate::composition::Tools,
     pub pattern_grid: crate::pattern_grid::Grid,
     pub(crate) ensemble_editor: Option<crate::ensemble_ui::Editor>,
     pub command_editor: Option<crate::command_ui::CommandEditor>,
@@ -268,6 +277,13 @@ impl Studio {
             show_inspector: false,
             can_fold_inspector: false,
             live_grid: Default::default(),
+            arrange: Default::default(),
+            live: Default::default(),
+            live_pad: Default::default(),
+            vocal: Default::default(),
+            library: Default::default(),
+            recording: None,
+            composition: Default::default(),
             pattern_grid: Default::default(),
             console: Default::default(),
             effects_target: None,
@@ -367,7 +383,11 @@ impl Studio {
         }
     }
     pub fn idle(&self) -> bool {
-        self.loading.is_none() && !self.tr.playing && self.mic.is_none() && self.reference.is_none()
+        self.recording.is_none()
+            && self.loading.is_none()
+            && !self.tr.playing
+            && self.mic.is_none()
+            && self.reference.is_none()
     }
     pub(crate) fn next_preview_id(&mut self) -> u64 {
         self.serial += 1;
@@ -507,7 +527,7 @@ impl Studio {
                 continue;
             }
             let channel = (self.mode != 0
-                || self.audio.plugin.as_ref().is_some_and(|s| s.track == t)
+                || self.audio.plugins.iter().any(|s| s.track == t)
                 || self.p.patches[instrument].tone.is_some()
                 || !self.p.patches[instrument].regions.is_empty())
             .then_some(t);
@@ -725,7 +745,7 @@ impl Studio {
         }
         self.history.finish(&self.p);
     }
-    fn history_step(&mut self, redo: bool) {
+    pub(crate) fn history_step(&mut self, redo: bool) {
         self.finish_edits();
         if let Some(target) = self.history.target(redo) {
             self.restore_edit(target);
@@ -767,6 +787,9 @@ impl Studio {
         self.audio.detach_plugin();
         self.timeline_index = None;
         self.song_range.span = [0.; 2];
+        self.arrange.clear_selection();
+        self.vocal = Default::default();
+        self.live.suggestion.clear();
         self.p = restored;
         self.console = Default::default();
         if self.mode == layout::MIX_MODE {
@@ -821,9 +844,15 @@ impl Studio {
         }
     }
     pub(crate) fn stop(&mut self) {
+        if let Some(rec) = self.recording.as_mut() {
+            // 오디오 콜백이 정지한 뒤 편곡 화면에서 테이크를 한꺼번에 반영한다.
+            rec.stop_requested = true;
+            return;
+        }
         if let Some((beat, _)) = self.audio.song_position() {
             self.tr.beat = beat;
         }
+        crate::live::finish(self);
         self.audio.stop_song();
         self.rhythm.idle_tempo_at = None;
         if self.tr.record && !self.tr.waiting_for_note {
@@ -839,6 +868,10 @@ impl Studio {
     }
     pub(crate) fn start(&mut self, rec: bool) {
         if !self.idle() || self.layout_edit {
+            return;
+        }
+        if self.mode == layout::LIVE_MODE {
+            crate::live::play(self, rec);
             return;
         }
         self.rhythm.idle_tempo_at = None;
@@ -961,6 +994,9 @@ impl Studio {
             }
         }
     }
+    pub(crate) fn library_open(&mut self, path: PathBuf) {
+        self.request_song(SongRequest::Open(path));
+    }
     fn request_song(&mut self, request: SongRequest) {
         if self.dirty {
             self.pending = Some(request);
@@ -1014,6 +1050,10 @@ impl Studio {
         self.wave_focus = None;
         self.clear_formulas = true;
         self.timeline_index = None;
+        self.arrange = Default::default();
+        self.live = Default::default();
+        self.live_pad = Default::default();
+        self.vocal = Default::default();
         self.p = p;
         self.audio.sync_channels(&self.p);
         self.audio.sync_effects(&self.p);
@@ -1196,6 +1236,7 @@ impl eframe::App for Studio {
         crate::acceleration::shutdown(gl);
     }
     fn logic(&mut self, ctx: &egui::Context, _: &mut eframe::Frame) {
+        crate::live_pad::update(self);
         self.drum_flashes.expire(Instant::now());
         while let Some(args) = self.launcher.as_ref().and_then(|l| l.next(ctx)) {
             self.enqueue_files(args);
@@ -1211,10 +1252,16 @@ impl eframe::App for Studio {
                 self.audio.status = "오디오 출력 없음".into();
             }
         }
-        if let Some(plugin) = &self.audio.plugin {
+        if !self.audio.plugins.is_empty() {
             ctx.request_repaint_after(std::time::Duration::from_millis(250));
-            if let Ok(error) = plugin.errors.try_recv() {
-                self.audio.detach_plugin();
+            if let Some((i, error)) = self
+                .audio
+                .plugins
+                .iter()
+                .enumerate()
+                .find_map(|(i, s)| s.errors.try_recv().ok().map(|e| (i, e)))
+            {
+                self.audio.remove_plugin(i);
                 self.audio.sync_effects(&self.p);
                 self.status = Status::Error(error);
             }
@@ -1259,7 +1306,7 @@ impl eframe::App for Studio {
                 .send_viewport_cmd(egui::ViewportCommand::CancelClose);
         } else if ui.input(|i| i.viewport().close_requested())
             && !self.allow_quit
-            && (self.dirty || self.tr.record || self.mic.is_some())
+            && (self.dirty || self.tr.record || self.mic.is_some() || self.recording.is_some())
         {
             ui.ctx()
                 .send_viewport_cmd(egui::ViewportCommand::CancelClose);
@@ -1302,6 +1349,7 @@ impl eframe::App for Studio {
             self.command_shortcuts_dialog(ui.ctx());
             self.zone_dialog(ui.ctx());
             self.forget_phone_dialog(ui.ctx());
+            crate::composition::show(self, ui.ctx());
             self.show_effects(ui.ctx());
             self.show_export(ui.ctx());
             self.removal_dialog(ui);
@@ -1456,6 +1504,30 @@ mod workspace_tests {
         assert_eq!(held, [36, 38]);
         flashes.expire(start + Duration::from_millis(250));
         assert!(keys(&flashes, 3, 3).is_empty());
+    }
+
+    #[test]
+    fn metronome_is_opt_in_and_saved_per_workspace() {
+        use layout::Panel;
+        assert!(Panel::ALL.contains(&Panel::Metronome));
+        for mode in 0..layout::ARRANGE_MODE {
+            assert!(Panel::Metronome.available(mode));
+        }
+        let mut docks: Vec<_> = (0..WORKSPACE_COUNT).map(layout::defaults).collect();
+        let has_panel =
+            |dock: &DockState<View>| dock.find_tab_from(|v| v.kind == Panel::Metronome).is_some();
+        assert!(!docks.iter().any(has_panel));
+        docks[2].push_to_focused_leaf(View::new(Panel::Metronome));
+        let mut bytes = Vec::new();
+        Workspaces::write(&mut docks, &mut bytes).unwrap();
+        let saved = serde_json::from_slice::<Workspaces>(&bytes)
+            .unwrap()
+            .into_docks()
+            .unwrap();
+        for (idx, dock) in saved.iter().enumerate() {
+            assert_eq!(has_panel(dock), idx == 2);
+        }
+        assert!(!has_panel(&layout::defaults(2)));
     }
 
     #[test]

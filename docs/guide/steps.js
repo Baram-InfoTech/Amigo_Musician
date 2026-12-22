@@ -10,11 +10,24 @@ const Steps = (() => {
             term(key ? t(key) : Guide.actions[concept]));
         return rtl ? '\u2066' + text + '\u2069' : text;
     }
+    // 기존 한·영 본문은 직접 쓴 문장을 쓰며, 공통 실습에서는 조작과 결과를 구분한다.
+    const practice = {
+        ko: { save:'저장', open:'열기', set:'설정', press:'누르기', choose:'선택', click:'클릭',
+            right:'오른쪽 클릭', compare:'비교', try:'응용', check:'확인', expect:'결과', hear:'듣기',
+            drag:'드래그', hold:'길게 누르기' },
+        en: { save:'Save', open:'Open', set:'Set', press:'Press', choose:'Choose', click:'Click',
+            right:'Right-click', compare:'Compare', try:'Try', check:'Check', expect:'Result', hear:'Listen',
+            drag:'Drag', hold:'Hold' },
+    };
     function instruction(line) {
         const split = line.indexOf(' ');
         const op = line.slice(0, split);
         const arg = expand(line.slice(split + 1));
         if (op === 'raw') return arg;
+        if (!Guide.actions) {
+            const label = practice[document.documentElement.lang]?.[op];
+            return label ? label + ' · ' + arg : arg;
+        }
         return Guide.actions[op].replace('@', () => arg);
     }
     function detail(key) {

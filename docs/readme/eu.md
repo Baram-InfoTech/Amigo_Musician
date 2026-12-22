@@ -1,4 +1,4 @@
-# Amigo Suite · 0.2.1 · [Euskara](README.md)
+# Amigo Suite · 0.3.0 · [Euskara](README.md)
 
 [Eskuliburua](https://baram-infotech.github.io/Amigo_Musician/index.html?lang=eu) · [Tutoriala](https://baram-infotech.github.io/Amigo_Musician/tutorial.html?lang=eu)
 

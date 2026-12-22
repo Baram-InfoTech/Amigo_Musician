@@ -283,6 +283,43 @@ async function verify(browser, lang, width) {
     await page.close();
 }
 // 한 파일만 열어도 두 화면을 오갈 수 있고 언어 변경 때 각 실습 화면이 다시 구성되어야 한다.
+async function verifyProduction(browser) {
+    const page = await browser.newPage({viewport:{width:390,height:840}, locale:'ko'});
+    page.setDefaultTimeout(5000);
+    await page.goto(url('index') + '?lang=ko#studio-1');
+    await page.click('#ref-beat a');
+    await page.waitForSelector('#try-beat');
+    const active = page.locator('.beat-grid [aria-pressed=true]');
+    assert.equal(await active.count(), 6);
+    await page.click('.beat-grid button');
+    assert.equal(await active.count(), 5);
+    await page.click('#study-next');
+    await page.click('.bench .secondary');
+    assert.equal(await active.count(), 13);
+    await capture(page, '#studio-course','studio-pulse');
+    await page.selectOption('#study-index','12');
+    assert.match(await page.innerText('.bench output'), /A 50% .* B 50%/);
+    assert.equal(await page.locator('.bench option').count(),10);
+    await page.selectOption('.bench select','Ease-in');
+    assert.match(await page.innerText('.bench output'), /A 75% .* B 25%/);
+    await capture(page, '#studio-course','studio-fade');
+    await page.selectOption('.bench select','Jump');
+    assert.match(await page.innerText('.bench output'), /B 0%/);
+    await scrub(page, '.bench input', 100);
+    assert.match(await page.innerText('.bench output'), /B 100%/);
+    await page.setViewportSize({width:1280,height:900});
+    await page.selectOption('#study-index','18');
+    assert.equal(await page.locator('.bench path').count(),3);
+    await page.click('.bench button');
+    assert.equal(await page.locator('.bench path').count(),4);
+    await capture(page, '#studio-course','studio-nodes');
+    await page.click('#study-body a');
+    await page.waitForSelector('#ref-nodes');
+    assert.equal(new URL(page.url()).hash,'#ref-nodes');
+    await page.close();
+    console.log('21 exercises, drum grid, fade gains, FX routing and cross-links OK');
+}
+
 async function verifyLanguages(browser) {
     const page = await browser.newPage({ viewport: { width: 360, height: 800 }, locale: 'zh-TW' });
     const errors = [];
@@ -293,6 +330,7 @@ async function verifyLanguages(browser) {
     const languages = await page.locator('.language option').evaluateAll(list =>
         list.slice(1).map(option => option.value));
     assert.equal(languages.length, 26);
+    const studies = new Map();
     for (const screen of ['manual', 'tutorial']) {
         assert.equal(new URL(page.url()).pathname, new URL(url('index')).pathname);
         assert.equal(await page.locator('body').getAttribute('data-page'), screen);
@@ -306,10 +344,42 @@ async function verifyLanguages(browser) {
                 chapters: document.querySelectorAll('.chapter:not(#samples):not(#demos)').length,
                 lessons: document.querySelectorAll('.lesson').length,
                 title: document.querySelector('h1')?.textContent.trim(),
-                korean: [...document.querySelectorAll('.procedure li, .chapter h3, .explanation, .shot li, #directions, #checkpoint, svg text, svg title')]
+                korean: [...document.querySelectorAll('.production li, .production .target, .production nav, .procedure li, .chapter h3, .explanation, .shot li, #directions, #checkpoint, svg text, svg title')]
                     .filter(el => /[가-힣]/.test(el.textContent)).map(el => el.textContent),
             }));
             assert.deepEqual(errors, [], lang);
+            const stage = page.locator('.performance-lab');
+            const expected = screen === 'manual' ? 9 : 1;
+            assert.equal(await stage.locator('article').count(), expected, lang);
+            if (screen === 'tutorial') {
+                await stage.evaluate(root => {
+                    const select = root.querySelector('select');
+                    if (select.length !== 9) throw Error('Missing stage 4 lessons');
+                    for (const option of select.options) {
+                        select.value = option.value;
+                        select.dispatchEvent(new Event('change'));
+                        const slider = root.querySelector('input');
+                        const svg = root.querySelector('svg');
+                        const first = svg.innerHTML;
+                        slider.value = '85';
+                        slider.dispatchEvent(new Event('input'));
+                        if (!first || first === svg.innerHTML || /NaN|undefined/.test(svg.innerHTML)
+                            || root.scrollWidth > root.clientWidth + 1
+                            || (document.documentElement.lang !== 'ko' && /[가-힣]/.test(root.innerText)))
+                            throw Error(document.documentElement.lang + ' / ' + option.text);
+                    }
+                });
+                await stage.locator('select').selectOption('7');
+                assert.match(await stage.innerText(), /HPSS/);
+                await stage.locator('[data-next]').click();
+                assert.match(await stage.innerText(), /ArcadeBand/);
+                await stage.locator('[data-prev]').click();
+                assert.match(await stage.innerText(), /ACE-Step Base/);
+            }
+            const body = await stage.innerText();
+            if (lang !== 'ko') assert.doesNotMatch(body, /[가-힣]/, lang);
+            assert.doesNotMatch(body, /undefined|[{}]/, lang);
+            assert.ok(await stage.evaluate(el => el.scrollWidth <= el.clientWidth + 1), lang);
             assert.equal(metrics.lang, lang);
             assert.equal(metrics.autoLabel, 'Auto detect', lang + ' ' + screen);
             assert.equal(metrics.rtl, ['ar', 'he', 'ug', 'ur', 'sd'].includes(lang));
@@ -322,7 +392,23 @@ async function verifyLanguages(browser) {
             assert.equal(await credit.getAttribute('href'), 'https://acemusic.ai', lang);
             assert.ok(await credit.isVisible(), lang);
             if (screen === 'manual') {
-                assert.equal(metrics.chapters, 14);
+                assert.equal(metrics.chapters, 17);
+                assert.equal(await page.locator('.production article').count(), 21);
+                // 두 화면 모두 본문을 펼쳐 보여야 한다. 영어 대조본은 별도로 검사한다.
+                const texts = await page.locator('.production .study-text').evaluateAll(nodes =>
+                    nodes.map(el => el.offsetHeight && el.scrollWidth <= el.clientWidth ? el.textContent : ''));
+                assert.equal(texts.length, 21, lang);
+                const units = await page.locator('.production .study-text bdi').evaluateAll(nodes =>
+                    nodes.map(n => n.getClientRects().length === 1 ? n.textContent : ''));
+                for (const unit of ['256 MiB', 'IN 1', '120 BPM', '24 dB'])
+                    assert.ok(units.includes(unit), lang + ' split unit ' + unit);
+                assert.ok(texts.every(s => s && !/[{}]|undefined/.test(s)), lang);
+                if (lang !== 'ko') assert.doesNotMatch(texts.join(' '), /[가-힣]/, lang);
+                assert.equal(await page.locator('.production details.parallel').count(),
+                    ['ain', 'nan', 'qya'].includes(lang) ? 21 : 0, lang);
+                for (const token of ['F♯2', '960', 'C/E', 'Ease-in', '75%', '256 MiB', 'CLAP', '24 dB'])
+                    assert.ok(texts.join(' ').includes(token), lang + ' ' + token);
+                studies.set(lang, texts);
                 const cards = page.locator('#song-downloads a[download]');
                 const rows = await cards.evaluateAll(links => links.map(a => [
                     a.href.split('/').pop(), a.querySelector('small').firstChild.textContent,
@@ -362,6 +448,22 @@ async function verifyLanguages(browser) {
             }
             else {
                 assert.equal(metrics.lessons, 8);
+                await page.evaluate(expected => {
+                    const select = document.getElementById('study-index');
+                    if (select.length !== 21) throw Error('course length');
+                    for (const option of select.options) {
+                        select.value = option.value;
+                        select.dispatchEvent(new Event('change'));
+                        const text = document.querySelector('#study-body').innerText;
+                        const note = document.querySelector('#study-body .study-text');
+                        if (!note?.offsetHeight || note.scrollWidth > note.clientWidth ||
+                            note.textContent !== expected[select.selectedIndex] ||
+                            document.documentElement.scrollWidth > innerWidth ||
+                            (document.documentElement.lang !== 'ko' && /[가-힣]/.test(text)) ||
+                            /undefined|[{}]/.test(text) || !text.includes('✓'))
+                            throw Error(document.documentElement.lang + ' / ' + option.text + ' / ' + text);
+                    }
+                }, studies.get(lang));
                 // 녹음 대기와 편집 전 화면은 실습에서만 나온다.
                 for (const time of [21, 30]) await page.evaluate(checkScreenGeometry, time);
                 // 각 언어의 여덟 단계가 바뀔 때마다 지시문·캡처·확인 문구를 함께 검증한다.
@@ -393,6 +495,10 @@ async function verifyLanguages(browser) {
         await page.click('#mast nav a:not([aria-current])');
         await page.waitForSelector('html[lang=qya] .language select');
     }
+    for (let i = 0; i < 21; ++i) {
+        assert.equal(new Set([...studies.values()].map(rows => rows[i])).size, languages.length,
+            'Repeated study translation ' + (i + 1));
+    }
     await page.selectOption('.language select', 'auto');
     assert.equal(await page.locator('html').getAttribute('lang'), 'zh-Hant');
     await page.close();
@@ -401,6 +507,7 @@ async function verifyLanguages(browser) {
 (async () => {
     const browser = await chromium.launch({ executablePath: process.argv[4] });
     try {
+        await verifyProduction(browser);
         await verifyLanguages(browser);
         await verifyPreview(browser);
         await verifyVideos(browser);

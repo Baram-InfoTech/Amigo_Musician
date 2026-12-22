@@ -1,7 +1,6 @@
 """GitHub 릴리스에 넣을 파일을 명시하고, 누락되거나 뒤섞인 빌드를 차단한다."""
 import hashlib
 import json
-from pathlib import Path
 import re
 import sys
 import subprocess

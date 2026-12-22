@@ -20,36 +20,7 @@ fn name(key: i16) -> String {
     }
 }
 fn parse_key(s: &str) -> Option<f64> {
-    let s = s
-        .trim()
-        .to_ascii_uppercase()
-        .replace('♯', "#")
-        .replace('♭', "B");
-    let key = if let Ok(i) = s.parse::<i16>() {
-        i
-    } else {
-        let mut chars = s.chars();
-        let base = match chars.next()? {
-            'C' => 0,
-            'D' => 2,
-            'E' => 4,
-            'F' => 5,
-            'G' => 7,
-            'A' => 9,
-            'B' => 11,
-            _ => return None,
-        };
-        let tail = chars.as_str();
-        let (adjust, octave) = if let Some(v) = tail.strip_prefix('#') {
-            (1, v)
-        } else if let Some(v) = tail.strip_prefix('B') {
-            (-1, v)
-        } else {
-            (0, tail)
-        };
-        base + adjust + (i16::from(octave.parse::<i8>().ok()?) + 1) * 12
-    };
-    (0..=127).contains(&key).then_some(key as f64)
+    crate::sfz::note(s.trim()).map(f64::from)
 }
 
 // 같은 위치를 다시 누르면 이미 있는 점을 선택한다.
@@ -360,7 +331,12 @@ mod tests {
         for key in 0..=127 {
             assert_eq!(parse_key(&name(key)), Some(f64::from(key)));
         }
-        assert_eq!(parse_key("Db4"), Some(61.));
+        for token in ["Db4", "DB4", " D♭4 ", "c♯4", "C#4"] {
+            assert_eq!(parse_key(token), Some(61.));
+        }
+        assert_eq!(parse_key("C-1"), Some(0.));
+        assert_eq!(parse_key("G9"), Some(127.));
+        assert_eq!(parse_key("C32767"), None);
         assert_eq!(parse_key("64"), Some(64.));
         assert_eq!(parse_key("C10"), None);
         let mut points = vec![];

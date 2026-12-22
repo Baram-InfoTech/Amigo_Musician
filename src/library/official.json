@@ -1,0 +1,180 @@
+[
+  {
+    "file": "engines/Samples/ArcadeBand.ami",
+    "sha256": "9b9ad21775d424d98d22e5045ec58b401c093f1b3ff84a51ad519d1c769e462c",
+    "size": 145751,
+    "title": "ArcadeBand",
+    "details": "Sunfin Brass · Pearl FM · Reef Chops · Tide Strings · Rubber Bass · Dive Kick · Double Clap · Foam Hat · Splash Hat",
+    "source": "https://github.com/Baram-InfoTech/Amigo_Musician/blob/main/MUSIC.md",
+    "terms": "CC0 1.0 · DiscoShark.txt / HopscotchHeights.txt",
+    "requires": []
+  },
+  {
+    "file": "engines/Samples/DiscoShark.amm",
+    "sha256": "be826648ff41ca5d2a0aa1b1cc4d57ae07bafc78f7d75bc76fe3260f770f03c3",
+    "size": 12119,
+    "title": "DiscoShark",
+    "details": "120 BPM · Baram InfoTech LLC",
+    "source": "https://github.com/Baram-InfoTech/Amigo_Musician/blob/main/MUSIC.md",
+    "terms": "CC0 1.0 · DiscoShark.txt / HopscotchHeights.txt",
+    "requires": [
+      "ArcadeBand.ami"
+    ]
+  },
+  {
+    "file": "engines/Samples/HopscotchHeights.amm",
+    "sha256": "91494d84c7a9215d2863bc146bd6df93018b805a638ca1e13ecae40fd7759d67",
+    "size": 7146,
+    "title": "HopscotchHeights",
+    "details": "150 BPM · Baram InfoTech LLC",
+    "source": "https://github.com/Baram-InfoTech/Amigo_Musician/blob/main/MUSIC.md",
+    "terms": "CC0 1.0 · DiscoShark.txt / HopscotchHeights.txt",
+    "requires": [
+      "ArcadeBand.ami"
+    ]
+  },
+  {
+    "file": "samples/instruments/Amigo-Tracker-Originals.ami",
+    "sha256": "6090b1f793c35c9bfd1fa888a09f52f97a28ef7ef43e9977b99d9d8133d7eb67",
+    "size": 1174087,
+    "title": "Amigo-Tracker-Originals",
+    "details": "톱니 레일 베이스 · 유리 펄스 · 리본 리드 · 편광 패드 · 이온 서브 베이스 · 프리즘 리드 · 비콘 벨 · 킥 · 스네어 · 클랩 · 닫힌 하이햇 · 열린 하이햇 · 플로어 톰 · 크래시 · 클린 기타 · 퍼커시브 오르간",
+    "source": "https://github.com/Baram-InfoTech/Amigo_Musician/blob/main/MUSIC.md",
+    "terms": "MUSIC.md · credits/ · licenses/",
+    "requires": []
+  },
+  {
+    "file": "samples/instruments/Amigo-Tracker-Three.ami",
+    "sha256": "81923562b237ef9443fdd4fb59cad9339259a5e00bf94974fd2bf63a2eab7c48",
+    "size": 1491416,
+    "title": "Amigo-Tracker-Three",
+    "details": "01 · Undertow · 02 · Glass Hat · 03 · Circuit Snare · 04 · Vinyl Scrape · 05 · Slow Reactor · 06 · Arc Kick · 07 · Square Drop · 08 · Split Bass · 09 · Rust Snare · 10 · Low Tide · 11 · Gravity Kick · 12 · Solar Strings · 13 · Velvet Sub · 14 · Ribbon Lead · 15 · Voltage Bass · 16 · Copper Drive · 17 · Splash Dust · 18 · Indigo Mist · 19 · Indigo Mirror · 20 · Radio Pluck · 21 · Raster Lead · 22 · Iron Tom · 23 · Wire Pick 01 · 24 · Wire Pick 02 · 25 · Wire Pick 03 · 26 · Wire Pick 04 · 27 · Wire Pick 05 · 28 · Wire Pick 06 · 29 · Wire Pick 07 · 30 · Wire Pick 08 · 31 · Wire Pick 09 · 32 · Wire Pick 10 · 33 · Silver Comet · 34 · Minor Spark · 35 · Open Spark · 36 · Fifth Spark · 37 · Tunnel Hit · 38 · Beacon Wash · 39 · Flicker Bass · 40 · Ice Trail · 41 · Steam Jet · 42 · Pulse Core · 43 · Dust Kick · 44 · Dust Snare · 45 · Low Minor · 46 · Minor Veil · 47 · Major Veil · 48 · Vox Pop · 49 · Silk Shake · 50 · Choir Beam · 51 · Suspended Veil · 52 · Orbit Filter · 53 · Prism Major · 54 · Prism Minor · 55 · Prism Fourth · 56 · Prism Second · 57 · Laser Reed · 58 · Brass Flash · 59 · Aurora Major · 60 · Aurora Minor · 61 · Pocket Kick · 62 · Pocket Hat · 63 · Pocket Snare · 64 · Neon Thumb · 65 · Golden Lead · 66 · Star Tine · 67 · Cloud Flute · 68 · Halo Major · 69 · Halo Minor · 70 · Sunset Wire",
+    "source": "https://github.com/Baram-InfoTech/Amigo_Musician/blob/main/MUSIC.md",
+    "terms": "MUSIC.md · credits/ · licenses/",
+    "requires": []
+  },
+  {
+    "file": "samples/modules/bayshore-2200.amm",
+    "sha256": "7ed4ea200fa2bd99fac2f3102c115f754764ab761b622284d02b9fe2ba3b8645",
+    "size": 7534702,
+    "title": "밤 열 시의 해안선 · Bayshore, 22:00",
+    "details": "112 BPM · Amigo Studio",
+    "source": "https://github.com/Baram-InfoTech/Amigo_Musician/blob/main/MUSIC.md",
+    "terms": "MUSIC.md · credits/ · licenses/",
+    "requires": []
+  },
+  {
+    "file": "samples/modules/glass-orbit.amm",
+    "sha256": "e7c6c850928764943a36b548f74d1ac626d92691ffaedca8117a9aff21674f35",
+    "size": 485284,
+    "title": "유리 궤도 · Glass Orbit",
+    "details": "126 BPM · Baram InfoTech LLC · Amigo Originals",
+    "source": "https://github.com/Baram-InfoTech/Amigo_Musician/blob/main/MUSIC.md",
+    "terms": "MUSIC.md · credits/ · licenses/",
+    "requires": []
+  },
+  {
+    "file": "samples/modules/jingle-bells-banjo-steel.amm",
+    "sha256": "ca47a257c0601f6bbdc95c09d748d075c846f42b147157aa5d94066a10060f82",
+    "size": 6211183,
+    "title": "징글벨 · Jingle Bells",
+    "details": "132 BPM · James Lord Pierpont",
+    "source": "https://github.com/Baram-InfoTech/Amigo_Musician/blob/main/MUSIC.md",
+    "terms": "MUSIC.md · credits/ · licenses/",
+    "requires": []
+  },
+  {
+    "file": "samples/modules/letters-on-the-wind.amm",
+    "sha256": "664ebea642113bde594724f2a264c06ed39b0706a99d66a7c82f9f843c7ed290",
+    "size": 158361,
+    "title": "바람의 편지 · Letters on the Wind",
+    "details": "122 BPM · Baram InfoTech LLC · Amigo Originals",
+    "source": "https://github.com/Baram-InfoTech/Amigo_Musician/blob/main/MUSIC.md",
+    "terms": "MUSIC.md · credits/ · licenses/",
+    "requires": []
+  },
+  {
+    "file": "samples/modules/light-routes.aml",
+    "sha256": "05b83e495dda979a4e25dbde649ed777c50bde68603a8af55b869f5c3b2d9504",
+    "size": 113,
+    "title": "빛의 경로 · AML · Light Routes · AML",
+    "details": "",
+    "source": "https://github.com/Baram-InfoTech/Amigo_Musician/blob/main/MUSIC.md",
+    "terms": "MUSIC.md · credits/ · licenses/",
+    "requires": [
+      "night-relay.amm",
+      "glass-orbit.amm",
+      "letters-on-the-wind.amm"
+    ]
+  },
+  {
+    "file": "samples/modules/night-relay.amm",
+    "sha256": "df1ee62353f94132367432795704bcf3bb57d8ba778983f986c39d32250b997d",
+    "size": 520695,
+    "title": "밤의 중계소 · Night Relay",
+    "details": "132 BPM · Baram InfoTech LLC · Amigo Originals",
+    "source": "https://github.com/Baram-InfoTech/Amigo_Musician/blob/main/MUSIC.md",
+    "terms": "MUSIC.md · credits/ · licenses/",
+    "requires": []
+  },
+  {
+    "file": "samples/modules/parallax-postcard.amm",
+    "sha256": "dc13565caa3eeb8b19d4cecb94e348941ed60ed222084d37ba616c2b1c07c5a7",
+    "size": 806524,
+    "title": "시차 엽서 · Parallax Postcard",
+    "details": "140 BPM · Baram InfoTech LLC · Amigo Originals",
+    "source": "https://github.com/Baram-InfoTech/Amigo_Musician/blob/main/MUSIC.md",
+    "terms": "MUSIC.md · credits/ · licenses/",
+    "requires": []
+  },
+  {
+    "file": "samples/modules/saui-chanmi.amm",
+    "sha256": "87f704e35936340cf0e28d95bfc89421c0877da411130e5c406999dbfbe7be97",
+    "size": 9573562,
+    "title": "사의 찬미 · Hymn of Death",
+    "details": "90 BPM · 이오시프 이바노비치 (Iosif Ivanovici)",
+    "source": "https://github.com/Baram-InfoTech/Amigo_Musician/blob/main/MUSIC.md",
+    "terms": "MUSIC.md · credits/ · licenses/",
+    "requires": []
+  },
+  {
+    "file": "samples/modules/sugar-plum-fairy.amm",
+    "sha256": "62f592e21ecc984235a939f12a1fd8da66c65693938ffed00c3b328cea67e3df",
+    "size": 56732504,
+    "title": "사탕요정의 춤 · Dance of the Sugar Plum Fairy",
+    "details": "66 BPM · Pyotr Ilyich Tchaikovsky",
+    "source": "https://github.com/Baram-InfoTech/Amigo_Musician/blob/main/MUSIC.md",
+    "terms": "MUSIC.md · credits/ · licenses/",
+    "requires": []
+  },
+  {
+    "file": "samples/modules/swan-lake-scene.amm",
+    "sha256": "ff9025af05ea5239e895ed93358b88a446a3f2fce94c920247c24e40dfa3cdc0",
+    "size": 89187797,
+    "title": "백조의 호수 · 제2막 정경 · Swan Lake · Scene from Act II",
+    "details": "90.72 BPM · 표트르 일리치 차이콥스키 (Pyotr Ilyich Tchaikovsky)",
+    "source": "https://github.com/Baram-InfoTech/Amigo_Musician/blob/main/MUSIC.md",
+    "terms": "MUSIC.md · credits/ · licenses/",
+    "requires": []
+  },
+  {
+    "file": "samples/modules/switchyard-at-dawn.amm",
+    "sha256": "6accfe175b470763662d594ad4f37b6a3587517abac8248d12a25ddf0c9cfd6b",
+    "size": 726311,
+    "title": "새벽의 분기선 · Switchyard at Dawn",
+    "details": "126 BPM · Baram InfoTech LLC · Amigo Originals",
+    "source": "https://github.com/Baram-InfoTech/Amigo_Musician/blob/main/MUSIC.md",
+    "terms": "MUSIC.md · credits/ · licenses/",
+    "requires": []
+  },
+  {
+    "file": "samples/modules/tracker-three-solo.amm",
+    "sha256": "543681c3c4a48fba2cafc49d891140d76e290b58bd7110e0d82771d175cc6132",
+    "size": 1493236,
+    "title": "Tracker Three · 악기별 시연 · Tracker Three · Solo Demo",
+    "details": "120 BPM · Baram InfoTech LLC · Amigo",
+    "source": "https://github.com/Baram-InfoTech/Amigo_Musician/blob/main/MUSIC.md",
+    "terms": "MUSIC.md · credits/ · licenses/",
+    "requires": []
+  }
+]

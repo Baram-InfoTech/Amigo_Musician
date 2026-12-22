@@ -79,14 +79,15 @@ pub fn encode(s: &Sample, bits: u32) -> Result<Vec<u8>> {
                 "FLAC encoder initialization failed"
             );
             let ch = usize::from(s.channels);
+            // 프레임 묶음마다 같은 버퍼를 덮어 쓴다. 변환 배율은 음원 단위로 고정된다.
+            let scale = 2f64.powi(bits as i32 - 1);
+            let mut ints = Vec::with_capacity((4096 * ch).min(s.pcm.len()));
             for chunk in s.pcm.chunks(4096 * ch) {
-                let ints: Vec<_> = chunk
-                    .iter()
-                    .map(|&x| match s.format {
-                        PcmFormat::I16 => (x * 32768.).round() as i16 as i32,
-                        PcmFormat::F32 => (f64::from(x) * 2f64.powi(bits as i32 - 1)) as i32,
-                    })
-                    .collect();
+                ints.clear();
+                ints.extend(chunk.iter().map(|&x| match s.format {
+                    PcmFormat::I16 => (x * 32768.).round() as i16 as i32,
+                    PcmFormat::F32 => (f64::from(x) * scale) as i32,
+                }));
                 ensure!(
                     FLAC__stream_encoder_process_interleaved(
                         e,

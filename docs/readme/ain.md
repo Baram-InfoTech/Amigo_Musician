@@ -1,4 +1,4 @@
-# Amigo Suite · 0.2.1 · [アイヌ イタㇰ](README.md)
+# Amigo Suite · 0.3.0 · [アイヌ イタㇰ](README.md)
 
 [マニュアル](https://baram-infotech.github.io/Amigo_Musician/index.html?lang=ain) · [レッスン](https://baram-infotech.github.io/Amigo_Musician/tutorial.html?lang=ain)
 

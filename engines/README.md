@@ -165,3 +165,33 @@ Android APK 안과 웹 URL의 곡은 예제의 `UnityWebRequest` 코루틴으로
 - **Unreal** — Blueprint에서 컴포넌트의 `Add Bank`에 읽을 수 있는 AMI 경로를 전달하고, 필요하면 `Assign Instrument` 후 `Load Amm`과 `Play Song`을 호출한다. 배포 빌드에 AMI와 AMM 모두를 스테이징한다.
 
 **English.** Register one or more AMI banks before opening a linked song. Matching uses instrument content across all registered banks. To substitute a sound, assign a loaded instrument index to a zero-based channel before opening the song. Use index −1 to restore hash matching. Both bank registration and song loading report success. Check their return values before starting playback.
+
+## 게임 음악 전환 실습
+
+동봉한 디스코상어 씬은 상단 버튼으로 채널 음량을 바꾼다. 곡의 구간까지 바꾸려면 아래 명령으로 별도 실습 파일을 만든다. 저장소 루트에서 실행하며, 원본 파일과 기존 출력 파일은 그대로 보존한다.
+
+```sh
+cargo run --locked -p amm-runtime --example adaptive_stage -- stage.amm
+```
+
+실습용 `stage.amm`에는 악기와 세 장면이 내장된다. 각 플러그인의 README에서 시나리오별 코드 예제를 확인한다.
+
+1. 파일을 열고 재생한 뒤 `Explore`를 호출한다. 선율이 중심인 16박 구간이 반복된다.
+2. 전투가 시작될 때 한 번만 `Battle`을 호출한다. 4박 경계에서 2박 동안 페이드하며 전조된 구간으로 바뀐다. Intensity를 0.5 이하에서 0.6으로 올리면 네 선율 트랙이 들어온다.
+3. 아이템을 얻으면 `Accent` 장면을 스팅어로 호출한다. 현재 장면을 유지하며 한 마디 동안 브라스와 클랩을 덧붙인다. 원래 악보로 돌아가려면 원하는 박으로 탐색한다.
+
+장면과 채널 번호는 0부터 시작한다. 장면 이름으로 호출하면 대소문자가 일치하는 첫 번째 장면을 고른다. 장면 번호 -1은 정지, 채널 -1은 전체 채널이다. 채널 위치는 개별 채널에서만 지정한다. 예약은 박 단위로 처리한다. 0은 아직 렌더하지 않은 첫 시점, 양수는 해당 박 간격의 경계, -1은 진행 중인 클립의 끝을 가리킨다. 호출 성공은 예약이 접수됐다는 뜻이다. 게임의 매 프레임마다 호출하면 전환을 계속 다시 예약하므로 상태가 바뀔 때 한 번씩 호출한다.
+
+채널 Gain은 0–2, Balance는 -1–1, Intensity와 Brightness는 0–1이다. Mute와 Solo는 0 또는 1, 장면 재생의 Tempo는 20–400 BPM, Instrument는 현재 곡의 악기 번호다. XYZ 좌표는 각 축 -1–1로 전달한다. Reset으로 채널 레이어와 수동 위치를 해제할 수 있다. 음량, 좌우 균형과 강도에는 아미고의 보간 방식 10가지를 사용할 수 있다. 순간 전환에는 Jump를 선택한다.
+
+Linux에서 `libamm_runtime.so`를 빌드한 뒤 아래 명령으로 장면과 실제 PCM을 검증할 수 있다. `AMM_LIB`에 라이브러리가 있는 디렉터리의 절대 경로를 지정한다.
+
+```sh
+cc -Wall -Wextra -Werror -Iruntime/include engines/tests/stage_smoke.c \
+  -L"$AMM_LIB" -Wl,-rpath,"$AMM_LIB" -lamm_runtime -lm -o stage_smoke
+./stage_smoke stage.amm
+```
+
+게임의 주 루프에서는 `poll_event` 또는 `PollEvent`로 렌더가 완료된 박·마디·장면 전환을 꺼낸다. 연결된 스피커에 소리가 도착하는 시점은 오디오 버퍼만큼 늦을 수 있다. 여러 시스템이 이벤트를 활용할 때는 한곳에서 읽고 공유한다. 각 호출은 한 건을 소비하므로 화면 갱신이 느린 기기에서는 한 프레임에 여러 건을 읽는다. 디스코상어 상단의 네 점은 이 방법으로 4박 진행을 표시한다.
+
+보간되는 효과 제어에는 EQ 게인(−12~12 dB), 컴프레서 비율(1~20), 딜레이 믹스·첫 센드(0~1)가 있다. 악기 주법은 0부터 시작하는 정수 번호를 사용한다. 채널 위치를 부드럽게 움직이려면 X·Y·Z 각 축에 목표값(−1~1), 전환 길이(박), 보간 방식을 따로 보낸다. 즉시 배치할 때는 기존의 XYZ 명령을 한 번만 사용해도 된다.

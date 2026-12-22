@@ -413,5 +413,5 @@ const Workshop = (() => {
         buttons.forEach((button, i) => (button.onclick = () => select(i)));
         select(2);
     }
-    return { chapters, illustration, bind };
+    return { chapters, illustration, bind, curves };
 })();

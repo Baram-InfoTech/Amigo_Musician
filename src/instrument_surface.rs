@@ -80,3 +80,49 @@ impl PadInput {
         })
     }
 }
+
+/// 폰은 화면을 그릴 때 받은 배치 번호와 행·열만 돌려준다.
+/// '-'는 장면 전체 또는 채널 전체를 의미하고, 두 축이 모두 '-'면 전체 정지다.
+#[derive(Clone, Copy, Debug, PartialEq, Eq)]
+pub struct LivePress {
+    pub revision: u32,
+    pub scene: Option<usize>,
+    pub track: Option<usize>,
+    pub volume: Option<u8>,
+}
+
+impl LivePress {
+    pub fn parse(frame: &str) -> Option<Self> {
+        fn index(s: &str) -> Option<Option<usize>> {
+            if s == "-" {
+                Some(None)
+            } else {
+                Some(Some(s.parse::<u16>().ok()?.into()))
+            }
+        }
+        let mut it = frame.split_ascii_whitespace();
+        if it.next()? != "LIVE" {
+            return None;
+        }
+        let revision = it.next()?.parse().ok()?;
+        let action = it.next()?;
+        let track = index(it.next()?)?;
+        let (scene, volume) = if action == "GAIN" {
+            track?;
+            let value = it.next()?.parse::<u8>().ok()?;
+            if value > 100 {
+                return None;
+            }
+            (None, Some(value))
+        } else {
+            (index(action)?, None)
+        };
+        let press = Self {
+            revision,
+            scene,
+            track,
+            volume,
+        };
+        it.next().is_none().then_some(press)
+    }
+}

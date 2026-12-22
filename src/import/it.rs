@@ -437,6 +437,160 @@ impl Channel {
         true
     }
 
+    // IT 음표 열은 새 발음, 기존 음의 목표 변경, 종료 명령 중 하나를 나타낸다.
+    // 새 악기의 기본 팬은 이 행의 명시적인 팬 명령이 없을 때만 적용한다.
+    fn note_column(
+        &mut self,
+        p: &mut Project,
+        ch: usize,
+        tick: u32,
+        cell: Cell,
+        glide: bool,
+        source: &Source,
+    ) -> Option<u8> {
+        let raw = cell.note?;
+        let beat = f64::from(tick) / 24.;
+        if raw >= 120 {
+            let action = match raw {
+                253 => return None,
+                255 => EndAction::Off,
+                254 => EndAction::Cut,
+                _ => EndAction::Fade,
+            };
+            self.close(&mut p.tracks[ch], beat, Some(action));
+            return None;
+        }
+        let key = raw.saturating_add(12).min(127);
+        if glide && self.active.is_some() {
+            self.target = Some(key);
+            return None;
+        }
+        let id = self.instrument?;
+        self.close(&mut p.tracks[ch], beat, None);
+        let (_, patch, sample) = p.voice(id, key);
+        let default = (patch.default_level * 64.).round() as u8;
+        let mut offset = if matches!(cell.effect, Some((15, _))) {
+            (usize::from(self.high) << 16) + (usize::from(self.offset) << 8)
+        } else {
+            0
+        };
+        let limit = if patch.mode == PlayMode::Loop {
+            patch.points[2]
+        } else {
+            sample.frames()
+        };
+        let limit = patch
+            .sample_loops
+            .and_then(|l| l.sustain)
+            .map_or(limit, |r| r[1]);
+        if offset >= limit {
+            offset = if source.flags & 16 != 0 {
+                sample.frames()
+            } else {
+                0
+            };
+        }
+        let t = &mut p.tracks[ch];
+        if t.notes.is_empty() {
+            t.patch = id;
+        }
+        self.active = Some(t.notes.len());
+        self.pitch = f64::from(key);
+        self.period = 0;
+        self.vib_phase = 0;
+        self.retrig_count = 0;
+        t.notes.push(Note {
+            at: beat,
+            len: 1.,
+            key,
+            strength: 1.,
+            patch: Some(id),
+            pitch_curve: None,
+            articulation: Some(Articulation {
+                offset,
+                ..Default::default()
+            }),
+        });
+
+        if cell.instrument.is_some() || t.notes.len() == 1 {
+            self.level(p, ch, tick, default);
+        }
+        cell.instrument?;
+        self.slot.and_then(|slot| source.default_pan(slot, raw))
+    }
+
+    // S70~S72 명령은 현재 발음을 제외하고, 아직 끝나지 않은 이전 음에만 보낸다.
+    fn apply_tail_action(&mut self, track: &mut Track, tick: u32, action: EndAction) {
+        for (i, n) in track.notes.iter_mut().enumerate().skip(self.first_tail) {
+            if Some(i) == self.active {
+                continue;
+            }
+            let art = n.articulation.as_mut().unwrap();
+            if art.end == Some(EndAction::Cut)
+                || art.tail.last().is_some_and(|p| p.1 == EndAction::Cut)
+            {
+                continue;
+            }
+            let elapsed = tick.saturating_sub((n.at * 24.).round() as u32);
+            if elapsed > 0 {
+                art.tail.push((elapsed, action));
+            }
+        }
+        if action == EndAction::Cut {
+            self.first_tail = self.active.unwrap_or(track.notes.len());
+        }
+    }
+
+    // 글라이드는 발음 시작 틱 다음부터 진행한다. 각 모드의 주기 계산과 반올림 순서를 유지한다.
+    fn glide_tick(&mut self, p: &mut Project, ch: usize, tick: u32, linear: bool) {
+        let (Some(i), Some(target)) = (self.active, self.target) else {
+            return;
+        };
+        let note = &p.tracks[ch].notes[i];
+        let target = f64::from(target);
+        let instrument = note.patch.unwrap();
+        let (_, patch, sample) = p.voice(instrument, note.key);
+        let next = if let Some(mode) = patch.tracker.as_ref().and_then(|t| t.period_mode) {
+            let period = |key| {
+                mode.period(
+                    sample.rate,
+                    i16::from(p.played_key(instrument, key)) - i16::from(patch.root),
+                )
+            };
+            let base = period(note.key);
+            self.period = mode.slide(
+                if self.period == 0 { base } else { self.period },
+                period(target as u8),
+                self.porta,
+            );
+            f64::from(note.key)
+                + 12.
+                    * (mode.frequency(sample.rate, self.period) / mode.frequency(sample.rate, base))
+                        .log2()
+        } else if linear {
+            self.pitch
+                + (target - self.pitch)
+                    .clamp(-f64::from(self.porta) / 16., f64::from(self.porta) / 16.)
+        } else {
+            let period = |key: f64| {
+                1712. * 8363. / f64::from(sample.rate)
+                    * 2f64.powf((f64::from(patch.root) - key) / 12.)
+            };
+            let current = period(self.pitch);
+            let delta = f64::from(self.porta) * 4.;
+            let next = current + (period(target) - current).clamp(-delta, delta);
+            f64::from(patch.root) - 12. * (next * f64::from(sample.rate) / (1712. * 8363.)).log2()
+        };
+        if (next - self.pitch).abs() > 1e-6 {
+            self.pitch = next;
+            let note = &mut p.tracks[ch].notes[i];
+            note.articulation.as_mut().unwrap().pitch.push((
+                tick - (note.at * 24.).round() as u32,
+                (next - f64::from(note.key)) as f32,
+            ));
+        }
+    }
+
     fn row(
         &mut self,
         p: &mut Project,
@@ -468,14 +622,12 @@ impl Channel {
         }
         let tick = tick + u32::from(delay);
         let speed = speed - delay;
-        let beat = f64::from(tick) / 24.;
         if effect == 15 && param != 0 {
             self.offset = param;
         }
         if effect == 19 && param >> 4 == 10 {
             self.high = param & 15;
         }
-        let mut default_pan = None;
         let vol_porta = cell.volume.filter(|v| (193..=202).contains(v));
         let glide = effect == 7 || effect == 12 || vol_porta.is_some();
         if effect == 7 && param != 0 {
@@ -484,102 +636,11 @@ impl Channel {
         if let Some(v) = vol_porta.filter(|&v| v > 193) {
             self.porta = [0, 1, 4, 8, 16, 32, 64, 96, 128, 255][usize::from(v - 193)];
         }
-        if let Some(raw) = cell.note {
-            if raw < 120 {
-                let key = raw.saturating_add(12).min(127);
-                if glide && self.active.is_some() {
-                    self.target = Some(key);
-                } else if let Some(id) = self.instrument {
-                    self.close(&mut p.tracks[ch], beat, None);
-                    let (_, patch, sample) = p.voice(id, key);
-                    let default = (patch.default_level * 64.).round() as u8;
-                    let mut offset = if effect == 15 {
-                        (usize::from(self.high) << 16) + (usize::from(self.offset) << 8)
-                    } else {
-                        0
-                    };
-                    let limit = if patch.mode == PlayMode::Loop {
-                        patch.points[2]
-                    } else {
-                        sample.frames()
-                    };
-                    let limit = patch
-                        .sample_loops
-                        .and_then(|l| l.sustain)
-                        .map_or(limit, |r| r[1]);
-                    if offset >= limit {
-                        offset = if source.flags & 16 != 0 {
-                            sample.frames()
-                        } else {
-                            0
-                        };
-                    }
-                    let t = &mut p.tracks[ch];
-                    if t.notes.is_empty() {
-                        t.patch = id;
-                    }
-                    self.active = Some(t.notes.len());
-                    self.pitch = f64::from(key);
-                    self.period = 0;
-                    self.vib_phase = 0;
-                    self.retrig_count = 0;
-                    t.notes.push(Note {
-                        at: beat,
-                        len: 1.,
-                        key,
-                        strength: 1.,
-                        patch: Some(id),
-                        pitch_curve: None,
-                        articulation: Some(Articulation {
-                            offset,
-                            ..Default::default()
-                        }),
-                    });
-                    if cell.instrument.is_some() {
-                        default_pan = self.slot.and_then(|slot| source.default_pan(slot, raw));
-                    }
-                    if cell.instrument.is_some() || t.notes.len() == 1 {
-                        self.level(p, ch, tick, default);
-                    }
-                }
-            } else if raw != 253 {
-                self.close(
-                    &mut p.tracks[ch],
-                    beat,
-                    Some(match raw {
-                        255 => EndAction::Off,
-                        254 => EndAction::Cut,
-                        _ => EndAction::Fade,
-                    }),
-                );
-            }
-        }
+        let default_pan = self.note_column(p, ch, tick, cell, glide, source);
         if effect == 19 && (0x70..=0x72).contains(&param) {
             let action =
                 [EndAction::Cut, EndAction::Off, EndAction::Fade][usize::from(param - 0x70)];
-            for (i, n) in p.tracks[ch]
-                .notes
-                .iter_mut()
-                .enumerate()
-                .skip(self.first_tail)
-            {
-                if Some(i) == self.active {
-                    continue;
-                }
-                let art = n.articulation.as_mut().unwrap();
-                if art.end == Some(EndAction::Cut)
-                    || art.tail.last().is_some_and(|p| p.1 == EndAction::Cut)
-                {
-                    continue;
-                }
-                let elapsed = tick.saturating_sub((n.at * 24.).round() as u32);
-                if elapsed > 0 {
-                    art.tail.push((elapsed, action));
-                }
-            }
-            if action == EndAction::Cut {
-                self.first_tail = self.active.unwrap_or(p.tracks[ch].notes.len());
-            }
+            self.apply_tail_action(&mut p.tracks[ch], tick, action);
         }
         if let Some(vol) = cell.volume.filter(|&v| v <= 64) {
             self.level(p, ch, tick, vol);
@@ -691,56 +752,8 @@ impl Channel {
                     (i16::from(self.volume) + delta).clamp(0, 64) as u8,
                 );
             }
-            if k > 0
-                && glide
-                && let (Some(i), Some(target)) = (self.active, self.target)
-            {
-                let note = &p.tracks[ch].notes[i];
-                let target = f64::from(target);
-                let instrument = note.patch.unwrap();
-                let (_, patch, sample) = p.voice(instrument, note.key);
-                let next = if let Some(mode) = patch.tracker.as_ref().and_then(|t| t.period_mode) {
-                    let period = |key| {
-                        mode.period(
-                            sample.rate,
-                            i16::from(p.played_key(instrument, key)) - i16::from(patch.root),
-                        )
-                    };
-                    let base = period(note.key);
-                    self.period = mode.slide(
-                        if self.period == 0 { base } else { self.period },
-                        period(target as u8),
-                        self.porta,
-                    );
-                    f64::from(note.key)
-                        + 12.
-                            * (mode.frequency(sample.rate, self.period)
-                                / mode.frequency(sample.rate, base))
-                            .log2()
-                } else if source.flags & 8 != 0 {
-                    self.pitch
-                        + (target - self.pitch)
-                            .clamp(-f64::from(self.porta) / 16., f64::from(self.porta) / 16.)
-                } else {
-                    let (_, patch, sample) = p.voice(note.patch.unwrap(), note.key);
-                    let period = |key: f64| {
-                        1712. * 8363. / f64::from(sample.rate)
-                            * 2f64.powf((f64::from(patch.root) - key) / 12.)
-                    };
-                    let current = period(self.pitch);
-                    let delta = f64::from(self.porta) * 4.;
-                    let next = current + (period(target) - current).clamp(-delta, delta);
-                    f64::from(patch.root)
-                        - 12. * (next * f64::from(sample.rate) / (1712. * 8363.)).log2()
-                };
-                if (next - self.pitch).abs() > 1e-6 {
-                    self.pitch = next;
-                    let note = &mut p.tracks[ch].notes[i];
-                    note.articulation.as_mut().unwrap().pitch.push((
-                        tick + u32::from(k) - (note.at * 24.).round() as u32,
-                        (next - f64::from(note.key)) as f32,
-                    ));
-                }
+            if k > 0 && glide {
+                self.glide_tick(p, ch, tick + u32::from(k), source.flags & 8 != 0);
             }
         }
     }
@@ -889,6 +902,47 @@ mod tests {
             notes[0].articulation.as_ref().unwrap().pitch,
             vec![(4, 1.), (5, 2.)]
         );
+    }
+    #[test]
+    fn tail_cut_skips_the_current_note_and_is_not_repeated() {
+        let mut p = Project::studio();
+        let patch = p.tracks[0].patch;
+        let source = Source {
+            data: &[],
+            samples: vec![],
+            patterns: vec![],
+            instruments: vec![],
+            flags: 8,
+        };
+        let mut channel = Channel::default();
+        // 같은 행의 새 음은 유지하고 앞 음의 잔향에만 S70을 한 번 기록한다.
+        for (tick, note, effect) in [
+            (0, Some(48), None),
+            (3, Some(52), Some((19, 0x70))),
+            (6, None, Some((19, 0x70))),
+            (9, Some(255), None),
+        ] {
+            channel.row(
+                &mut p,
+                0,
+                RowTiming { tick, speed: 3 },
+                Cell {
+                    note,
+                    instrument: Some(1),
+                    effect,
+                    ..Default::default()
+                },
+                &[Some(patch)],
+                &source,
+            );
+        }
+        let notes = &p.tracks[0].notes;
+        assert_eq!(notes.len(), 2);
+        let first = notes[0].articulation.as_ref().unwrap();
+        let last = notes[1].articulation.as_ref().unwrap();
+        assert_eq!(first.tail, [(3, EndAction::Cut)]);
+        assert!(last.tail.is_empty());
+        assert_eq!(last.end, Some(EndAction::Off));
     }
     #[test]
     fn delayed_notes_and_cuts_recall_the_special_register() {

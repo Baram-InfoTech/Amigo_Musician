@@ -1,6 +1,8 @@
 //! Standard MIDI Files rendered through the same General MIDI instruments as the editor.
+mod export;
 use crate::project::*;
 use anyhow::{Result, bail, ensure};
+pub use export::write;
 use std::collections::{BTreeMap, HashMap, VecDeque};
 
 pub struct Sequence {

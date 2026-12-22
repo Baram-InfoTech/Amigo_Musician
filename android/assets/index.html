@@ -9,6 +9,7 @@
 </header>
 <main id="gallery">
   <button id="link"><svg viewBox="0 0 24 24" aria-hidden="true"><rect x="2" y="4" width="20" height="13" rx="2"/><path d="M12 17v4M7 21h10"/></svg><span id="peer">뮤지션에 연결</span><svg viewBox="0 0 24 24" aria-hidden="true"><path d="m9 5 7 7-7 7"/></svg></button>
+  <button type="button" id="liveOpen" class="accent" hidden>라이브 패드</button>
   <div class="heading"><h1>악기 보관함</h1><div class="row"><button id="importBank">AMI 가져오기…</button><button class="accent" id="add">＋ 새 악기</button></div></div>
   <div id="cards"></div>
   <footer aria-label="보기">
@@ -47,6 +48,17 @@
   <div class="row"><button type="button" id="bankCancel">취소</button><button type="button" id="bankCreate" class="accent" disabled>보관함에 추가</button></div>
 </dialog>
 <dialog id="create"><form method="dialog"><h2>새 악기</h2><label>악기 이름 <input id="newname" placeholder="나의 악기"></label><label>종류 <select id="kind"><option value="keys">건반</option><option value="drums">드럼</option><option value="strings">현악기</option><option value="wind">관악기</option><option value="keypad">키패드</option></select></label><div class="row"><button>취소</button><button type="button" id="make" class="accent">터치면 만들기</button></div></form></dialog>
+<dialog id="livePad" aria-label="라이브 패드">
+  <div class="row">
+    <strong>라이브 패드</strong>
+    <output dir="ltr" id="liveClock"></output>
+    <label id="feedbackLabel" hidden><input type="checkbox" id="liveHaptic">터치 진동</label>
+    <button type="button" id="liveClose">닫기</button>
+  </div>
+  <progress id="livePhase" max="1" value="0" aria-label="박"></progress>
+  <div role="status" id="liveStatus"></div>
+  <div id="liveGrid"></div>
+</dialog>
 <button type="button" id="linkAlert" hidden></button>
 <dialog id="pair"><form method="dialog">
 <h2>PC에 연결</h2>

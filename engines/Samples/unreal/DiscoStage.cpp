@@ -78,7 +78,14 @@ void ADiscoStageHUD::DrawHUD()
     } else Drag=0;
     Beat=Song->GetBeat();
     Label(32,18,TEXT("AMIGO    /    AUDIO"),Mint,1.3f);
-    Label(726,21,Song->IsSongPlaying()?TEXT("PLAYING    /    120 BPM"):TEXT("PAUSED    /    120 BPM"),Dim);
+    EAmmStageEventKind EventKind;
+    int32 EventIndex;
+    double EventBeat;
+    for (int32 I=0; I<64 && Song->PollEvent(EventKind, EventIndex, EventBeat); ++I)
+        if (EventKind==EAmmStageEventKind::Beat) BeatLight = EventIndex % 4;
+    const bool Running = Song->IsSongPlaying();
+    for (int32 I=0; I<4; ++I) Rect(249+I*11,28,6,6,Running && I==BeatLight ? Mint : Grid);
+    Label(726,21,Running?TEXT("PLAYING    /    120 BPM"):TEXT("PAUSED    /    120 BPM"),Dim);
     Rect(32,62,440,148,Panel);Rect(488,62,440,148,Panel);Rect(32,222,896,138,Panel);
     Label(48,72,TEXT("WAVEFORM"),Dim);Label(504,72,TEXT("SPECTRUM"),Dim);
     const int32 Frame=FMath::Clamp(int32(Beat*12),0,FrameCount-1)*128;
@@ -122,10 +129,21 @@ void ADiscoStageHUD::DrawHUD()
     }
     Label(762,384,FString::Printf(TEXT("%d:%02d  /  %d:%02d"),int(Beat/120),int(Beat/2)%60,int(End/120),int(End/2)%60),Dim,1.2f);
     Rect(32,428,896,5,Grid);Rect(32,428,896*Beat/End,5,Mint);Rect(28+896*Beat/End,422,8,17,Mint);
-    auto Button=[&](int A,const TCHAR* T,bool On=false){
-        bool Hover=Over(A,464,108,46);Rect(A,464,108,46,On?Mint:Hover?Grid:Panel);
-        Label(A+16,477,T,On?Bg:FLinearColor::White,1.1f);return Hover && Click;
+    auto Button=[&](int A,const TCHAR* T,bool On=false,int Top=464){
+        bool Hover=Over(A,Top,108,46);Rect(A,Top,108,46,On?Mint:Hover?Grid:Panel);
+        Label(A+16,Top+13,T,On?Bg:FLinearColor::White,1.1f);return Hover && Click;
     };
+    // 한 마디에 걸쳐 선율과 리듬 레이어의 비중을 바꾼다. 매 프레임 재예약하지 않는다.
+    auto Mix = [&](int32 Mode){
+        const int32 Tracks = Song->GetChannelCount();
+        for (int32 Track = 0; Track < Tracks; ++Track) {
+            const float Gain = Mode == 0 && Track >= 4 ? 0.20f : Mode == 1 && Track < 4 ? 0.22f : 1.f;
+            Song->ChannelControl(Track, EAmmControl::Gain, Gain, 4.0, EAmmCurve::EaseInOut);
+        }
+    };
+    if (Button(300,TEXT("EXPLORE"),false,8)) Mix(0);
+    if (Button(416,TEXT("BATTLE"),false,8)) Mix(1);
+    if (Button(532,TEXT("ORIGINAL"),false,8)) Mix(2);
     if (Button(118,TEXT("LOOP"),Loop)) Loop=!Loop;
     if (Button(234,TEXT("RESET"))) Song->StopSong();
     if (Button(350,TEXT("-4 BT"))) Song->SeekBeat(FMath::Max(0.,Beat-4));

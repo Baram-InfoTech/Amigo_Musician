@@ -666,5 +666,195 @@
     "open AMM ⇒ {편집 기록}",
     "raw {차이를 한 번의 편집으로 추가하면 현재 악보에서 이전 기록을 오갈 수 있습니다.}",
     "choose {차이를 기록에 추가} / AMM"
+  ],
+  "studio-beat": [
+    "{드럼 스텝}",
+    "save {파일} → {저장}",
+    "open {파일} → {새 곡}",
+    "set 4/4 · BPM 112 → 120",
+    "press F8 → {기록} → {정지} → {작곡 도구}",
+    "choose Studio Kit → {드럼 스텝}",
+    "set {시작 박} 0 · {마디} 1 · {분할} 16 · {스윙} 50%",
+    "click C2 × [1, 5, 9, 13] · D2 × [5, 13]",
+    "right D2 [5] → {강도} 0.65",
+    "expect C2 × 4 + D2 × 2"
+  ],
+  "studio-pulse": [
+    "{유클리드 리듬}",
+    "open {작곡 도구} → {드럼 스텝}",
+    "click F♯2 → {유클리드 리듬}",
+    "set {타격 수} 7 · {회전} 1",
+    "press {추가}",
+    "compare {실행 취소} → {선택 행 교체}",
+    "expect F♯2 × 7 · C2 × 4 · D2 × 2"
+  ],
+  "studio-chords": [
+    "{코드 진행}",
+    "choose Studio Piano · {시작 박} 0 → {작곡 도구} → {코드 진행}",
+    "set C · {장조} · {음표 길이} 4",
+    "choose C → G → Am → F",
+    "press {음표 추가}",
+    "try {솔로} → {선율에 맞추기}",
+    "expect C @ 0 · G @ 4 · Am @ 8 · F @ 12"
+  ],
+  "studio-ghost": [
+    "{고스트 노트}",
+    "open F8 → {기록} → {고스트 노트}",
+    "choose Finger Bass · {시작 박} 0",
+    "compare Studio Piano ↔ Finger Bass",
+    "try C3 @ 0 · G2 @ 4 · A2 @ 8 · F2 @ 12",
+    "check {작곡 도구} · C + E + G → C"
+  ],
+  "studio-arp": [
+    "{아르페지오}",
+    "choose Studio Piano · {선택 음표} 0–16",
+    "open {작곡 도구} → {아르페지오}",
+    "set ↑↓ · 1 {옥타브} · {반복 횟수} 4 · {스텝} 0.25",
+    "choose {화음별로 연주} ✓ · {강도} 0.35 → 0.90 · Ease-in",
+    "press {적용}",
+    "hear C @ 0 → G @ 4 → Am @ 8 → F @ 12"
+  ],
+  "studio-preset": [
+    "{프리셋}",
+    "open {악기} → {악기 목록} → Studio Piano → {프리셋}",
+    "save {프리셋 이름} → Piano 01 → {프리셋 저장}",
+    "click {프리셋} → Piano 01",
+    "open {믹서} → {추가 효과} → {프리셋}",
+    "try EQ → FX 01 → {프리셋 저장}",
+    "check {악기 목록} · Studio Piano × 2"
+  ],
+  "studio-midi": [
+    "{MIDI 내보내기…}",
+    "save {파일} → {저장} · AMM",
+    "choose {파일} → {MIDI 내보내기…}",
+    "save FourBars.mid",
+    "open {파일} → {곡 열기} · FourBars.mid",
+    "compare {템포} · {박자} · {음표} ↔ AMM",
+    "check MIDI 1 · 960 PPQ · Studio Kit → 10"
+  ],
+  "studio-phrase": [
+    "{편곡} · {클립}",
+    "open {편곡} → {클립} · Studio Kit",
+    "set {시작 박} 0 · {마디} 1",
+    "click {구절 등록}",
+    "click {시작 박} 16 → {연결 배치}",
+    "drag Ctrl + {클립} 0 → 20",
+    "try F8 · D2 @ 1 → D2 @ 1.25",
+    "expect D2 @ 1.25 · 17.25 · 21"
+  ],
+  "studio-audio": [
+    "{오디오} · {클립}",
+    "open {편곡} → {오디오} · {시작 박} 0 · {새 채널} ✓",
+    "choose {가져오기} → WAV / FLAC",
+    "set {시작} 0 s · {끝} 4 s",
+    "set {시작 박} 6 → {새 채널} ✓ → {음원}",
+    "set {시작} 1 s · {끝} 5 s",
+    "check A 0–4 s · B 1–5 s"
+  ],
+  "studio-automation": [
+    "{자동화}",
+    "choose Studio Piano → {편곡} → {자동화} → {채널 볼륨}",
+    "set {구간} ✓ · {시작 박} 4 · {마디} 1",
+    "click 4 → 100% · 8 → 0%",
+    "choose 8 → {변화 방식} → Ease-in",
+    "compare {믹서} ↔ {편곡}",
+    "expect 6 → 75% · Linear → 50%"
+  ],
+  "studio-inputs": [
+    "{녹음} · {입력 장치}",
+    "open {편곡} → {녹음} → {입력 장치} ↻",
+    "choose IN 1 + IN 2",
+    "set {시작 박} 0 · {마디} 1 · {반복 횟수} 1",
+    "press {녹음} → {정지}",
+    "check IN 1 → ① · IN 2 → ②"
+  ],
+  "studio-takes": [
+    "{테이크}",
+    "open {편곡} → {녹음}",
+    "set {시작 박} 0 · {마디} 2 · {반복 횟수} 3 · {반주 재생} ✓",
+    "press {녹음}",
+    "choose {오디오} → {테이크} 2",
+    "save {파일} → {음원 내장 사본 저장…} · AMM",
+    "compare {테이크} 1 ↔ 2 ↔ 3"
+  ],
+  "studio-fade": [
+    "{크로스페이드}",
+    "open {편곡} → {오디오} · 120 BPM",
+    "check A 0–8 · B 6–14 · 120 BPM",
+    "choose A → Linear → {크로스페이드} → B",
+    "compare {페이드 아웃} A ↔ {페이드 인} B",
+    "try Ease-in → Jump",
+    "expect Linear @ 7 → A 50% + B 50%"
+  ],
+  "studio-analog": [
+    "{신디사이저} · {아날로그}",
+    "open {악기} → {악기 목록} → ＋ {신디사이저} → {아날로그}",
+    "set PW 0.50 · Detune 5 ct",
+    "set {음색} 0 → 1 · {시간} 2 s · Linear",
+    "hold C4 · 3 s",
+    "compare PW 0.25 ↔ 0.50",
+    "expect 2 s → 1 · 3 s → 1"
+  ],
+  "studio-fm": [
+    "{신디사이저} · FM",
+    "open {악기} → ＋ {신디사이저} → FM",
+    "set {비율} 2:1 · Index 3",
+    "set {음색} 1 → 0 · {시간} 1 s",
+    "hold C4 · 2 s",
+    "compare Ease-out ↔ Jump",
+    "hear Index 0 ↔ 3"
+  ],
+  "studio-table": [
+    "{웨이브테이블}",
+    "open {악기} → ＋ {신디사이저} → {웨이브테이블}",
+    "set {음색} 0 → 1 · {시간} 3 s · Linear",
+    "hold C4 · 4 s",
+    "try {음원 교체…} → WAV · 4 × 1024",
+    "check 4096 → 01 → 02 → 03 → 04"
+  ],
+  "studio-eq": [
+    "{파라메트릭 EQ}",
+    "open {믹서} → Studio Piano → {＋ 효과 추가} → {파라메트릭 EQ}",
+    "drag ↔ 1000 Hz · ↕ −3 dB",
+    "compare Q 1 ↔ 4",
+    "choose {자동화} → 0 · 0 dB → 4 · −3 dB",
+    "set 4 → Ease",
+    "check Q 4 ↔ Q 1 · 1000 Hz"
+  ],
+  "studio-bands": [
+    "{멀티밴드 컴프레서}",
+    "open {믹서} → Studio Piano → {＋ 효과 추가} → {멀티밴드 컴프레서}",
+    "set 180 Hz · 3200 Hz",
+    "choose 180–3200 Hz · {압축비} 2:1",
+    "set {임계값} −18 dB",
+    "compare 180–3200 Hz ✓ ↔ ✕",
+    "check {어택} · {릴리스} · {보상 게인}"
+  ],
+  "studio-nodes": [
+    "{노드 연결}",
+    "open {믹서} → Studio Piano → {노드 연결}",
+    "check IN → 01 → 02 → OUT",
+    "click IN → 02 ✓",
+    "click 01 → 02 ✕",
+    "click 01 → OUT ✓",
+    "compare IN → [01 ∥ 02] → OUT ↔ IN → 01 → 02 → OUT"
+  ],
+  "studio-clap": [
+    "CLAP · {채널 고정 렌더링}",
+    "open {채널 고정 렌더링} → {CLAP 열기…} → .clap",
+    "choose {스테레오} · {실시간 듣기} ✓",
+    "compare {실시간 듣기} ✓ ↔ ✕",
+    "press {실시간 듣기} ✓ → {정지} → {CLAP 설정으로 고정}",
+    "save {파일} → {음원 내장 사본 저장…}",
+    "check {음소거} + {새 채널} · AMM"
+  ],
+  "studio-master": [
+    "{마스터링}",
+    "open {믹서} → {마스터} → {마스터링}",
+    "set {목표 음량} −14 LUFS · {트루 피크} −1 dBTP",
+    "press {전체 곡 분석}",
+    "compare LUFS · dBTP → LUFS · dBTP",
+    "press {게인 적용}",
+    "save {파일} → {오디오 내보내기…} → {전체 믹스} · WAV"
   ]
 }

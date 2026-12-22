@@ -1,5 +1,5 @@
 //! 채널 → 그룹 → 마스터의 단방향 합산. 보조 버스와 검출 신호는 역류하지 않는다.
-use super::{Band, Chain, Processor};
+use super::{Band, Chain, Graph, Processor};
 use crate::mixer::BLOCK;
 use serde::{Deserialize, Serialize};
 use std::sync::{
@@ -13,6 +13,8 @@ pub enum Insert {
     LowPass(f32),
     HighPass(f32),
     Compressor(super::Compressor),
+    Multiband(super::Split),
+    Gain(f32),
     Delay(super::Delay),
     Room { decay: f32, wet: f32 },
     Chorus(f32),
@@ -24,6 +26,29 @@ pub enum Insert {
     Crush(u8),
 }
 impl Insert {
+    // 파라미터를 바꿀 때만 변환한다. 샘플마다 같은 지수와 쌍곡함수를 다시 계산하지 않는다.
+    fn scale(self) -> f32 {
+        match self {
+            Self::Gain(db) | Self::Limit(db) | Self::Gate(db) => super::gain(db),
+            Self::Saturation(d) => d.tanh(),
+            _ => 1.,
+        }
+    }
+    /// 편집기의 그래프도 실제 필터 계수를 사용한다. 정적 응답이 없는 효과는 제외한다.
+    pub fn response(self, rate: f32) -> Option<impl Fn(f32) -> f32> {
+        if !matches!(
+            self,
+            Self::Peak { .. } | Self::LowPass(_) | Self::HighPass(_)
+        ) {
+            return None;
+        }
+        let [a, b, c, d, e] = Slot::new(self, rate, 2).filter.coefficients.map(f64::from);
+        Some(move |hz: f32| {
+            let (s, q) = (std::f64::consts::TAU * f64::from(hz) / f64::from(rate)).sin_cos();
+            let power = |a: f64, b: f64, c: f64| ((a + c) * q + b).powi(2) + ((a - c) * s).powi(2);
+            (10. * (power(a, b, c).max(1e-24) / power(1., d, e).max(1e-24)).log10()) as f32
+        })
+    }
     pub fn valid(self) -> bool {
         match self {
             Self::Peak { hz, q, db } => {
@@ -32,6 +57,8 @@ impl Insert {
                     && (-24.0..=24.).contains(&db)
             }
             Self::LowPass(f) | Self::HighPass(f) => (20.0..=20000.).contains(&f),
+            Self::Multiband(s) => s.valid(),
+            Self::Gain(db) => (-60.0..=24.).contains(&db),
             Self::Compressor(c) => c.valid(),
             Self::Delay(d) => d.valid(),
             Self::Room { decay, wet } => (0.1..=6.).contains(&decay) && (0.0..=1.).contains(&wet),
@@ -46,6 +73,8 @@ impl Insert {
 #[derive(Clone, Default, Debug, PartialEq, Serialize, Deserialize)]
 #[serde(default)]
 pub struct Route {
+    #[serde(default, skip_serializing_if = "Graph::empty")]
+    pub graph: Graph,
     #[serde(skip_serializing_if = "Option::is_none")]
     pub frozen_to: Option<usize>,
     pub group: Option<usize>,
@@ -58,6 +87,8 @@ pub struct Route {
 }
 #[derive(Clone, Debug, PartialEq, Serialize, Deserialize)]
 pub struct Group {
+    #[serde(default, skip_serializing_if = "Graph::empty")]
+    pub graph: Graph,
     #[serde(default, skip_serializing_if = "Vec::is_empty")]
     pub curves: Vec<Vec<super::InsertPoint>>,
     pub name: String,
@@ -67,6 +98,10 @@ pub struct Group {
 #[derive(Clone, Default, Debug, PartialEq, Serialize, Deserialize)]
 #[serde(default)]
 pub struct Console {
+    #[serde(skip_serializing_if = "Graph::empty")]
+    pub master_graph: Graph,
+    #[serde(skip_serializing_if = "no_graphs")]
+    pub return_graphs: [Graph; 4],
     pub tracks: Vec<Route>,
     pub groups: Vec<Group>,
     #[serde(skip_serializing_if = "Vec::is_empty")]
@@ -77,6 +112,9 @@ pub struct Console {
     pub aux: Vec<Insert>,
     pub extra: [Vec<Insert>; 3],
     pub impulse: Option<usize>,
+}
+fn no_graphs(v: &[Graph; 4]) -> bool {
+    v.iter().all(Graph::empty)
 }
 fn returns_static(v: &[Vec<Vec<super::InsertPoint>>; 4]) -> bool {
     v.iter().all(Vec::is_empty)
@@ -139,7 +177,14 @@ impl Console {
                     slot.valid() && memory <= 32000.
                 })
         };
-        valid(&self.master, &self.master_curves)
+        self.master_graph.valid(self.master.len())
+            && self.return_graphs[0].valid(self.aux.len())
+            && self
+                .extra
+                .iter()
+                .zip(&self.return_graphs[1..])
+                .all(|(v, g)| g.valid(v.len()))
+            && valid(&self.master, &self.master_curves)
             && valid(&self.aux, &self.return_curves[0])
             && self
                 .extra
@@ -147,7 +192,10 @@ impl Console {
                 .zip(&self.return_curves[1..])
                 .all(|(v, k)| valid(v, k))
             && self.groups.iter().all(|g| {
-                g.name.len() <= 512 && (0.0..=2.).contains(&g.level) && valid(&g.inserts, &g.curves)
+                g.name.len() <= 512
+                    && (0.0..=2.).contains(&g.level)
+                    && g.graph.valid(g.inserts.len())
+                    && valid(&g.inserts, &g.curves)
             })
             && self.tracks.iter().enumerate().all(|(i, r)| {
                 r.group.is_none_or(|v| v < self.groups.len())
@@ -155,6 +203,7 @@ impl Console {
                     && r.sidechain.is_none_or(|v| v < n && v != i)
                     && (0.0..=1.).contains(&r.send)
                     && r.sends.iter().all(|v| (0.0..=1.).contains(v))
+                    && r.graph.valid(r.inserts.len())
                     && valid(&r.inserts, &r.curves)
             })
     }
@@ -184,17 +233,25 @@ impl Meters {
         })
     }
     pub(super) fn measure(&self, i: usize, frames: &[[f32; 10]], ch: usize, rate: f32) {
+        if i >= self.0.len() {
+            return;
+        }
+        let (mut peak, mut sum) = (0f32, 0f32);
+        for v in frames.iter().flat_map(|f| &f[..ch]) {
+            peak = peak.max(v.abs());
+            sum += v * v;
+        }
+        self.update(i, frames.len(), rate, peak, sum, (frames.len() * ch).max(1));
+    }
+    pub(super) fn decay(&self, i: usize, frames: usize, rate: f32) {
+        self.update(i, frames, rate, 0., 0., 1);
+    }
+    fn update(&self, i: usize, frames: usize, rate: f32, peak: f32, sum: f32, samples: usize) {
         if let Some(out) = self.0.get(i) {
-            let (mut peak, mut sum) = (0f32, 0f32);
-            for v in frames.iter().flat_map(|f| &f[..ch]) {
-                peak = peak.max(v.abs());
-                sum += v * v;
-            }
             let [p, r] = self.read(i);
-            let dt = frames.len() as f32 / rate;
+            let dt = frames as f32 / rate;
             let decay = (-dt / 0.3).exp();
-            let rms =
-                (decay * r * r + (1. - decay) * sum / (frames.len() * ch).max(1) as f32).sqrt();
+            let rms = (decay * r * r + (1. - decay) * sum / samples as f32).sqrt();
             out[0].store(peak.max(p * (-dt / 0.5).exp()).to_bits(), Relaxed);
             out[1].store(rms.to_bits(), Relaxed);
         }
@@ -210,9 +267,11 @@ struct Line {
 #[derive(Clone, serde::Serialize, serde::Deserialize)]
 struct Slot {
     base: Insert,
+    linear_gain: f32,
     keys: Vec<super::InsertPoint>,
     effect: Insert,
     filter: Band,
+    bands: Option<Box<super::multiband::Bands>>,
     dynamics: Option<Box<Processor>>,
     lines: Vec<Line>,
     rate: f32,
@@ -226,9 +285,11 @@ impl Slot {
         let mut slot = Self {
             effect,
             base: effect,
+            linear_gain: effect.scale(),
             keys: vec![],
             rate,
             filter: Band::default(),
+            bands: None,
             dynamics: None,
             lines: vec![],
             phase: 0.,
@@ -267,6 +328,7 @@ impl Slot {
                 };
                 slot.filter.coefficients = [b0 / a0, b1 / a0, b2 / a0, -2. * c / a0, a2 / a0];
             }
+            Multiband(s) => slot.bands = Some(Box::new(super::multiband::Bands::new(s, rate, ch))),
             Compressor(_) | Delay(_) => {
                 let mut chain = Chain::default();
                 if let Compressor(c) = effect {
@@ -293,6 +355,13 @@ impl Slot {
         self.tail = self.tail.saturating_sub(1);
         match self.effect {
             Peak { .. } | HighPass(_) | LowPass(_) => self.filter.process(x),
+            Gain(_) => {
+                let g = self.linear_gain;
+                for v in x {
+                    *v *= g;
+                }
+            }
+            Multiband(_) => self.bands.as_mut().unwrap().process(x),
             Compressor(_) | Delay(_) => self.dynamics.as_mut().unwrap().keyed(x, key),
             Width(w) => {
                 if let Some(p) = x.get_mut(..2) {
@@ -304,7 +373,7 @@ impl Slot {
             }
             Saturation(d) => {
                 for v in x {
-                    *v = (*v * d).tanh() / d.tanh();
+                    *v = (*v * d).tanh() / self.linear_gain;
                 }
             }
             Crush(bits) => {
@@ -313,15 +382,15 @@ impl Slot {
                     *v = (*v * n).round() / n;
                 }
             }
-            Limit(db) => {
-                let a = super::gain(db);
+            Limit(_) => {
+                let a = self.linear_gain;
                 for v in x {
                     *v = v.clamp(-a, a);
                 }
             }
-            Gate(db) => {
+            Gate(_) => {
                 let peak = x.iter().map(|s| s.abs()).fold(0., f32::max);
-                let open = peak > super::gain(db);
+                let open = peak > self.linear_gain;
                 let k = if open { 800. } else { 15. };
                 self.env += (u8::from(open) as f32 - self.env) * k / self.rate;
                 for v in x {
@@ -373,21 +442,28 @@ impl Slot {
 }
 
 #[derive(Clone, Default, serde::Serialize, serde::Deserialize)]
-pub(super) struct Strip(Vec<Slot>);
+pub(super) struct Strip(Vec<Slot>, Graph);
 impl Strip {
     pub fn empty(&self) -> bool {
         self.0.is_empty()
     }
     pub fn new(list: &[Insert], rate: f32, ch: usize) -> Self {
-        Self(list.iter().map(|s| Slot::new(*s, rate, ch)).collect())
+        Self(
+            list.iter().map(|s| Slot::new(*s, rate, ch)).collect(),
+            Graph::default(),
+        )
     }
     pub fn automated(
         list: &[Insert],
         curves: &[Vec<super::InsertPoint>],
+        graph: &Graph,
         rate: f32,
         ch: usize,
     ) -> Self {
         let mut strip = Self::new(list, rate, ch);
+        if graph.valid(list.len()) {
+            strip.1 = graph.clone();
+        }
         for (slot, keys) in strip.0.iter_mut().zip(curves) {
             slot.keys.clone_from(keys);
             if !keys.is_empty() && matches!(slot.base, Insert::Delay(_)) {
@@ -411,11 +487,13 @@ impl Strip {
                 continue;
             }
             slot.effect = next;
+            slot.linear_gain = next.scale();
             match next {
                 Peak { .. } | HighPass(_) | LowPass(_) => {
                     // 필터만 다시 계산한다. 이 세 종류는 새 지연 버퍼가 없다.
                     slot.filter.coefficients = Slot::new(next, slot.rate, 2).filter.coefficients;
                 }
+                Multiband(s) => slot.bands.as_mut().unwrap().configure(s, slot.rate),
                 Delay(_) | Compressor(_) => {
                     let mut chain = Chain::default();
                     if let Delay(d) = next {
@@ -436,6 +514,17 @@ impl Strip {
         }
     }
     pub fn process(&mut self, x: &mut [f32], key: Option<f32>) {
+        if !self.1.empty() {
+            let mut results = [[0.; 8]; 33];
+            results[0][..x.len()].copy_from_slice(x);
+            for (i, slot) in self.0.iter_mut().enumerate() {
+                self.1.mix(i, &results, x);
+                slot.process(x, key);
+                results[i + 1][..x.len()].copy_from_slice(x);
+            }
+            self.1.mix(self.0.len(), &results, x);
+            return;
+        }
         for slot in &mut self.0 {
             slot.process(x, key);
         }
@@ -445,6 +534,9 @@ impl Strip {
             s.filter.state = [[0.; 2]; 8];
             s.tail = 0;
             s.env = 0.;
+            if let Some(b) = &mut s.bands {
+                b.clear();
+            }
             s.phase = 0.;
             for l in &mut s.lines {
                 l.buf.fill([0.; 8]);
@@ -482,12 +574,13 @@ impl Return {
     pub fn new(
         list: &[Insert],
         curves: &[Vec<super::InsertPoint>],
+        graph: &Graph,
         volume: f32,
         rate: f32,
         ch: usize,
     ) -> Self {
         Self {
-            strip: Strip::automated(list, curves, rate, ch),
+            strip: Strip::automated(list, curves, graph, rate, ch),
             volume,
             pcm: Box::new([[0.; 10]; BLOCK]),
         }
@@ -504,10 +597,38 @@ mod tests {
     };
     fn group(level: f32) -> Group {
         Group {
+            graph: Default::default(),
             name: "현악".into(),
             curves: vec![],
             level,
             inserts: vec![],
+        }
+    }
+    #[test]
+    fn automated_scale_matches_a_fresh_insert() {
+        for (start, end) in [
+            (Insert::Limit(-18.), Insert::Limit(-3.)),
+            (Insert::Gate(-40.), Insert::Gate(-1.)),
+            (Insert::Gain(-12.), Insert::Gain(2.)),
+            (Insert::Saturation(1.), Insert::Saturation(8.)),
+        ] {
+            let mut strip = Strip::automated(
+                &[start],
+                &[vec![super::super::InsertPoint {
+                    beat: 1.,
+                    value: end,
+                    curve: Easing::Jump,
+                }]],
+                &Graph::default(),
+                48000.,
+                2,
+            );
+            strip.automate(1., false);
+            let mut a = [0.4, -0.9];
+            let mut b = a;
+            strip.process(&mut a, None);
+            Slot::new(end, 48000., 2).process(&mut b, None);
+            assert_eq!(a, b);
         }
     }
     #[test]
@@ -766,5 +887,110 @@ mod tests {
         }
         assert!(!MixParameter::Pedal.continuous());
         assert!(!MixParameter::MidiCc(64).continuous());
+    }
+}
+
+#[cfg(test)]
+mod production_tests {
+    use super::*;
+    use crate::{
+        fx::{InsertPoint, Split},
+        spatial::Easing,
+    };
+    #[test]
+    fn parallel_nodes_rewire_on_insert_and_remove() {
+        let mut g = Graph::default();
+        for (src, to) in [(0, 1), (1, 1), (1, 2)] {
+            g.toggle(2, src, to);
+        }
+        assert_eq!([g.mask(0), g.mask(1), g.mask(2)], [1, 1, 6]);
+        let effects = [Insert::Gain(6.), Insert::Gain(-6.)];
+        let mut s = Strip::automated(&effects, &[], &g, 48000., 2);
+        let mut x = [1., -1.];
+        s.process(&mut x, None);
+        let v = (10f32.powf(0.3) + 10f32.powf(-0.3)) / 2.;
+        assert!((x[0] - v).abs() < 1e-5 && (x[1] + v).abs() < 1e-5);
+        g.append(2, &Graph::default(), 1);
+        assert!(g.valid(3));
+        assert_eq!(g.mask(2), 6);
+        assert_eq!(g.mask(3), 8);
+        g.remove(0);
+        assert!(g.valid(2));
+        assert_eq!(g.mask(1), 3);
+        g.remove(0);
+        assert!(g.empty());
+        for raw in ["[2,1]", "[0,1]", "[1,4]", "[1]"] {
+            assert!(!serde_json::from_str::<Graph>(raw).unwrap().valid(1));
+        }
+    }
+    #[test]
+    fn response_and_band_automation_follow_all_curves() {
+        let eq = Insert::Peak {
+            hz: 1000.,
+            q: 1.,
+            db: 6.,
+        };
+        let response = eq.response(48000.).unwrap();
+        assert!((response(1000.) - 6.).abs() < 0.01 && response(40.).abs() < 0.05);
+        let mut a = Split::default();
+        for c in &mut a.bands {
+            c.enabled = false;
+        }
+        let mut b = Split {
+            low: 500.,
+            high: 1000.,
+            ..a
+        };
+        b.bands[0].enabled = true;
+        b.bands[0].threshold_db = -40.;
+        b.bands[0].ratio = 8.;
+        for curve in Easing::ALL {
+            let target = [Insert::Multiband(b), Insert::Gain(-6.), eq];
+            let keys = target.map(|value| {
+                vec![InsertPoint {
+                    beat: 4.,
+                    value,
+                    curve,
+                }]
+            });
+            let mut s = Strip::automated(
+                &[
+                    Insert::Multiband(a),
+                    Insert::Gain(0.),
+                    Insert::Peak {
+                        hz: 400.,
+                        q: 0.5,
+                        db: 0.,
+                    },
+                ],
+                &keys,
+                &Graph::default(),
+                48000.,
+                2,
+            );
+            for j in 0..=64 {
+                s.automate(j as f64 / 16., false);
+                for slot in &s.0 {
+                    assert!(slot.effect.valid());
+                }
+                let mut x = [0.4, -0.2];
+                s.process(&mut x, None);
+                assert!(x.iter().all(|v| v.is_finite()));
+            }
+            for (slot, v) in s.0.iter().zip(target) {
+                assert_eq!(slot.effect, v);
+            }
+        }
+        let mut dry = Strip::new(&[Insert::Multiband(a)], 48000., 2);
+        let mut wet = Strip::new(&[Insert::Multiband(b)], 48000., 2);
+        let mut x = [0.; 2];
+        for i in 0..12000 {
+            let mut y = [0.6, if i % 2 == 0 { 0.6 } else { -0.6 }];
+            x = y;
+            dry.process(&mut y, None);
+            assert!((y[0] - x[0]).abs() < 1e-6 && (y[1] - x[1]).abs() < 1e-6);
+            wet.process(&mut x, None);
+        }
+        assert!(x[0].abs() < 0.05 && x[1].abs() > 0.5, "{x:?}");
     }
 }

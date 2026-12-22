@@ -487,9 +487,10 @@ fn client(
         anyhow::bail!("재연결 거절 · 승인이 만료되었거나 일치하지 않습니다.");
     };
     // 이 표시가 있는 상대에게만 인스트루먼트가 SURFACE를 보낸다.
-    writeln!(s, "OK {token} +surface {session}")?;
+    writeln!(s, "OK {token} +surface +live {session}")?;
     *session = id;
     let id = session.as_str();
+    let pad = pairing.pad(&key, id).context("세션이 교체되었습니다.")?;
     post(tx, Event::Device(id.into()));
     let mut closing = None;
     loop {
@@ -499,7 +500,7 @@ fn client(
             // 확인 메시지 없이 계속 입력을 보내는 연결도 정리한다.
             let since = closing.get_or_insert_with(Instant::now);
             if received.is_err()
-                || buf.trim_end() == "PING"
+                || buf.split_ascii_whitespace().next() == Some("PING")
                 || since.elapsed() >= Duration::from_secs(2)
             {
                 break;
@@ -540,11 +541,20 @@ fn client(
                     post(tx, Event::Control(id.into(), param, v));
                 }
             }
+            Some("LIVE") => {
+                let press = crate::instrument_surface::LivePress::parse(&buf)
+                    .context("잘못된 라이브 패드 입력")?;
+                pad.press(press);
+            }
             Some("PING") => {
                 if !pairing.heartbeat(&key, id) {
                     break;
                 }
-                writeln!(s, "PONG")?
+                if w.next() == Some("LIVE") {
+                    writeln!(s, "PONG {}", pad.frame())?
+                } else {
+                    writeln!(s, "PONG")?
+                }
             }
             Some("NOTE") => {
                 let finger = w.next().context("finger")?.parse()?;
@@ -595,11 +605,14 @@ fn approved_instrument_survives_nonblocking_accept_and_idle_heartbeat() -> Resul
     pairing.decide("Phone 1", true);
     let mut replies = BufReader::new(phone.try_clone()?).lines();
     let ok = replies.next().context("missing approval")??;
-    assert!(ok.starts_with("OK ") && ok.ends_with(" +surface Phone 1"));
+    assert!(ok.starts_with("OK ") && ok.ends_with(" +surface +live Phone 1"));
     let id = format!("Phone 1 · AI-{key}");
     let next = || rx.recv_timeout(Duration::from_secs(2)).unwrap().1;
     assert!(matches!(next(), Event::Device(d) if d == id));
 
+    writeln!(phone, "PING LIVE")?;
+    assert_eq!(replies.next().transpose()?.as_deref(), Some("PONG null"));
+    writeln!(phone, "LIVE 1 2 3")?;
     // 승인 직후와 다음 PING 전까지 입력이 없어도 소켓이 살아 있어야 한다.
     thread::sleep(Duration::from_millis(50));
     writeln!(phone, "PING")?;

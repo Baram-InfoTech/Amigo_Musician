@@ -124,7 +124,7 @@ fn live_worker_and_freeze() -> Result<()> {
         p.bpm = 120.;
         p.tracks[0].notes.push(note(0.25, 0.5));
         let raw = crate::audio_export::sample_range(p.clone(), 0, [0., p.playback_end()])?;
-        let frozen = session.renderer()(p)?;
+        let frozen = Session::chain(std::slice::from_ref(&session), 0).unwrap().1(p)?;
         assert_eq!(frozen.frames(), raw.frames() + 389);
         for (i, v) in frozen.pcm.iter().enumerate() {
             let expected = if synth {
@@ -138,6 +138,42 @@ fn live_worker_and_freeze() -> Result<()> {
             };
             assert_eq!(*v, expected, "sample {i}");
         }
+    }
+    let open = || Session::launch(binary.clone(), dir.path().join("effect.clap"), 0, 48000);
+    let (a, mut bridge_a) = open()?;
+    let (b, mut bridge_b) = open()?;
+    let pair = [a, b];
+    for (s, v) in pair.iter().zip([0.5, 0.25]) {
+        s.set(s.info.params[0].id, v);
+    }
+    std::thread::sleep(Duration::from_millis(20));
+    // 두 프로세스가 각각 네 블록과 13프레임씩 지연시킨 뒤 두 게인이 곱해진다.
+    let mut stream = vec![];
+    for _ in 0..12 {
+        for _ in 0..BLOCK {
+            let mut pair = [1., -1.];
+            bridge_a.frame(&mut pair, 1.);
+            bridge_b.frame(&mut pair, 1.);
+            stream.push(pair);
+        }
+        std::thread::sleep(Duration::from_millis(12));
+    }
+    assert_eq!(stream[2 * BUFFER_FRAMES + 25], [0.; 2]);
+    assert_eq!(stream[2 * BUFFER_FRAMES + 26], [0.125, -0.125]);
+    let mut p = Project::studio();
+    p.tracks[0].notes.push(note(0.25, 0.5));
+    let raw = crate::audio_export::sample_range(p.clone(), 0, [0., p.playback_end()])?;
+    assert!(Session::chain(&pair, 1).is_none());
+    let frozen = Session::chain(&pair, 0).unwrap().1(p.clone())?;
+    assert_eq!(frozen.frames(), raw.frames() + 778);
+    for (a, b) in frozen.pcm.iter().zip(raw.pcm.iter()) {
+        assert_eq!(*a, *b * 0.125);
+    }
+    pair[0].bypass.store(true, Relaxed);
+    let frozen = Session::chain(&pair, 0).unwrap().1(p)?;
+    assert_eq!(frozen.frames(), raw.frames() + 389);
+    for (a, b) in frozen.pcm.iter().zip(raw.pcm.iter()) {
+        assert_eq!(*a, *b * 0.25);
     }
     Ok(())
 }

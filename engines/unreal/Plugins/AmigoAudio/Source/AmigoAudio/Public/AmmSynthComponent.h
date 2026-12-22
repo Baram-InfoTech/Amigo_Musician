@@ -33,6 +33,25 @@ struct AMIGOAUDIO_API FAmmLyricCue {
     UPROPERTY(BlueprintReadOnly, Category="AMM") TArray<FAmmLyricLine> Lines;
 };
 
+UENUM(BlueprintType)
+enum class EAmmStageEventKind : uint8
+{
+    Beat, Bar, Scene
+};
+
+UENUM(BlueprintType)
+enum class EAmmControl : uint8
+{
+    Gain, Balance, Mute, Solo, Intensity, Reset, Brightness, Tempo, Instrument,
+    EqGain, CompressorRatio, DelayMix, FirstSend, Articulation, PositionX, PositionY, PositionZ
+};
+
+UENUM(BlueprintType)
+enum class EAmmCurve : uint8
+{
+    Linear, Ease, EaseIn, EaseOut, EaseInOut, Spring, Elastic, Bounce, Back, Jump
+};
+
 UCLASS(ClassGroup=Audio, meta=(BlueprintSpawnableComponent))
 class AMIGOAUDIO_API UAmmSynthComponent : public USynthComponent
 {
@@ -57,6 +76,18 @@ public:
     UFUNCTION(BlueprintPure, Category="AMM") double GetSongSeconds() const;
     UFUNCTION(BlueprintPure, Category="AMM") bool GetCurrentLyrics(FAmmLyricCue& Cue) const;
     UFUNCTION(BlueprintPure, Category="AMM") bool GetLyricsAt(double Seconds, FAmmLyricCue& Cue) const;
+    // 큐에서 한 건을 꺼내므로 BlueprintPure로 선언하면 안 된다.
+    UFUNCTION(BlueprintCallable, Category="AMM|Live") bool PollEvent(EAmmStageEventKind& Kind, int32& Index, double& Beat);
+    UFUNCTION(BlueprintPure, Category="AMM|Live") int32 GetSceneCount() const;
+    UFUNCTION(BlueprintPure, Category="AMM|Live") int32 GetCurrentSceneIndex() const;
+    UFUNCTION(BlueprintPure, Category="AMM|Live") int32 GetChannelCount() const;
+    UFUNCTION(BlueprintPure, Category="AMM|Live") FString GetSceneName(int32 Scene) const;
+    UFUNCTION(BlueprintPure, Category="AMM|Live") FString GetChannelName(int32 Track) const;
+    UFUNCTION(BlueprintCallable, Category="AMM|Live") bool LaunchScene(int32 Scene, int32 Track = -1, double Grid = 4.0);
+    UFUNCTION(BlueprintCallable, Category="AMM|Live") bool SetMusicState(const FString& StateName, double Grid = 4.0);
+    UFUNCTION(BlueprintCallable, Category="AMM|Live") bool TriggerStinger(int32 Scene, double Grid = 0.0);
+    UFUNCTION(BlueprintCallable, Category="AMM|Live") bool ChannelControl(int32 Track, EAmmControl Control, float Value, double Beats = 0.0, EAmmCurve Easing = EAmmCurve::Linear);
+    UFUNCTION(BlueprintCallable, Category="AMM|Live") bool ChannelXYZ(int32 Track, FVector XYZ);
 protected:
     bool Init(int32& SampleRate) override;
     int32 OnGenerateAudio(float* OutAudio, int32 NumSamples) override;

@@ -1,4 +1,4 @@
-# Amigo Suite · 0.2.1 · [Māori](README.md)
+# Amigo Suite · 0.3.0 · [Māori](README.md)
 
 [Pukapuka ārahi](https://baram-infotech.github.io/Amigo_Musician/index.html?lang=mi) · [Akoranga](https://baram-infotech.github.io/Amigo_Musician/tutorial.html?lang=mi)
 

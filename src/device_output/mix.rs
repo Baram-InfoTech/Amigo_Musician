@@ -248,9 +248,9 @@ mod tests {
     fn clocks_share_one_mix_and_promotion_does_not_restart_it() {
         let mut cursor = 0_u32;
         let mix = Mix::new(stereo(48000), move |block| {
-            for frame in block.chunks_exact_mut(2) {
+            for frame in block.as_chunks_mut::<2>().0 {
                 cursor += 1;
-                frame.copy_from_slice(&[cursor as f32, -(cursor as f32)]);
+                *frame = [cursor as f32, -(cursor as f32)];
             }
         });
         mix.promote(1, true);

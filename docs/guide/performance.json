@@ -1,0 +1,1614 @@
+{
+  "ko": [
+    [
+      "4단계 · 라이브와 보컬",
+      "다음 단계",
+      "이전 단계",
+      "다시 보기"
+    ],
+    [
+      "박자와 시작점",
+      "메트로놈의 첫 표시가 강박입니다. 정지 중에도 클릭이 계속되고 녹음 대기 중 첫 음을 치면 그 순간부터 다시 셉니다.",
+      "연주에서 4/4를 고르고 메트로놈을 켜세요. 네 번의 클릭을 센 뒤 6/8로 바꿔 보세요.",
+      "6/8에서는 점4분음표 두 번이 한 마디입니다. 첫 표시와 높은 클릭이 함께 돌아오는지 확인하세요."
+    ],
+    [
+      "장면과 클립",
+      "라이브 표의 행은 장면, 열은 채널입니다. 칸은 원곡의 구간을 참조합니다. 빈 칸은 장면 전환 때 해당 채널을 멈춥니다.",
+      "여러 마디가 있는 곡을 멈추고 라이브에서 장면 자동 구성 결과를 확인한 뒤 적용하세요. 빈 칸은 자동 입력으로 시작 박과 길이를 정해 채웁니다.",
+      "첫 행을 실행하고 다음 마디에 두 번째 행을 예약하세요. 경계에서 재생 표시가 옮겨갑니다. 칸 하나를 누르면 그 채널만 바뀝니다."
+    ],
+    [
+      "공연을 편곡으로",
+      "공연 녹음은 실제 실행한 전환을 기록합니다. 편곡에 추가하면 곡 뒤에 음표와 음량·패닝 제어가 생깁니다. 잔향과 겹친 소리는 달라질 수 있습니다.",
+      "공연 녹음을 켜고 두 장면을 차례로 연주하세요. 페이더를 내렸다 올리고 전체 정지 후 편곡에 추가하세요.",
+      "추가한 마디를 듣고 한 번에 실행 취소한 뒤 다시 실행하세요. 채택하지 않은 공연은 곡을 닫으면 사라집니다."
+    ],
+    [
+      "휴대폰으로 합주",
+      "PC에서 연결을 승인해도 패드 권한은 기본적으로 꺼져 있습니다. 자동 선택은 첫 배정 채널을 고릅니다. 전체 권한은 장면 전환과 전체 정지도 허용합니다.",
+      "인스트루먼트를 연결하고 한 채널만 허용하세요. 휴대폰에서 라이브 패드를 열고 칸을 누른 뒤 페이더를 움직이세요.",
+      "PC에서 해당 채널만 바뀌는지 확인하세요. 재연결 후에도 배치를 확인하고 새 기기에는 권한을 다시 지정하세요."
+    ],
+    [
+      "게임 음악 전환",
+      "긴장도에 따라 채널이 들어오고 나갑니다. 다음 장면과 반복 횟수를 정하고 조건을 켜면 경계에서 긴장도에 따라 경로가 갈립니다.",
+      "게임 상태를 켜고 드럼 기준을 0.7로 설정하세요. 긴장도를 0.6에서 0.7로 올리세요. 전환을 2박으로 놓고 열 가지 곡선 중 Linear와 Ease를 비교하세요.",
+      "등전력 전환의 중간 음량을 듣고 피크를 확인하세요. ✦로 배경 위에 짧은 구절을 한 번 재생하세요. 일반 플레이어에서는 기본 편곡이 들립니다."
+    ],
+    [
+      "보컬 음정 편집",
+      "보컬에서 독창을 가져와 자동 분석하면 실제 음정 선과 목표 음 블록이 보입니다. 50 ms 미만이거나 불확실한 음은 건너뜁니다.",
+      "조성을 자동 선택한 뒤 자동 보정을 누르세요. 블록을 위아래로 끌고 보정 강도와 도달 시간을 조절하세요. 비브라토 100%는 원래 떨림을 유지합니다.",
+      "원음과 보정음을 비교하고 새 채널에 추가하세요. 음표로 변환하면 선택한 악기가 현재 박부터 목표 음을 연주합니다."
+    ],
+    [
+      "파트 분리",
+      "HPSS는 타격음과 지속음을 나눕니다. 보컬만 추출하는 기능은 아닙니다. {model}는 설치된 로컬 모델로 선택한 파트를 추정합니다.",
+      "10분 이하의 곡을 가져와 HPSS 결과를 따로 들어 보세요. 모델이 있다면 드럼 하나만 선택해 분리하고 같은 구간을 비교하세요.",
+      "약한 결과는 경고를 확인하세요. 원음이 섞이거나 음이 빠질 수 있으니 필요한 파트만 새 채널에 추가하세요. 기본 모드는 원음의 타이밍과 좌우 배치를 살립니다. AI 결과가 너무 약하면 드럼과 베이스는 신호 분석만으로 만든 HPSS 후보를 따로 표시합니다. 모델 결과만 들으려면 {model} 단독 버튼을 선택하세요."
+    ],
+    [
+      "라이브러리와 공유",
+      "내 파일에서 폴더를 등록하면 바로 아래의 AMI, AMM, AML을 검색할 수 있습니다. 공식 다운로드는 연결된 파일도 받고 크기와 SHA-256을 확인합니다.",
+      "GitHub 목록에서 Disco Shark의 출처와 이용 조건을 확인하고 내려받으세요. ArcadeBand도 함께 받습니다. 다른 이름으로 저장해 편집하세요.",
+      "공유할 파일과 연결 파일은 같은 폴더에 두세요. 악기와 가사까지 배포 권한을 확인하고 출처와 조건을 적으세요. 공유 폴더 만들기는 로컬 사본만 만들며 업로드하지 않습니다."
+    ],
+    [
+      "엔진에서 실시간 제어",
+      "게임에서 장면과 채널 번호는 0부터 셉니다. 예약에 성공해도 소리는 지정한 경계에서 바뀝니다. 매 프레임이 아니라 상태가 바뀔 때 한 번만 호출하세요.",
+      "stage.amm 예제에서 Explore를 시작하고 Battle을 4박 단위로 예약하세요. Gain은 0~2, Balance는 -1~1, Intensity는 0~1 사이에서 조절하세요.",
+      "Accent를 스팅어로 실행해 배경 위에 브라스와 손뼉이 한 마디만 들리는지 확인하세요. 원래 악보로 돌아가려면 원하는 박으로 이동하세요."
+    ]
+  ],
+  "en": [
+    [
+      "Stage 4 · Live performance and vocals",
+      "Next step",
+      "Previous step",
+      "Replay"
+    ],
+    [
+      "Pulse and starting point",
+      "The first metronome light marks the downbeat. The click continues while stopped. In record standby, your first note restarts the count.",
+      "In Perform, choose 4/4 and turn on the metronome. Count four clicks, then switch to 6/8.",
+      "In 6/8, two dotted quarter notes make a bar. Check that the first light and the higher click return together."
+    ],
+    [
+      "Scenes and clips",
+      "In Live, rows are scenes and columns are channels. Each cell refers to a passage in the score. An empty cell stops that channel when you change scenes.",
+      "Stop a song with several bars. In Live, review and apply the automatic scene suggestions. Use autofill in an empty cell to set the start beat and length.",
+      "Launch the first row and queue the second for the next bar. The playback highlight moves at the boundary. Trigger a single cell to switch just its channel."
+    ],
+    [
+      "Turn a performance into an arrangement",
+      "Performance recording captures transitions as they happen. Appending the take adds notes, volume and pan commands after the song. Reverb tails and overlaps may sound different.",
+      "Enable performance recording and play two scenes in sequence. Lower and raise a fader. Stop all, then append the take to the arrangement.",
+      "Listen to the added bars. Undo the entire take in one step and redo it. Closing the song discards any take you have not added."
+    ],
+    [
+      "Play together from a phone",
+      "Pad access starts off even after you approve the connection on the PC. Auto-select chooses the first assigned channel. Full access also allows scene changes and stopping all channels.",
+      "Connect Instrument and grant access to just one channel. Open Live Pads on the phone, tap a cell and move the fader.",
+      "Check that only that channel changes on the PC. Check the layout after reconnecting and set permissions again for a new device."
+    ],
+    [
+      "Adaptive game music",
+      "Channels enter and leave as intensity changes. Set a follow-up scene and repeat count, then enable the condition to branch by intensity at the boundary.",
+      "Enable game state and set the drum threshold to 0.7. Raise intensity from 0.6 to 0.7. Set a two-beat transition and compare Linear and Ease among the ten curves.",
+      "Listen to the midpoint of the equal-power transition and watch the peak. Press ✦ to play a short phrase once over the backing. The regular player plays the default arrangement."
+    ],
+    [
+      "Edit vocal pitch",
+      "Import a solo voice in Vocals and run automatic analysis to see the detected pitch curve and target note blocks. Uncertain notes and notes shorter than 50 ms are skipped.",
+      "Auto-select the key, then apply automatic correction. Drag blocks vertically and adjust the strength and time to reach the target. Vibrato at 100% retains the original variation.",
+      "Compare the original and corrected takes, then add the result to a new channel. Converting to notes plays the targets on the selected instrument from the current beat."
+    ],
+    [
+      "Separate parts",
+      "HPSS splits percussive and sustained sounds. It cannot isolate vocals alone. {model} estimates the selected parts with a locally installed model.",
+      "Import up to 10 minutes of music and listen to the HPSS parts separately. If the model is installed, extract just the drums and compare the same passage.",
+      "Check warnings for weak results. Parts may bleed through or notes may be missing. Add only the parts you need to new channels. The default mode retains the original timing and stereo image. If the AI signal is too weak, drums and bass may appear as separate HPSS estimates based on signal analysis alone. Select {model} alone for the model output."
+    ],
+    [
+      "Library and sharing",
+      "Register a folder under My Files to search AMI, AMM and AML files directly inside it. Official downloads include linked files and check sizes and SHA-256 hashes.",
+      "Find Disco Shark in the GitHub catalog, check its source and terms, then download it. ArcadeBand comes with it. Save under a new name before editing.",
+      "Keep all files and their dependencies in one folder. Confirm distribution rights for the instruments and lyrics too, then enter the sources and terms. Creating a shared folder makes local copies without uploading them."
+    ],
+    [
+      "Real-time engine control",
+      "Scene and channel indices start at zero. A successful request queues the change for the specified boundary. Call once per state change, not on every frame.",
+      "In stage.amm, start Explore and queue Battle on a four-beat grid. Try Gain from 0 to 2, Balance from -1 to 1 and Intensity from 0 to 1.",
+      "Trigger Accent as a stinger. Listen for one bar of brass and claps over the backing. Seek to the desired beat to return to the original score."
+    ]
+  ],
+  "ja": [
+    [
+      "ステップ4 · ライブとボーカル",
+      "次のステップ",
+      "前のステップ",
+      "もう一度見る"
+    ],
+    [
+      "拍子と数え始め",
+      "メトロノームの最初の印が強拍です。停止中もクリック音は鳴り続け、録音待機中に最初の音を弾くと、その瞬間から拍を数え直します。",
+      "「演奏」で 4/4 を選び、メトロノームをオンにします。クリック音を4回数えたら 6/8 に変えてみましょう。",
+      "6/8 では付点4分音符2つで1小節です。最初の印に戻ると同時に高いクリック音が鳴るか確認しましょう。"
+    ],
+    [
+      "シーンとクリップ",
+      "「ライブ」の表では各行がシーン、各列がチャンネルです。各マスは原曲の一部を参照します。空のマスに切り替わると、そのチャンネルは停止します。",
+      "数小節ある曲の再生を止め、「ライブ」で「シーン構成を提案」を押します。内容を確認し、「提案を適用」を押します。空のマスは「自動入力」で開始拍と長さを決めて埋めましょう。",
+      "最初の行を起動し、2行目を「次の小節」に予約します。小節の切れ目で再生表示が移ります。マスを1つ押すと、そのチャンネルだけが切り替わります。"
+    ],
+    [
+      "演奏をアレンジに追加",
+      "「演奏を録音」は実際に行われた切り替えを記録します。「アレンジに追加」で曲の末尾にノートと音量・パンの制御が加わります。残響や音の重なり方は変わることがあります。",
+      "「演奏を録音」をオンにし、2つのシーンを順に演奏します。フェーダーを下げてから上げ、「すべて停止」を押して「アレンジに追加」を選びます。",
+      "追加した小節を聴き、「元に戻す」を1回押してから「やり直す」を押しましょう。アレンジに追加しなかった演奏は曲を閉じると消えます。"
+    ],
+    [
+      "スマホで合奏",
+      "PCで接続を承認しても、初期設定ではパッド操作は無効です。「自動 · 選択」では最初に割り当てられたチャンネルを使います。すべての権限があるとシーンの切り替えや「すべて停止」も使えます。",
+      "Amigo Instrument を接続して、1チャンネルだけ操作を許可します。スマホで「ライブパッド」を開き、マスをタップしてフェーダーを動かしましょう。",
+      "PCでそのチャンネルだけが変わるか確認します。再接続したら配置も確認し、新しい端末には改めて権限を設定してください。"
+    ],
+    [
+      "ゲーム音楽の切り替え",
+      "緊張度に応じて各チャンネルの音が鳴ったり止まったりします。次のシーンとリピート回数を指定して条件をオンにすると、切り替え時の緊張度で進む先が変わります。",
+      "「ゲーム状態」をオンにしてドラムのしきい値を 0.7 に設定し、緊張度を 0.6 から 0.7 に上げます。切り替えの長さを2拍にし、10種類のカーブから Linear と Ease を選んで比べましょう。",
+      "「等電力」で切り替えの中間の音量を聴き、ピークを確認します。✦ で背景の音楽に短いフレーズを1回重ねましょう。通常のプレーヤーでは基本のアレンジが流れます。"
+    ],
+    [
+      "ボーカルのピッチ編集",
+      "「ボーカル」に独唱を取り込み、「自動解析」を押すと、実際のピッチが線で、目標の音がブロックで表示されます。50 ms 未満の音や判定が不確かな音はスキップされます。",
+      "調を自動で選んでから「自動補正」を押します。ブロックを上下にドラッグし、補正の強さと到達時間を調節します。ビブラートを 100% にすると元の揺れが残ります。",
+      "原音と補正後の音を聴き比べ、新しいチャンネルに追加します。「ノートに変換」を押すと、選んだ楽器が現在の拍から目標の音を演奏します。"
+    ],
+    [
+      "パートの分離",
+      "HPSS は打撃音と持続音を分けます。ボーカルだけを取り出す機能ではありません。{model} は端末にインストールしたモデルで選んだパートを推定します。",
+      "10分以内の曲を取り込み、HPSS の結果を別々に聴きます。モデルがあればドラムだけを選んで分離し、同じ箇所を聴き比べましょう。",
+      "音が弱い場合は警告を確認します。原音が混じったり音が抜けたりすることがあるので、必要なパートだけを新しいチャンネルに追加しましょう。 初期設定では原音のタイミングと定位を保ちます。AI の出力が弱すぎるときは、ドラムとベースに信号解析だけで得た HPSS 候補を別に表示します。モデル出力だけを聴くには {model} 単独を選びます。"
+    ],
+    [
+      "ライブラリと共有",
+      "「マイファイル」にフォルダーを登録すると、直下の AMI、AMM、AML を検索できます。公式ダウンロードでは参照先のファイルも取得し、サイズと SHA-256 を確認します。",
+      "GitHub の一覧で Disco Shark の出典と利用条件を確認してダウンロードします。ArcadeBand も一緒にダウンロードされます。「名前を付けて保存」で別名にしてから編集しましょう。",
+      "共有するファイルと参照先のファイルは同じフォルダーに置きます。楽器や歌詞も含めて配布する権利を確認し、出典と利用条件を記入します。「共有フォルダーを作成…」は端末内にコピーを作るだけで、アップロードはしません。"
+    ],
+    [
+      "エンジンでのリアルタイム制御",
+      "ゲームではシーンとチャンネルの番号は 0 から始まります。予約が成功しても、音が変わるのは指定した境界です。毎フレーム呼び出さず、状態が変わったときに1回だけ呼び出してください。",
+      "stage.amm の例で Explore を起動し、Battle を4拍単位で予約します。Gain は 0～2、Balance は -1～1、Intensity は 0～1 の範囲で調節します。",
+      "Accent をスティンガーとして起動し、背景の音楽にブラスと手拍子が1小節だけ重なるか確認します。元の楽譜に戻るには、好きな拍に移動してください。"
+    ]
+  ],
+  "zh-Hans": [
+    [
+      "第4阶段 · 现场与人声",
+      "下一步",
+      "上一步",
+      "再看一遍"
+    ],
+    [
+      "拍号与起拍点",
+      "节拍器的第一个标记表示强拍。停止播放后节拍器仍会响。在等待录音时弹出第一个音，节拍器就从那一刻重新计拍。",
+      "在“演奏”中选择 4/4，打开节拍器。数完四声后，试着切换到 6/8。",
+      "在 6/8 拍中，两个附点四分音符占一小节。确认指示回到第一个标记时，节拍器是否同时发出较高的声音。"
+    ],
+    [
+      "场景与片段",
+      "“现场”表格中每一行代表一个场景，每一列代表一个通道。单元格引用原曲中的一段。切换场景时，空单元格对应的通道会停止播放。",
+      "停止播放一首有多个小节的曲子，在“现场”中点击“推荐场景布局”，查看结果后点击“应用推荐布局”。用“自动填写”设定起始拍和长度，填入空单元格。",
+      "启动第一行，安排第二行在“下一小节”启动。进入下一小节时，播放标记会随之移动。单击一个单元格只会切换对应的通道。"
+    ],
+    [
+      "将演出添加到编曲",
+      "“录制演出”会记录实际发生的切换。点击“添加到编曲”后，曲末会追加音符和音量、声像控制数据。混响和声音叠加的效果可能会有变化。",
+      "打开“录制演出”，依次演奏两个场景。把推子拉低再推高，点击“全部停止”，然后点击“添加到编曲”。",
+      "听一听新增的小节，点击一次“撤销”，再点击“重做”。关闭歌曲后，未添加到编曲的演出就会消失。"
+    ],
+    [
+      "用手机合奏",
+      "即使在 PC 上批准了连接，打击垫控制权限默认仍为关闭状态。“自动 · 选择”会选中分配的第一个通道。拥有全部权限时，还能切换场景和使用“全部停止”。",
+      "连接 Amigo Instrument，只允许控制一个通道。在手机上打开“现场打击垫”，点按一个单元格，再移动推子。",
+      "在 PC 上确认是否只有对应的通道发生变化。重新连接后也要检查布局，新设备需要重新分配权限。"
+    ],
+    [
+      "游戏音乐切换",
+      "各通道随紧张度的变化加入或退出。设定下一场景和循环次数后开启条件，系统就会在切换点根据紧张度选择后续路径。",
+      "打开“游戏状态”，将鼓的阈值设为 0.7。将紧张度从 0.6 提高到 0.7。将过渡时长设为 2 拍，从十种曲线中选出 Linear 和 Ease 进行比较。",
+      "听一听“等功率”过渡到一半时的音量，并检查峰值。点击 ✦，在背景音乐上叠加播放一次短乐句。普通播放器会播放默认编曲。"
+    ],
+    [
+      "编辑人声音高",
+      "在“人声”中导入独唱录音，点击“自动分析”即可看到实际音高曲线和目标音块。时长不足 50 ms 或音高不确定的音会被跳过。",
+      "自动选择调性后，点击“自动校正”。上下拖动音块，调整校正强度和过渡时间。将颤音设为 100% 可保留原来的音高波动。",
+      "对比原音和校正后的声音，将结果添加到新通道。点击“转换为音符”后，所选乐器会从当前拍开始演奏目标音。"
+    ],
+    [
+      "分离声部",
+      "HPSS 将打击声与持续音分开，无法单独提取人声。{model} 使用本机已安装的模型估算所选声部。",
+      "导入一首不超过 10 分钟的曲子，分别试听 HPSS 分离出的声部。如果已安装模型，只选鼓进行分离，对比同一段的效果。",
+      "分离出的声音较弱时，请查看警告。结果中可能混有原音，也可能缺少部分声音，请只将需要的声部添加到新通道。 默认模式保留原声的时序和立体声位置。若 AI 输出太弱，鼓和贝斯会单独显示仅用信号分析得到的 HPSS 候选。只听模型输出时，单选 {model}。"
+    ],
+    [
+      "资源库与共享",
+      "在“我的文件”中登记文件夹后，即可搜索直接存放在该文件夹中的 AMI、AMM、AML 文件。下载官方资源时，还会一并下载关联文件，并核对文件大小和 SHA-256。",
+      "在 GitHub 列表中查看 Disco Shark 的来源和使用条款，再下载。ArcadeBand 也会一并下载。用“另存为”换个文件名后再编辑。",
+      "请将要共享的文件与关联文件放在同一文件夹内。确认你有权分发所有内容，包括乐器和歌词，并注明来源和使用条款。“创建共享文件夹…”只会在本机创建副本，不会上传。"
+    ],
+    [
+      "在引擎中实时控制",
+      "游戏中的场景和通道都从 0 开始编号。即使预约成功，声音也要到指定的分界点才会变化。请在状态改变时调用一次，无需每帧调用。",
+      "在 stage.amm 示例中启动 Explore，以 4 拍为单位预约 Battle。将 Gain 调到 0～2，Balance 调到 -1～1，Intensity 调到 0～1。",
+      "将 Accent 作为过渡短乐句启动，确认铜管和拍手声是否只在背景音乐上叠加一个小节。要返回原乐谱，请跳到目标拍位。"
+    ]
+  ],
+  "zh-Hant": [
+    [
+      "第4階段 · 現場與人聲",
+      "下一步",
+      "上一步",
+      "再看一次"
+    ],
+    [
+      "拍號與起拍位置",
+      "節拍器的第一個標記代表強拍。停止播放後，節拍器仍會繼續打拍子。待命錄音時，一彈出第一個音，就會從那一刻重新數拍。",
+      "在「演奏」中選取 4/4，開啟節拍器。數完四聲後，試著切換到 6/8。",
+      "在 6/8 拍裡，兩個附點四分音符合起來是一小節。確認指示回到第一個標記時，是否同時聽到較高的節拍聲。"
+    ],
+    [
+      "場景與片段",
+      "「現場」表格的每一橫列代表一個場景，每一直欄代表一個通道。儲存格會參照原曲的某一段。切換場景時，空白儲存格對應的通道會停止播放。",
+      "選一首有好幾個小節的曲子，停止播放。在「現場」按「建議場景配置」，查看結果後按「套用建議配置」。用「自動填入」設定起始拍和長度，填好空白儲存格。",
+      "啟動第一列，預約第二列在「下一小節」啟動。進入下一小節時，播放標記就會移動。按一下個別儲存格，只會切換對應的通道。"
+    ],
+    [
+      "將演出加入編曲",
+      "「錄製演出」會記下實際發生的切換。按下「加入編曲」後，曲尾會新增音符和音量、聲像的控制資料。殘響和聲音重疊的效果可能會有些不同。",
+      "開啟「錄製演出」，依序演奏兩個場景。把推桿往下拉再往上推，按「全部停止」後，再按「加入編曲」。",
+      "聽聽新增的小節，按一次「復原」，再按「重做」。關閉歌曲時，尚未加入編曲的演出就會消失。"
+    ],
+    [
+      "用手機合奏",
+      "即使在 PC 上核准連線，打擊墊的操作權限預設仍是關閉的。「自動 · 選取」會選取獲配的第一個通道。取得完整權限後，還能切換場景及使用「全部停止」。",
+      "連接 Amigo Instrument，只開放一個通道的操作權限。在手機上開啟「現場打擊墊」，點一下儲存格，再移動推桿。",
+      "在 PC 上確認是否只有對應的通道發生變化。重新連線後也要確認配置，並為新裝置重新設定權限。"
+    ],
+    [
+      "切換遊戲音樂",
+      "各通道會隨著緊張度的變化加入或退出。設定下一個場景和循環次數，再啟用條件，系統就會在切換點依緊張度決定接下來的路徑。",
+      "開啟「遊戲狀態」，將鼓的門檻值設為 0.7。把緊張度從 0.6 提高到 0.7。將轉換長度設為 2 拍，從十種曲線中選出 Linear 和 Ease 來比較。",
+      "聽聽「等功率」轉換到一半時的音量，並檢查峰值。按 ✦，讓短樂句搭著背景音樂播放一次。一般播放器會播放預設編曲。"
+    ],
+    [
+      "編輯人聲的音高",
+      "在「人聲」匯入獨唱錄音，按「自動分析」，就能看到實際音高曲線和目標音方塊。短於 50 ms 或音高不確定的音會略過。",
+      "自動選取調性後，按「自動校正」。上下拖曳方塊，調整校正強度和轉換時間。將顫音設為 100% 就能保留原本的音高起伏。",
+      "比較原音和校正後的聲音，將結果加入新通道。按「轉換為音符」後，選取的樂器就會從目前這一拍開始演奏目標音。"
+    ],
+    [
+      "分離聲部",
+      "HPSS 會將敲擊聲和持續音分開，無法單獨擷取人聲。{model} 會使用本機已安裝的模型來推估所選聲部。",
+      "匯入一首長度不超過 10 分鐘的曲子，分別試聽 HPSS 分離出的聲部。如果有模型，請只選鼓來分離，比較同一段的效果。",
+      "分離出的聲音偏弱時，請查看警告。結果可能混入原音或漏掉某些音，請只將需要的聲部加入新通道。 預設模式保留原音的時序和立體聲定位。若 AI 輸出太弱，鼓和貝斯會另列僅由訊號分析產生的 HPSS 候選。只聽模型輸出時，單選 {model}。"
+    ],
+    [
+      "資料庫與分享",
+      "在「我的檔案」登錄資料夾後，就能搜尋直接放在該資料夾裡的 AMI、AMM、AML 檔案。下載官方資源時，會一併下載關聯檔案，並核對檔案大小和 SHA-256。",
+      "在 GitHub 清單中確認 Disco Shark 的來源和使用條款後再下載。ArcadeBand 也會一併下載。請先用「另存新檔」換個檔名再編輯。",
+      "請將要分享的檔案和關聯檔案放在同一個資料夾。確認你有權散布所有內容，包含樂器和歌詞，並註明來源和使用條款。「建立共用資料夾…」只會在本機建立副本，不會上傳。"
+    ],
+    [
+      "在引擎中即時控制",
+      "遊戲裡的場景和通道都從 0 開始編號。即使預約成功，聲音也會等到指定的分界點才改變。只在狀態改變時呼叫一次，不必每一幀都呼叫。",
+      "在 stage.amm 範例中啟動 Explore，以 4 拍為單位預約 Battle。將 Gain 調到 0～2，Balance 調到 -1～1，Intensity 調到 0～1。",
+      "將 Accent 當作轉場短樂句啟動，確認銅管和拍手聲是否只伴著背景音樂響起一小節。要回到原本的樂譜，請跳到想要的那一拍。"
+    ]
+  ],
+  "es": [
+    [
+      "Etapa 4 · En vivo y voz",
+      "Paso siguiente",
+      "Paso anterior",
+      "Volver a ver"
+    ],
+    [
+      "Compás y punto de inicio",
+      "La primera marca del metrónomo señala el tiempo fuerte. El clic sigue sonando aunque la reproducción esté detenida. Si la grabación está en espera, la cuenta se reinicia al tocar la primera nota.",
+      "En «Tocar», elige 4/4 y activa el metrónomo. Cuenta cuatro clics y cambia a 6/8.",
+      "En 6/8, dos negras con puntillo forman un compás. Comprueba que la primera marca y el clic agudo vuelvan a coincidir."
+    ],
+    [
+      "Escenas y clips",
+      "En la cuadrícula de «En vivo», cada fila es una escena y cada columna, un canal. Las celdas remiten a pasajes de la pieza original. Una celda vacía detiene ese canal al cambiar de escena.",
+      "Detén una pieza de varios compases. En «En vivo», pulsa «Sugerir escenas», revisa el resultado y pulsa «Aplicar sugerencia». Para llenar una celda vacía, usa «Autocompletar» y ajusta el pulso inicial y la duración.",
+      "Lanza la primera fila y programa la segunda para el compás siguiente. El indicador de reproducción cambia de fila al empezar el compás. Si pulsas una sola celda, solo cambia ese canal."
+    ],
+    [
+      "De la actuación al arreglo",
+      "«Grabar actuación» registra las transiciones que llegan a ejecutarse. «Añadir al arreglo» añade notas y controles de volumen y panorámica al final de la pieza. La reverberación y los sonidos superpuestos pueden variar.",
+      "Activa «Grabar actuación» y toca dos escenas seguidas. Baja y sube el fader. Pulsa «Detener todo» y luego «Añadir al arreglo».",
+      "Escucha los compases añadidos, deshaz la operación en un solo paso y vuelve a hacerla con «Rehacer». Al cerrar la pieza se pierden las actuaciones que no hayas añadido."
+    ],
+    [
+      "Tocar en grupo con el móvil",
+      "Aunque aceptes la conexión en el PC, el control de los pads está desactivado de forma predeterminada. La selección automática usa el primer canal asignado. El acceso total también permite cambiar de escena y detener todos los canales.",
+      "Conecta Amigo Instrument y da acceso a un solo canal. En el móvil, abre «Pads en vivo», pulsa una celda y mueve el fader.",
+      "Comprueba en el PC que solo cambie ese canal. Revisa la distribución al reconectar y vuelve a asignar permisos a cada dispositivo nuevo."
+    ],
+    [
+      "Transiciones en la música de juegos",
+      "Los canales entran y salen según la intensidad. Si eliges la escena siguiente, fijas las repeticiones y activas la condición, la intensidad determina qué camino seguir al final de la escena.",
+      "Activa «Estado del juego» y fija el umbral de la batería en 0.7. Sube la intensidad de 0.6 a 0.7. Ajusta la transición a 2 pulsos y compara Linear y Ease entre las diez curvas disponibles.",
+      "Escucha el volumen a mitad de la transición con «Potencia constante» y comprueba los picos. Pulsa ✦ para tocar una frase breve una sola vez sobre la música de fondo. En el reproductor normal se oye el arreglo predeterminado."
+    ],
+    [
+      "Afinación de la voz",
+      "En «Voz», importa una voz solista y pulsa «Analizar automáticamente» para ver la curva de afinación real y los bloques de las notas de destino. Se omiten las notas de menos de 50 ms y las de detección dudosa.",
+      "Selecciona la tonalidad automáticamente y pulsa «Corregir automáticamente». Arrastra los bloques hacia arriba o abajo y ajusta la intensidad de corrección y el tiempo de transición. El vibrato al 100% conserva la oscilación original.",
+      "Compara la voz original con la corregida y añade la versión corregida a un canal nuevo. Con «Convertir en notas», el instrumento elegido toca las notas de destino desde el pulso actual."
+    ],
+    [
+      "Separación de partes",
+      "HPSS separa los sonidos percusivos de los sostenidos. No aísla la voz. {model} usa el modelo instalado en el equipo para estimar la parte elegida.",
+      "Importa una pieza de hasta 10 minutos y escucha por separado los resultados de HPSS. Si tienes el modelo, separa solo la batería y compara el mismo pasaje.",
+      "Si el resultado es débil, revisa el aviso. Pueden quedar restos de la mezcla original o faltar notas. Añade solo las partes que necesites a canales nuevos. El modo predeterminado conserva el tiempo y la imagen estéreo originales. Si la señal de la IA es muy débil, la batería y el bajo se proponen por separado como estimaciones HPSS basadas solo en el análisis de la señal. Elige {model} sin filtros para oír solo el modelo."
+    ],
+    [
+      "Biblioteca y uso compartido",
+      "Registra una carpeta en «Mis archivos» para buscar archivos AMI, AMM y AML directamente en ella. Las descargas oficiales incluyen los archivos vinculados y verifican el tamaño y el hash SHA-256.",
+      "En la lista de GitHub, consulta la procedencia y las condiciones de uso de Disco Shark y descárgalo. ArcadeBand también se descarga. Usa «Guardar como» para editar una copia con otro nombre.",
+      "Pon los archivos que vayas a compartir y los vinculados en la misma carpeta. Comprueba que tengas permiso para distribuir también los instrumentos y las letras, e indica la procedencia y las condiciones. «Crear carpeta compartida…» solo crea copias locales. No sube nada a la red."
+    ],
+    [
+      "Control en tiempo real desde el motor",
+      "En el juego, las escenas y los canales se numeran desde 0. Aunque se acepte la solicitud, el sonido cambia al llegar al límite indicado. Haz una sola llamada al cambiar el estado y evita repetirla en cada fotograma.",
+      "En el ejemplo stage.amm, inicia Explore y programa Battle para el siguiente límite de 4 pulsos. Ajusta Gain (0~2), Balance (-1~1) e Intensity (0~1).",
+      "Lanza Accent como stinger y comprueba que los metales y las palmas se oigan sobre la música de fondo durante un solo compás. Para volver a la partitura original, ve al pulso deseado."
+    ]
+  ],
+  "vi": [
+    [
+      "Giai đoạn 4 · Trực tiếp và giọng hát",
+      "Bước tiếp theo",
+      "Bước trước",
+      "Xem lại"
+    ],
+    [
+      "Số chỉ nhịp và điểm bắt đầu đếm",
+      "Dấu đầu tiên trên máy đếm nhịp là phách mạnh. Máy vẫn gõ khi đã dừng phát. Trong lúc chờ thu, máy sẽ đếm lại từ thời điểm bạn chơi nốt đầu tiên.",
+      "Trong “Biểu diễn”, chọn 4/4 và bật máy đếm nhịp. Đếm đủ bốn tiếng gõ rồi thử chuyển sang 6/8.",
+      "Ở nhịp 6/8, hai nốt đen chấm dôi tạo thành một ô nhịp. Hãy kiểm tra xem tiếng gõ cao hơn có vang lên đúng lúc chỉ báo quay về dấu đầu tiên không."
+    ],
+    [
+      "Cảnh và đoạn",
+      "Trong bảng “Trực tiếp”, mỗi hàng là một cảnh, mỗi cột là một kênh. Mỗi ô tham chiếu đến một đoạn trong bài gốc. Khi chuyển cảnh, kênh ứng với ô trống sẽ dừng.",
+      "Chọn một bài có nhiều ô nhịp và dừng phát. Trong “Trực tiếp”, nhấn “Gợi ý cảnh”, xem kết quả rồi nhấn “Áp dụng gợi ý”. Dùng “Tự điền” để đặt phách bắt đầu và độ dài cho các ô trống.",
+      "Phát hàng đầu tiên rồi hẹn phát hàng thứ hai vào “Ô nhịp sau”. Khi sang ô nhịp mới, dấu đang phát sẽ chuyển theo. Nhấn vào một ô thì chỉ kênh tương ứng thay đổi."
+    ],
+    [
+      "Đưa buổi diễn vào bản phối",
+      "“Thu buổi diễn” ghi lại những lần chuyển thực sự diễn ra. “Thêm vào bản phối” sẽ thêm các nốt cùng dữ liệu điều khiển âm lượng và pan vào cuối bài. Tiếng vang và hiệu ứng chồng âm có thể khác đi.",
+      "Bật “Thu buổi diễn” rồi chơi lần lượt hai cảnh. Kéo cần gạt xuống rồi đẩy lên, nhấn “Dừng tất cả”, sau đó nhấn “Thêm vào bản phối”.",
+      "Nghe các ô nhịp vừa thêm, nhấn “Hoàn tác” một lần rồi nhấn “Làm lại”. Khi đóng bài, bạn sẽ mất những buổi diễn chưa thêm vào bản phối."
+    ],
+    [
+      "Hòa tấu bằng điện thoại",
+      "Ngay cả khi PC đã chấp nhận kết nối, quyền điều khiển pad mặc định vẫn tắt. “Tự động · Chọn” sẽ chọn kênh đầu tiên được gán. Có toàn quyền thì bạn còn có thể chuyển cảnh và dùng “Dừng tất cả”.",
+      "Kết nối Amigo Instrument và chỉ cho phép điều khiển một kênh. Trên điện thoại, mở “Pad trực tiếp”, chạm vào một ô rồi di chuyển cần gạt.",
+      "Trên PC, kiểm tra xem có đúng là chỉ kênh đó thay đổi không. Kiểm tra lại bố cục sau khi kết nối lại và cấp lại quyền cho thiết bị mới."
+    ],
+    [
+      "Chuyển nhạc trong trò chơi",
+      "Các kênh bắt đầu hoặc ngừng phát theo cường độ. Đặt cảnh tiếp theo và số lần lặp rồi bật điều kiện. Tại điểm chuyển, cường độ sẽ quyết định hướng đi tiếp theo.",
+      "Bật “Trạng thái trò chơi” và đặt ngưỡng của trống là 0.7. Tăng cường độ từ 0.6 lên 0.7. Đặt thời gian chuyển là 2 phách rồi chọn Linear và Ease trong mười đường cong để so sánh.",
+      "Nghe âm lượng ở giữa đoạn chuyển khi bật “Công suất không đổi” và kiểm tra mức đỉnh. Nhấn ✦ để phát một câu nhạc ngắn đúng một lần trên nền nhạc. Trình phát thông thường sẽ phát bản phối mặc định."
+    ],
+    [
+      "Chỉnh cao độ giọng hát",
+      "Trong “Giọng hát”, nhập bản thu đơn ca rồi nhấn “Tự phân tích” để xem đường cao độ thực tế và các khối biểu thị nốt đích. Hệ thống bỏ qua nốt ngắn hơn 50 ms hoặc có cao độ không chắc chắn.",
+      "Cho ứng dụng tự chọn giọng rồi nhấn “Tự hiệu chỉnh”. Kéo các khối lên xuống, điều chỉnh mức hiệu chỉnh và thời gian chuyển. Đặt “Rung âm” ở 100% để giữ độ rung ban đầu.",
+      "So sánh bản gốc với bản đã chỉnh rồi thêm kết quả vào kênh mới. Khi bạn nhấn “Chuyển thành nốt”, nhạc cụ đã chọn sẽ chơi các nốt đích từ phách hiện tại."
+    ],
+    [
+      "Tách các bè",
+      "HPSS tách âm gõ và âm ngân, không thể dùng để tách riêng giọng hát. {model} dùng mô hình đã cài trên máy để ước tính bè bạn chọn.",
+      "Nhập một bài dài tối đa 10 phút rồi nghe riêng từng phần do HPSS tách ra. Nếu đã có mô hình, hãy thử chỉ tách trống rồi so sánh cùng một đoạn.",
+      "Nếu âm tách ra quá nhỏ, hãy xem cảnh báo. Kết quả có thể lẫn âm gốc hoặc thiếu âm, vì vậy chỉ thêm các bè cần thiết vào kênh mới. Chế độ mặc định giữ thời điểm phát và vị trí âm thanh nổi của bản gốc. Nếu tín hiệu AI quá yếu, trống và bass có thể có bản HPSS riêng chỉ dựa trên phân tích tín hiệu. Chọn riêng {model} để nghe đầu ra của mô hình."
+    ],
+    [
+      "Thư viện và chia sẻ",
+      "Thêm thư mục vào “Tệp của tôi” để tìm các tệp AMI, AMM, AML nằm ngay trong thư mục đó. Khi tải nội dung chính thức, ứng dụng tải cả các tệp liên kết và kiểm tra kích thước cùng mã SHA-256.",
+      "Trong danh sách GitHub, xem nguồn và điều khoản sử dụng của Disco Shark rồi tải xuống. ArcadeBand cũng sẽ được tải về cùng. Dùng “Lưu thành” để lưu với tên khác trước khi chỉnh sửa.",
+      "Đặt tệp cần chia sẻ và các tệp liên kết trong cùng một thư mục. Kiểm tra quyền phân phối cho cả nhạc cụ và lời bài hát, rồi ghi rõ nguồn và điều khoản sử dụng. “Tạo thư mục chia sẻ…” chỉ tạo bản sao trên máy, không tải lên."
+    ],
+    [
+      "Điều khiển theo thời gian thực trong engine",
+      "Trong trò chơi, số thứ tự cảnh và kênh bắt đầu từ 0. Dù đã hẹn thành công, âm thanh chỉ thay đổi khi đến đúng mốc đã đặt. Chỉ gọi một lần khi trạng thái thay đổi, đừng gọi ở mỗi khung hình.",
+      "Trong ví dụ stage.amm, bắt đầu phát Explore rồi hẹn Battle theo chu kỳ 4 phách. Chỉnh Gain trong khoảng 0 đến 2, Balance từ -1 đến 1 và Intensity từ 0 đến 1.",
+      "Phát Accent dưới dạng “Nhạc điểm” và kiểm tra xem tiếng kèn đồng và tiếng vỗ tay có vang trên nền nhạc đúng một ô nhịp không. Để trở về bản nhạc gốc, hãy chuyển tới phách mong muốn."
+    ]
+  ],
+  "id": [
+    [
+      "Tahap 4 · Langsung dan vokal",
+      "Langkah berikutnya",
+      "Langkah sebelumnya",
+      "Lihat lagi"
+    ],
+    [
+      "Tanda birama dan awal hitungan",
+      "Penanda pertama pada metronom menunjukkan ketukan kuat. Bunyi klik tetap terdengar saat pemutaran berhenti. Saat perekaman siaga, hitungan dimulai ulang begitu Anda memainkan not pertama.",
+      "Di “Mainkan”, pilih 4/4 dan nyalakan metronom. Hitung empat bunyi klik, lalu coba ganti ke 6/8.",
+      "Dalam birama 6/8, dua not seperempat bertitik mengisi satu birama. Periksa apakah klik bernada lebih tinggi berbunyi saat indikator kembali ke penanda pertama."
+    ],
+    [
+      "Adegan dan klip",
+      "Di tabel “Langsung”, setiap baris mewakili satu adegan dan setiap kolom mewakili satu kanal. Tiap sel merujuk ke bagian lagu asli. Saat adegan berganti, kanal yang selnya kosong akan berhenti.",
+      "Hentikan pemutaran lagu yang terdiri dari beberapa birama. Di “Langsung”, tekan “Sarankan adegan”, periksa hasilnya, lalu tekan “Terapkan saran”. Untuk mengisi sel kosong, gunakan “Isi otomatis” dan atur ketukan awal serta durasinya.",
+      "Mulai baris pertama, lalu jadwalkan baris kedua untuk “Birama berikutnya”. Penanda pemutaran berpindah saat birama berganti. Menekan satu sel hanya akan mengubah kanal yang bersangkutan."
+    ],
+    [
+      "Menambahkan pertunjukan ke aransemen",
+      "“Rekam pertunjukan” mencatat perpindahan yang benar-benar terjadi. “Tambahkan ke aransemen” menambahkan not serta data kontrol volume dan pan di akhir lagu. Gema dan bunyi yang bertumpuk mungkin terdengar berbeda.",
+      "Aktifkan “Rekam pertunjukan” dan mainkan dua adegan secara berurutan. Turunkan lalu naikkan fader. Tekan “Hentikan semua”, lalu “Tambahkan ke aransemen”.",
+      "Dengarkan birama yang baru ditambahkan. Tekan “Urungkan” sekali, lalu “Ulangi”. Pertunjukan yang belum ditambahkan ke aransemen akan hilang saat lagu ditutup."
+    ],
+    [
+      "Bermain bersama lewat ponsel",
+      "Meski koneksi sudah disetujui di PC, izin untuk mengendalikan pad secara bawaan tetap nonaktif. “Otomatis · Pilih” memilih kanal pertama yang ditetapkan. Dengan izin penuh, Anda juga dapat mengganti adegan dan memakai “Hentikan semua”.",
+      "Hubungkan Amigo Instrument dan izinkan kendali atas satu kanal saja. Buka “Pad langsung” di ponsel, ketuk satu sel, lalu geser fader.",
+      "Di PC, pastikan hanya kanal itu yang berubah. Periksa kembali tata letak setelah tersambung ulang dan atur ulang izin untuk perangkat baru."
+    ],
+    [
+      "Transisi musik gim",
+      "Kanal mulai atau berhenti berbunyi sesuai intensitas. Atur adegan berikutnya dan jumlah pengulangan, lalu aktifkan kondisi. Intensitas di titik transisi akan menentukan jalur berikutnya.",
+      "Aktifkan “Status gim” dan atur ambang drum ke 0.7. Naikkan intensitas dari 0.6 ke 0.7. Atur durasi transisi ke 2 ketukan lalu pilih Linear dan Ease dari sepuluh kurva untuk dibandingkan.",
+      "Dengarkan volume di tengah transisi “Daya konstan” dan periksa level puncak. Tekan ✦ untuk memainkan frasa pendek satu kali di atas musik latar. Pemutar biasa akan memutar aransemen bawaan."
+    ],
+    [
+      "Menyunting tinggi nada vokal",
+      "Di “Vokal”, impor rekaman vokal solo lalu tekan “Analisis otomatis” untuk melihat kurva tinggi nada aktual dan blok nada sasaran. Nada yang lebih pendek dari 50 ms atau tidak terdeteksi dengan pasti akan dilewati.",
+      "Pilih nada dasar secara otomatis lalu tekan “Koreksi otomatis”. Seret blok ke atas atau bawah dan sesuaikan kekuatan koreksi serta waktu transisi. Vibrato 100% mempertahankan getaran nada asli.",
+      "Bandingkan suara asli dan hasil koreksi, lalu tambahkan hasilnya ke kanal baru. Jika Anda menekan “Ubah menjadi not”, instrumen yang dipilih akan memainkan nada sasaran mulai dari ketukan saat ini."
+    ],
+    [
+      "Memisahkan bagian lagu",
+      "HPSS memisahkan bunyi perkusi dari bunyi yang berkelanjutan. Fitur ini tidak dapat mengekstrak vokal saja. {model} memperkirakan bagian yang dipilih dengan model yang terpasang di perangkat.",
+      "Impor lagu berdurasi maksimal 10 menit, lalu dengarkan hasil pemisahan HPSS satu per satu. Jika model tersedia, pilih dan pisahkan drum saja, lalu bandingkan bagian yang sama.",
+      "Jika suara hasil pemisahan lemah, periksa peringatannya. Suara asli bisa ikut tercampur atau sebagian bunyi bisa hilang. Tambahkan hanya bagian yang diperlukan ke kanal baru. Mode bawaan mempertahankan waktu dan posisi stereo asli. Jika sinyal AI terlalu lemah, drum dan bas ditampilkan terpisah sebagai perkiraan HPSS dari analisis sinyal saja. Pilih {model} saja untuk mendengar hasil model."
+    ],
+    [
+      "Pustaka dan berbagi",
+      "Daftarkan folder di “Berkas saya” untuk mencari berkas AMI, AMM, dan AML yang berada langsung di dalamnya. Saat mengunduh konten resmi, aplikasi juga mengunduh berkas terkait dan memeriksa ukuran serta SHA-256.",
+      "Di daftar GitHub, periksa sumber dan ketentuan penggunaan Disco Shark, lalu unduh. ArcadeBand akan ikut diunduh. Gunakan “Simpan sebagai” untuk menyimpan dengan nama lain sebelum menyunting.",
+      "Tempatkan berkas yang akan dibagikan beserta berkas terkait dalam satu folder. Pastikan Anda berhak mendistribusikan semuanya, termasuk instrumen dan lirik. Cantumkan sumber dan ketentuan penggunaan. “Buat folder berbagi…” hanya membuat salinan lokal tanpa mengunggahnya."
+    ],
+    [
+      "Kendali waktu nyata di mesin gim",
+      "Dalam gim, penomoran adegan dan kanal dimulai dari 0. Meski penjadwalan berhasil, suara baru berubah pada batas yang ditentukan. Cukup panggil sekali saat status berubah, jangan di setiap frame.",
+      "Dalam contoh stage.amm, mulai Explore lalu jadwalkan Battle pada interval 4 ketukan. Atur Gain dari 0 hingga 2, Balance dari -1 hingga 1, dan Intensity dari 0 hingga 1.",
+      "Jalankan Accent sebagai “Aksen musik” dan pastikan bunyi alat tiup logam dan tepuk tangan terdengar di atas musik latar selama satu birama saja. Untuk kembali ke partitur asli, pindah ke ketukan yang diinginkan."
+    ]
+  ],
+  "de": [
+    [
+      "Stufe 4 · Live und Gesang",
+      "Nächster Schritt",
+      "Voriger Schritt",
+      "Erneut ansehen"
+    ],
+    [
+      "Taktart und Startpunkt",
+      "Die erste Markierung des Metronoms zeigt die betonte Zählzeit an. Der Klick läuft auch bei gestoppter Wiedergabe weiter. Ist die Aufnahme bereit, beginnt die Zählung mit dem ersten gespielten Ton von vorn.",
+      "Wähle unter „Einspielen“ die Taktart 4/4 und schalte das Metronom ein. Zähle vier Klicks und wechsle dann zu 6/8.",
+      "Im 6/8-Takt bilden zwei punktierte Viertel einen Takt. Prüfe, ob die erste Markierung und der hohe Klick wieder zusammenfallen."
+    ],
+    [
+      "Szenen und Clips",
+      "Im Live-Raster steht jede Zeile für eine Szene und jede Spalte für einen Kanal. Die Zellen verweisen auf Abschnitte des Originalstücks. Eine leere Zelle stoppt beim Szenenwechsel den zugehörigen Kanal.",
+      "Stoppe ein Stück mit mehreren Takten. Wähle unter „Live“ erst „Szenen vorschlagen“, prüfe das Ergebnis und klicke auf „Vorschlag übernehmen“. Wähle für eine leere Zelle „Automatisch ausfüllen“ und lege Startschlag und Länge fest.",
+      "Starte die erste Zeile und merke die zweite für den nächsten Takt vor. An der Taktgrenze wechselt die Wiedergabeanzeige die Zeile. Klickst du eine einzelne Zelle an, ändert sich nur dieser Kanal."
+    ],
+    [
+      "Vom Auftritt zum Arrangement",
+      "„Auftritt aufnehmen“ erfasst die tatsächlich ausgeführten Wechsel. „An Arrangement anhängen“ fügt am Ende des Stücks Noten sowie Steuerdaten für Lautstärke und Panorama ein. Hall und überlagerte Klänge können anders klingen.",
+      "Aktiviere „Auftritt aufnehmen“ und spiele zwei Szenen nacheinander. Ziehe den Fader herunter und wieder hoch. Wähle „Alle stoppen“ und dann „An Arrangement anhängen“.",
+      "Hör dir die angehängten Takte an, mache das Anhängen in einem Schritt rückgängig und wähle „Wiederholen“. Nicht übernommene Auftritte gehen beim Schließen des Stücks verloren."
+    ],
+    [
+      "Mit dem Smartphone zusammenspielen",
+      "Auch nach Bestätigung der Verbindung am PC ist die Pad-Steuerung standardmäßig deaktiviert. Die automatische Auswahl nimmt den ersten zugewiesenen Kanal. Mit Vollzugriff kannst du auch Szenen wechseln und alle Kanäle stoppen.",
+      "Verbinde Amigo Instrument und gib nur einen Kanal frei. Öffne auf dem Smartphone „Live-Pads“, tippe auf eine Zelle und bewege den Fader.",
+      "Prüfe am PC, ob sich nur dieser Kanal ändert. Kontrolliere nach dem erneuten Verbinden die Anordnung und vergib die Rechte für neue Geräte erneut."
+    ],
+    [
+      "Übergänge in der Spielmusik",
+      "Je nach Intensität setzen Kanäle ein oder aus. Lege die nächste Szene und die Anzahl der Wiederholungen fest und aktiviere die Bedingung. Am Szenenende entscheidet dann die Intensität über den weiteren Verlauf.",
+      "Aktiviere „Spielzustand“ und stelle den Schwellenwert für das Schlagzeug auf 0.7. Erhöhe die Intensität von 0.6 auf 0.7. Stelle die Übergangsdauer auf 2 Schläge und vergleiche zwei der zehn Kurven, Linear und Ease.",
+      "Achte bei „Konstante Leistung“ auf die Lautstärke in der Mitte des Übergangs und prüfe die Spitzenpegel. Mit ✦ spielst du einmal eine kurze Phrase über der Hintergrundmusik ab. Im normalen Player hörst du das Standardarrangement."
+    ],
+    [
+      "Gesang nachstimmen",
+      "Importiere unter „Gesang“ eine einzelne Gesangsstimme und wähle „Automatisch analysieren“. Du siehst den tatsächlichen Tonhöhenverlauf und Blöcke für die Zieltöne. Töne unter 50 ms und unsicher erkannte Töne werden übersprungen.",
+      "Lass die Tonart automatisch auswählen und klicke auf „Automatisch korrigieren“. Ziehe die Blöcke nach oben oder unten und passe Korrekturstärke und Übergangszeit an. Bei 100% Vibrato bleibt die ursprüngliche Schwingung erhalten.",
+      "Vergleiche das Original mit der korrigierten Fassung und füge diese einem neuen Kanal hinzu. Mit „In Noten umwandeln“ spielt das gewählte Instrument die Zieltöne ab dem aktuellen Schlag."
+    ],
+    [
+      "Stimmen trennen",
+      "HPSS trennt perkussive von anhaltenden Klängen. Gesang allein lässt sich damit nicht isolieren. {model} schätzt den gewählten Anteil mithilfe des lokal installierten Modells.",
+      "Importiere ein Stück von höchstens 10 Minuten und höre dir die HPSS-Ergebnisse einzeln an. Wenn das Modell installiert ist, trenne nur das Schlagzeug ab und vergleiche dieselbe Stelle.",
+      "Beachte bei schwachen Ergebnissen die Warnung. Reste der Originalmischung können hörbar bleiben oder Töne fehlen. Füge nur die benötigten Stimmen als neue Kanäle hinzu. Der Standardmodus erhält Timing und Stereobild des Originals. Bei zu schwachem KI-Signal erscheinen für Schlagzeug und Bass gesonderte HPSS-Vorschläge aus reiner Signalanalyse. Wähle nur {model}, um die Modellausgabe zu hören."
+    ],
+    [
+      "Bibliothek und Freigabe",
+      "Registriere unter „Meine Dateien“ einen Ordner, um direkt darin nach AMI-, AMM- und AML-Dateien zu suchen. Offizielle Downloads laden auch verknüpfte Dateien herunter und prüfen Größe und SHA-256-Prüfsumme.",
+      "Prüfe in der GitHub-Liste die Quelle und die Nutzungsbedingungen von Disco Shark und lade das Stück herunter. ArcadeBand wird mit heruntergeladen. Wähle vor dem Bearbeiten „Speichern unter“ und vergib einen anderen Namen.",
+      "Lege die Dateien für die Freigabe und alle verknüpften Dateien in denselben Ordner. Prüfe die Rechte zur Weitergabe auch für Instrumente und Liedtexte und gib Quelle und Bedingungen an. „Freigabeordner erstellen…“ erstellt nur lokale Kopien und lädt nichts hoch."
+    ],
+    [
+      "Echtzeitsteuerung in der Engine",
+      "Im Spiel beginnt die Nummerierung von Szenen und Kanälen bei 0. Auch wenn die Vormerkung erfolgreich war, ändert sich der Klang erst an der festgelegten Grenze. Rufe die Funktion einmal pro Zustandswechsel auf und vermeide Aufrufe in jedem Frame.",
+      "Starte im Beispiel stage.amm die Szene Explore und merke Battle für die nächste Grenze im Raster von 4 Schlägen vor. Stelle Gain (0~2), Balance (-1~1) und Intensity (0~1) ein.",
+      "Starte Accent als Stinger. Prüfe, ob Blechbläser und Händeklatschen genau einen Takt lang über der Hintergrundmusik zu hören sind. Springe zum gewünschten Schlag, um zur ursprünglichen Partitur zurückzukehren."
+    ]
+  ],
+  "fr": [
+    [
+      "Étape 4 · Direct et voix",
+      "Étape suivante",
+      "Étape précédente",
+      "Revoir"
+    ],
+    [
+      "Mesure et point de départ",
+      "Le premier repère du métronome indique le temps fort. Le clic continue même à l’arrêt. Quand l’enregistrement est en attente, le décompte reprend à zéro dès la première note jouée.",
+      "Dans « Jouer », choisissez 4/4 et activez le métronome. Comptez quatre clics, puis passez à 6/8.",
+      "En 6/8, deux noires pointées forment une mesure. Vérifiez que le premier repère et le clic aigu reviennent en même temps."
+    ],
+    [
+      "Scènes et clips",
+      "Dans la grille du mode « Direct », chaque ligne correspond à une scène et chaque colonne à un canal. Les cases renvoient à des passages du morceau d’origine. Une case vide arrête le canal correspondant au changement de scène.",
+      "Arrêtez un morceau de plusieurs mesures. Dans « Direct », cliquez sur « Suggérer des scènes », vérifiez le résultat puis cliquez sur « Appliquer la suggestion ». Pour remplir une case vide, utilisez « Remplissage auto » et réglez le temps de départ et la durée.",
+      "Lancez la première ligne et programmez la deuxième pour la mesure suivante. L’indicateur de lecture change de ligne au début de la mesure. Si vous cliquez sur une seule case, seul le canal correspondant change."
+    ],
+    [
+      "Du direct à l’arrangement",
+      "« Enregistrer la prestation » consigne les transitions réellement effectuées. « Ajouter à l’arrangement » ajoute des notes et des commandes de volume et de panoramique à la fin du morceau. La réverbération et les sons superposés peuvent varier.",
+      "Activez « Enregistrer la prestation » et jouez deux scènes à la suite. Baissez puis remontez le fader. Cliquez sur « Tout arrêter », puis sur « Ajouter à l’arrangement ».",
+      "Écoutez les mesures ajoutées, annulez l’ajout en une seule fois, puis cliquez sur « Rétablir ». Les prestations que vous n’avez pas ajoutées sont perdues à la fermeture du morceau."
+    ],
+    [
+      "Jouer ensemble avec un téléphone",
+      "Même après avoir accepté la connexion sur le PC, la commande par les pads reste désactivée par défaut. La sélection automatique utilise le premier canal attribué. L’accès complet permet aussi de changer de scène et de tout arrêter.",
+      "Connectez Amigo Instrument et n’autorisez l’accès qu’à un seul canal. Sur le téléphone, ouvrez « Pads en direct », touchez une case et déplacez le fader.",
+      "Vérifiez sur le PC que seul ce canal change. Contrôlez la disposition après reconnexion et réattribuez les autorisations à chaque nouvel appareil."
+    ],
+    [
+      "Transitions dans la musique de jeu",
+      "Les canaux entrent en jeu ou se taisent selon l’intensité. Si vous définissez la scène suivante et le nombre de répétitions et activez la condition, l’intensité détermine la suite à la fin de la scène.",
+      "Activez « État du jeu » et réglez le seuil de la batterie sur 0.7. Faites passer l’intensité de 0.6 à 0.7. Réglez la transition sur 2 temps et comparez Linear et Ease parmi les dix courbes proposées.",
+      "Avec « Puissance constante », écoutez le volume à mi-transition et vérifiez les crêtes. Appuyez sur ✦ pour jouer une seule fois une courte phrase par-dessus la musique de fond. Le lecteur classique joue l’arrangement par défaut."
+    ],
+    [
+      "Justesse de la voix",
+      "Dans « Voix », importez une voix solo et lancez l’analyse automatique. La courbe de hauteur réelle et les blocs des notes cibles s’affichent. Les notes de moins de 50 ms ou dont la détection est incertaine sont ignorées.",
+      "Laissez l’application choisir la tonalité, puis cliquez sur « Correction auto ». Faites glisser les blocs vers le haut ou le bas et réglez la force de correction et le temps de transition. À 100%, le vibrato conserve les oscillations d’origine.",
+      "Comparez la voix d’origine à la voix corrigée et ajoutez cette dernière à un nouveau canal. Avec « Convertir en notes », l’instrument choisi joue les notes cibles à partir du temps actuel."
+    ],
+    [
+      "Séparation des parties",
+      "HPSS sépare les sons percussifs des sons tenus. Il ne permet pas d’isoler la voix seule. {model} estime la partie choisie à l’aide du modèle installé localement.",
+      "Importez un morceau de 10 minutes maximum et écoutez séparément les résultats de HPSS. Si le modèle est installé, isolez uniquement la batterie et comparez le même passage.",
+      "Si le signal est faible, consultez l’avertissement. Des restes du mixage d’origine peuvent subsister ou des notes manquer. N’ajoutez à de nouveaux canaux que les parties nécessaires. Le mode par défaut conserve le placement rythmique et l’image stéréo d’origine. Si le signal de l’IA est trop faible, la batterie et la basse peuvent apparaître séparément comme estimations HPSS issues de la seule analyse du signal. Choisissez {model} seul pour écouter le modèle."
+    ],
+    [
+      "Bibliothèque et partage",
+      "Ajoutez un dossier dans « Mes fichiers » pour rechercher les fichiers AMI, AMM et AML qui s’y trouvent directement. Les téléchargements officiels incluent les fichiers liés et vérifient la taille et l’empreinte SHA-256.",
+      "Dans la liste GitHub, consultez la source et les conditions d’utilisation de Disco Shark avant de télécharger le morceau. ArcadeBand est téléchargé en même temps. Utilisez « Enregistrer sous » pour modifier une copie portant un autre nom.",
+      "Placez les fichiers à partager et les fichiers liés dans le même dossier. Vérifiez les droits de redistribution, y compris pour les instruments et les paroles, et indiquez la source et les conditions. « Créer un dossier de partage… » crée uniquement des copies locales et ne met rien en ligne."
+    ],
+    [
+      "Commande en temps réel dans le moteur",
+      "Dans le jeu, la numérotation des scènes et des canaux commence à 0. Même si la demande est acceptée, le son ne change qu’à l’échéance fixée. Appelez la fonction une seule fois au changement d’état, pas à chaque image.",
+      "Dans l’exemple stage.amm, lancez Explore et programmez Battle pour la prochaine limite de 4 temps. Réglez Gain (0~2), Balance (-1~1) et Intensity (0~1).",
+      "Lancez Accent comme ponctuation musicale (stinger). Vérifiez que les cuivres et les claquements de mains s’ajoutent à la musique de fond pendant une seule mesure. Pour revenir à la partition d’origine, placez-vous sur le temps voulu."
+    ]
+  ],
+  "ar": [
+    [
+      "المرحلة 4 · العزف المباشر والغناء",
+      "الخطوة التالية",
+      "الخطوة السابقة",
+      "عرض مجددًا"
+    ],
+    [
+      "الميزان ونقطة البداية",
+      "تشير العلامة الأولى في المترونوم إلى النبضة القوية. تستمر النقرات حتى عند توقف التشغيل. حين يكون التسجيل في وضع الاستعداد، يبدأ العد من جديد لحظة عزف أول نوتة.",
+      "في «عزف»، اختر 4/4 وشغّل المترونوم. عدّ أربع نقرات ثم غيّر الميزان إلى 6/8.",
+      "في ميزان 6/8 تتكوّن المازورة من نوتتين، كل منهما ربع منقوط. تأكّد من عودة العلامة الأولى والنقرة الحادّة معًا."
+    ],
+    [
+      "المشاهد والمقاطع",
+      "تمثّل الصفوف في جدول «مباشر» المشاهد، والأعمدة القنوات. تشير كل خلية إلى جزء من الأغنية الأصلية. عند الانتقال إلى مشهد فيه خلية فارغة تتوقف القناة المقابلة.",
+      "أوقف أغنية من عدة موازير. في «مباشر»، راجع نتيجة «اقتراح مشاهد» ثم طبّقها. استخدم «تعبئة تلقائية» وحدّد نبضة البداية والطول لملء خلية فارغة.",
+      "شغّل الصف الأول وجدول تشغيل الثاني عند بداية المازورة التالية. ينتقل مؤشر التشغيل عندها. اضغط على خلية واحدة لتغيير قناتها وحدها."
+    ],
+    [
+      "من الأداء إلى التوزيع",
+      "يحفظ «تسجيل الأداء» الانتقالات التي نُفّذت فعلاً. يضيف «إضافة إلى التوزيع» النوتات وأوامر التحكم بمستوى الصوت وتوزيعه بين اليمين واليسار في نهاية الأغنية. قد يختلف الرنين وتداخل الأصوات.",
+      "فعّل «تسجيل الأداء» واعزف مشهدين بالتتابع. اخفض المنزلق ثم ارفعه. اضغط على «إيقاف الكل» ثم «إضافة إلى التوزيع».",
+      "استمع إلى الموازير المضافة. تراجع عن الإضافة بخطوة واحدة ثم أعد تنفيذها. عند إغلاق الأغنية يضيع أي أداء لم تضفه إلى التوزيع."
+    ],
+    [
+      "العزف معًا بالهاتف",
+      "تظل صلاحيات الوسادات معطلة افتراضيًا حتى بعد قبول الاتصال على الحاسوب. يختار الوضع التلقائي أول قناة مخصّصة. تتيح الصلاحيات الكاملة أيضًا تبديل المشاهد وإيقاف الكل.",
+      "اربط Amigo Instrument واسمح بالتحكم في قناة واحدة فقط. افتح «وسادات الأداء المباشر» على الهاتف واضغط على خلية ثم حرّك المنزلق.",
+      "تأكّد على الحاسوب من أن التغيير يقتصر على تلك القناة. راجع التخطيط بعد إعادة الاتصال وعيّن الصلاحيات من جديد لكل جهاز جديد."
+    ],
+    [
+      "انتقالات موسيقى الألعاب",
+      "تدخل القنوات وتخرج تبعًا للشدة. حدّد المشهد التالي وعدد التكرارات ثم فعّل الشرط ليتفرع المسار عند نهاية المشهد بحسب الشدة.",
+      "فعّل «حالة اللعبة» واضبط عتبة الطبول على 0.7. ارفع الشدة من 0.6 إلى 0.7. اضبط عدد نبضات الانتقال على 2 وقارن بين Linear وEase من بين المنحنيات العشرة.",
+      "استمع إلى مستوى الصوت في منتصف الانتقال مع «قدرة ثابتة» وتحقّق من الذروة. استخدم ✦ لعزف جملة قصيرة مرة واحدة فوق الخلفية. ستسمع التوزيع الافتراضي في المشغّل العادي."
+    ],
+    [
+      "تعديل طبقة الغناء",
+      "في «غناء»، استورد غناءً منفردًا واختر «تحليل تلقائي» لرؤية خط الطبقة الفعلية وكتل النوتات المستهدفة. تُتخطّى النوتات غير المؤكدة أو الأقصر من 50 ms.",
+      "اختر السلم الموسيقي تلقائيًا ثم اضغط على «تصحيح تلقائي». اسحب الكتل لأعلى أو لأسفل واضبط قوة التصحيح وزمن الانتقال. عند ضبط الفيبراتو على 100% يبقى الاهتزاز الأصلي.",
+      "قارن الصوت الأصلي بالمصحّح ثم أضف النتيجة إلى قناة جديدة. عند اختيار «تحويل إلى نوتات» تعزف الآلة المحددة النوتات المستهدفة بدءًا من النبضة الحالية."
+    ],
+    [
+      "فصل الأجزاء",
+      "يفصل HPSS الأصوات الإيقاعية عن الأصوات الممتدة، ولا يعزل الغناء وحده. يستخدم {model} النموذج المثبّت محليًا لتقدير الجزء المحدد.",
+      "استورد أغنية لا تتجاوز مدتها 10 دقائق واستمع إلى كل جزء من ناتج HPSS على حدة. إن توفر النموذج، حدّد الطبول وحدها وافصلها ثم قارن المقطع نفسه.",
+      "راجع التحذير إذا كان الناتج ضعيفًا. قد يتسرّب بعض الصوت الأصلي أو تغيب نوتات، لذا أضف الأجزاء المطلوبة فقط إلى قنوات جديدة. يحافظ الوضع الافتراضي على التوقيت وتوزيع الصوت الأصلي بين القناتين. إذا كانت إشارة الذكاء الاصطناعي ضعيفة جدًا، تظهر للطبول والباس اقتراحات HPSS منفصلة تعتمد على تحليل الإشارة وحده. اختر {model} وحده لسماع خرج النموذج."
+    ],
+    [
+      "المكتبة والمشاركة",
+      "سجّل مجلدًا في «ملفاتي» للبحث في ملفات AMI وAMM وAML الموجودة فيه مباشرة. يشمل التنزيل الرسمي الملفات المرتبطة ويتحقّق من الحجم وقيمة SHA-256.",
+      "في قائمة GitHub، راجع مصدر Disco Shark وشروط استخدامه ثم نزّله. سيُنزل معه ArcadeBand أيضًا. اختر «حفظ باسم» واحفظه باسم آخر قبل التعديل.",
+      "ضع الملف المراد مشاركته والملفات المرتبطة به في مجلد واحد. تحقّق من حقوق التوزيع بما فيها الآلات وكلمات الأغنية واذكر المصدر والشروط. ينشئ خيار «إنشاء مجلد للمشاركة…» نسخًا محلية فقط ولا يرفع أي ملفات."
+    ],
+    [
+      "التحكم الآني في المحرّك",
+      "يبدأ ترقيم المشاهد والقنوات في اللعبة من 0. حتى عند نجاح الجدولة لا يتغير الصوت إلا عند الحد المحدد. استدعِ الدالة مرة واحدة عند تغير الحالة، لا في كل إطار.",
+      "في مثال stage.amm، ابدأ Explore وجدول Battle عند فاصل من 4 نبضات. اضبط Gain ضمن 0~2 وBalance ضمن -1~1 وIntensity ضمن 0~1.",
+      "شغّل Accent كجملة خاطفة وتحقّق من سماع الآلات النحاسية والتصفيق فوق الخلفية لمازورة واحدة فقط. للعودة إلى المدوّنة الأصلية، انتقل إلى النبضة المطلوبة."
+    ]
+  ],
+  "he": [
+    [
+      "שלב 4 · הופעה חיה ושירה",
+      "השלב הבא",
+      "השלב הקודם",
+      "הצגה חוזרת"
+    ],
+    [
+      "משקל ונקודת התחלה",
+      "הסימן הראשון במטרונום מציין את הפעמה החזקה. הנקישות נמשכות גם כשהנגינה נעצרת. במצב המתנה להקלטה, הספירה מתחילה מחדש ברגע נגינת התו הראשון.",
+      "במסך ״נגינה״ בחרו במשקל 4/4 והפעילו את המטרונום. ספרו ארבע נקישות ועברו למשקל 6/8.",
+      "במשקל 6/8 יש בכל תיבה שני רבעים מנוקדים. בדקו שהסימן הראשון והנקישה הגבוהה חוזרים יחד."
+    ],
+    [
+      "סצנות וקליפים",
+      "בטבלה של ״הופעה חיה״ כל שורה מייצגת סצנה וכל עמודה מייצגת ערוץ. תא מפנה לקטע מהשיר המקורי. במעבר לסצנה עם תא ריק, הערוץ המתאים נעצר.",
+      "עצרו שיר עם כמה תיבות. במסך ״הופעה חיה״ בדקו את התוצאה של ״הצעת סצנות״ והחילו אותה. למילוי תא ריק השתמשו ב״מילוי אוטומטי״ וקבעו את פעמת ההתחלה ואת האורך.",
+      "הפעילו את השורה הראשונה ותזמנו את השנייה לתיבה הבאה. סימן הנגינה יעבור שורה במעבר בין התיבות. לחיצה על תא יחיד משנה רק את הערוץ שלו."
+    ],
+    [
+      "מהופעה לעיבוד",
+      "״הקלטת הופעה״ מתעדת את המעברים שהתרחשו בפועל. ״הוספה לעיבוד״ מוסיפה בסוף השיר תווים ופקודות לשליטה בעוצמה ובמיקום בסטראו. ההדהוד וצלילים חופפים עשויים להישמע אחרת.",
+      "הפעילו את ״הקלטת הופעה״ ונגנו שתי סצנות בזו אחר זו. הורידו את הפיידר והעלו אותו. בחרו ב״עצירת הכול״ ואז ב״הוספה לעיבוד״.",
+      "האזינו לתיבות שנוספו, בטלו את ההוספה בפעולה אחת ובצעו אותה שוב. הופעה שלא הוספתם לעיבוד תאבד עם סגירת השיר."
+    ],
+    [
+      "נגינה יחד בטלפון",
+      "גם אחרי אישור החיבור במחשב, השליטה בפדים מושבתת כברירת מחדל. הבחירה האוטומטית משתמשת בערוץ הראשון שהוקצה. הרשאה מלאה מאפשרת גם מעבר בין סצנות ועצירת הכול.",
+      "חברו את Amigo Instrument ואפשרו שליטה בערוץ אחד בלבד. בטלפון פתחו את ״פדים להופעה״, לחצו על תא ואז הזיזו את הפיידר.",
+      "בדקו במחשב שרק הערוץ הזה השתנה. בדקו את הפריסה גם לאחר חיבור מחדש והגדירו הרשאות מחדש לכל מכשיר חדש."
+    ],
+    [
+      "מעברים במוזיקה למשחקים",
+      "ערוצים נכנסים ויוצאים לפי רמת המתח. קבעו את הסצנה הבאה ואת מספר החזרות והפעילו את התנאי. בסוף הסצנה המסלול יתפצל לפי רמת המתח.",
+      "הפעילו את ״מצב המשחק״ וקבעו לתופים סף של 0.7. העלו את ערך ״עוצמה״ מ־0.6 ל־0.7. הגדירו מעבר של 2 פעימות והשוו בין Linear ל־Ease מתוך עשר העקומות.",
+      "הקשיבו לעוצמת הקול באמצע מעבר עם ״הספק קבוע״ ובדקו את השיא. בעזרת ✦ נגנו קטע קצר פעם אחת מעל מוזיקת הרקע. בנגן הרגיל יושמע עיבוד ברירת המחדל."
+    ],
+    [
+      "עריכת גובה הצליל בשירה",
+      "במסך ״שירה״ ייבאו שירת סולו ובחרו ב״ניתוח אוטומטי״. יופיעו קו גובה הצליל בפועל ובלוקים של תווי היעד. הניתוח מדלג על תווים שזיהוים אינו ודאי או שמשכם קצר מ־50 ms.",
+      "בחרו סולם אוטומטית ואז לחצו על ״תיקון אוטומטי״. גררו את הבלוקים מעלה ומטה וכוונו את עוצמת התיקון ואת זמן המעבר. ויברטו של 100% שומר על הרטט המקורי.",
+      "השוו את המקור לצליל המתוקן והוסיפו את התוצאה לערוץ חדש. בבחירת ״המרה לתווים״ כלי הנגינה שנבחר ינגן את תווי היעד החל מהפעמה הנוכחית."
+    ],
+    [
+      "הפרדת תפקידים",
+      "HPSS מפריד צלילי הקשה מצלילים מתמשכים ואינו מבודד את השירה לבדה. {model} משתמש במודל המותקן במכשיר כדי לאמוד את התפקיד שנבחר.",
+      "ייבאו שיר באורך של עד 10 דקות והאזינו בנפרד לכל חלק שהתקבל מ־HPSS. אם המודל זמין, בחרו בתופים בלבד, הפרידו אותם והשוו את אותו הקטע.",
+      "אם התוצאה חלשה, קראו את האזהרה. ייתכן שחלק מצלילי המקור יתערבבו בתוצאה או שתווים יחסרו. הוסיפו לערוצים חדשים רק את התפקידים הנחוצים. מצב ברירת המחדל שומר על התזמון ועל תמונת הסטריאו המקוריים. אם אות הבינה המלאכותית חלש מדי, לתופים ולבס יוצגו בנפרד הצעות HPSS המבוססות רק על ניתוח האות. להאזנה לפלט המודל בלבד יש לבחור ב־{model} לבדו."
+    ],
+    [
+      "ספרייה ושיתוף",
+      "רשמו תיקייה ב״הקבצים שלי״ כדי לחפש קובצי AMI, AMM ו־AML שנמצאים ישירות בתוכה. בהורדה רשמית יורדים גם הקבצים המקושרים ונבדקים הגודל וערך SHA-256.",
+      "ברשימת GitHub בדקו את המקור ותנאי השימוש של Disco Shark והורידו אותו. גם ArcadeBand יירד איתו. השתמשו ב״שמירה בשם״ כדי לשמור בשם אחר לפני העריכה.",
+      "שימו את הקובץ לשיתוף ואת הקבצים המקושרים אליו באותה תיקייה. בדקו את זכויות ההפצה גם לכלי הנגינה ולמילים וציינו את המקור ואת התנאים. ״יצירת תיקיית שיתוף…״ יוצרת עותקים מקומיים בלבד ואינה מעלה קבצים."
+    ],
+    [
+      "שליטה בזמן אמת במנוע",
+      "מספור הסצנות והערוצים במשחק מתחיל ב־0. גם כשהתזמון מצליח, הצליל משתנה רק בגבול שנקבע. קראו לפונקציה פעם אחת כשהמצב משתנה, ולא בכל פריים.",
+      "בדוגמה stage.amm הפעילו את Explore ותזמנו את Battle למעבר במרווחים של 4 פעימות. כוונו את Gain בטווח 0~2, את Balance בטווח -1~1 ואת Intensity בטווח 0~1.",
+      "הפעילו את Accent כסטינגר ובדקו שכלי הנשיפה ממתכת ומחיאות הכפיים נשמעים מעל הרקע למשך תיבה אחת בלבד. כדי לחזור לפרטיטורה המקורית עברו לפעמה הרצויה."
+    ]
+  ],
+  "ca": [
+    [
+      "Etapa 4 · En directe i veu",
+      "Pas següent",
+      "Pas anterior",
+      "Torna-ho a veure"
+    ],
+    [
+      "Compàs i punt d’inici",
+      "La primera marca del metrònom indica el temps fort. El clic continua sonant encara que la reproducció estigui aturada. Si la gravació està en espera, el recompte torna a començar quan toques la primera nota.",
+      "A «Toca», tria 4/4 i activa el metrònom. Compta quatre clics i passa a 6/8.",
+      "En 6/8, dues negres amb punt formen un compàs. Comprova que la primera marca i el clic agut tornin a coincidir."
+    ],
+    [
+      "Escenes i clips",
+      "A la graella d’«En directe», cada fila és una escena i cada columna, un canal. Les cel·les fan referència a passatges de la peça original. Una cel·la buida atura el canal corresponent en canviar d’escena.",
+      "Atura una peça de diversos compassos. A «En directe», prem «Suggereix escenes», revisa el resultat i prem «Aplica el suggeriment». Per omplir una cel·la buida, fes servir «Emplenament automàtic» i ajusta el temps inicial i la durada.",
+      "Engega la primera fila i programa la segona per al compàs següent. L’indicador de reproducció canvia de fila quan comença el compàs. Si prems una sola cel·la, només canvia el canal corresponent."
+    ],
+    [
+      "De l’actuació a l’arranjament",
+      "«Enregistra l’actuació» registra les transicions que s’han fet realment. «Afegeix a l’arranjament» afegeix notes i controls de volum i panoràmica al final de la peça. La reverberació i els sons superposats poden variar.",
+      "Activa «Enregistra l’actuació» i toca dues escenes seguides. Abaixa i apuja el fàder. Prem «Atura-ho tot» i després «Afegeix a l’arranjament».",
+      "Escolta els compassos afegits, desfés l’operació en un sol pas i prem «Refés». En tancar la peça es perden les actuacions que no hi hagis afegit."
+    ],
+    [
+      "Tocar en grup amb el mòbil",
+      "Encara que acceptis la connexió a l’ordinador, el control dels pads està desactivat per defecte. La selecció automàtica tria el primer canal assignat. L’accés complet també permet canviar d’escena i aturar-ho tot.",
+      "Connecta Amigo Instrument i dona accés a un sol canal. Al mòbil, obre «Pads en directe», toca una cel·la i mou el fàder.",
+      "Comprova a l’ordinador que només canviï aquest canal. Revisa la disposició quan et tornis a connectar i torna a assignar els permisos a cada dispositiu nou."
+    ],
+    [
+      "Transicions de la música del joc",
+      "Els canals entren i surten segons la intensitat. Si tries l’escena següent, fixes el nombre de repeticions i actives la condició, la intensitat determina el camí que cal seguir al final de l’escena.",
+      "Activa «Estat del joc» i fixa el llindar de la bateria a 0.7. Puja la intensitat de 0.6 a 0.7. Ajusta la transició a 2 temps i compara Linear i Ease entre les deu corbes disponibles.",
+      "Amb «Potència constant», escolta el volum a mitja transició i comprova els pics. Prem ✦ per tocar una frase breu una sola vegada sobre la música de fons. Al reproductor normal sentiràs l’arranjament per defecte."
+    ],
+    [
+      "Afinació de la veu",
+      "A «Veu», importa una veu solista i fes l’anàlisi automàtica per veure la corba d’afinació real i els blocs de les notes de destinació. S’ometen les notes de menys de 50 ms o de detecció dubtosa.",
+      "Selecciona la tonalitat automàticament i prem «Correcció automàtica». Arrossega els blocs amunt o avall i ajusta la força de correcció i el temps de transició. El vibrato al 100% manté l’oscil·lació original.",
+      "Compara la veu original amb la corregida i afegeix la versió corregida a un canal nou. Amb «Converteix en notes», l’instrument triat toca les notes de destinació a partir del temps actual."
+    ],
+    [
+      "Separació de parts",
+      "HPSS separa els sons percussius dels sostinguts. No aïlla la veu sola. {model} fa una estimació de la part triada amb el model instal·lat localment.",
+      "Importa una peça de 10 minuts com a màxim i escolta per separat els resultats de l’HPSS. Si tens el model, separa només la bateria i compara el mateix passatge.",
+      "Si el resultat és feble, revisa l’avís. Hi poden quedar restes de la mescla original o hi poden faltar notes. Afegeix només les parts necessàries a canals nous. El mode predeterminat conserva el temps i la imatge estèreo originals. Si el senyal de la IA és massa feble, la bateria i el baix poden aparèixer com a propostes HPSS separades obtingudes només per anàlisi del senyal. Tria només {model} per escoltar el model."
+    ],
+    [
+      "Biblioteca i compartició",
+      "Registra una carpeta a «Els meus fitxers» per cercar els fitxers AMI, AMM i AML que hi ha directament a dins. Les baixades oficials inclouen els fitxers enllaçats i comproven la mida i el resum SHA-256.",
+      "A la llista de GitHub, consulta la procedència i les condicions d’ús de Disco Shark i baixa la peça. També es baixa ArcadeBand. Fes servir «Anomena i desa» per editar una còpia amb un altre nom.",
+      "Posa els fitxers que vols compartir i els fitxers enllaçats a la mateixa carpeta. Comprova que també tinguis permís per distribuir els instruments i les lletres, i indica la procedència i les condicions. «Crea una carpeta compartida…» només crea còpies locals i no puja res a la xarxa."
+    ],
+    [
+      "Control en temps real des del motor",
+      "Al joc, les escenes i els canals es numeren a partir de 0. Encara que s’accepti la petició, el so no canvia fins al límit indicat. Fes una sola crida quan canviï l’estat i evita repetir-la a cada fotograma.",
+      "A l’exemple stage.amm, inicia Explore i programa Battle per al límit següent de 4 temps. Ajusta Gain (0~2), Balance (-1~1) i Intensity (0~1).",
+      "Engega Accent com a accent musical (stinger) i comprova que els metalls i els picaments de mans se sentin sobre la música de fons durant un sol compàs. Per tornar a la partitura original, ves al temps que vulguis."
+    ]
+  ],
+  "cy": [
+    [
+      "Cam 4 · Byw a lleisiau",
+      "Cam nesaf",
+      "Cam blaenorol",
+      "Gwylio eto"
+    ],
+    [
+      "Arwydd amser a man cychwyn",
+      "Mae’r marc cyntaf ar y metronom yn dangos y curiad cryf. Mae’r clic yn parhau hyd yn oed pan fydd y chwarae wedi stopio. Pan fydd y recordydd yn aros i ddechrau, mae’r cyfrif yn ailddechrau wrth ichi chwarae’r nodyn cyntaf.",
+      "Yn «Perfformio», dewiswch 4/4 a throwch y metronom ymlaen. Cyfrwch bedwar clic ac yna newidiwch i 6/8.",
+      "Yn 6/8, mae dau grosiet dotiog yn gwneud un bar. Gwiriwch fod y marc cyntaf a’r clic traw uchel yn dychwelyd gyda’i gilydd."
+    ],
+    [
+      "Golygfeydd a chlipiau",
+      "Yn y grid «Byw», mae pob rhes yn olygfa a phob colofn yn sianel. Mae’r celloedd yn cyfeirio at rannau o’r gân wreiddiol. Mae cell wag yn stopio’r sianel honno wrth newid golygfa.",
+      "Stopiwch gân sy’n para sawl bar. Yn «Byw», pwyswch «Awgrymu golygfeydd», gwiriwch y canlyniad a phwyswch «Defnyddio’r awgrym». I lenwi cell wag, defnyddiwch «Llenwi’n awtomatig» a gosodwch y curiad cyntaf a’r hyd.",
+      "Dechreuwch y rhes gyntaf a threfnwch i’r ail ddechrau ar y bar nesaf. Mae’r dangosydd chwarae’n symud wrth i’r bar ddechrau. Os pwyswch un gell, dim ond y sianel honno sy’n newid."
+    ],
+    [
+      "O berfformiad i drefniant",
+      "Mae «Recordio perfformiad» yn cofnodi’r newidiadau sy’n digwydd mewn gwirionedd. Mae «Ychwanegu at y trefniant» yn rhoi nodau a rheolyddion lefel sain a phanio ar ddiwedd y gân. Gall yr atseinio a’r synau sy’n gorgyffwrdd amrywio.",
+      "Trowch «Recordio perfformiad» ymlaen a chwaraewch ddwy olygfa yn eu tro. Symudwch y llithrydd i lawr ac yn ôl i fyny. Pwyswch «Stopio popeth» ac yna «Ychwanegu at y trefniant».",
+      "Gwrandewch ar y bariau newydd, dadwnewch yr ychwanegiad mewn un cam ac yna pwyswch «Ailwneud». Pan fyddwch yn cau’r gân, bydd unrhyw berfformiadau heb eu hychwanegu yn diflannu."
+    ],
+    [
+      "Chwarae gyda’ch gilydd dros y ffôn",
+      "Hyd yn oed ar ôl ichi ganiatáu’r cysylltiad ar y cyfrifiadur, mae rheoli’r padiau wedi’i analluogi yn ddiofyn. Mae’r dewis awtomatig yn defnyddio’r sianel gyntaf a neilltuwyd. Mae mynediad llawn hefyd yn caniatáu newid golygfa a stopio popeth.",
+      "Cysylltwch Amigo Instrument a chaniatewch fynediad i un sianel yn unig. Ar y ffôn, agorwch «Padiau byw», tapiwch gell a symudwch y llithrydd.",
+      "Gwiriwch ar y cyfrifiadur mai dim ond y sianel honno sy’n newid. Gwiriwch y cynllun ar ôl ailgysylltu a gosodwch y caniatâd eto ar gyfer pob dyfais newydd."
+    ],
+    [
+      "Newidiadau yng ngherddoriaeth y gêm",
+      "Mae sianeli’n dechrau ac yn peidio â chwarae yn ôl y dwysedd. Ar ôl ichi ddewis yr olygfa nesaf, pennu sawl gwaith i ailadrodd a throi’r amod ymlaen, y dwysedd sy’n penderfynu pa lwybr i’w ddilyn ar ddiwedd yr olygfa.",
+      "Trowch «Cyflwr gêm» ymlaen a gosodwch drothwy’r drymiau i 0.7. Codwch y dwysedd o 0.6 i 0.7. Gosodwch hyd y trawsnewid i 2 guriad a chymharwch Linear ac Ease o blith y deg cromlin.",
+      "Gyda «Pŵer cyson», gwrandewch ar lefel y sain hanner ffordd drwy’r trawsnewid a gwiriwch y brigau. Pwyswch ✦ i chwarae cymal byr unwaith dros y gerddoriaeth gefndir. Mae’r chwaraewr arferol yn chwarae’r trefniant diofyn."
+    ],
+    [
+      "Golygu traw’r llais",
+      "Yn «Lleisiau», mewnforiwch unawd lleisiol a dewiswch «Dadansoddi’n awtomatig» i weld llinell y traw gwirioneddol a blociau’r nodau targed. Hepgorir nodau sy’n fyrrach na 50 ms a’r rhai nad yw eu traw yn sicr.",
+      "Dewiswch y cywair yn awtomatig ac yna pwyswch «Cywiro’n awtomatig». Llusgwch y blociau i fyny neu i lawr ac addaswch gryfder y cywiro a’r amser newid. Mae vibrato ar 100% yn cadw’r cryndod gwreiddiol.",
+      "Cymharwch y llais gwreiddiol â’r llais wedi’i gywiro ac ychwanegwch y fersiwn wedi’i chywiro at sianel newydd. Gyda «Trosi i nodau», mae’r offeryn a ddewiswyd yn chwarae’r nodau targed o’r curiad presennol ymlaen."
+    ],
+    [
+      "Gwahanu rhannau",
+      "Mae HPSS yn gwahanu synau taro oddi wrth synau hir a gynhelir. Nid yw’n ynysu’r llais ar ei ben ei hun. Mae {model} yn defnyddio’r model sydd wedi’i osod yn lleol i amcangyfrif y rhan a ddewiswyd.",
+      "Mewnforiwch gân sy’n para hyd at 10 munud a gwrandewch ar ganlyniadau HPSS ar wahân. Os oes gennych y model, gwahanwch y drymiau yn unig a chymharwch yr un darn.",
+      "Os yw’r canlyniad yn wan, darllenwch y rhybudd. Gall rhywfaint o’r sain wreiddiol fod yn gymysg â’r rhan neu gall nodau fod ar goll. Ychwanegwch y rhannau sydd eu hangen yn unig at sianeli newydd. Mae'r modd diofyn yn cadw amseriad a delwedd stereo y gwreiddiol. Os yw'r signal AI yn rhy wan, dangosir awgrymiadau HPSS ar wahân ar gyfer y drymiau a'r bas o ddadansoddi'r signal yn unig. Dewiswch {model} yn unig i glywed y model."
+    ],
+    [
+      "Y llyfrgell a rhannu",
+      "Cofrestrwch ffolder yn «Fy ffeiliau» i chwilio am ffeiliau AMI, AMM ac AML yn uniongyrchol ynddi. Mae lawrlwythiadau swyddogol yn cynnwys y ffeiliau cysylltiedig ac yn gwirio’r maint a’r swm gwirio SHA-256.",
+      "Yn rhestr GitHub, gwiriwch ffynhonnell ac amodau defnyddio Disco Shark ac yna lawrlwythwch y gân. Caiff ArcadeBand ei lawrlwytho hefyd. Defnyddiwch «Cadw fel» i olygu copi ag enw gwahanol.",
+      "Rhowch y ffeiliau i’w rhannu a’r ffeiliau cysylltiedig yn yr un ffolder. Gwiriwch fod gennych hawl i ddosbarthu’r offerynnau a’r geiriau hefyd, a nodwch y ffynhonnell a’r amodau. Dim ond copïau lleol y mae «Creu ffolder rhannu…» yn eu creu. Nid yw’n uwchlwytho dim."
+    ],
+    [
+      "Rheoli mewn amser real o’r peiriant gêm",
+      "Yn y gêm, mae rhifau golygfeydd a sianeli’n dechrau ar 0. Hyd yn oed os derbynnir y cais, dim ond ar y ffin a bennwyd y mae’r sain yn newid. Galwch y swyddogaeth unwaith pan fydd y cyflwr yn newid, heb ei galw ar bob ffrâm.",
+      "Yn enghraifft stage.amm, dechreuwch Explore a threfnwch i Battle ddechrau ar ddechrau’r grŵp nesaf o 4 curiad. Addaswch Gain (0~2), Balance (-1~1) ac Intensity (0~1).",
+      "Chwaraewch Accent fel acen gerddorol (stinger) a gwiriwch fod yr offerynnau pres a’r clapio i’w clywed dros y gerddoriaeth gefndir am un bar yn unig. I ddychwelyd i’r sgôr wreiddiol, ewch i’r curiad a ddymunwch."
+    ]
+  ],
+  "eu": [
+    [
+      "4. etapa · Zuzenean eta ahotsa",
+      "Hurrengo urratsa",
+      "Aurreko urratsa",
+      "Ikusi berriro"
+    ],
+    [
+      "Konpasa eta abiapuntua",
+      "Metronomoaren lehen markak pultsu indartsua adierazten du. Erreprodukzioa geldituta ere, klikak entzuten dira. Grabazioa zain dagoenean, lehen nota jo bezain laster hasten da berriro kontaketa.",
+      "«Jo» atalean, aukeratu 4/4 eta aktibatu metronomoa. Zenbatu lau klik eta aldatu 6/8 konpasera.",
+      "6/8 konpasean, bi beltz puntudunek konpas bat osatzen dute. Egiaztatu lehen marka eta klik zorrotza berriro batera agertzen direla."
+    ],
+    [
+      "Eszenak eta klipak",
+      "«Zuzenean» ataleko taulan, errenkada bakoitza eszena bat da eta zutabe bakoitza kanal bat. Gelaxkek jatorrizko abestiaren zatiei egiten diete erreferentzia. Eszenaz aldatzean, gelaxka hutsak dagokion kanala geldiarazten du.",
+      "Gelditu hainbat konpas dituen abesti bat. «Zuzenean» atalean, sakatu «Proposatu eszenak», begiratu emaitza eta sakatu «Aplikatu proposamena». Gelaxka huts bat betetzeko, erabili «Bete automatikoki» eta ezarri hasierako pultsua eta iraupena.",
+      "Abiarazi lehen errenkada eta programatu bigarrena hurrengo konpaserako. Konpasa hastean, erreprodukzioaren adierazlea beste errenkadara igaroko da. Gelaxka bakarra sakatuz gero, dagokion kanala baino ez da aldatzen."
+    ],
+    [
+      "Emanalditik moldaketara",
+      "«Grabatu emanaldia» aukerak benetan gauzatu diren trantsizioak erregistratzen ditu. «Gehitu moldaketari» aukerak notak eta bolumenaren eta panoramaren kontrolak eransten ditu abestiaren amaieran. Erreberberazioa eta gainjarritako soinuak desberdinak izan daitezke.",
+      "Aktibatu «Grabatu emanaldia» eta jo bi eszena jarraian. Jaitsi graduatzailea eta igo berriro. Sakatu «Gelditu dena» eta, ondoren, «Gehitu moldaketari».",
+      "Entzun gehitutako konpasak, desegin eragiketa urrats bakarrean eta sakatu «Berregin». Abestia ixtean, moldaketari gehitu ez dizkiozun emanaldiak galduko dira."
+    ],
+    [
+      "Mugikorrarekin taldean jo",
+      "Ordenagailuan konexioa onartu arren, padak kontrolatzeko baimena desgaituta dago lehenespenez. Hautaketa automatikoak esleitutako lehen kanala hartzen du. Baimen osoak eszenaz aldatzeko eta dena gelditzeko aukera ere ematen du.",
+      "Konektatu Amigo Instrument eta eman kanal bakarra kontrolatzeko baimena. Mugikorrean, ireki «Zuzeneko padak», sakatu gelaxka bat eta mugitu graduatzailea.",
+      "Egiaztatu ordenagailuan kanal hori bakarrik aldatzen dela. Berriro konektatutakoan, egiaztatu antolamendua eta esleitu berriro baimenak gailu berri bakoitzari."
+    ],
+    [
+      "Jokoaren musikako trantsizioak",
+      "Intentsitatearen arabera, kanalak entzuten hasten dira edo isildu egiten dira. Hurrengo eszena eta errepikapen kopurua zehaztu eta baldintza aktibatuz gero, intentsitateak erabakitzen du eszenaren amaieran zer bide hartu.",
+      "Aktibatu «Jokoaren egoera» eta ezarri bateriaren atalasea 0.7 balioan. Igo intentsitatea 0.6tik 0.7ra. Ezarri trantsizioaren iraupena 2 pultsutan eta konparatu hamar kurbetako bi, Linear eta Ease.",
+      "«Potentzia konstantea» aktibatuta, entzun bolumena trantsizioaren erdian eta egiaztatu gailurrak. Sakatu ✦ esaldi labur bat behin bakarrik jotzeko atzeko musikaren gainean. Ohiko erreproduzigailuan, moldaketa lehenetsia entzungo duzu."
+    ],
+    [
+      "Ahotsaren afinazioa editatu",
+      "«Ahotsa» atalean, inportatu bakarlari baten ahotsa eta egin analisi automatikoa. Benetako tonuaren lerroa eta helburuko noten blokeak agertuko dira. 50 ms baino laburragoak diren notak eta ziurtasunez detektatu ez direnak baztertu egiten dira.",
+      "Hautatu tonalitatea automatikoki eta sakatu «Zuzenketa automatikoa». Arrastatu blokeak gora edo behera, eta doitu zuzenketaren indarra eta trantsizio-denbora. Vibratoaren balioa 100% denean, jatorrizko bibrazioa mantentzen da.",
+      "Konparatu jatorrizko ahotsa eta zuzendutakoa, eta gehitu zuzendutakoa kanal berri bati. «Bihurtu nota» erabiliz gero, hautatutako instrumentuak helburuko notak joko ditu uneko pultsutik aurrera."
+    ],
+    [
+      "Atalak bereizi",
+      "HPSS metodoak perkusio-soinuak eta soinu iraunkorrak bereizten ditu. Ez du ahotsa bakarrik isolatzen. {model} tresnak lokalean instalatutako eredua erabiltzen du hautatutako atala estimatzeko.",
+      "Inportatu gehienez 10 minutuko abesti bat eta entzun HPSS bidez lortutako emaitzak banan-banan. Eredua baduzu, bereizi bateria bakarrik eta konparatu pasarte bera.",
+      "Emaitza ahula bada, irakurri abisua. Jatorrizko soinuaren zatiak nahas daitezke edo notak falta daitezke. Gehitu behar dituzun atalak soilik kanal berriei. Modu lehenetsiak jatorrizko denborak eta irudi estereoa gordetzen ditu. AAren seinalea ahulegia bada, seinalea soilik aztertuta sortutako HPSS aukerak bereiz agertzen dira bateriarako eta baxurako. Hautatu {model} bakarrik modeloaren emaitza entzuteko."
+    ],
+    [
+      "Liburutegia eta partekatzea",
+      "Erregistratu karpeta bat «Nire fitxategiak» atalean, zuzenean karpeta horretan dauden AMI, AMM eta AML fitxategiak bilatzeko. Deskarga ofizialetan, estekatutako fitxategiak ere deskargatzen dira eta tamaina eta SHA-256 laburpena egiaztatzen dira.",
+      "GitHub zerrendan, egiaztatu Disco Shark abestiaren jatorria eta erabilera-baldintzak, eta deskargatu abestia. ArcadeBand ere deskargatuko da. Erabili «Gorde honela» beste izen batekin gordetako kopia editatzeko.",
+      "Jarri partekatu nahi dituzun fitxategiak eta estekatutakoak karpeta berean. Egiaztatu instrumentuak eta letrak banatzeko baimena ere baduzula, eta adierazi jatorria eta baldintzak. «Sortu karpeta partekatua…» aukerak tokiko kopiak baino ez ditu egiten. Ez du ezer igotzen."
+    ],
+    [
+      "Joko-motorretik denbora errealean kontrolatu",
+      "Jokoan, eszenen eta kanalen zenbakiak 0tik hasten dira. Eskaera onartu arren, soinua zehaztutako mugara iristean aldatzen da. Deitu funtzioari behin bakarrik egoera aldatzean, ez fotograma bakoitzean.",
+      "stage.amm adibidean, abiarazi Explore eta programatu Battle hurrengo 4 pultsuko mugan hasteko. Doitu Gain (0~2), Balance (-1~1) eta Intensity (0~1).",
+      "Abiarazi Accent musika-azentu gisa (stinger) eta egiaztatu metalezko haize-instrumentuak eta txaloak konpas bakar batez entzuten direla atzeko musikaren gainean. Jatorrizko partiturara itzultzeko, joan nahi duzun pultsura."
+    ]
+  ],
+  "is": [
+    [
+      "Áfangi 4 · Í beinni og söngur",
+      "Næsta skref",
+      "Fyrra skref",
+      "Skoða aftur"
+    ],
+    [
+      "Takttegund og upphaf",
+      "Fyrsta merkið á taktmælinum sýnir áhersluslagið. Smellirnir halda áfram þótt spilun sé stöðvuð. Þegar upptaka bíður eftir fyrsta tóninum hefst talningin að nýju um leið og þú spilar hann.",
+      "Veldu 4/4 undir „Flutningur“ og kveiktu á taktmælinum. Teldu fjóra smelli og skiptu svo yfir í 6/8.",
+      "Í 6/8 mynda tvær punkteraðar fjórðungsnótur einn takt. Athugaðu hvort fyrsta merkið og hái smellurinn komi aftur á sama tíma."
+    ],
+    [
+      "Senur og bútar",
+      "Í töflunni undir „Í beinni“ táknar hver lína senu og hver dálkur rás. Reitirnir vísa í kafla úr upprunalega laginu. Auður reitur stöðvar viðkomandi rás þegar skipt er um senu.",
+      "Stöðvaðu lag sem er nokkrir taktar að lengd. Veldu „Leggja til senur“ undir „Í beinni“, skoðaðu niðurstöðuna og veldu „Nota tillögu“. Til að fylla auðan reit skaltu velja „Fylla sjálfkrafa út“ og stilla upphafsslag og lengd.",
+      "Ræstu fyrstu línuna og settu þá næstu í bið fyrir næsta takt. Spilunarmerkið færist milli lína á taktskilunum. Ef þú ýtir á einn reit breytist aðeins sú rás."
+    ],
+    [
+      "Frá flutningi til útsetningar",
+      "„Taka upp flutning“ skráir þau skipti sem verða í raun. „Bæta við útsetningu“ bætir nótum og stýringum fyrir hljóðstyrk og staðsetningu í víðómi við enda lagsins. Ómur og hljóð sem skarast geta hljómað öðruvísi.",
+      "Kveiktu á „Taka upp flutning“ og spilaðu tvær senur í röð. Færðu sleðann niður og upp aftur. Veldu „Stöðva allt“ og svo „Bæta við útsetningu“.",
+      "Hlustaðu á nýju taktana, afturkallaðu viðbótina í einu skrefi og veldu svo „Endurgera“. Þegar þú lokar laginu glatast flutningur sem þú hefur ekki bætt við."
+    ],
+    [
+      "Samspil með síma",
+      "Sjálfgefið er slökkt á heimild til að nota snertifletina þótt þú samþykkir tenginguna í tölvunni. Sjálfvirkt val notar fyrstu rásina sem tækinu var úthlutað. Fullar heimildir leyfa einnig að skipta um senu og stöðva allt.",
+      "Tengdu Amigo Instrument og veittu aðeins aðgang að einni rás. Opnaðu „Snertifletir í beinni“ í símanum, ýttu á reit og færðu sleðann.",
+      "Gakktu úr skugga um að aðeins þessi rás breytist í tölvunni. Athugaðu uppröðunina eftir að þú tengist aftur og stilltu heimildir að nýju fyrir hvert nýtt tæki."
+    ],
+    [
+      "Skiptingar í leikjatónlist",
+      "Rásir koma inn og detta út eftir styrk leiksins. Veldu næstu senu, stilltu fjölda endurtekninga og virkjaðu skilyrðið. Þá ræður styrkurinn því hvaða leið er farin við senuskil.",
+      "Kveiktu á „Staða leiks“ og stilltu þröskuld trommanna á 0.7. Hækkaðu styrkinn úr 0.6 í 0.7. Láttu skiptin taka 2 slög og berðu saman Linear og Ease af þeim tíu ferlum sem eru í boði.",
+      "Veldu „Jafnt afl“, hlustaðu á hljóðstyrkinn þegar skiptin eru hálfnuð og athugaðu toppana. Ýttu á ✦ til að spila stutta hendingu einu sinni yfir bakgrunnstónlistina. Í venjulega spilaranum heyrirðu sjálfgefnu útsetninguna."
+    ],
+    [
+      "Tónhæð söngs leiðrétt",
+      "Flyttu inn einsöng undir „Söngur“ og veldu „Sjálfvirk greining“. Þú sérð feril raunverulegrar tónhæðar og kubba sem sýna marknóturnar. Nótum sem eru styttri en 50 ms eða greinast með óvissu er sleppt.",
+      "Láttu forritið velja tóntegund sjálfkrafa og ýttu á „Sjálfvirk leiðrétting“. Dragðu kubbana upp eða niður og stilltu styrk leiðréttingar og skiptitíma. Við 100% vibrato helst upprunalegur titringur raddarinnar.",
+      "Berðu leiðrétta sönginn saman við frumupptökuna og bættu honum við á nýrri rás. Ef þú velur „Breyta í nótur“ spilar valið hljóðfæri marknóturnar frá núverandi slagi."
+    ],
+    [
+      "Raddir og hljóðfæri aðskilin",
+      "HPSS aðskilur sláttarhljóð og viðvarandi tóna. Það einangrar ekki sönginn einan. {model} áætlar valinn hluta með líkani sem er uppsett á tölvunni.",
+      "Flyttu inn lag sem er í mesta lagi 10 mínútur og hlustaðu á hvorn hluta fyrir sig eftir HPSS. Ef þú ert með líkanið skaltu einangra aðeins trommurnar og bera saman sama kafla.",
+      "Lestu viðvörunina ef merkið er veikt. Hlutar af upprunalega hljóðinu geta blandast inn í niðurstöðuna eða nótur vantað. Bættu aðeins þeim hlutum sem þú þarft við á nýjum rásum. Sjálfgefin stilling varðveitir tímasetningu og víðómsmynd frumhljóðsins. Ef gervigreindarsmerkið er of veikt birtast sérstakar HPSS-tillögur fyrir trommur og bassa sem byggjast aðeins á merkjagreiningu. Veldu aðeins {model} til að heyra úttak líkansins."
+    ],
+    [
+      "Safn og deiling",
+      "Skráðu möppu undir „Skrárnar mínar“ til að leita að AMI-, AMM- og AML-skrám sem liggja beint í henni. Við opinbert niðurhal eru tengdar skrár einnig sóttar og stærð og SHA-256-gátsumma yfirfarin.",
+      "Athugaðu uppruna og notkunarskilmála Disco Shark á GitHub-listanum og sæktu lagið. ArcadeBand fylgir með. Veldu „Vista sem“ og vistaðu lagið undir öðru nafni áður en þú breytir því.",
+      "Hafðu skrárnar sem þú ætlar að deila og tengdar skrár í sömu möppu. Gakktu úr skugga um að þú megir einnig dreifa hljóðfærum og söngtextum og tilgreindu uppruna og skilmála. „Búa til deilimöppu…“ býr aðeins til afrit á tölvunni og hleður engu upp."
+    ],
+    [
+      "Rauntímastýring í leikjavélinni",
+      "Í leiknum er byrjað að telja senur og rásir frá 0. Jafnvel þótt beiðnin sé samþykkt breytist hljóðið fyrst við tilgreind skil. Kallaðu einu sinni á fallið þegar staðan breytist og forðastu að kalla á það í hverjum ramma.",
+      "Í dæminu stage.amm skaltu ræsa Explore og setja Battle í bið þar til næsta lota með 4 slögum hefst. Stilltu Gain (0~2), Balance (-1~1) og Intensity (0~1).",
+      "Spilaðu Accent sem stutta áherslu (stinger) og athugaðu hvort málmblástur og klapp heyrist yfir bakgrunnstónlistinni í aðeins einn takt. Farðu á það slag sem þú vilt til að snúa aftur að upprunalegu nótnablaði."
+    ]
+  ],
+  "mi": [
+    [
+      "Wāhanga 4 · Whakatangi ora me te reo waiata",
+      "Hipanga whai muri",
+      "Hipanga o mua",
+      "Tirohia anō"
+    ],
+    [
+      "Te tohu rere me te tīmatanga",
+      "Ko te tohu tuatahi o te tātaki te taki kaha. Ka rangona tonutia ngā pāwhiri ahakoa kua mutu te purei. Ina reri te pūhopu, ka tīmata anō te tatau i te wā tonu e whakatangihia ai te nota tuatahi.",
+      "I «Whakatangi», kōwhiria te 4/4 ka whakakā i te tātaki. Tatauria kia whā ngā pāwhiri, kātahi ka huri ki te 6/8.",
+      "I te 6/8, e rua ngā nota hauwhā whai ira i ia tapa. Tirohia mēnā ka hoki tahi mai te tohu tuatahi me te pāwhiri tangi teitei."
+    ],
+    [
+      "Ngā wāhanga me ngā topenga",
+      "I te ripanga «Ora», he wāhanga ia haupae, he hongere ia tīwae. Ka tohu te pūtau ki tētahi wāhi o te waiata taketake. Ka huri ki tētahi wāhanga he pūtau wātea tōna, ka mutu te hongere o taua pūtau.",
+      "Whakamutua te purei i tētahi waiata he maha ōna tapa. I «Ora», tirohia ngā hua o «Tūtohu wāhanga», kātahi ka hoatu. Mā «Whakakī aunoa» e tautuhi te taki tīmata me te roa hei whakakī i te pūtau wātea.",
+      "Tīmatahia te haupae tuatahi, ka whakarite kia tīmata te tuarua i te tapa whai muri. Ka nuku te tohu purei i te huringa o te tapa. Pēhia tētahi pūtau, ko tōna hongere anake ka huri."
+    ],
+    [
+      "Te tāpiri whakaaturanga ki te whakaritenga",
+      "Ka hopu a «Hopu whakaaturanga» i ngā whakawhitinga i tū tūturu. Mā «Tāpiri ki te whakariterite» ka tāpirihia ngā nota me ngā mana mō te kaha oro me te taurite mauī, matau ki te mutunga o te waiata. Ka rerekē pea te oro paoro me ngā oro inaki.",
+      "Whakakāngia a «Hopu whakaaturanga», ka whakatangi raupapahia kia rua ngā wāhanga. Whakahekea te rēreti ka hiki anō. Pēhia «Whakamutua katoa», kātahi ko «Tāpiri ki te whakariterite».",
+      "Whakarongo ki ngā tapa kua tāpirihia. Wetekina te tāpiritanga i te mahi kotahi, ka mahia anō. Ka ngaro te whakaaturanga kāore i tāpirihia ina katia te waiata."
+    ],
+    [
+      "Te whakatangi tahi mā te waea",
+      "Ahakoa kua whakaaetia te hononga ki te rorohiko, ka noho weto tonu ngā whakaaetanga papa i te tīmatanga. Ko te hongere tuatahi i tohaina ka tīpakohia aunoa. Mā te mana katoa ka taea hoki te huri wāhanga me te whakamutu i te katoa.",
+      "Honoa a Amigo Instrument ka tuku whakaaetanga mō te hongere kotahi anake. I te waea, huakina «Papa ora», pēhia he pūtau ka nuku i te rēreti.",
+      "Tirohia i te rorohiko mēnā ko taua hongere anake i huri. Tirohia anō te tahora ina hono anō, ka tautuhi anō i ngā whakaaetanga mō ia pūrere hou."
+    ],
+    [
+      "Ngā whakawhitinga pūoro kēmu",
+      "Ka uru, ka puta ngā hongere i runga i te kaha o te kēmu. Tautuhia te wāhanga whai muri me te maha o ngā tāruarua, ka whakakā i te herenga. I te mutunga o te wāhanga ka peka te ara i runga i te kaha.",
+      "Whakakāngia a «Tūnga kēmu», ka tautuhi i te paepae pahū ki te 0.7. Hikina te kaha mai i te 0.6 ki te 0.7. Kia 2 ngā taki o te whakawhitinga. Whakatauritea a Linear rāua ko Ease o ngā ānau tekau.",
+      "Whakarongo ki te kaha oro i waenga o te whakawhitinga «Pūngao pūmau», ka tirohia te taumata teitei. Mā ✦ e whakatangi he rangi poto kia kotahi te wā i runga i te pūoro o muri. Ka rangona te whakaritenga taunoa i te pūpurei noa."
+    ],
+    [
+      "Te whakatika i te teitei o te reo waiata",
+      "I «Reo waiata», kawemai he waiata takitahi, ka kōwhiri i «Tātari aunoa». Ka puta te rārangi o te teitei tūturu o te reo me ngā poraka o ngā nota ūnga. Ka hipa ngā nota kāore i āta kitea me ngā nota poto iho i te 50 ms.",
+      "Tīpakohia aunoatia te kī pūoro, ka pēhi i «Whakatika aunoa». Tōia ngā poraka ki runga, ki raro, ka whakarite i te kaha whakatika me te wā whakawhiti. Ki te 100% te vibrato, ka mau tonu te wiri taketake.",
+      "Whakatauritea te oro taketake me te oro kua whakatikaina, ka tāpiri i te hua ki tētahi hongere hou. Mā «Huri hei tuhipuoro» ka whakatangihia ngā nota ūnga e te taonga pūoro kua tīpakohia mai i te taki o nāianei."
+    ],
+    [
+      "Te wehe i ngā ara",
+      "Ka wehe a HPSS i ngā oro pao me ngā oro toitū. Kāore e wehea ko te reo waiata anake. Ka whakamahi a {model} i te tauira kua tāutatia ki tō pūrere hei whakatau tata i te ara i tīpakohia.",
+      "Kawemai he waiata kia kaua e roa ake i te 10 meneti. Whakarongo takitahitia ki ngā hua o HPSS. Mēnā kei a koe te tauira, tīpakohia ngā pahū anake, wehea, ka whakataurite i taua wāhi tonu.",
+      "Ki te ngoikore te hua, pānuitia te whakatūpato. Ka uru pea ētahi oro taketake, ka ngaro rānei ētahi nota. Tāpirihia ngā ara e hiahiatia ana anake ki ngā hongere hou. Ka mau tonu i te aratau taunoa te wā me te takotoranga tīwharawhara o te oro taketake. Ki te ngoikore rawa te tohu AI, ka whakaaturia motuhaketia ngā kōwhiringa HPSS mō ngā pahū me te panguru, nā te tātari tohu anake. Kōwhiria ko {model} anake kia rongo i te putanga o te tauira."
+    ],
+    [
+      "Te whare pukapuka me te tiri",
+      "Rēhitatia he kōpaki ki «Āku kōnae» kia taea te rapu kōnae AMI, AMM, AML kei te taumata tuatahi o taua kōpaki. Ka tikiake hoki te ratonga whaimana i ngā kōnae hono, ka taki i te rahi me te SHA-256.",
+      "I te rārangi GitHub, tirohia te pūtake o Disco Shark me ngā tikanga whakamahi, kātahi ka tikiake. Ka tikiake ngātahitia a ArcadeBand. Tiakina ki tētahi ingoa kē i mua i te whakatika.",
+      "Puritia te kōnae hei tiri me ngā kōnae hono ki te kōpaki kotahi. Tirohia ō motika tohatoha tae atu ki ngā taonga pūoro me ngā kupu waiata, ka tuhi i te pūtake me ngā tikanga. Ka hanga noa a «Waihanga kōpaki tiri…» i ngā tārua ki tō pūrere. Kāore he tukunga ake."
+    ],
+    [
+      "Te whakahaere wā-tūturu i te pūkaha",
+      "I te kēmu ka tīmata te tatau wāhanga me te tatau hongere i te 0. Ahakoa kua whakaaetia te tono, kātahi anō ka huri te oro ina tae ki te pae kua whakaritea. Kia kotahi noa te karanga ina huri te tūnga, kaua i ia tāpare.",
+      "I te tauira stage.amm, tīmatahia a Explore, ka whakarite i a Battle kia tīmata i te paenga o te rōpū taki 4. Whakaritea a Gain ki te awhe 0~2, a Balance ki -1~1, a Intensity ki 0~1.",
+      "Whakatangihia a Accent hei tohu oro poto. Me rangona ngā pūtātara me ngā pakipaki mō te tapa kotahi anake i runga i te pūoro o muri. Hūnuku ki te taki e hiahiatia ana kia hoki ki te tuhipuoro taketake."
+    ]
+  ],
+  "yue": [
+    [
+      "第4階段 · 現場同人聲",
+      "下一步",
+      "上一步",
+      "睇多次"
+    ],
+    [
+      "拍子同起拍位",
+      "節拍器第一個標記就係強拍。停咗播放，節拍器都會繼續響。等緊錄音嗰陣，一彈第一個音，就會由嗰刻開始重新數拍。",
+      "喺「演奏」揀 4/4，開啟節拍器。數完四聲，再試吓轉做 6/8。",
+      "6/8 拍入面，兩個附點四分音符就係一小節。睇吓返到第一個標記嗰陣，係咪同時聽到高音嗰下拍子聲。"
+    ],
+    [
+      "場景同片段",
+      "「現場」個表每一橫行係一個場景，每一直欄係一個通道。每格都可以引用原曲嘅一段。轉場景嗰陣，如果嗰格係空嘅，對應嘅通道就會停。",
+      "揀首有幾個小節嘅歌，停咗播放先。喺「現場」撳「建議場景配置」，睇過結果再撳「套用建議」。用「自動填寫」定好起始拍同長度，填返啲空格。",
+      "啟動第一行，再預約第二行喺「下一小節」開始。到咗下一小節，播放標記就會移過去。淨係撳一格，就只會轉嗰個通道。"
+    ],
+    [
+      "將演出加落編曲",
+      "「錄低演出」會記低實際發生過嘅切換。撳「加落編曲」之後，首歌尾會加上音符同控制音量、聲像嘅資料。殘響同啲聲疊埋嘅效果可能會有分別。",
+      "開啟「錄低演出」，順住演奏兩個場景。將推桿拉低再推高，撳「全部停晒」之後再撳「加落編曲」。",
+      "聽吓新加嘅小節，撳一次「復原」，再撳「重做」。閂咗首歌，未加落編曲嘅演出就會冇咗。"
+    ],
+    [
+      "用手機合奏",
+      "就算喺 PC 批准咗連線，打擊墊嘅操作權限預設都係關嘅。「自動 · 揀選」會揀獲分配嘅第一個通道。有齊權限就仲可以轉場景同用「全部停晒」。",
+      "連接 Amigo Instrument，淨係畀佢控制一個通道。喺手機開「現場打擊墊」，撳一格，再郁吓推桿。",
+      "喺 PC 睇吓係咪淨係嗰個通道有變。重新連線之後都要睇吓個配置，新裝置就要重新設定權限。"
+    ],
+    [
+      "轉換遊戲音樂",
+      "緊張度有變，各個通道就會跟住加入或者退出。設定下一個場景同重播次數，再開啟條件，到切換嗰刻就會按緊張度決定行邊條路。",
+      "開啟「遊戲狀態」，將鼓嘅門檻值設做 0.7，再將緊張度由 0.6 調高到 0.7。將過渡長度設做 2 拍，喺十種曲線入面揀 Linear 同 Ease 比較吓。",
+      "聽吓「等功率」過渡到一半嗰陣嘅音量，再睇吓峰值。撳 ✦，喺背景音樂上面加播一次短樂句。一般播放器會播預設編曲。"
+    ],
+    [
+      "編輯人聲音高",
+      "喺「人聲」匯入獨唱錄音，撳「自動分析」，就會見到實際音高曲線同代表目標音嘅方塊。短過 50 ms 或者音高唔確定嘅音會跳過。",
+      "自動揀好調性之後，撳「自動校正」。上下拖動方塊，調校校正強度同過渡時間。將震音設做 100% 就可以保留原本嘅音高起伏。",
+      "比較原音同校正後嘅聲，再將結果加落新通道。撳「轉做音符」，揀咗嘅樂器就會由而家呢一拍開始演奏目標音。"
+    ],
+    [
+      "分離聲部",
+      "HPSS 會將敲擊聲同持續音分開，唔可以淨係抽出人聲。{model} 會用本機裝咗嘅模型，估算你揀嘅聲部。",
+      "匯入一首唔超過 10 分鐘嘅歌，逐個聽吓 HPSS 分離出嚟嘅聲部。有模型嘅話，淨係揀鼓嚟分離，再比較同一段嘅效果。",
+      "分離出嚟嘅聲太弱就睇吓警告。結果可能會夾雜原音，亦可能會漏咗啲音，所以淨係將需要嘅聲部加落新通道。 預設模式會保留原音嘅節奏同左右定位。AI 訊號太弱嗰陣，鼓同低音結他會另外列出淨係靠訊號分析得出嘅 HPSS 候選。淨係想聽模型輸出就單獨揀 {model}。"
+    ],
+    [
+      "資料庫同分享",
+      "喺「我嘅檔案」登記資料夾，就可以搜尋直接放喺嗰度嘅 AMI、AMM、AML 檔案。下載官方資源嗰陣，會一併下載關聯檔案，再核對檔案大小同 SHA-256。",
+      "喺 GitHub 清單睇清楚 Disco Shark 嘅來源同使用條款先下載。ArcadeBand 都會一齊下載。用「另存新檔」改個檔名再編輯。",
+      "將要分享嘅檔案同關聯檔案放喺同一個資料夾。確認你有權分發所有內容，包括樂器同歌詞，並寫低來源同使用條款。「建立分享資料夾…」淨係會喺本機整個副本，唔會上傳。"
+    ],
+    [
+      "喺引擎即時控制",
+      "遊戲入面嘅場景同通道都由 0 開始編號。就算預約成功，都要到指定嘅分界點先會轉聲。狀態有變嗰陣呼叫一次就夠，唔使每一幀都呼叫。",
+      "喺 stage.amm 例子入面啟動 Explore，以 4 拍為單位預約 Battle。將 Gain 調到 0～2，Balance 調到 -1～1，Intensity 調到 0～1。",
+      "將 Accent 當過場短樂句嚟播，聽吓銅管同拍手聲係咪淨係跟住背景音樂響一個小節。想返去原本嘅樂譜，就跳去你想要嗰拍。"
+    ]
+  ],
+  "nan": [
+    [
+      "第4階段 · 現場佮歌聲",
+      "後一步",
+      "前一步",
+      "閣看一擺"
+    ],
+    [
+      "拍號佮起拍的所在",
+      "節拍器頭一个記號就是強拍。停落來的時，節拍器猶是會響。咧等錄音的時，頭一个音一下彈落去，就對彼時閣重算拍數。",
+      "佇「Chàu-ga̍k」揀 4/4，開節拍器。算四聲了後，試看覓共伊換做 6/8。",
+      "6/8 拍，兩个附點四分音符合做一小節。看覓轉來頭一个記號的時，音較懸彼聲敢有做伙響。"
+    ],
+    [
+      "場景佮片段",
+      "「Hiān-tiûnn」的表，一橫逝是一个場景，一直欄是一个音道。一个格仔對應原曲的一段。換場景的時，若拄著空格，彼个音道就會停。",
+      "揀一條有幾若小節的歌，先停落來。佇「Hiān-tiûnn」揤「Kiàn-gī tiûnn-kíng」，看過結果才揤「Iōng kiàn-gī」。用「Tsū-tōng thiām」定起拍佮長度，共空格填予滿。",
+      "先開頭一逝，閣排第二逝佇後一小節開始。到後一小節，播放的記號就會徙過去。干焦揤一个格仔，就干焦換彼个音道。"
+    ],
+    [
+      "共演奏加落編曲",
+      "「Lo̍k ián-tsàu」會記錄實際有換的所在。揤「Ke ji̍p pian-khik」，就會佇歌尾加音符佮控制音量、左右聲位的資料。殘響佮聲相疊的效果可能會無仝。",
+      "開「Lo̍k ián-tsàu」，照順序奏兩个場景。共推桿牽落來閣推懸，揤「Lóng thîng」了後，閣揤「Ke ji̍p pian-khik」。",
+      "聽看覓新加的小節，揤一擺「Thè-hôe」，閣揤「Chò koh」。歌關起來，猶未加落編曲的演奏就無去矣。"
+    ],
+    [
+      "用手機合奏",
+      "就算 PC 已經允准連線，拍板的操作權限起初猶是關咧。「Chū-tōng · 揀」會揀頭一个分配著的音道。權限若攏有，嘛會當換場景佮用「Lóng thîng」。",
+      "連接 Amigo Instrument，干焦允准控制一个音道。用手機開「Hiān-tiûnn phah-pán」，揤一个格仔，閣徙看覓推桿。",
+      "佇 PC 看覓敢干焦彼个音道有變。閣連線了後嘛愛看配置，新裝置愛閣設定權限。"
+    ],
+    [
+      "換遊戲音樂",
+      "音道會綴緊張度的變化加入抑是退出。定好後一个場景佮重播的擺數，閣開條件，到欲換的時就照緊張度決定欲行佗一條路。",
+      "開「Iû-hì tsōng-thài」，共鼓的門檻設做 0.7。共緊張度對 0.6 調懸到 0.7。轉換的長度設做 2 拍，對十款曲線揀 Linear 佮 Ease 來比較。",
+      "聽看覓「Tíng kong-lu̍t」換到一半的音量，閣看峰值。揤 ✦，予一段短樂句佮背景音樂做伙奏一擺。一般的播放器會播預設的編曲。"
+    ],
+    [
+      "調整歌聲的音懸",
+      "佇「Kua-siann」匯入獨唱的錄音，揤「Tsū-tōng hun-sik」，就會看著實際音懸的曲線佮目標音的方塊。比 50 ms 較短抑是音懸無確定的音會跳過。",
+      "自動揀好調性，才揤「Tsū-tōng kái-tsìng」。共方塊牽懸牽低，調整校正的強度佮轉換的時間。Vibrato 設做 100% 就會留原本歌聲的振動。",
+      "共原音佮校正過的聲比較看覓，閣共結果加落新音道。揤「Uānn tsò im-hû」，揀著的樂器就會對這馬這拍開始奏目標音。"
+    ],
+    [
+      "分開聲部",
+      "HPSS 會共敲拍聲佮持續音分開，袂當干焦提歌聲出來。{model} 用本機裝好的模型來估計揀著的聲部。",
+      "匯入一條無超過 10 分鐘的歌，HPSS 分出來的聲部逐个聽看覓。若有模型，就干焦揀鼓來分，閣比較仝一段。",
+      "分出來的聲若傷弱，愛看警告。可能會摻著原音，嘛可能會漏音，干焦共需要的聲部加落新音道。 預設模式會留原音的時間佮左右位置。AI 訊號傷弱的時，鼓佮低音會另外列出干焦用訊號分析做的 HPSS 結果。欲聽模型的輸出就干焦揀 {model}。"
+    ],
+    [
+      "資料庫佮分享",
+      "佇「Guá ê tóng-àn」登記資料夾，就會當揣直接囥佇內底的 AMI、AMM、AML 檔案。下載官方資料的時，會共有連結的檔案做伙載落來，閣核對檔案大細佮 SHA-256。",
+      "佇 GitHub 的清單看清楚 Disco Shark 的出處佮使用條件才下載。ArcadeBand 嘛會做伙載落來。用「Kái-miâ chûn」換一个名才編輯。",
+      "欲分享的檔案佮有連結的檔案愛囥佇仝一个資料夾。樂器佮歌詞嘛愛確認敢有權通散布，閣寫出處佮使用條件。「Khui hun-hióng ê kiap…」干焦佇本機做副本，袂上傳。"
+    ],
+    [
+      "佇引擎即時控制",
+      "遊戲內底的場景佮音道攏對 0 開始編號。就算預約成功，嘛愛到指定的分界點才會換聲。狀態有變的時呼叫一擺就好，免逐幀攏呼叫。",
+      "佇 stage.amm 的範例先開 Explore，用 4 拍做單位預約 Battle。Gain 調佇 0～2，Balance 調佇 -1～1，Intensity 調佇 0～1。",
+      "共 Accent 當做「Té ga̍k-kù」來奏，聽看覓銅管佮拍噗仔的聲敢干焦綴背景音樂響一小節。欲轉去原本的樂譜，就徙去你欲的彼拍。"
+    ]
+  ],
+  "ain": [
+    [
+      "第4ステㇷ゚ · ライブ オㇿ ウポポ ハウェ",
+      "次のステㇷ゚",
+      "前のステㇷ゚",
+      "スイ ヌカㇻ"
+    ],
+    [
+      "拍子とハクの始まり",
+      "メトロノームの最初の印は強拍。停止中もクリックのハウェは続く。録音待機中に最初のハウェを出すと、そこからハクを数え直す。",
+      "「演奏」で 4/4 を選び、メトロノームをオンにして ヤン。クリックのハウェを4回数え、6/8 に変え ヤン。",
+      "6/8 は付点4分音符2つでシネ ショウセツ。最初の印に戻る時、高いクリックのハウェも一緒に戻るか ヌ ヤン。"
+    ],
+    [
+      "シーン オㇿ クリㇷ゚",
+      "「ライブ」の表は横一列がシーン、縦一列がチャンネル。マスは元のウポポのトゥムを参照。シーン切替時、クリㇷ゚ イサㇺ のマスではそのチャンネルが止まる。",
+      "ショウセツがいくつもあるウポポを止め、「ライブ」で「シーンの提案」の結果を ヌカㇻ ヤン。「提案を使う」を押し、空いたマスは「自動入力」で開始ハクと長さを決めて入れ ヤン。",
+      "最初の行を開始し、2行目を「次の小節」に予約 ヤン。ショウセツの境で再生の印が移る。シネ マスを押すと、そのチャンネル パテㇰ 切り替わる。"
+    ],
+    [
+      "シノッチャを編曲に加える",
+      "「シノッチャ 録音」は実際に起きた切替を記録。「編曲に加える」でウポポの終わりにノートと音量・パンの制御が加わる。残響やハウェの重なりは変わることがある。",
+      "「シノッチャ 録音」をオンにし、シーンを2つ順に演奏 ヤン。フェーダーを下げて上げ、「すべて停止」の後「編曲に加える」を押して ヤン。",
+      "加えたショウセツを ヌ ヤン。「元に戻す」を1回押し、次に「やり直す」。編曲に加えなかったシノッチャは、ウポポを閉じると消える。"
+    ],
+    [
+      "スマホでウコ シノッチャ",
+      "PCで接続を許可しても、最初はパッド操作の権限 イサㇺ。「自動 · 選択」は最初の割当チャンネルを使う。全権限ならシーン切替と「すべて停止」もできる。",
+      "Amigo Instrument をつなぎ、シネ チャンネル パテㇰ 操作を許可 ヤン。スマホで「ライブパッド」を開き、マスを押してフェーダーを動かし ヤン。",
+      "PCでそのチャンネル パテㇰ 変わるか ヌカㇻ ヤン。つなぎ直した後も配置を ヌカㇻ ヤン。アシㇼ 機器には権限をあらためて設定 ヤン。"
+    ],
+    [
+      "ゲームのウポポ切替",
+      "「ハウェの強さ」に合わせて、チャンネルのハウェが出たり止まったりする。次のシーンと繰り返し回数を決めて条件をオンにすると、境目の「ハウェの強さ」で行き先が変わる。",
+      "「ゲーム状態」をオンにし、タイコの基準を 0.7 に設定 ヤン。「ハウェの強さ」を 0.6 から 0.7 に上げ、切替の長さを2ハクにして、10種のカーブから Linear と Ease を比べ ヤン。",
+      "「等電力」の切替の真ん中で音量を ヌ ヤン。ピークも ヌカㇻ ヤン。✦ で背景のウポポに短いウポポを1回重ねる。通常のプレーヤーでは基本の編曲が聞こえる。"
+    ],
+    [
+      "ウポポ ハウェの高さを直す",
+      "「ウポポ ハウェ」に独唱を取り込み、「自動解析」で実際のハウェの高さが線に、目標のハウェがブロックになる。50 ms より短いものと高さが不確かなものは飛ばす。",
+      "調を自動で選び、「自動補正」を押して ヤン。ブロックを上下に引き、補正の強さと切替時間を調整 ヤン。ビブラート 100% で元のハウェの揺れを残す。",
+      "元のハウェと補正後のハウェを比べ、アシㇼ チャンネルに加え ヤン。「ノートに変える」で選んだ楽器が今のハクから目標のハウェを出す。"
+    ],
+    [
+      "パートを分ける",
+      "HPSS は打撃音と持続音を分ける。ウポポ ハウェ パテㇰ 取り出す機能ではない。{model} は機器に入れたローカルモデルで選んだパートを推定する。",
+      "10分以内のウポポを取り込み、HPSS で分けたハウェをシネㇷ゚ シネㇷ゚ ヌ ヤン。モデルがあればタイコ パテㇰ 選んで分け、同じトゥムを比べ ヤン。",
+      "ハウェが弱い時は警告を ヌカㇻ ヤン。元のハウェが混じることも、抜けることもある。必要なパート パテㇰ アシㇼ チャンネルに加え ヤン。 初期設定 アナㇰ 原音 ノ タイミング トゥラ 左右 ノ 位置 アン。AI 信号 ポロンノ 弱イ チキ、ドラム タ ベース タ 信号解析 パテㇰ コㇿ HPSS 候補 エネ 別表示。モデル出力 パテㇰ ヌ クス {model} パテㇰ エヤイコシㇻㇺスイ。"
+    ],
+    [
+      "ライブラリと共有",
+      "「ク ファイル」にフォルダーを登録すると、すぐ下の AMI、AMM、AML を探せる。公式ダウンロードはリンク先のファイルも受け取り、大きさと SHA-256 を確認する。",
+      "GitHub のリストで Disco Shark の出典と利用条件を ヌカㇻ ヤン。ダウンロードすると ArcadeBand も一緒に届く。「別名で保存」でレヘを変えてから編集 ヤン。",
+      "共有するファイルとリンク先のファイルは同じフォルダーに アヌ ヤン。楽器と歌詞も含めて配布の権限を ヌカㇻ ヤン。出典と利用条件を記入 ヤン。「共有フォルダー カㇻ…」は機器の中でコピーを作る パテㇰ。アップロード イサㇺ。"
+    ],
+    [
+      "エンジンでリアルタイム制御",
+      "ゲームのシーンとチャンネルの番号は 0 から。予約ができてもハウェが変わるのは指定した境目。毎フレーム呼ばず、状態が変わった時に1回 パテㇰ 呼び出し ヤン。",
+      "stage.amm の例で Explore を開始し、Battle を4ハク単位で予約 ヤン。Gain は 0～2、Balance は -1～1、Intensity は 0～1 の間で調整 ヤン。",
+      "Accent を「短いウポポ」として開始し、背景のウポポに金管楽器と手拍子のハウェがシネ ショウセツ パテㇰ 重なるか ヌ ヤン。元の楽譜に戻るには、好きなハクに移動 ヤン。"
+    ]
+  ],
+  "ceb": [
+    [
+      "Yugto 4 · Live ug tingog",
+      "Sunod nga lakang",
+      "Miaging lakang",
+      "Tan-awa pag-usab"
+    ],
+    [
+      "Sukod ug sinugdanan",
+      "Ang unang marka sa metronomo mao ang kusog nga kumpas. Padayon ang mga klik bisan kon gihunong ang pagtukar. Kon andam na ang pagrekord, magsugod pag-usab ang ihap sa pagtukar nimo sa unang nota.",
+      "Sa «Tukar», pilia ang 4/4 ug paandara ang metronomo. Pag-ihap og upat ka klik ug ibalhin sa 6/8.",
+      "Sa 6/8, duha ka kuwarta nga nota nga may tuldok ang usa ka bar. Susiha kon dungan bang mobalik ang unang marka ug ang klik nga taas og tono."
+    ],
+    [
+      "Mga eksena ug clip",
+      "Sa lamesa sa Live, eksena ang matag laray ug kanal ang matag kolum. Ang sel nagtumong sa bahin sa orihinal nga kanta. Kon mobalhin og eksena, mohunong ang kanal nga walay sulod ang sel.",
+      "Hunonga ang kantang adunay daghang bar. Sa Live, susiha ang resulta sa «Isugyot ang mga eksena» ug iaplikar kini. Gamita ang «Awtomatikong pun-an» aron itakda ang unang kumpas ug ang gitas-on sa bakanteng sel.",
+      "Sugdi ang unang laray ug iskedyul ang ikaduha sa sunod nga bar. Mobalhin ang marka sa pagtukar sa pag-ilis sa bar. Kon usa ka sel ang pisliton, ang kanal ra niini ang mausab."
+    ],
+    [
+      "Gikan sa pasundayag ngadto sa areglo",
+      "Ang «Irekord ang pasundayag» magtipig sa mga pagbalhin nga nahitabo gyod. Ang «Idugang sa areglo» magdugang og mga nota ug kontrol sa kakusog ug posisyon sa tingog sa wala ug tuo sa tumoy sa kanta. Posibleng mausab ang lanog ug ang nagdungan nga mga tingog.",
+      "Paandara ang «Irekord ang pasundayag» ug isunod pagtukar ang duha ka eksena. Ipaubos ug ipataas pag-usab ang fader. Pislita ang «Hunonga tanan» ug dayon ang «Idugang sa areglo».",
+      "Paminawa ang mga bar nga gidugang. I-undo ang pagdugang sa usa lang ka lakang ug i-redo kini. Kon sirad-an ang kanta, mawala ang pasundayag nga wala idugang sa areglo."
+    ],
+    [
+      "Pagdungan og tukar gamit ang telepono",
+      "Bisan og giaprobahan na ang koneksyon sa PC, patay gihapon sa sinugdan ang permiso sa mga pad. Ang awtomatikong pagpili mogamit sa unang gitugyan nga kanal. Ang bug-os nga permiso motugot usab sa pagbalhin og eksena ug pagpahunong sa tanan.",
+      "Ikonektar ang Amigo Instrument ug tugoti ang usa ra ka kanal. Sa telepono, ablihi ang «Live nga mga pad», pislita ang usa ka sel ug ibalhin ang fader.",
+      "Susiha sa PC kon kana ra bang kanal ang nausab. Susiha usab ang pagkahan-ay human makonektar pag-usab ug itakda pag-usab ang mga permiso sa bag-ong aparato."
+    ],
+    [
+      "Pagbalhin sa musika sa dula",
+      "Mosulod ug mogawas ang mga kanal sumala sa kakusog. Itakda ang sunod nga eksena ug ang gidaghanon sa pagsubli. Kon aktibo ang kondisyon, mag-agad sa kakusog ang agian sa kataposan sa eksena.",
+      "Paandara ang «Kahimtang sa dula» ug itakda sa 0.7 ang utlanan sa mga tambol. Ipataas ang kakusog gikan sa 0.6 ngadto sa 0.7. Itakda sa 2 ka kumpas ang pagbalhin ug itandi ang Linear ug Ease sa napulo ka kurba.",
+      "Paminawa ang kakusog sa tingog sa tunga sa pagbalhin nga «Parehas nga gahom» ug susiha ang kinatas-ang lebel. Gamita ang ✦ sa pagtukar og mubo nga hugpong sa mga nota kausa ibabaw sa musika sa luyo. Ang naandang areglo ang madungog sa ordinaryong player."
+    ],
+    [
+      "Pag-usab sa tono sa pagkanta",
+      "Sa «Tingog», pag-import og solo nga pagkanta ug pilia ang «Awtomatikong pagtuki». Makita ang linya sa aktuwal nga tono ug mga bloke sa gitumong nga mga nota. Laktawan ang mga notang dili tino o mas mubo sa 50 ms.",
+      "Awtomatikong pilia ang tonalidad ug pislita ang «Awtomatikong tul-id». Guyora ang mga bloke pataas o paubos ug ipahiangay ang kusog sa pagtul-id ug oras sa pagbalhin. Ang vibrato nga 100% mopabilin sa orihinal nga pagkurog.",
+      "Itandi ang orihinal ug ang gitul-id nga tingog, unya idugang ang resulta sa bag-ong kanal. Sa «Himoang mga nota», tukaron sa piniling instrumento ang gitumong nga mga nota sugod sa kasamtangang kumpas."
+    ],
+    [
+      "Pagbulag sa mga bahin",
+      "Ibulag sa HPSS ang mga tingog sa paghapak gikan sa mga tingog nga molungtad. Dili kini tiglain sa tingog sa mag-aawit lang. Gamiton sa {model} ang lokal nga modelong na-install aron banabanaon ang gipiling bahin.",
+      "Pag-import og kanta nga dili molapas sa 10 ka minuto ug paminawa ang matag resulta sa HPSS nga bulag. Kon naa ang modelo, pilia ug ibulag ang mga tambol lang ug itandi ang samang bahin.",
+      "Kon hinay ang resulta, basaha ang pasidaan. Posibleng masagol ang orihinal nga tingog o may makulang nga mga nota. Idugang sa bag-ong mga kanal ang gikinahanglan lang nga mga bahin. Ang naandang paagi magpabilin sa orihinal nga tayming ug posisyon sa stereo. Kon luya kaayo ang signal sa AI, lahi nga mga sugyot sa HPSS alang sa tambol ug bajo ang ipakita gikan lang sa pagtuki sa signal. Pilia ang {model} lang aron madungog ang resulta sa modelo."
+    ],
+    [
+      "Librarya ug pagpaambit",
+      "Irehistro ang folder sa «Akong mga file» aron makapangita og AMI, AMM ug AML nga direktang anaa sa maong folder. Ang opisyal nga pag-download moapil sa mga nalambigit nga file ug mosusi sa gidak-on ug SHA-256.",
+      "Sa lista sa GitHub, susiha ang gigikanan ug mga kondisyon sa paggamit sa Disco Shark ug i-download kini. Apil sa pag-download ang ArcadeBand. Tipigi kini sa laing ngalan una usba.",
+      "Ibutang sa usa ka folder ang file nga ipaambit ug ang mga file nga nalambigit niini. Susiha ang katungod sa pag-apod-apod apil sa mga instrumento ug liriko, ug isulat ang gigikanan ug mga kondisyon. Ang «Paghimo og folder sa pagpaambit…» maghimo lang og lokal nga mga kopya ug walay i-upload."
+    ],
+    [
+      "Pagkontrol sa engine sa tinuod nga oras",
+      "Sa dula, magsugod sa 0 ang pagnumero sa mga eksena ug kanal. Bisan malampusong naiskedyul ang pagbalhin, sa gitakdang utlanan pa mausab ang tingog. Tawga kausa lang kon mausab ang kahimtang, dili sa matag frame.",
+      "Sa pananglitan nga stage.amm, sugdi ang Explore ug iskedyul ang Battle sa utlanan sa matag 4 ka kumpas. Ipasibo ang Gain sulod sa 0~2, Balance sa -1~1 ug Intensity sa 0~1.",
+      "Patukara ang Accent isip stinger. Susiha kon usa ra ka bar madungog ang mga instrumentong tumbaga ug palakpak ibabaw sa musika sa luyo. Balhin sa gusto nimong kumpas aron mobalik sa orihinal nga partitura."
+    ]
+  ],
+  "ug": [
+    [
+      "4-باسقۇچ · نەق مەيدان ۋە ناخشا ئاۋازى",
+      "كېيىنكى باسقۇچ",
+      "ئالدىنقى باسقۇچ",
+      "قايتا كۆرۈش"
+    ],
+    [
+      "تاكت ئۆلچىمى ۋە باشلىنىش نۇقتىسى",
+      "مېترونومدىكى تۇنجى بەلگە كۈچلۈك زەربىنى كۆرسىتىدۇ. چېلىش توختىغاندىمۇ تىكىلداش داۋاملىشىدۇ. خاتىرىلەشكە تەييار ھالەتتە تۇنجى نوتىنى چالغان ھامان ساناش قايتىدىن باشلىنىدۇ.",
+      "«چېلىش»تا 4/4 نى تاللاپ مېترونومنى ئېچىڭ. تۆت قېتىم تىكىلدىغاندىن كېيىن 6/8 گە ئالماشتۇرۇڭ.",
+      "6/8 ئۆلچىمىدە ئىككى چېكىتلىك چارەك نوتا بىر تاكتنى تەشكىل قىلىدۇ. تۇنجى بەلگە بىلەن ئىنچىكە تىكىلداشنىڭ تەڭ قايتىدىغانلىقىنى تەكشۈرۈڭ."
+    ],
+    [
+      "سەھنە ۋە بۆلەكلەر",
+      "«نەق مەيدان» جەدۋىلىدىكى ھەر بىر قۇر بىر سەھنە، ھەر بىر ئىستون بىر قانال. كاتەكچە ئەسلى ناخشىنىڭ بىر بۆلىكىنى كۆرسىتىدۇ. سەھنە ئالماشقاندا بوش كاتەكچىگە ماس قانال توختايدۇ.",
+      "بىر نەچچە تاكتلىق ناخشىنى توختىتىڭ. «نەق مەيدان»دا «سەھنە تەۋسىيە قىلىش» نەتىجىسىنى كۆرۈپ ئاندىن قوللىنىڭ. «ئاپتوماتىك تولدۇرۇش» ئارقىلىق باشلىنىش زەربىسى بىلەن ئۇزۇنلۇقىنى بەلگىلەپ بوش كاتەكچىنى تولدۇرۇڭ.",
+      "تۇنجى قۇرنى باشلاپ، ئىككىنچى قۇرنى كېيىنكى تاكتتا باشلىنىدىغان قىلىپ ئورۇنلاشتۇرۇڭ. تاكت ئالماشقاندا چېلىش بەلگىسى يۆتكىلىدۇ. بىر كاتەكچىنى باسسىڭىز شۇ قاناللا ئۆزگىرىدۇ."
+    ],
+    [
+      "نەق مەيدان ئورۇنلىشىنى ناخشىغا قوشۇش",
+      "«ئورۇنلاشنى خاتىرىلەش» ئەمەلىي يۈز بەرگەن ئالماشتۇرۇشلارنى خاتىرىلەيدۇ. «ئورۇنلاشتۇرۇشقا قوشۇش» ناخشا ئاخىرىغا نوتىلارنى ھەمدە ئاۋاز مىقدارى ۋە ئوڭ-سول تەڭشەكلىرىنى قوشىدۇ. ئەكس سادا ۋە ئۈستىگە چۈشكەن ئاۋازلار پەرقلىق ئاڭلىنىشى مۇمكىن.",
+      "«ئورۇنلاشنى خاتىرىلەش»نى ئېچىپ ئىككى سەھنىنى ئارقا-ئارقىدىن چېلىڭ. سىيرىلغۇچنى چۈشۈرۈپ ئاندىن كۆتۈرۈڭ. «ھەممىنى توختىتىش»نى، ئاندىن «ئورۇنلاشتۇرۇشقا قوشۇش»نى بېسىڭ.",
+      "قوشۇلغان تاكتلارنى ئاڭلاڭ، قوشۇشنى بىر قېتىمدىلا بىكار قىلىپ ئاندىن قايتا ئىجرا قىلىڭ. ناخشىنى ياپقاندا قوشۇلمىغان ئورۇنلاش خاتىرىسى يوقىلىدۇ."
+    ],
+    [
+      "تېلېفوندا تەڭ چېلىش",
+      "كومپيۇتېردا ئۇلىنىشنى تەستىقلىغاندىن كېيىنمۇ تاختىنى كونترول قىلىش ئىجازىتى سۈكۈتتە تاقاق بولىدۇ. ئاپتوماتىك تاللاش تۇنجى تەقسىملەنگەن قانالنى تاللايدۇ. تولۇق ئىجازەت بىلەن سەھنىنى ئالماشتۇرۇش ۋە ھەممىنى توختىتىشقىمۇ بولىدۇ.",
+      "Amigo Instrument نى ئۇلاپ پەقەت بىر قانالغا ئىجازەت بېرىڭ. تېلېفوندا «نەق مەيدان تاختىسى»نى ئېچىپ بىر كاتەكچىنى بېسىڭ، ئاندىن سىيرىلغۇچنى يۆتكەڭ.",
+      "كومپيۇتېردا شۇ قانالنىڭلا ئۆزگەرگەنلىكىنى تەكشۈرۈڭ. قايتا ئۇلانغاندىن كېيىنمۇ ئورۇنلاشتۇرۇلۇشىنى تەكشۈرۈڭ، يېڭى ئۈسكۈنىگە ئىجازەتنى قايتا بەلگىلەڭ."
+    ],
+    [
+      "ئويۇن مۇزىكىسىنى ئالماشتۇرۇش",
+      "قاناللار كۈچلۈكلۈككە قاراپ چېلىشقا قوشۇلىدۇ ياكى چېكىنىدۇ. كېيىنكى سەھنە بىلەن تەكرارلاش قېتىم سانىنى بەلگىلەپ شەرتنى ئاچسىڭىز، سەھنە ئاخىرىدا كۈچلۈكلۈككە قاراپ يول ئايرىلىدۇ.",
+      "«ئويۇن ھالىتى»نى ئېچىپ دۇمباقنىڭ چەك قىممىتىنى 0.7 قىلىڭ. كۈچلۈكلۈكنى 0.6 دىن 0.7 گە كۆتۈرۈڭ. ئۆتۈش ۋاقتىنى 2 زەربە قىلىپ، ئون ئەگرى سىزىق ئىچىدىكى Linear بىلەن Ease نى سېلىشتۇرۇڭ.",
+      "«تەڭ قۇۋۋەت»نى ئېچىپ ئۆتۈشنىڭ ئوتتۇرىسىدىكى ئاۋاز مىقدارىنى ئاڭلاڭ ۋە چوققا قىممىتىنى تەكشۈرۈڭ. ✦ ئارقىلىق ئارقا كۆرۈنۈش مۇزىكىسىغا قوشۇپ قىسقا بىر مۇزىكا جۈملىسىنى بىر قېتىم چېلىڭ. ئادەتتىكى قويغۇچتا سۈكۈتتىكى ئورۇنلاشتۇرۇش ئاڭلىنىدۇ."
+    ],
+    [
+      "ناخشا ئاۋازىنىڭ ئېگىزلىكىنى تەھرىرلەش",
+      "«ناخشا ئاۋازى»دا يالغۇز كىشىلىك ناخشىنى ئەكىرىپ «ئاپتوماتىك تەھلىل»نى باسسىڭىز، ئەمەلىي ئاۋاز ئېگىزلىكى سىزىقى ۋە نىشان نوتا بۆلەكلىرى كۆرۈنىدۇ. 50 ms تىن قىسقا ياكى ئېنىقسىز نوتىلار ئاتلاپ ئۆتۈلىدۇ.",
+      "توناللىقنى ئاپتوماتىك تاللاپ «ئاپتوماتىك تۈزىتىش»نى بېسىڭ. بۆلەكلەرنى يۇقىرى-تۆۋەن سۆرەپ تۈزىتىش كۈچى بىلەن ئۆتۈش ۋاقتىنى تەڭشەڭ. ۋىبراتونى 100% قىلسىڭىز ئەسلى تىترەش ساقلىنىدۇ.",
+      "ئەسلى ئاۋاز بىلەن تۈزىتىلگەن ئاۋازنى سېلىشتۇرۇپ يېڭى قانالغا قوشۇڭ. «نوتىغا ئايلاندۇرۇش»نى باسسىڭىز تاللانغان چالغۇ نىشان نوتىلارنى ھازىرقى زەربىدىن باشلاپ چالىدۇ."
+    ],
+    [
+      "قىسىملارنى ئايرىش",
+      "HPSS زەربە ئاۋازلىرى بىلەن سوزۇلما ئاۋازلارنى ئايرىيدۇ. ئۇ ناخشا ئاۋازىنىلا ئايرىپ چىقارمايدۇ. {model} يەرلىكتە ئورنىتىلغان مودېل ئارقىلىق تاللانغان قىسىمنى مۆلچەرلەيدۇ.",
+      "ئۇزۇنلۇقى 10 مىنۇتتىن ئاشمايدىغان ناخشىنى ئەكىرىپ HPSS نەتىجىلىرىنى ئايرىم ئاڭلاڭ. مودېل بولسا پەقەت دۇمباقنى تاللاپ ئايرىڭ ۋە ئوخشاش بۆلەكنى سېلىشتۇرۇڭ.",
+      "نەتىجە ئاجىز بولسا ئاگاھلاندۇرۇشنى كۆرۈڭ. ئەسلى ئاۋاز ئارىلىشىپ قېلىشى ياكى بەزى نوتىلار چۈشۈپ قېلىشى مۇمكىن، شۇڭا يېڭى قاناللارغا كېرەكلىك قىسىملىرىنىلا قوشۇڭ. كۆڭۈلدىكى ھالەت ئەسلى ۋاقىت ۋە ستېرېئو ئورۇننى ساقلايدۇ. AI سىگنالى بەك ئاجىز بولسا، دۇمباق ۋە باس ئۈچۈن پەقەت سىگنال تەھلىلىدىن ئېلىنغان HPSS تاللانمىلىرى ئايرىم كۆرسىتىلىدۇ. مودېل چىقىرىشىنىلا ئاڭلاش ئۈچۈن {model} نىلا تاللاڭ."
+    ],
+    [
+      "ئامبار ۋە ئورتاقلىشىش",
+      "«ھۆججەتلىرىم»دە قىسقۇچنى تىزىملاتسىڭىز بىۋاسىتە شۇ قىسقۇچتىكى AMI، AMM ۋە AML ھۆججەتلىرىنى ئىزدىيەلەيسىز. رەسمىي چۈشۈرۈشتە باغلانغان ھۆججەتلەرمۇ چۈشۈرۈلۈپ، چوڭلۇقى ۋە SHA-256 قىممىتى تەكشۈرۈلىدۇ.",
+      "GitHub تىزىملىكىدىن Disco Shark نىڭ مەنبەسى بىلەن ئىشلىتىش شەرتلىرىنى تەكشۈرۈپ ئاندىن چۈشۈرۈڭ. ArcadeBand مۇ بىللە چۈشۈرۈلىدۇ. باشقا نامدا ساقلاپ تەھرىرلەڭ.",
+      "ئورتاقلىشىدىغان ھۆججەت بىلەن ئۇنىڭغا باغلانغان ھۆججەتلەرنى بىر قىسقۇچقا قويۇڭ. چالغۇ ۋە ناخشا تېكىستىنىمۇ تارقىتىش ھوقۇقىڭىز بارلىقىنى تەكشۈرۈپ مەنبە ۋە شەرتلەرنى يېزىڭ. «ئورتاق قىسقۇچ قۇرۇش…» يەرلىك نۇسخىلارنىلا قۇرىدۇ، ھۆججەت يۈكلىمەيدۇ."
+    ],
+    [
+      "ماتوردا شۇئان كونترول قىلىش",
+      "ئويۇندا سەھنە ۋە قانال نومۇرى 0 دىن باشلىنىدۇ. ۋاقىت بەلگىلەش مۇۋەپپەقىيەتلىك بولسىمۇ، ئاۋاز بەلگىلەنگەن چېگرادىلا ئۆزگىرىدۇ. ھەر بىر كادىرغا چاقىرماي، ھالەت ئۆزگەرگەندە بىر قېتىملا چاقىرىڭ.",
+      "stage.amm مىسالىدا Explore نى باشلاپ، Battle نى ھەر 4 زەربىنىڭ چېگرىسىدا باشلىنىدىغان قىلىپ بەلگىلەڭ. Gain نى 0~2، Balance نى -1~1، Intensity نى 0~1 دائىرىسىدە تەڭشەڭ.",
+      "Accent نى قىسقا ئۈن سۈپىتىدە قويۇپ، ئارقا مۇزىكا ئۈستىدە مىس پۈۋلىمە چالغۇلار بىلەن چاۋاك ئاۋازىنىڭ پەقەت بىر تاكتلا ئاڭلىنىدىغانلىقىنى تەكشۈرۈڭ. ئەسلى نوتىغا قايتىش ئۈچۈن لازىملىق زەربىگە يۆتكىلىڭ."
+    ]
+  ],
+  "ur": [
+    [
+      "مرحلہ 4 · لائیو اور گائیکی",
+      "اگلا مرحلہ",
+      "پچھلا مرحلہ",
+      "دوبارہ دیکھیں"
+    ],
+    [
+      "تال اور نقطۂ آغاز",
+      "میٹرونوم کا پہلا نشان زور والی ضرب دکھاتا ہے۔ گانا روکنے پر بھی کلک جاری رہتی ہے۔ ریکارڈنگ تیار ہو تو پہلا نوٹ بجاتے ہی گنتی نئے سرے سے شروع ہوتی ہے۔",
+      "«بجائیں» میں 4/4 منتخب کرکے میٹرونوم چلائیں۔ چار کلک گن کر 6/8 پر منتقل ہوں۔",
+      "6/8 میں دو نقطہ دار چوتھائی نوٹ مل کر ایک بار بناتے ہیں۔ دیکھیں کہ پہلا نشان اور اونچے سُر کی کلک ایک ساتھ لوٹتے ہیں۔"
+    ],
+    [
+      "مناظر اور کلپس",
+      "لائیو جدول میں قطاریں مناظر اور کالم چینل ہیں۔ ہر خانہ اصل گانے کے ایک حصے کا حوالہ دیتا ہے۔ منظر بدلتے وقت خالی خانے کا چینل رک جاتا ہے۔",
+      "کئی بار پر مشتمل گانا روکیں۔ «لائیو» میں «مناظر تجویز کریں» کا نتیجہ دیکھ کر لاگو کریں۔ خالی خانہ بھرنے کے لیے «خودکار اندراج» سے ابتدائی ضرب اور طوالت طے کریں۔",
+      "پہلی قطار چلائیں اور دوسری کو اگلے بار کے لیے مقرر کریں۔ بار بدلتے ہی پلے بیک کا نشان منتقل ہو جائے گا۔ ایک خانہ دبانے سے صرف اسی کا چینل بدلے گا۔"
+    ],
+    [
+      "پرفارمنس کو ترتیب میں شامل کرنا",
+      "«پرفارمنس ریکارڈ کریں» صرف وہ تبدیلیاں محفوظ کرتا ہے جو واقعی ہوئیں۔ «ترتیب میں شامل کریں» سے گانے کے آخر میں نوٹ اور آواز کی سطح اور دائیں بائیں تقسیم کے کنٹرول شامل ہوتے ہیں۔ گونج اور ایک دوسرے پر چڑھنے والی آوازیں مختلف سنائی دے سکتی ہیں۔",
+      "«پرفارمنس ریکارڈ کریں» فعال کرکے یکے بعد دیگرے دو مناظر بجائیں۔ سلائیڈر نیچے کرکے دوبارہ اوپر کریں۔ «سب روکیں» کے بعد «ترتیب میں شامل کریں» دبائیں۔",
+      "شامل کیے گئے بار سنیں، ایک ہی قدم میں یہ اضافہ واپس لیں اور پھر دوبارہ کریں۔ گانا بند کرنے پر وہ پرفارمنس ضائع ہو جائے گی جسے ترتیب میں شامل نہیں کیا۔"
+    ],
+    [
+      "فون پر مل کر بجانا",
+      "کمپیوٹر پر کنکشن منظور کرنے کے بعد بھی پیڈ کا کنٹرول بطور ڈیفالٹ بند رہتا ہے۔ خودکار انتخاب میں پہلا تفویض کردہ چینل چنا جاتا ہے۔ مکمل اجازت سے منظر بدلنا اور سب روکنا بھی ممکن ہے۔",
+      "Amigo Instrument کو جوڑیں اور صرف ایک چینل کی اجازت دیں۔ فون پر «لائیو پیڈ» کھولیں، ایک خانہ دبائیں اور پھر سلائیڈر حرکت دیں۔",
+      "کمپیوٹر پر دیکھیں کہ صرف وہی چینل بدل رہا ہے۔ دوبارہ جڑنے پر بھی ترتیب دیکھیں اور ہر نئے آلے کے لیے ازسرنو اجازتیں مقرر کریں۔"
+    ],
+    [
+      "کھیل کی موسیقی میں تبدیلیاں",
+      "شدت کے مطابق چینل شامل ہوتے اور نکلتے ہیں۔ اگلا منظر اور تکرار کی تعداد طے کرکے شرط فعال کریں تو منظر کے اختتام پر شدت کے مطابق راستہ بدلتا ہے۔",
+      "«کھیل کی حالت» فعال کریں اور ڈرم کی حد 0.7 رکھیں۔ شدت 0.6 سے بڑھا کر 0.7 کریں۔ منتقلی کا دورانیہ 2 ضربیں رکھیں اور دس منحنی خطوط میں سے Linear اور Ease کا موازنہ کریں۔",
+      "«یکساں طاقت» کے ساتھ منتقلی کے درمیان آواز کی سطح سنیں اور اس کی بلند ترین سطح جانچیں۔ ✦ سے پس منظر کی موسیقی کے ساتھ ایک مختصر دھن ایک بار بجائیں۔ عام پلیئر میں طے شدہ ترتیب سنائی دیتی ہے۔"
+    ],
+    [
+      "گائیکی کے سُر میں ترمیم",
+      "«گائیکی» میں کسی ایک گلوکار کی تنہا آواز درآمد کرکے «خودکار تجزیہ» دبائیں۔ اصل سُر کی لکیر اور مطلوبہ نوٹوں کے بلاک نظر آئیں گے۔ 50 ms سے چھوٹے یا غیر یقینی نوٹ چھوڑ دیے جاتے ہیں۔",
+      "گانے کا اسکیل خودکار طور پر منتخب کریں اور «خودکار درستی» دبائیں۔ بلاک اوپر نیچے کھینچیں اور درستی کی شدت اور منتقلی کا وقت طے کریں۔ وائبریٹو 100% رکھنے سے اصل لرزش برقرار رہتی ہے۔",
+      "اصل اور درست کی گئی آواز کا موازنہ کرکے نتیجہ نئے چینل میں شامل کریں۔ «نوٹوں میں بدلیں» دبانے سے منتخب ساز موجودہ ضرب سے مطلوبہ نوٹ بجاتا ہے۔"
+    ],
+    [
+      "حصے الگ کرنا",
+      "HPSS ضرب کی آوازوں کو مسلسل آوازوں سے الگ کرتا ہے۔ یہ صرف گلوکار کی آواز نہیں نکالتا۔ {model} آلے پر نصب مقامی ماڈل کی مدد سے منتخب حصے کا تخمینہ لگاتا ہے۔",
+      "زیادہ سے زیادہ 10 منٹ کا گانا درآمد کریں اور HPSS کے نتائج الگ الگ سنیں۔ ماڈل موجود ہو تو صرف ڈرم منتخب کرکے الگ کریں اور اسی حصے کا موازنہ کریں۔",
+      "نتیجہ کمزور ہو تو تنبیہ پڑھیں۔ اصل آواز مل سکتی ہے یا کچھ نوٹ چھوٹ سکتے ہیں، اس لیے صرف ضروری حصے نئے چینلوں میں شامل کریں۔ طے شدہ انداز اصل وقت اور اسٹیریو میں آواز کی جگہ برقرار رکھتا ہے۔ اگر AI کا سگنل بہت کمزور ہو تو ڈرم اور بیس کے لیے صرف سگنل کے تجزیے سے حاصل کردہ HPSS تجاویز الگ دکھائی جاتی ہیں۔ صرف ماڈل کا نتیجہ سننے کے لیے اکیلا {model} منتخب کریں۔"
+    ],
+    [
+      "لائبریری اور اشتراک",
+      "«میری فائلیں» میں فولڈر درج کرنے سے آپ براہ راست اس میں موجود AMI، AMM اور AML فائلیں تلاش کر سکتے ہیں۔ سرکاری فہرست سے ڈاؤن لوڈ کرتے وقت منسلک فائلیں بھی آتی ہیں اور سائز اور SHA-256 کی جانچ ہوتی ہے۔",
+      "GitHub کی فہرست میں Disco Shark کا ماخذ اور استعمال کی شرائط دیکھ کر اسے ڈاؤن لوڈ کریں۔ ArcadeBand بھی ساتھ ڈاؤن لوڈ ہو گا۔ دوسرے نام سے محفوظ کرکے ترمیم کریں۔",
+      "جس فائل کا اشتراک کرنا ہے اسے اور اس سے منسلک فائلوں کو ایک ہی فولڈر میں رکھیں۔ سازوں اور گانے کے بول سمیت سبھی کے حقوقِ تقسیم کی تصدیق کریں اور ماخذ اور شرائط لکھیں۔ «مشترکہ فولڈر بنائیں…» صرف مقامی نقلیں بناتا ہے اور کچھ اپ لوڈ نہیں کرتا۔"
+    ],
+    [
+      "انجن میں فوری کنٹرول",
+      "کھیل میں مناظر اور چینلوں کی گنتی 0 سے شروع ہوتی ہے۔ وقت کامیابی سے مقرر ہونے پر بھی آواز مقررہ حد پر ہی بدلتی ہے۔ ہر فریم پر کال کرنے کے بجائے صرف حالت بدلنے پر ایک بار کال کریں۔",
+      "stage.amm کی مثال میں Explore چلائیں اور Battle کو 4 ضربوں کے وقفے کی حد پر شروع کرنے کا وقت مقرر کریں۔ Gain کو 0~2، Balance کو -1~1 اور Intensity کو 0~1 کی حدود میں رکھیں۔",
+      "Accent کو بطور سٹنگر چلائیں اور دیکھیں کہ پس منظر کی موسیقی کے ساتھ پیتل کے ساز اور تالیاں صرف ایک بار کی مدت تک سنائی دیں۔ اصل نوٹیشن پر واپس جانے کے لیے مطلوبہ ضرب پر جائیں۔"
+    ]
+  ],
+  "sd": [
+    [
+      "مرحلو 4 · لائيو ۽ ڳائڻ",
+      "اڳيون مرحلو",
+      "پويون مرحلو",
+      "ٻيهر ڏسو"
+    ],
+    [
+      "تال ۽ شروعات",
+      "ميٽرونوم جو پهريون نشان زور واري ڌڪ کي ڏيکاري ٿو. گانو روڪڻ تي به ٽڪ ٽڪ جاري رهي ٿي. رڪارڊنگ لاءِ تيار حالت ۾ پهريون نوٽ وڄائڻ سان ئي ڳڻپ نئين سر شروع ٿئي ٿي.",
+      "«وڄايو» ۾ 4/4 چونڊي ميٽرونوم هلايو. چار ٽڪون ڳڻي پوءِ 6/8 تي وڃو.",
+      "6/8 ۾ ٻه ٽٻڪي وارا چوٿائي نوٽ گڏجي هڪ بار ٺاهين ٿا. ڏسو ته پهريون نشان ۽ اوچي سُر واري ٽڪ گڏ موٽن ٿا."
+    ],
+    [
+      "منظر ۽ ڪلپ",
+      "لائيو جدول جون قطارون منظر آهن ۽ ڪالم چينل آهن. هر خانو اصل گاني جي هڪ حصي ڏانهن اشارو ڪري ٿو. منظر بدلجڻ تي خالي خاني وارو چينل رڪجي ٿو.",
+      "گهڻن بارن وارو گانو روڪيو. «لائيو» ۾ «منظر تجويز ڪريو» جو نتيجو ڏسي لاڳو ڪريو. خالي خاني لاءِ «پاڻ ڀريو» سان شروعاتي ڌڪ ۽ ڊيگهه مقرر ڪريو.",
+      "پهرين قطار هلايو ۽ ٻي قطار ايندڙ بار لاءِ مقرر ڪريو. بار بدلجڻ تي هلڻ جو نشان اڳتي وڌندو. هڪ خانو دٻائڻ سان رڳو ان جو چينل بدلجندو."
+    ],
+    [
+      "پيشڪش کي ترتيب ۾ شامل ڪرڻ",
+      "«پيشڪش رڪارڊ ڪريو» رڳو اهي تبديليون لکي ٿو جيڪي واقعي ٿيون. «ترتيب ۾ شامل ڪريو» سان گاني جي پڇاڙيءَ ۾ نوٽ، آواز جي سطح ۽ ساڄي کاٻي ورڇ جا ڪنٽرول شامل ٿين ٿا. پڙاڏو ۽ هڪ ٻئي مٿان ايندڙ آواز مختلف ٻڌڻ ۾ اچي سگهن ٿا.",
+      "«پيشڪش رڪارڊ ڪريو» چالو ڪري ٻه منظر هڪ ٻئي پٺيان وڄايو. سلائيڊر هيٺ ڪري وري مٿي آڻيو. «سڀ روڪيو» کان پوءِ «ترتيب ۾ شامل ڪريو» دٻايو.",
+      "شامل ڪيل بار ٻڌو، واڌ کي هڪ ئي قدم ۾ واپس وٺو ۽ وري لاڳو ڪريو. گانو بند ڪرڻ سان ترتيب ۾ شامل نه ڪيل پيشڪش ختم ٿي ويندي."
+    ],
+    [
+      "فون سان گڏجي وڄائڻ",
+      "ڪمپيوٽر تي ڳانڍاپو منظور ڪرڻ کان پوءِ به شروعات ۾ پيڊ هلائڻ جي اجازت بند هوندي آهي. پاڻمرادو چونڊ پهريون سونپيل چينل چونڊي ٿي. مڪمل اجازت سان منظر به بدلائي سگهجن ٿا ۽ سڀ چينل به روڪي سگهجن ٿا.",
+      "Amigo Instrument ڳنڍيو ۽ رڳو هڪ چينل جي اجازت ڏيو. فون تي «لائيو پيڊ» کوليو، هڪ خانو دٻايو ۽ پوءِ سلائيڊر کي هلايو.",
+      "ڪمپيوٽر تي ڏسو ته رڳو اهو چينل بدلجي ٿو. ٻيهر ڳنڍڻ کان پوءِ به ترتيب ڏسو ۽ نئين ڊوائيس لاءِ اجازتون نئين سر مقرر ڪريو."
+    ],
+    [
+      "راند جي موسيقيءَ ۾ تبديليون",
+      "شدت موجب چينل شامل ٿين ٿا يا نڪري وڃن ٿا. اڳيون منظر ۽ ورجاءَ جو انگ مقرر ڪري شرط چالو ڪريو ته منظر جي پڄاڻيءَ تي شدت موجب رستو بدلجي.",
+      "«راند جي حالت» چالو ڪريو ۽ ڊرم جي حد 0.7 رکو. شدت 0.6 کان وڌائي 0.7 ڪريو. تبديليءَ جو وقت 2 ڌڪ رکو ۽ ڏهن وڪڙن مان Linear ۽ Ease جي ڀيٽ ڪريو.",
+      "«برابر طاقت» سان تبديليءَ جي وچ ۾ آواز جي سطح ٻڌو ۽ وڌ ۾ وڌ سطح ڏسو. ✦ سان پسمنظر جي موسيقيءَ مٿان ننڍڙي ڌن هڪ ڀيرو وڄايو. عام پليئر ۾ اڳواٽ مقرر ڪيل ترتيب ٻڌڻ ۾ ايندي."
+    ],
+    [
+      "ڳائڻ جو سُر سنوارڻ",
+      "«ڳائڻ» ۾ اڪيلي ڳائڻي جو آواز آڻي «خودڪار تجزيو» دٻايو. اصل سُر جي ليڪ ۽ گهربل نوٽن جا بلاڪ ڏسڻ ۾ ايندا. 50 ms کان ننڍا يا غير يقيني نوٽ ڇڏيا ويندا.",
+      "اسڪيل پاڻمرادو چونڊي «خودڪار درستي» دٻايو. بلاڪ مٿي هيٺ ڇڪيو ۽ درستي جي شدت ۽ تبديلي جو وقت ٺهرايو. وائبريٽو 100% رکڻ سان اصل لرزش برقرار رهي ٿي.",
+      "اصل ۽ درست ڪيل آواز جي ڀيٽ ڪري نتيجو نئين چينل ۾ شامل ڪريو. «نوٽن ۾ بدلايو» دٻائڻ سان چونڊيل ساز هاڻوڪي ڌڪ کان گهربل نوٽ وڄائي ٿو."
+    ],
+    [
+      "حصا ڌار ڪرڻ",
+      "HPSS ڌڪن جي آوازن کي لاڳيتن آوازن کان ڌار ڪري ٿو. اهو رڳو ڳائڻ جو آواز الڳ نٿو ڪڍي. {model} مقامي طور نصب ٿيل ماڊل سان چونڊيل حصي جو اندازو لڳائي ٿو.",
+      "وڌ ۾ وڌ 10 منٽن جو گانو آڻي HPSS جا نتيجا ڌار ڌار ٻڌو. ماڊل موجود هجي ته رڳو ڊرم چونڊي ڌار ڪريو ۽ ساڳئي حصي جي ڀيٽ ڪريو.",
+      "نتيجو ڪمزور هجي ته چتاءُ پڙهو. اصل آواز ملي سگهي ٿو يا ڪي نوٽ رهجي سگهن ٿا، تنهنڪري رڳو گهربل حصا نون چينلن ۾ شامل ڪريو. رٿيل طريقي ۾ اصل وقت ۽ اسٽيريو ۾ آواز جي جاءِ برقرار رهن ٿا. جيڪڏهن AI جو سگنل تمام ڪمزور هجي ته ڊرم ۽ بيس لاءِ فقط سگنل جي ڇنڊڇاڻ مان مليل HPSS تجويزون الڳ ڏيکارجن ٿيون. رڳو ماڊل جو نتيجو ٻڌڻ لاءِ اڪيلو {model} چونڊيو."
+    ],
+    [
+      "لائبريري ۽ ونڊڻ",
+      "«منهنجون فائلون» ۾ فولڊر درج ڪريو ته جيئن ان جي سڌي اندر موجود AMI، AMM ۽ AML فائلون ڳولي سگهو. سرڪاري ڊائون لوڊ سان ڳنڍيل فائلون به اچن ٿيون ۽ سائيز ۽ SHA-256 جي جاچ ٿئي ٿي.",
+      "GitHub جي فهرست ۾ Disco Shark جو ماخذ ۽ استعمال جا شرط ڏسي ان کي ڊائون لوڊ ڪريو. ArcadeBand پڻ گڏ ڊائون لوڊ ٿيندو. ٻئي نالي سان محفوظ ڪري سنواريو.",
+      "ونڊڻ واري فائل ۽ ان سان ڳنڍيل فائلون ساڳئي فولڊر ۾ رکو. سازن ۽ گاني جي ٻولن سميت سڀني کي ورهائڻ جي اجازت پڪ ڪريو ۽ ماخذ ۽ شرط لکو. «گڏيل فولڊر ٺاهيو…» رڳو مقامي ڪاپيون ٺاهي ٿو، ڪا به فائل اپ لوڊ نٿو ڪري."
+    ],
+    [
+      "انجڻ ۾ فوري ڪنٽرول",
+      "راند ۾ منظرن ۽ چينلن جا نمبر 0 کان شروع ٿين ٿا. وقت ڪاميابيءَ سان مقرر ٿيڻ تي به آواز مقرر حد تي ئي بدلجي ٿو. هر فريم تي ڪال نه ڪريو، حالت بدلجڻ وقت رڳو هڪ ڀيرو ڪال ڪريو.",
+      "stage.amm جي مثال ۾ Explore هلايو ۽ Battle کي 4 ڌڪن جي وقفي جي حد تي شروع ڪرڻ لاءِ مقرر ڪريو. Gain کي 0~2، Balance کي -1~1 ۽ Intensity کي 0~1 جي حدن ۾ رکو.",
+      "Accent کي اسٽنگر طور هلايو ۽ ڏسو ته پسمنظر جي موسيقيءَ مٿان پتل جا ساز ۽ تاڙيون رڳو هڪ بار جيترو وقت ٻڌڻ ۾ اچن. اصل نوٽ نگاريءَ ڏانهن موٽڻ لاءِ گهربل ڌڪ تي وڃو."
+    ]
+  ],
+  "la": [
+    [
+      "Gradus 4 · Coram et vox",
+      "Gradus proximus",
+      "Gradus prior",
+      "Iterum specta"
+    ],
+    [
+      "Mensura et initium",
+      "Primum metronomi signum ictum fortem indicat. Etiam cum cantus sistitur, metronomum pulsare pergit. Si apparatus primam notam exspectat ut sonum registret, ab ea nota ictus denuo numerantur.",
+      "In «Canere» elige 4/4 et metronomum accende. Numera quattuor ictus, deinde muta in 6/8.",
+      "In 6/8 duae notae quartae punctis auctae unam mensuram efficiunt. Vide num primum signum et sonus acutior simul redeant."
+    ],
+    [
+      "Scaenae et partes",
+      "In tabula «Coram» singuli ordines scaenas, singulae columnae canales significant. Cellae ad locos cantus originalis referuntur. Cum scaena mutatur, cella vacua canalem suum sistit.",
+      "Siste cantum plurium mensurarum. In «Coram» preme «Scaenas propone», examina quod proponitur, deinde preme «Consilium adhibe». Ut cellam vacuam impleas, elige «Comple automatice» et constitue primum ictum ac longitudinem.",
+      "Incipe primum ordinem et constitue ut secundus proxima mensura incipiat. Ad initium mensurae signum ad alterum ordinem transit. Si unam cellam premis, solus eius canalis mutatur."
+    ],
+    [
+      "A concentu ad dispositionem",
+      "«Concentum registra» transitus qui re vera fiunt notat. «Ordinationi adde» in fine cantus notas et praecepta quibus vis soni ac situs inter laevam et dextram reguntur addit. Resonantia et soni qui inter se miscentur aliter audiri possunt.",
+      "Activa «Concentum registra» et duas scaenas deinceps cane. Regulam deprime, deinde attolle. Preme «Omnia siste», tum «Ordinationi adde».",
+      "Audi mensuras additas, uno actu additionem revoca, deinde preme «Restitue». Cum cantum claudis, concentus quos non addidisti pereunt."
+    ],
+    [
+      "Una canere ope telephoni mobilis",
+      "Etiam postquam nexum in computatro probavisti, initio non licet tabulis uti. Si delectio sponte fit, primus canalis attributus eligitur. Qui plenam potestatem habet, scaenas quoque mutare et omnia sistere potest.",
+      "Coniunge Amigo Instrument et unum tantum canalem permitte. In telephono aperi «Tabulae vivae», preme cellam, deinde move regulam.",
+      "In computatro vide num solus ille canalis mutetur. Nexu restituto, ordinem tabularum inspice et cuique novo apparatui potestates denuo tribue."
+    ],
+    [
+      "Transitus musici in ludo",
+      "Pro intensitate ludi canales sonare incipiunt aut silent. Si scaenam proximam et numerum repetitionum statuis et condicionem activas, in fine scaenae intensitas decernit qua via eatur.",
+      "Activa «Status ludi» et limen tympanorum pone ad 0.7. Auge intensitatem a 0.6 ad 0.7. Transitum ad 2 ictus dispone et ex decem curvis Linear et Ease inter se compara.",
+      "Si «Potentia aequa» electa est, audi vim soni medio transitu et inspice summa eius fastigia. Preme ✦ ut brevis clausula semel super cantum qui pergit sonet. Apparatus ordinarius cantum secundum dispositionem praefinitam reddit."
+    ],
+    [
+      "Altitudinem vocis emendare",
+      "In «Vox» importa cantum unius vocis et preme «Examina automatice». Apparebunt linea quae veram soni altitudinem ostendit et quadrata quae notas optatas indicant. Notae breviores quam 50 ms et notae incertae omittuntur.",
+      "Sine ut tonalitas sponte eligatur, tum preme «Emenda automatice». Trahe quadrata sursum vel deorsum et tempera vim correctionis ac tempus transitus. Si «Vibrato» ad 100% ponitur, pristinus vocis tremor servatur.",
+      "Compara vocem pristinam cum emendata et emendatam novo canali adde. Si «In notas converte» eligis, instrumentum electum notas optatas ab ictu praesenti canit."
+    ],
+    [
+      "Partes separare",
+      "HPSS sonos percussos a sonis productis separat. Solam vocem non eximit. {model} ope exemplaris in hoc computatro instituti partem electam aestimat.",
+      "Importa cantum qui non ultra 10 minuta durat et partes per HPSS separatas singillatim audi. Si exemplar habes, sola tympana separa et eundem locum compara.",
+      "Si sonus debilis est, monitionem lege. Aliquid soni pristini admisceri potest aut notae deesse possunt. Solas partes quibus eges novis canalibus adde. Modus solitus tempora et situm sonorum inter dextram et sinistram servat. Si signum ab AI redditum nimis debile est, pro tympanis et basso proponuntur separatim partes HPSS ex sola signi analysi. Ad solum exemplar audiendum elige {model} solum."
+    ],
+    [
+      "Bibliotheca et communicatio",
+      "In «Fasciculi mei» scrinium in indicem refer ut fasciculos AMI, AMM et AML in ipso scrinio quaeras. Cum exempla publica deponis, fasciculi conexi quoque deponuntur et magnitudo ac summa comprobatoria SHA-256 examinantur.",
+      "In indice GitHub inspice originem et condiciones usus cantus Disco Shark, tum eum depone. Simul deponitur ArcadeBand. Elige «Serva ut» et alio nomine serva antequam cantum mutes.",
+      "Pone fasciculos quos communicare vis et fasciculos conexos in eodem scrinio. Fac ut tibi liceat etiam instrumenta et verba cantus distribuere, et scribe originem et condiciones. «Scrinium commune crea…» sola exemplaria in tuo computatro facit neque quidquam in rete mittit."
+    ],
+    [
+      "Musicam per machinam ludi statim moderari",
+      "In ludo scaenae et canales a 0 numerantur. Etiam si petitio admissa est, sonus non mutatur ante terminum statutum. Functionem semel invoca cum status mutatur, non ad singulas imagines.",
+      "In exemplo stage.amm incipe Explore et constitue ut Battle ineunte proximo ordine 4 ictuum incipiat. Tempera Gain (0~2), Balance (-1~1) et Intensity (0~1).",
+      "Fac ut Accent quasi brevis clausula (stinger) sonet. Audi num tubae et plausus manuum per unam tantum mensuram cantui addantur. Ut ad partituram pristinam redeas, ad ictum quem vis transi."
+    ]
+  ],
+  "qya": [
+    [
+      "Tyellë 4 · Cuina ar Óma",
+      "Enta tyellë",
+      "Noa tyellë",
+      "Á ata cenë"
+    ],
+    [
+      "Lúmë ar yesta",
+      "I minya tehta i metronomeo tana i tulca beat. I metronome lá pusta írë i lindë pustëa. Írë ilqua ná valmis tecien, i nótië en yesta írë lindal i minya tengwë.",
+      "Mi «Lindë» á cila 4/4 ar á orta i metronome. Á notë canta lámar ar tá á vista mir 6/8.",
+      "Mi 6/8 atta canta-rantar ó er tixë ilyassë carir er bar. Á cena qui i minya tehta ar i tára láma ata tulir asë."
+    ],
+    [
+      "Cendi ar lassi",
+      "Mi «Cuina» ilya téma ná cenda ar ilya tyellë tarwa ná tië. Ilya cell tana ranta i yára lindëo. Írë cenda vista, cell lusta pusta tierya.",
+      "Á pusta lindë arwa limbë bar. Mi «Cuina» á cena i cendi «Á tana cendi» antëa, ar tá á yanta tai. «Á quanta insë» quanta cell lusta. Á cila i minya beat ar i andassë.",
+      "Á yesta i minya téma ar á tulya i attëa i enta barenna. I tehta lindaléva lelya enta témanna i rénassë. Á nirë er cell vistien eressë tierya."
+    ],
+    [
+      "Lindalello pantienna",
+      "«Á tecë lindalë» tecë er i visti i martaner. «Á yanta i lirienna» yanta tengwi ar tehtar Volume ar Pan i lindëo mettanna. I lámar ata hlárinë ar i lámar hostainë polir ahya.",
+      "Á orta «Á tecë lindalë» ar á linda atta cendi, minya ar tá attëa. Á núta i fader ar á ata orta sa. Á cila «Á pusta ilyë» ar tá «Á yanta i lirienna».",
+      "Á hlarë i vinye bar. Á nanwenya ilya i yantië er lúmessë ar á ata carë. Lindalë lá yantaina vanya írë holyal i lindë."
+    ],
+    [
+      "Lindalë as málor yo phone",
+      "Yando írë i PC lavë i limyalë, i palmar úar arwa lavalë i yessessë. I cilmë immo cilë i minya tië antaina. Quanta lavalë lava yando vistië cendion ar pustië ilyë tieron.",
+      "Á limya Amigo Instrument ar á lavë er tië. I phone-ssë á panta «Cuinë palmar», á nirë cell ar tá á sahta i fader.",
+      "I PC-ssë á cena qui er i tië tana ahya. Írë ata limyal, á ata cena i pantië. Á anta lavalë en ilya vinya carman."
+    ],
+    [
+      "Visti lindëo mi tyalië",
+      "I tier tulir ar autar ve i túrë. Á cila i enta cenda ar i nótë atyalëo, ar á orta i sanya. I rénassë i tië hyarë ve i túrë.",
+      "Á orta «Tyalië» ar á carë i réna Tamborwa 0.7. Á orta i túrë 0.6-llo 0.7-nna. Á cila 2 beat i vistien ar á tyasta Linear ar Ease imbë i cainen cúvar.",
+      "Á hlarë i Volume i endessë i vistiëo yo «Túre véla» ar á cena i analta nótë. Yo ✦ á linda er lúmessë sinta liritë or i lindë. I senwa player linda i pantië yára."
+    ],
+    [
+      "Vistië i tárië ómava",
+      "Mi «Óma» á tulya lindë er ómava ar á cila «Á cesta insë». Cenuval i tië i nanwa táriëo ar i ondor i tengwion cilinë. I tengwi úsinë hya sintë lá 50 ms lantar hequa.",
+      "Á cila i key immo ar tá á nirë «Á envinyata insë». Á tucë i ondor or ar undu. Á vista i túrë envinyatava ar i lúmë vistava. Vibrato 100% varya i yára palavë.",
+      "Á hlarë i sundo ar i óma envinyanta, ar á yanta i yávë vinya tienna. «Á vista mir tengwi» tyarë i tamma cilina linda i tengwi cilinë i síra beat-llo."
+    ],
+    [
+      "Hyarië rantaron",
+      "HPSS hyarë i lámar petiéva ar i andë lámar. Úa hyarë er i óma lindaléva. {model} cesta i ranta cilina yo i model tulcaina mi carma sina.",
+      "Á tulya lindë tenna 10 min ar á hlarë ilya ranta HPSS-va eressë. Qui haryal i model, á cila er Tambor, á hyarë sa ar á hlarë i imya ranta entë atta yávin.",
+      "Qui i yávë ná milya, á cenda i ormë. Lámali i sundo polir lemya ar tengweli polir vanya. Á yanta er i maucë rantar vinyë tiennar. I vanya lé varya lúmessë ar i stereo nómë i yáresse ómawa. Qui i AI tengwë ná urulóra, HPSS anta exë tanwali rá i tambor ar bass, óma-cestala eressë. Á cilë er {model} lára i model óma hlarien."
+    ],
+    [
+      "Parmassë ar antalië",
+      "Mi «Ninyë parmar» á tecë hampa cestien parmar AMI, AMM ar AML mi hampa tana eressë, lá mi hampi undu sa. I tultië i heruon tulya yando i parmar limyainë ar tyasta i haura ar SHA-256.",
+      "Mi i lista GitHub á cenda i sundo ar i sanyer Disco Shark-va ar tá á tulya sa. ArcadeBand tulë ó sa. Á varya sa ó exa essë ar tá á vista sa.",
+      "Á panya i parma antaina ar i parmar limyainë mi er hampa. Á tyasta qui haryal lavalë antien yando i tammar ar i quettar i lindëo. Á tecë i sundo ar i sanyer. «Á cara vinya hampa…» carë er entulmar mi carma sina. Úa menta parmar i remmenna."
+    ],
+    [
+      "Turië i engine sí",
+      "Mi tyalië i nótië cendion ar tieron yesta 0-llo. Yando írë i yestië ná tulcaina, i láma vista er i rénassë cilina. Á yalë er lúmessë írë i lé ahya, lá ilya frame-ssë.",
+      "Mi i tengwesta stage.amm á yesta Explore ar á tulya Battle i rénanna ilya 4 beat. Á cila Gain 0~2, Balance -1~1 ar Intensity 0~1.",
+      "Á linda Accent ve stinger. Á tyasta qui hláral i rómar angava ar i petië máto or i lindë er bar eressë. Á lelya i beat cilinanna nanwenien i yára lindëparmanna."
+    ]
+  ]
+}

@@ -20,6 +20,7 @@
         if (event === 'studios') window.studiosFound(...args);
         if (event === 'approval') window.waitForApproval(...args);
         if (event === 'retry') window.linkRetry(...args);
+        if (event === 'live') window.liveFrame(...args);
         if (event === 'link') window.linkState(...args);
     };
     socket.onclose = () => window.linkState?.(false, '뮤지션 연결을 사용하려면 인스트루먼트를 다시 실행하세요.');

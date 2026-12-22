@@ -34,6 +34,10 @@ async fn emit(ws: &mut WebSocket, message: Value) -> Result<()> {
 fn note_frame(line: &str) -> Option<String> {
     let words: Vec<_> = line.split_ascii_whitespace().collect();
     match words.as_slice() {
+        ["LIVE", "ON" | "OFF"] => Some(words.join(" ")),
+        ["LIVE", ..] if crate::instrument_surface::LivePress::parse(line).is_some() => {
+            Some(format!("{}\n", words.join(" ")))
+        }
         ["SURFACE", ..] if crate::instrument_surface::Surface::parse(line).is_some() => {
             Some(format!("{}\n", words.join(" ")))
         }
@@ -109,26 +113,45 @@ async fn reconnect(addr: SocketAddrV4, token: String, instance: String) -> Resul
     .context("재연결 시간 초과 · 뮤지션에 다시 연결하세요.")
 }
 
-async fn exchange(s: TcpStream, mut notes: mpsc::Receiver<String>) -> Result<()> {
+async fn exchange(
+    s: TcpStream,
+    mut notes: mpsc::Receiver<String>,
+    screens: mpsc::Sender<String>,
+) -> Result<()> {
     let (read, mut write) = s.into_split();
     let mut read = BufReader::new(read);
     let mut ping = tokio::time::interval(Duration::from_millis(1200));
+    let mut live = false;
     let mut last = Instant::now();
     let mut response = Vec::new();
     loop {
-        let mut limited = (&mut read).take(512);
+        let remaining = 128_000usize.saturating_sub(response.len());
+        ensure!(remaining > 0, "화면 정보가 너무 큽니다.");
+        let mut limited = (&mut read).take(remaining as u64);
         tokio::select! {
             frame = notes.recv() => {
                 let Some(frame) = frame else { break };
-                write.write_all(frame.as_bytes()).await?;
+                if matches!(frame.as_str(),"LIVE ON"|"LIVE OFF") {
+                    live=frame=="LIVE ON";
+                    ping = tokio::time::interval(Duration::from_millis(if live {120}else{1200}));
+                    ping.set_missed_tick_behavior(tokio::time::MissedTickBehavior::Skip);
+                } else {
+                    write.write_all(frame.as_bytes()).await?;
+                }
             }
             _ = ping.tick() => {
                 ensure!(last.elapsed() < Duration::from_secs(6), "뮤지션 응답 시간 초과");
-                write.write_all(b"PING\n").await?;
+                write.write_all(if live{b"PING LIVE\n"}else{b"PING\n"}).await?;
             }
             n = limited.read_until(b'\n', &mut response) => {
                 if response == b"CLOSED\n" { return Ok(()); }
-                ensure!(n? > 0 && response == b"PONG\n", "뮤지션 연결 종료");
+                ensure!(n? > 0 && response.ends_with(b"\n"), "뮤지션 연결 종료");
+                if let Some(frame)=response.strip_prefix(b"PONG ") {
+                    if live {
+                        // 느린 WebView를 기다리느라 연주 입력을 늦추지 않는다.
+                        let _=screens.try_send(std::str::from_utf8(frame)?.to_owned());
+                    }
+                } else { ensure!(response == b"PONG\n", "뮤지션 연결 종료"); }
                 response.clear();
                 last = Instant::now();
             }
@@ -241,8 +264,12 @@ pub async fn session(mut ws: WebSocket) -> Result<()> {
     let mut active = JoinSet::new();
     let mut resume = None;
     let mut notes: Option<mpsc::Sender<String>> = None;
+    let mut screens = mpsc::channel::<String>(1).1;
     loop {
         tokio::select! {
+            Some(frame)=screens.recv(),if notes.is_some() => {
+                emit(&mut ws,json!(["live",frame])).await?;
+            }
             message = ws.recv() => {
                 let Some(Ok(message)) = message else { break };
                 let text = match message {
@@ -290,7 +317,9 @@ pub async fn session(mut ws: WebSocket) -> Result<()> {
                         resume=Some((addr,token));
                         let (tx,rx) = mpsc::channel(256);
                         notes = Some(tx);
-                        active.spawn(exchange(socket,rx));
+                        let (views, incoming)=mpsc::channel(1);
+                        screens=incoming;
+                        active.spawn(exchange(socket,rx,views));
                         emit(&mut ws,json!(["link",true,name])).await?;
                     }
                     Err(e) => emit(&mut ws,json!(["link",false,e.to_string()])).await?,
@@ -363,6 +392,41 @@ mod tests {
         Ok(())
     }
 
+    #[tokio::test]
+    async fn live_pad_poll_returns_one_frame_without_echo() -> Result<()> {
+        let listener = tokio::net::TcpListener::bind("127.0.0.1:0").await?;
+        let stream = TcpStream::connect(listener.local_addr()?).await?;
+        let (server, _) = listener.accept().await?;
+        let (tx, rx) = mpsc::channel(4);
+        let (boards, mut frames) = mpsc::channel(4);
+        tx.send("LIVE ON".into()).await?;
+        let job = tokio::spawn(exchange(stream, rx, boards));
+        let mut stream = BufReader::new(server);
+        let mut s = String::new();
+        for _ in 0..3 {
+            s.clear();
+            timeout(Duration::from_secs(3), stream.read_line(&mut s)).await??;
+            if s == "PING LIVE\n" {
+                break;
+            }
+            assert_eq!(s, "PING\n");
+            stream.get_mut().write_all(b"PONG\n").await?;
+        }
+        assert_eq!(s, "PING LIVE\n");
+        stream.get_mut().write_all(b"PONG null\n").await?;
+        assert_eq!(
+            timeout(Duration::from_secs(3), frames.recv())
+                .await?
+                .unwrap()
+                .trim(),
+            "null"
+        );
+        assert!(frames.try_recv().is_err());
+        stream.get_mut().write_all(b"CLOSED\n").await?;
+        timeout(Duration::from_secs(3), job).await???;
+        Ok(())
+    }
+
     #[test]
     fn discovery_uses_sender_ip_and_requires_matching_nonce() {
         let source = "127.0.0.1:39999".parse().unwrap();
@@ -394,6 +458,10 @@ mod tests {
             Some("KEYPAD 128 fader 0.375\n")
         );
         for bad in [
+            "LIVE 12 1 1\nPING",
+            "LIVE 12 GAIN 3 101",
+            "LIVE 12 GAIN - 1",
+            "LIVE OFF extra",
             "KEYPAD 0 press 1",
             "KEYPAD 1 toggle 0.7",
             "KEYPAD 129 fader 0",

@@ -454,7 +454,9 @@ impl Studio {
         match action {
             Binding::Play | Binding::Record if self.tr.playing => self.stop(),
             Binding::Play => self.start(false),
-            Binding::Record if self.mode == 1 => self.start(true),
+            Binding::Record if self.mode == 1 || self.mode == crate::layout::LIVE_MODE => {
+                self.start(true)
+            }
             Binding::Stop => self.stop(),
             Binding::Click => {
                 self.rhythm.audible = !self.rhythm.audible;

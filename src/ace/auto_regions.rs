@@ -1,5 +1,5 @@
 //! Phrase-level decisions on the same linear timeline used by the comparison player.
-use super::{Model, Note, Selection, Sources, pitched, rate};
+use super::{BackingEvent, Model, Note, Selection, Sources, backing_events, pitched, rate};
 use crate::app::ace::selection::{Region, beat_at};
 use amm_runtime::SongTime;
 use anyhow::{Result, ensure};
@@ -72,7 +72,7 @@ struct Candidate {
 // Shared notes (including existing material) are not competing additions.
 fn candidate(
     notes: &[Note],
-    backing: &[(f64, f64, u8)],
+    backing: &[BackingEvent],
     start: f64,
     end: f64,
     center: Option<u8>,
@@ -141,6 +141,26 @@ fn choose(windows: &[[Candidate; 2]], default: Model) -> Vec<usize> {
     result
 }
 
+// 같은 시작 박에 같은 음이 여러 개 있어도 일대일로만 소거한다.
+// 매번 Vec::remove로 긴 뒷부분을 밀지 않고, 두 후보의 상대 순서를 유지한다.
+fn common_notes(flash: &mut Vec<Note>, lego: &mut Vec<Note>) -> Vec<Note> {
+    let mut used = vec![false; lego.len()];
+    let mut shared = Vec::new();
+    flash.retain(|note| {
+        let lo = lego.partition_point(|n| n.at < note.at);
+        let hi = lego.partition_point(|n| n.at <= note.at);
+        if let Some(j) = (lo..hi).find(|&j| !used[j] && lego[j] == *note) {
+            used[j] = true;
+            shared.push(note.clone());
+            return false;
+        }
+        true
+    });
+    let mut flags = used.into_iter();
+    lego.retain(|_| !flags.next().unwrap());
+    shared
+}
+
 pub fn suggest(dir: &Path, count: usize, length: f32, beats: u8) -> Result<Selection> {
     let (src, mut score, other) = Sources::open(dir, count)?;
     let clock = SongTime::new(&score, crate::audio_export::RATE);
@@ -192,36 +212,35 @@ pub fn suggest(dir: &Path, count: usize, length: f32, beats: u8) -> Result<Selec
             [alt, original]
         };
         let [flash, lego] = &mut takes;
-        flash.retain(|note| {
-            let lo = lego.partition_point(|n| n.at < note.at);
-            let hi = lego.partition_point(|n| n.at <= note.at);
-            if let Some(j) = lego[lo..hi].iter().position(|n| n == note) {
-                track.notes.push(lego.remove(lo + j));
-                false
-            } else {
-                true
-            }
-        });
+        track.notes = common_notes(flash, lego);
         candidates.push(takes);
     }
     for (part, takes) in candidates.into_iter().enumerate() {
         // As in whole-part selection, include earlier chosen voices in the
         // backing for subsequent decisions, never both versions of a part.
-        let backing = pitched(&score);
+        let mut backing = pitched(&score);
+        backing.sort_by(|a, b| a.0.total_cmp(&b.0));
+        // 경계를 넘는 긴 음은 남겨 두고 끝난 음은 다음 구간에서 다시 훑지 않는다.
+        let mut rest = backing.as_slice();
+        let mut local = Vec::<(f64, f64, u8)>::new();
+        let mut remaining = takes.each_ref().map(Vec::as_slice);
         let mut keys = takes.iter().flatten().map(|n| n.key).collect::<Vec<_>>();
         keys.sort_unstable();
         let center = keys.get(keys.len() / 2).copied();
         let grades = edges
             .windows(2)
             .map(|w| {
-                let local = backing
-                    .iter()
-                    .copied()
-                    .filter(|&(at, len, _)| at < w[1] && at + len > w[0])
-                    .collect::<Vec<_>>();
-                takes
-                    .each_ref()
-                    .map(|notes| candidate(notes, &local, w[0], w[1], center))
+                local.retain(|&(at, len, _)| at + len > w[0]);
+                let cut = rest.partition_point(|n| n.0 < w[1]);
+                local.extend(rest[..cut].iter().copied().filter(|n| n.0 + n.1 > w[0]));
+                rest = &rest[cut..];
+                let events = backing_events(&local);
+                remaining.each_mut().map(|notes| {
+                    while notes.first().is_some_and(|n| n.at + n.len <= w[0]) {
+                        *notes = &notes[1..];
+                    }
+                    candidate(notes, &events, w[0], w[1], center)
+                })
             })
             .collect::<Vec<_>>();
         let choices = choose(&grades, plan.picks[part]);
@@ -258,6 +277,24 @@ pub fn suggest(dir: &Path, count: usize, length: f32, beats: u8) -> Result<Selec
 #[cfg(test)]
 mod tests {
     use super::*;
+
+    #[test]
+    fn shared_chord_members_are_consumed_once_in_flash_order() {
+        let n = |key| Note {
+            key,
+            at: 1.,
+            len: 1.,
+            strength: 0.75,
+            patch: None,
+            pitch_curve: None,
+            articulation: None,
+        };
+        let mut flash = vec![n(60), n(64), n(60), n(67)];
+        let mut lego = vec![n(64), n(60), n(72), n(64)];
+        assert_eq!(common_notes(&mut flash, &mut lego), [n(60), n(64)]);
+        assert_eq!(flash, [n(60), n(67)]);
+        assert_eq!(lego, [n(72), n(64)]);
+    }
 
     #[test]
     fn paths_avoid_brief_marginal_switches_but_keep_strong_local_winners() {

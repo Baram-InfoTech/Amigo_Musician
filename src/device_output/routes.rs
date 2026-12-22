@@ -279,7 +279,7 @@ fn two_virtual_sinks() -> Result<()> {
             pcm.fill(0.);
             return;
         }
-        for f in pcm.chunks_exact_mut(2) {
+        for f in pcm.as_chunks_mut::<2>().0 {
             f.fill(0.1 * f32::sin(t));
             t += std::f32::consts::TAU * 440. / 48000.;
         }

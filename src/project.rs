@@ -154,8 +154,49 @@ impl Region {
             }
     }
 }
+/// 오디오 클립은 원본 샘플과 잘라 쓸 프레임 범위를 공유한다. 페이드는
+/// 원본 프레임 단위로 기록해 다른 출력 샘플레이트에서도 같은 구간을 사용한다.
+#[derive(Clone, Copy, Debug, Default, PartialEq, Serialize, Deserialize)]
+#[serde(default)]
+pub struct ClipEnvelope {
+    pub take_group: u64,
+    pub fade_in: usize,
+    pub fade_out: usize,
+    pub in_curve: crate::spatial::Easing,
+    pub out_curve: crate::spatial::Easing,
+}
+impl ClipEnvelope {
+    pub fn level(self, offset: f64, frames: usize) -> f32 {
+        let progress = |x: f64, len: usize, curve: crate::spatial::Easing| {
+            if x < 0. {
+                0.
+            } else if len <= 1 || x >= (len - 1) as f64 {
+                1.
+            } else {
+                curve.amount((x / (len - 1) as f64) as f32).clamp(0., 1.)
+            }
+        };
+        // 겹치는 두 클립은 같은 진행률에서 g와 1-g를 적용해 동일 신호의 음량을 유지한다.
+        let head = progress(offset, self.fade_in, self.in_curve);
+        let tail = if self.fade_out == 0 {
+            1.
+        } else {
+            1. - progress(
+                offset - frames.saturating_sub(self.fade_out) as f64,
+                self.fade_out,
+                self.out_curve,
+            )
+        };
+        head * tail
+    }
+}
+
 #[derive(Clone, Debug, Serialize, Deserialize)]
 pub struct Patch {
+    #[serde(default, skip_serializing_if = "Option::is_none")]
+    pub synth: Option<crate::synth::Synth>,
+    #[serde(default, skip_serializing_if = "Option::is_none")]
+    pub clip: Option<ClipEnvelope>,
     #[serde(default, skip_serializing_if = "Option::is_none")]
     pub ensemble: Option<crate::ensemble::Settings>,
     #[serde(default, skip_serializing_if = "Option::is_none")]
@@ -262,7 +303,7 @@ fn full_volume() -> u8 {
     100
 }
 
-#[derive(Clone, Copy, Debug, Eq, Hash, PartialEq, Serialize, Deserialize)]
+#[derive(Clone, Copy, Debug, Eq, Hash, PartialEq, Ord, PartialOrd, Serialize, Deserialize)]
 pub enum MixParameter {
     Volume,
     NoteVolume,
@@ -466,6 +507,8 @@ pub mod phrases;
 pub struct SongInfo {
     #[serde(skip_serializing_if = "Vec::is_empty")]
     pub phrases: Vec<phrases::Phrase>,
+    #[serde(skip_serializing_if = "Vec::is_empty")]
+    pub scenes: Vec<crate::stage::Scene>,
     #[serde(skip_serializing_if = "crate::fx::Console::empty")]
     pub console: crate::fx::Console,
     #[serde(skip_serializing_if = "Vec::is_empty")]
@@ -819,6 +862,8 @@ impl Project {
     pub fn add_sample_patch(&mut self, name: &str, id: usize, root: u8, family: Family) -> usize {
         let len = self.samples[id].frames();
         self.patches.push(Patch {
+            synth: None,
+            clip: None,
             ensemble: None,
             macro_fx: None,
             soundfont: None,
@@ -856,6 +901,7 @@ impl Project {
         let patch = &mut self.patches[id];
         let old = patch.sample;
         let len = sample.frames();
+        patch.synth = None;
         patch.sample = self.samples.len();
         patch.points = [0, len / 3, 2 * len / 3, len];
         patch.crossfade = 0;
@@ -885,6 +931,17 @@ impl Project {
         }
         let removed = self.tracks.remove(id);
         self.song_info.console.remove(id);
+        for s in &mut self.song_info.scenes {
+            s.clips.retain_mut(|c| {
+                if c.track == id {
+                    return false;
+                }
+                if c.track > id {
+                    c.track -= 1
+                }
+                true
+            });
+        }
         self.song_info.phrases.retain_mut(|g| {
             g.slots.retain_mut(|s| {
                 if s.track == id {
@@ -1007,13 +1064,32 @@ impl Project {
                 .control_events()
                 .any(|(_, a)| matches!(a, Action::Ensemble { .. }))
     }
+    pub fn clip_patch(&self, track: &Track, n: &Note) -> Option<usize> {
+        let id = if track.use_channel_patch {
+            track.patch
+        } else {
+            n.patch.unwrap_or(track.patch)
+        };
+        self.patches.get(id)?.clip.map(|_| id)
+    }
     pub fn playback_end(&self) -> f64 {
+        // 템포 편집 후에도 고정 길이 녹음의 끝이 잘리지 않게 현재 박으로 환산한다.
+        let mut clock = None;
         // 원샷은 건반을 놓은 뒤에도 도착점까지 소리가 이어질 수 있다.
         let notes = self
             .tracks
             .iter()
-            .flat_map(|t| &t.notes)
-            .map(|n| {
+            .flat_map(|t| t.notes.iter().map(move |n| (t, n)))
+            .map(|(track, n)| {
+                if let Some(id) = self.clip_patch(track, n) {
+                    let q = &self.patches[id];
+                    if let Some(sample) = self.samples.get(q.sample) {
+                        let time = clock.get_or_insert_with(|| crate::SongTime::new(self, 0));
+                        let secs = q.points[3].saturating_sub(q.points[0]) as f64
+                            / sample.rate.max(1) as f64;
+                        return time.beat_at_seconds(time.seconds(n.at) + secs);
+                    }
+                }
                 let last = n
                     .pitch_curve
                     .as_ref()
@@ -1084,6 +1160,10 @@ impl Project {
             );
         }
         ensure!(
+            crate::stage::valid(&self.song_info.scenes, self.tracks.len()),
+            "잘못된 라이브 장면"
+        );
+        ensure!(
             phrases::valid(&self.song_info.phrases, self.tracks.len()),
             "구절 연결 확인"
         );
@@ -1117,7 +1197,52 @@ impl Project {
         if !self.linked_banks.is_empty() {
             return crate::linked::save(self, path, &self.linked_banks);
         }
-        crate::archive::save(path, "song.json", self, &self.samples)
+        // 디스크에만 존재하는 샘플 메타데이터를 제외하면 모든 필드를 빌려 쓴다.
+        // 새 필드가 생길 때 저장 누락을 컴파일 단계에서 찾도록 전체 패턴을 사용한다.
+        #[derive(Serialize)]
+        struct Song<'a> {
+            version: u32,
+            title: &'a str,
+            song_info: &'a SongInfo,
+            bpm: f64,
+            #[serde(skip_serializing_if = "Option::is_none")]
+            tracker_end: Option<f64>,
+            mute_all_channels: bool,
+            samples: Vec<crate::archive::DiskSample<&'a Sample>>,
+            patches: &'a [Patch],
+            tracks: &'a [Track],
+            controls: &'a [Control],
+            details: &'a serde_json::Value,
+        }
+        let Self {
+            version: _,
+            title,
+            song_info,
+            bpm,
+            tracker_end,
+            mute_all_channels,
+            samples,
+            patches,
+            tracks,
+            controls,
+            details,
+            linked_banks: _,
+        } = self;
+        crate::archive::save_with_codecs(path, "song.json", samples, |samples| {
+            Ok(Song {
+                version: crate::archive::FORMAT_VERSION,
+                title,
+                song_info,
+                bpm: *bpm,
+                tracker_end: *tracker_end,
+                mute_all_channels: *mute_all_channels,
+                samples,
+                patches,
+                tracks,
+                controls,
+                details,
+            })
+        })
     }
     pub fn open(path: &Path) -> Result<Self> {
         crate::linked::open_path(path, |_, _| Ok(None))
@@ -1179,7 +1304,11 @@ pub fn validate_patches(patches: &[Patch], samples: &[Sample]) -> Result<()> {
             "잘못된 샘플 서스테인 루프"
         );
         ensure!(
-            p.points[3] <= s.frames()
+            p.synth.is_none_or(|v| v.valid()
+                && p.clip.is_none()
+                && s.frames() >= 8
+                && s.frames().is_multiple_of(4))
+                && p.points[3] <= s.frames()
                 && p.points[0] < p.points[3]
                 && p.points.is_sorted()
                 && (0.0..=1.).contains(&p.default_level)

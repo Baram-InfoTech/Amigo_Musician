@@ -1,4 +1,4 @@
-# Amigo Suite · 0.2.1 · [日本語](README.md)
+# Amigo Suite · 0.3.0 · [日本語](README.md)
 
 [使い方](https://baram-infotech.github.io/Amigo_Musician/index.html?lang=ja) · [チュートリアル](https://baram-infotech.github.io/Amigo_Musician/tutorial.html?lang=ja)
 

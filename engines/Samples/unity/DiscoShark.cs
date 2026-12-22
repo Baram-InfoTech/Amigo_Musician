@@ -9,6 +9,7 @@ namespace Amigo.Audio.Samples
         AmmPlayer player;
         byte[] data;
         bool repeat = true;
+        int beatLight = -1;
         int volume = 80;
         int drag;
         GUIStyle label;
@@ -69,7 +70,11 @@ namespace Amigo.Audio.Samples
 
         void Update()
         {
-            if (player && repeat && !player.IsPlaying && player.Beat >= player.EndBeat - 0.001) Play();
+            if (!player) return;
+            // OnGUI는 한 프레임에 여러 번 호출되므로 이벤트는 Update에서만 소비한다.
+            for (int i=0; i<64 && player.PollEvent(out var kind, out int index, out _); ++i)
+                if (kind == AmmPlayer.StageEventKind.Beat) beatLight = index % 4;
+            if (repeat && !player.IsPlaying && player.Beat >= player.EndBeat - 0.001) Play();
         }
 
         void Play()
@@ -90,12 +95,23 @@ namespace Amigo.Audio.Samples
             GUI.Label(new Rect(x,y,width,32), title, label);
         }
 
-        bool Button(int x, string title, bool active = false)
+        // 저역·리듬과 선율을 분리해 한 마디 안에서 게임 상태에 맞춰 전환한다.
+        void Mix(int mode)
         {
-            var bounds = new Rect(x,464,108,46);
-            Box(x,464,108,46,active ? Mint : bounds.Contains(Event.current.mousePosition) ? Grid : Panel,23);
+            int count = player.ChannelCount;
+            for (int track = 0; track < count; ++track)
+            {
+                float gain = mode == 0 && track >= 4 ? 0.20f : mode == 1 && track < 4 ? 0.22f : 1f;
+                player.ChannelControl(track, AmmPlayer.Control.Gain, gain, 4, AmmPlayer.Curve.EaseInOut);
+            }
+        }
+
+        bool Button(int x, string title, bool active = false, int y = 464)
+        {
+            var bounds = new Rect(x,y,108,46);
+            Box(x,y,108,46,active ? Mint : bounds.Contains(Event.current.mousePosition) ? Grid : Panel,23);
             label.alignment = TextAnchor.MiddleCenter;
-            Text(x,471,title,active ? Ink : Color.white,15,108);
+            Text(x,y+7,title,active ? Ink : Color.white,15,108);
             label.alignment = TextAnchor.MiddleLeft;
             return GUI.Button(bounds,GUIContent.none,GUIStyle.none);
         }
@@ -140,6 +156,8 @@ namespace Amigo.Audio.Samples
                     Box(32+i*6,31-h/2,3,h,Mint);
                 }
                 Text(74,15,"AMIGO   /   AUDIO",Color.white,19);
+                for (int i=0; i<4; ++i)
+                    Box(249+i*11,28,6,6,running && i==beatLight ? Mint : Grid,3);
                 Box(711,27,8,8,running ? Mint : Gold,4);
                 Text(727,15,running ? "PLAYING     /     120 BPM" : "PAUSED     /     120 BPM",Dim);
                 Box(32,62,440,148,Panel,10);
@@ -180,6 +198,9 @@ namespace Amigo.Audio.Samples
                 Box(758,484,volume*1.7f,6,Mint);
                 Box(750+volume*1.7f,479,16,16,Color.white,8);
             }
+            if (Button(300,"EXPLORE",y:8)) Mix(0);
+            if (Button(416,"BATTLE",y:8)) Mix(1);
+            if (Button(532,"ORIGINAL",y:8)) Mix(2);
             if (Button(118,"LOOP",repeat)) repeat = !repeat;
             if (Button(234,"RESET")) player.Stop();
             if (Button(350,"-4 BEATS")) player.Seek(Mathf.Max(0,beat-4));

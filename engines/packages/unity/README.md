@@ -30,3 +30,30 @@ if (cue != null)
 ```
 
 `Text`는 표식 없는 전체 구절이고 `StartSeconds`와 `EndSeconds`는 표시 구간이다. 동시에 나오는 행마다 `Enhanced`를 확인해 `Sung`을 강조색으로 그린다. 전주는 `null`, 가사를 지우는 구절은 빈 `Lines`다.
+
+## 게임 상태와 장면 / Adaptive music
+
+실습용 `stage.amm`을 TextAsset으로 불러와 재생한다. 각 줄은 독립적인 게임 이벤트에서 한 번 호출한다. 현재 장면과 채널은 `CurrentSceneIndex`, `SceneName(i)`, `ChannelName(i)`로 확인한다.
+
+```csharp
+// using Amigo.Audio;
+// 전투 시작 / Enter combat on the next four-beat grid
+player.SetMusicState("Battle", 4);
+// 긴장도 상승 / Fade the melody in over two beats
+player.ChannelControl(-1, AmmPlayer.Control.Intensity, 1f, 2, AmmPlayer.Curve.EaseInOut);
+// 보상 획득 / Trigger a one-shot accent on the next beat
+player.Stinger(2, 1);
+```
+
+Use `Launch(scene, track, grid)` for indexed clips and `ChannelXYZ(track, new Vector3(0.5f, 0f, 0f))` for a manual position. Indices start at zero. Use -1 for all tracks when launching, 0 for immediate scheduling. Stop and seek clear live changes. [Generate the exercise score](https://github.com/Baram-InfoTech/Amigo_Musician/blob/main/engines/README.md)
+
+```csharp
+// Update에서 이벤트를 읽는다. / Read in Update.
+for (int i = 0; i < 64 && player.PollEvent(out var kind, out int index, out double beat); i++)
+    if (kind == AmmPlayer.StageEventKind.Bar)
+        Debug.Log($"Bar {index + 1} · {beat}");
+// 아래 명령은 게임 상태가 바뀐 순간에 한 번만 실행한다. / Trigger once on a state change.
+player.ChannelControl(0, AmmPlayer.Control.EqGain, -3f, 4, AmmPlayer.Curve.EaseInOut);
+```
+
+`Beat`, `Bar` (4/4), `Scene`은 렌더 시점에 발생합니다. `index`는 0부터 시작하며 장면 정지는 -1입니다. `beat`는 이벤트 발생 위치입니다. Each successful call consumes one event. `AmmPlayer.Control` supports EqGain (−12…12 dB), CompressorRatio (1…20), DelayMix and FirstSend (0…1), Articulation (integer ID 0…127), and PositionX, PositionY, PositionZ (−1…1).

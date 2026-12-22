@@ -2,7 +2,7 @@
 //! 탐색할 때는 표시 시간과 엔진의 재생 단위가 서로 다르므로 곡별 변환을 거친다.
 
 use super::{Lane, Overview, openmpt::Module};
-use amm_runtime::{Player, spatial::Layout};
+use amm_runtime::{Player, project::SongInfo, spatial::Layout};
 use anyhow::{Result, ensure};
 use std::path::Path;
 
@@ -21,6 +21,19 @@ pub(super) struct Tracker {
     limiter: amm_runtime::limiter::PeakLimiter,
     row_cursor: (i32, i32),
     row_start: f64,
+}
+
+// 데스크톱과 Android의 곡 정보 창에 쓰는 항목만 복사한다. 라이브 장면·믹서 그래프·
+// 구절까지 복제하면 다음 곡을 미리 읽을 때 메모리와 Android 전송량이 함께 늘어난다.
+fn display_info(info: &SongInfo) -> SongInfo {
+    SongInfo {
+        composer: info.composer.clone(),
+        description: info.description.clone(),
+        lyrics: info.lyrics.clone(),
+        cover_png: info.cover_png.clone(),
+        initial_controls: info.initial_controls.clone(),
+        ..Default::default()
+    }
 }
 
 impl Playback {
@@ -60,7 +73,7 @@ impl Playback {
     pub(crate) fn sequence(p: Player, path: &Path, midi: bool) -> (Self, Overview) {
         let proj = p.project();
         let mut overview = Overview {
-            info: proj.song_info.clone(),
+            info: display_info(&proj.song_info),
             lyrics: p.lyrics().clone(),
             title: if midi && (p.title().trim().is_empty() || p.title() == "새 세션") {
                 path.file_stem()
@@ -83,7 +96,7 @@ impl Playback {
                         Some(proj.patches[t.patch].family),
                         t.patch,
                     ),
-                    latest_end: Vec::new(),
+                    latest_end: Vec::with_capacity(t.notes.len()),
                     patch: proj.patches[t.patch].name.clone(),
                     notes: t
                         .notes
@@ -145,7 +158,7 @@ impl Playback {
         }
         let overview = Overview {
             title,
-            info: amm_runtime::project::SongInfo {
+            info: SongInfo {
                 composer: module.metadata(c"artist"),
                 description: module.metadata(c"message_raw"),
                 ..Default::default()
@@ -421,6 +434,30 @@ impl Tracker {
 #[cfg(test)]
 mod tests {
     use super::*;
+
+    #[test]
+    fn display_info_keeps_visible_fields_without_copying_scenes() {
+        let mut info = SongInfo {
+            composer: "작곡가".into(),
+            description: "설명".into(),
+            lyrics: "[00:00]가사".into(),
+            cover_png: "cover".into(),
+            initial_controls: vec![amm_runtime::project::Action::Tempo(90.)],
+            ..Default::default()
+        };
+        info.scenes
+            .push(amm_runtime::stage::Scene::new("Intro".into()));
+        let shown = display_info(&info);
+        assert!(
+            !serde_json::to_value(&shown)
+                .unwrap()
+                .as_object()
+                .unwrap()
+                .contains_key("scenes")
+        );
+        info.scenes.clear();
+        assert_eq!(shown, info);
+    }
 
     #[test]
     fn midi_uses_gm_instruments_and_the_beat_timeline() {

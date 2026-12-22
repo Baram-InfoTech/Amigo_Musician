@@ -18,7 +18,7 @@ ROOT = Path(__file__).resolve().parents[1]
 GUIDE = ROOT / "docs/guide"
 VERSION = Release.read((ROOT / "release.toml").read_text(encoding="utf8")).version
 PAGES = ("index.html", "tutorial.html")
-SCRIPTS = ("guide.js", "steps.js", "screens.js", "workshop.js", "manual.js", "tutorial.js")
+SCRIPTS = ("guide.js", "steps.js", "screens.js", "workshop.js", "production.js", "performance.js", "manual.js", "tutorial.js")
 # 원본 녹화는 배포하지 않는다. 아래에 명시한 웹용 MP4만 Pages로 복사한다.
 VIDEOS = {
     "Timeline": ("Musician", 643, "1:03"),
@@ -93,6 +93,11 @@ def compile_prose(catalog, pack, scripts):
     phrases = re.findall(r"\btr\(\s*" + literal, source)
     required = {key for title, _, body, _ in items for key in (title, body)}
     required.update(pins)
+    # 작곡 실습은 매뉴얼과 튜토리얼에서 같은 원문을 참조한다.
+    studies = re.findall(r"\['[a-z-]+', " + literal + r"\]", scripts[SCRIPTS.index("production.js")])
+    if not studies:
+        raise ValueError("Missing production exercises")
+    required.update(studies)
     required.update(key for key in phrases if len(key) > 18 and re.search("[가-힣]", key))
     # 짧은 실습 제목과 확인 문구도 본문과 같은 방식으로 검증한다.
     tutorial = re.search(r"function lessons\(.*?function at\(", source, re.S)
@@ -243,6 +248,28 @@ def render_page(name, terms, songs):
     drawings = {scene: read(f"screens/{scene}.svg") for scene in scenes}
     pack["figures"] = compile_figure_labels(json.loads(read("screen-labels.json")), pack, drawings, used)
     pack["strings"] = {k: v for k, v in pack["strings"].items() if k in used}
+    # 실습 번호는 번역과 분리하고 예제의 입력값·API 표기는 원문에 맞춘다.
+    course = json.loads(read("performance.json"))
+    if set(course) != {code for code, _ in pack["languages"]}:
+        raise ValueError("Missing performance language")
+    for lang, rows in course.items():
+        if len(rows) != 10 or any(len(row) != 4 or not all(s.strip() for s in row) for row in rows):
+            raise ValueError(f"Incomplete performance chapter: {lang}")
+        for i, tokens in {
+            1: ("4/4", "6/8"), 5: ("0.6", "0.7", "Linear", "Ease", "✦"),
+            6: ("50", "100"), 7: ("HPSS", "{model}", "10"),
+            8: ("AMI", "AMM", "AML", "SHA-256", "GitHub", "Disco Shark", "ArcadeBand"),
+            9: ("stage.amm", "Explore", "Battle", "Gain", "Balance", "Intensity", "Accent"),
+        }.items():
+            for token in tokens:
+                if token not in " ".join(rows[i]):
+                    raise ValueError(f"Missing {token} in {lang} exercise {i}")
+        if "{model}" not in rows[7][3]:
+            raise ValueError(f"Missing model choice in {lang}")
+        rows[7][0:3] = [s.replace("{model}", "ACE-Step Base") for s in rows[7][:3]]
+        rows[7][3] = rows[7][3].replace("{model}", "ACE-Step")
+    pack["stemModel"] = "ACE-Step"
+    pack["performance"] = course
     pack["lessons"] = json.loads(read("lessons.json"))
     if set(pack["lessons"]) != {code for code, _ in pack["languages"][2:]} or any(
         len(row) != 10 or not all(row) for row in pack["lessons"].values()
@@ -402,7 +429,9 @@ def build(output: Path, songs):
     for source in files.values():
         if source.suffix.lower() in MEDIA:
             name = source.relative_to(ROOT).as_posix()
-            check_media(name, hashlib.sha256(source.read_bytes()).hexdigest(), approved)
+            # 대형 악기·곡도 일정 크기씩 읽어 검증한다. 파일 전체를 메모리에 올리지 않는다.
+            with source.open("rb") as stream:
+                check_media(name, hashlib.file_digest(stream, "sha256").hexdigest(), approved)
     # 기존 폴더를 재사용할 때 이전에 넣어 둔 파일이 Pages 산출물에 섞이지 않게 한다.
     if output.is_symlink() or any(
         p.is_symlink() or (p.is_file() and p.relative_to(output).as_posix() not in files)

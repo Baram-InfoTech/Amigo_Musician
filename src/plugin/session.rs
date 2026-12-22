@@ -153,21 +153,29 @@ impl Session {
     pub(super) fn set(&self, id: u32, value: f64) {
         let _ = self.control.send(Control::Set(id, value));
     }
-    pub fn renderer(&self) -> impl FnOnce(Project) -> Result<Sample> + Send + use<> {
-        let control = self.control.clone();
-        let (track, rate, synth) = (self.track, self.rate, self.info.instrument);
-        move |project| {
+    /// 미리듣기와 같은 순서로 고정한다. 각 작업자가 지연을 보상하고 붙인 잔향도 다음 효과의 입력이다.
+    pub fn chain(
+        sessions: &[Self],
+        track: usize,
+    ) -> Option<(u32, impl FnOnce(Project) -> Result<Sample> + Send + use<>)> {
+        let slots: Vec<_> = sessions
+            .iter()
+            .filter(|s| s.track == track && !s.bypass.load(Relaxed))
+            .map(|s| (s.rate, s.info.instrument, s.control.clone()))
+            .collect();
+        let &(rate, synth, _) = slots.first()?;
+        Some((rate, move |project: Project| {
             let clock = SongTime::new(&project, rate);
             let end = project.playback_end();
             let frames = (clock.seconds(end) * rate as f64).round() as usize;
             let t = &project.tracks[track];
             let volume = if synth { t.volume as f32 / 100. } else { 1. };
-            let notes = if synth {
+            let mut notes = if synth {
                 score(&t.notes, &clock, rate)
             } else {
                 vec![]
             };
-            let input = if synth {
+            let mut input = if synth {
                 None
             } else {
                 Some(crate::audio_export::sample_at_rate(
@@ -177,21 +185,25 @@ impl Session {
                     [0., end],
                 )?)
             };
-            let (tx, rx) = mpsc::channel();
-            control
-                .send(Control::Render(
-                    Job {
-                        rate,
-                        frames,
-                        notes,
-                        input,
-                        volume,
-                    },
-                    tx,
-                ))
-                .map_err(|_| anyhow::anyhow!("CLAP 연결 끊김"))?;
-            rx.recv().context("CLAP 렌더 중단")?
-        }
+            for (r, instrument, control) in slots {
+                if r != rate {
+                    bail!("CLAP sample rate mismatch")
+                }
+                let (tx, rx) = mpsc::channel();
+                let job = Job {
+                    rate,
+                    frames: input.as_ref().map_or(frames, Sample::frames),
+                    notes: std::mem::take(&mut notes),
+                    input: input.take(),
+                    volume: if instrument { volume } else { 1. },
+                };
+                control
+                    .send(Control::Render(job, tx))
+                    .map_err(|_| anyhow::anyhow!("CLAP 연결 끊김"))?;
+                input = Some(rx.recv().context("CLAP 렌더 중단")??);
+            }
+            input.context("CLAP 연결 끊김")
+        }))
     }
 }
 fn score(notes: &[crate::project::Note], clock: &SongTime, rate: u32) -> Vec<(usize, Event)> {

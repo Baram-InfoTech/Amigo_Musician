@@ -10,9 +10,7 @@ mod editor;
 mod filter;
 mod plot;
 mod splice;
-#[cfg(feature = "ace-lego")]
-pub(crate) use editor::preview;
-pub(crate) use editor::{Editor, open};
+pub(crate) use editor::{Editor, open, preview};
 use filter::Filter;
 pub(crate) use plot::{paint_marker_labels, paint_peaks};
 pub(crate) use splice::Clip;

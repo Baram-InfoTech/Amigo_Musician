@@ -270,6 +270,18 @@ First matches the first held note and Legato an overlapping note on the same tra
 
 <a id="song"></a>
 
+### 내장 신디사이저 / Built-in synthesizer
+
+AMI와 AMM 모두 패치의 선택 필드 `synth`를 읽는다. 생략하면 기존 샘플 재생 경로를 사용한다. `clip`과 함께 지정하지 않는다. 내장 또는 연결된 PCM의 길이는 최소 8프레임이고 4의 배수다. 편집기는 기준음 MIDI 69와 전체 길이의 반복을 지정한다.
+
+```json
+{"engine":"Fm","start":0.85,"end":0.2,"seconds":0.6,"curve":"EaseOut","detune":7,"width":0.42,"ratio":2,"index":3}
+```
+
+- `engine`은 `Analog`, `Fm`, `Wavetable` 중 하나다. 매 음표의 발음 시각부터 `seconds`(0.001~30초) 동안 `curve`로 `start`에서 `end`까지 이동한다. 음색은 0~1로 제한한다. 이후 종료 값을 유지한다.
+- `detune`(−50~50센트)과 `width`(0.05~0.95)는 두 번째 발진기의 음정 차이와 펄스 폭이다. `ratio`(0.125~16)와 `index`(0~12)는 FM 주파수 비율과 최대 변조 지수다. 모드 전환을 위해 사용하지 않는 값도 기록한다.
+- 웨이브테이블은 전체 PCM의 첫 채널을 같은 길이의 네 주기로 나눈다. 음색에 3을 곱한 위치에서 이웃한 두 파형과 각 주기 내 표본을 선형 보간한다.
+
 ## 4. AMM 곡 / Song manifest
 
 `song.json`의 필수 필드는 `version`, `title`(문자열), `bpm`(10–999), `samples`, `patches`, `tracks`, `controls`와 `details`다. 악기와 트랙은 각각 하나 이상이어야 하며 무음 트랙과 빈 제어 목록은 허용한다. `details`는 가져오기 부가정보를 담는 임의의 JSON 값으로, 없으면 작성기는 `null`을 쓴다. 선택 필드 `mute_all_channels`의 기본값은 false다.
@@ -453,6 +465,22 @@ EQ gains are −18 to +18 dB for a 200 Hz low shelf, 1 kHz peak (Q 1) and 5 kHz 
 
 **English.** Track routes send to A via `send` and B–D via `sends`. Return chains use `aux` and three `extra` arrays. Optional `impulse` references a patch for D, with up to two seconds of audio and a 256-frame wet delay. Track and group inserts use `curves`, master inserts use `master_curves` and returns use four `return_curves` arrays in A–D order. Each `curves` lane corresponds to the insert at that index. Points contain strictly increasing nonnegative beats, a full same-type insert value and an arrival curve. Automated delays reserve 1000 ms. Optional `frozen_to` points to a later rendered track. Skip muted frozen originals. Playback uses ordinary samples and notes.
 
+### 이펙트 노드와 대역별 압축 / Insert routing and dynamics
+
+`song_info.console`의 채널 경로와 그룹은 `graph`, 마스터는 `master_graph`, 네 리턴은 `return_graphs`를 사용한다. 각 그래프는 부호 없는 64비트 정수 배열이다. 생략하거나 빈 배열이면 기존 직렬 처리와 같다. 인서트가 N개(최대 32개)면 명시적 배열 길이는 N+1이다. 마지막 항목은 최종 출력의 입력이다. 0부터 세는 항목 i의 비트 0은 원음, 비트 1~i는 앞의 효과 출력이다. 범위 밖 비트와 0 마스크를 거부한다. 선택된 입력은 합한 뒤 입력 개수로 나눈다. 효과 두 개의 직렬은 `[1,2,4]`, 병렬은 `[1,1,6]`이다.
+
+인서트 `{"Gain":-3.0}`은 −60~24 dB 범위의 증폭이다. `Multiband` 값은 `low`(20~18000 Hz), `high`(low+1~20000 Hz), `bands`(저·중·고 순의 Compressor 객체 세 개)로 구성한다. 두 종류 모두 같은 형식의 자동화 도착점과 기존 열 가지 보간 방식을 지원한다. 마스터링 측정값과 CLAP 연결은 세션에만 남으며 적용한 게인과 고정된 PCM은 곡에 저장한다.
+
+### 오디오 클립과 테이크 / Audio clips and takes
+
+편곡 모드의 오디오 클립은 기존 트랙의 음표와 AMM 또는 AMI 악기의 선택 필드 `clip`으로 표현한다. 이 필드가 없으면 기존 악기다. 추가 재생 목록이나 별도 오디오 파일을 요구하지 않는다. 가져올 때 원샷 악기를 만들고 기준음으로 발음한다. 음표의 `at`은 시작 박이며 원음 구간은 샘플의 `[points[0], points[3])` 프레임이다. 편곡 화면은 현재 템포 맵에서 구간의 초 길이를 박으로 환산한다. 복사 후 구간이나 페이드를 변경하면 악기 설정만 분리하고 PCM은 공유한다.
+
+- `take_group`은 부호 없는 64비트 정수다. 기본 0은 그룹 없음이다. 같은 녹음의 같은 입력에서 나온 테이크들이 동일한 0 이외의 값을 갖는다. 각 테이크는 독립 악기이며 음표의 `patch`가 현재 선택을 지정한다.
+- `fade_in`, `fade_out`은 원본 샘플레이트 기준 프레임 수다. 기본 0은 비활성이다. `in_curve`, `out_curve`는 기존 열 가지 보간 열거형이며 기본은 `Linear`다.
+- 페이드 안의 프레임 위치를 첫 프레임 0, 마지막 1로 정규화한다. 시작은 보간값, 끝은 1에서 보간값을 뺀 값으로 각각 0~1로 제한하고 두 이득을 곱한다. 크로스페이드는 겹치는 시간을 각 샘플의 프레임 수로 반올림해 두 악기에 같은 곡선을 기록한다. 양쪽 클립 사이에 별도 참조는 없다.
+
+**English.** An optional AMI/AMM patch object `clip` identifies an audio clip. A root-pitch one-shot note places the source frame interval `[points[0], points[3])` at the note start. Nonzero unsigned 64-bit `take_group` values group alternative patches per input. The note selects one patch. The default group is zero. The original-rate frame counts `fade_in` and `fade_out` default to zero. The easing fields `in_curve` and `out_curve` default to `Linear`. Multiply the clamped incoming gain and complementary outgoing gain. A crossfade writes the same curve to both edges with the overlap rounded independently at each source rate.
+
 ### 구절 및 악기 매크로 / Phrases and instrument macros
 
 `song_info.phrases`는 편집용 연결 목록이다. 각 원소는 UTF-8 최대 512바이트의 `name`, 양수인 `beats`, 하나 이상의 `slots`를 가진다. 각 위치는 0부터 세는 `track`과 시작 박 `at`이다. 한 트랙에서 구간은 서로 겹치지 않는다. 음표의 시작이 [at, at + beats) 안에 있으면 포함하며 길이는 자르지 않는다. 실제 음표는 각 트랙에 저장하므로 재생할 때 펼치지 않는다.
@@ -490,6 +518,32 @@ AMI와 AMM의 악기에는 선택 필드 `macro_fx`가 있다. `drive`, `warmth`
 <a id="input-zones"></a>
 
 <a id="zones"></a>
+
+### 공연 장면 / Live scenes
+
+`song_info.scenes`는 최대 1,024개 장면의 배열이다. 생략하면 빈 배열로 읽는다. 인덱스는 0부터 세고 시간은 박 단위다. [라이브 공연과 게임 음악](live.md)에서 실행한 장면은 원래 편곡이나 음원을 교체하지 않는다.
+
+```json
+{
+  "name": "Explore",
+  "clips": [
+    {"track": 0, "start": 16, "beats": 8, "repeat": true, "gain": 0.8, "pan": 0, "threshold": 0.4}
+  ],
+  "fade": 2,
+  "easing": "EaseInOut",
+  "equal_power": true,
+  "cycles": 2,
+  "follow": 0,
+  "alternate": null
+}
+```
+
+- `name`은 공백만으로 구성할 수 없고 UTF-8 기준 최대 512바이트다. 한 장면의 `clips`에서 각 채널은 한 번만 사용한다. 각 칸은 해당 트랙의 [start, start + beats) 구간에서 시작하는 음표와 오디오 클립을 읽는다. `start`는 0~100,000,000, `beats`는 1/64~1,000,000이다.
+- `gain` 0~2와 `pan` −1~1은 채널 배치에 더하는 공연용 조절값이다. `threshold` 0~1은 레이어가 제 음량에 도달하는 긴장도다. 0은 항상 참여한다.
+- `fade` 0~1,024박에 공통 `easing` 10종을 사용한다. 선택 항목 `equal_power`의 기본값은 false다. `cycles`는 1~65,535다. 가장 긴 칸의 길이에 횟수를 곱한 시간이 지나면 `follow`의 장면으로 이동한다. null이면 수동 전환한다. 선택 항목 `alternate`가 [기준 긴장도, 장면 번호]이면 기준 이상에서 기본 후속 장면을 대신한다. 생략하거나 null일 수 있다.
+- 대기 중인 전환, 장치 권한, 페이더 상태는 파일에 저장하지 않는다. 공연을 편곡으로 채택하면 일반 음표와 곡 제어에 기록한다. 장면을 실행하지 않는 환경은 원래 악보를 재생한다.
+
+**English.** The optional `song_info.scenes` array defaults to empty. Each scene references unique tracks by zero-based index and reads note starts from half-open beat ranges. Repeating and one-shot clips share the original samples. At the end of `cycles` times the longest clip, `follow` selects the next scene unless the intensity reaches the threshold in `alternate`. Both transitions and continuous controls use the shared easing curves. Ordinary playback follows the original arrangement. Appending a performance writes regular notes and controls.
 
 ### 연주 영역 / Input zones
 

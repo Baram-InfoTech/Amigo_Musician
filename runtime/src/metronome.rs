@@ -94,6 +94,23 @@ impl Metronome {
         self.click = usize::MAX;
     }
 
+    /// 직전 클릭의 번호(1부터 시작)와 남은 박의 비율. 정렬 직후에는 첫 클릭을 기다린다.
+    pub fn pulse(&self) -> Option<(u8, f32)> {
+        let meter = self.meter?;
+        if self.click == usize::MAX {
+            return None;
+        }
+        let beat = if self.next_pulse == 0 {
+            meter.pulses_per_bar()
+        } else {
+            self.next_pulse
+        };
+        Some((
+            beat,
+            (self.until_pulse / meter.pulse_beats()).clamp(0., 1.) as f32,
+        ))
+    }
+
     #[inline]
     pub fn next_sample(&mut self) -> f32 {
         let Some(meter) = self.meter else { return 0. };
@@ -136,6 +153,32 @@ mod tests {
             }
         }
     }
+    #[test]
+    fn pulse_follows_clicks_across_bars_and_realigns() {
+        for meter in Meter::ALL {
+            let mut m = Metronome::new(8000);
+            m.configure(Some(meter), 0.);
+            assert_eq!(m.pulse(), None);
+            for i in 0..=meter.pulses_per_bar() {
+                m.next_sample();
+                let (beat, remaining) = m.pulse().unwrap();
+                assert_eq!(beat, 1 + i % meter.pulses_per_bar());
+                assert_eq!(beat == 1, m.accent);
+                assert!(remaining > 0.99);
+                for _ in 1..(4000. * meter.pulse_beats()) as usize {
+                    m.next_sample();
+                }
+                assert!(m.pulse().unwrap().1 < 0.001);
+            }
+            m.align(0.);
+            assert_eq!(m.pulse(), None);
+            m.next_sample();
+            assert_eq!(m.pulse().unwrap().0, 1);
+            m.configure(None, 0.);
+            assert_eq!(m.pulse(), None);
+        }
+    }
+
     fn onsets(pcm: &[f32]) -> Vec<usize> {
         let mut beats = Vec::new();
         for (i, _) in pcm.iter().enumerate().filter(|(_, x)| x.abs() > 1e-5) {

@@ -1,4 +1,4 @@
-# Amigo Suite · 0.2.1 · [Quenya](README.md)
+# Amigo Suite · 0.3.0 · [Quenya](README.md)
 
 [Parma](https://baram-infotech.github.io/Amigo_Musician/index.html?lang=qya) · [Lindalë](https://baram-infotech.github.io/Amigo_Musician/tutorial.html?lang=qya)
 

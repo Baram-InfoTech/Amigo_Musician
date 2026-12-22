@@ -53,9 +53,50 @@ async function checkRotation(browser, mobile) {
     }
 }
 
+async function checkLivePads(browser) {
+    const page = await browser.newPage({hasTouch:true, viewport:{width:360,height:710}, locale:'ko-KR'});
+    page.setDefaultTimeout(5000);
+    try {
+        await page.addInitScript(() => {
+            window.framesSent = [];
+            window.Amigo = {setPlaying(){}, send:x=>framesSent.push(x), tapFeedback(){}};
+        });
+        await page.goto(surfaceUrl);
+        await page.evaluate(()=>linkState(true,'+surface +live Phone 2'));
+        await page.tap('#liveOpen');
+        const board = {revision:22,beat:6.75,bpm:120,tracks:[[0,'Drums',80],[1,'Bass',40]],scenes:['Intro'],cells:[[0,0,'<img>',1],[0,1,'Bass',2]],all:true};
+        const send = frame => page.evaluate(s=>liveFrame(s),JSON.stringify(frame));
+        await send(board);
+        assert.equal(await page.locator('#liveGrid img').count(),0);
+        assert.equal(await page.locator('[data-state="1"]').textContent(),'<img>');
+        assert.equal(await page.locator('[data-volume="1"]').inputValue(),'40');
+        await page.tap('[data-pad="0/1"]');
+        await page.tap('button.liveScene');
+        await page.tap('.liveAll');
+        await page.evaluate(()=>{
+            const f=document.querySelector('[data-volume="0"]');
+            f.value=36;
+            f.dispatchEvent(new Event('input'));
+        });
+        assert.deepEqual(await page.evaluate(()=>framesSent.slice(-5)),['LIVE ON','LIVE 22 0 1','LIVE 22 0 -','LIVE 22 - -','LIVE 22 GAIN 0 36']);
+        await page.evaluate(()=>linkRetry('오류'));
+        assert.equal(await page.locator('[data-pad]').count(),0);
+        await page.evaluate(()=>linkState(true,'+surface +live Phone 3'));
+        assert.deepEqual(await page.evaluate(()=>framesSent.slice(-2)),['LIVE ON','SURFACE none']);
+        await page.setViewportSize({width:640,height:360});
+        await send({...board,revision:23,all:false,tracks:board.tracks.slice(1),cells:[[0,1,'Bass',3]]});
+        assert.equal(await page.locator('.liveAll, button.liveScene').count(),0);
+        await page.tap('[data-state="3"]');
+        await page.tap('#liveClose');
+        await page.waitForFunction(() => framesSent.at(-1) === 'LIVE OFF');
+        assert.deepEqual(await page.evaluate(()=>framesSent.slice(-2)),['LIVE 23 0 1','LIVE OFF']);
+    } finally { await page.close(); }
+}
+
 (async () => {
     const browser = await chromium.launch({ executablePath: process.argv[2] });
     try {
+        await checkLivePads(browser);
         await checkRotation(browser, false);
         await checkRotation(browser, true);
         const page = await browser.newPage({ locale: "ko-KR", viewport: { width: 820, height: 420 } });

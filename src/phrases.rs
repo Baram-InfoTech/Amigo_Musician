@@ -56,6 +56,17 @@ pub fn place(
     beats: f64,
     link: bool,
 ) -> Result<usize> {
+    // 오디오 클립은 개별적으로 위치와 페이드를 관리한다.
+    if which.is_none() {
+        let track = &p.tracks[slot.track];
+        ensure!(
+            !track
+                .notes
+                .iter()
+                .any(|n| slot.contains(n, beats) && p.clip_patch(track, n).is_some()),
+            "빈 구간에만 배치할 수 있습니다"
+        );
+    }
     let mut groups = p.song_info.phrases.clone();
     let i = which.unwrap_or(groups.len());
     if let Some(index) = which {

@@ -5,7 +5,7 @@ use crate::{
     project::{Action, Project},
 };
 use amm_runtime::metronome::Meter;
-use eframe::egui::{ComboBox, Ui};
+use eframe::egui::{self, ComboBox, Ui};
 
 pub struct Rhythm {
     pub meter: Meter,
@@ -37,6 +37,17 @@ impl Rhythm {
         self.snap
             .then(|| self.meter.pulse_beats() / f64::from(self.divisions))
     }
+}
+
+// 패널이 세로로 길면 위에서 아래로 센다. 작은 패널에서는 간격도 비례해서 줄인다.
+fn beat_cell(rect: egui::Rect, count: u8, beat: u8) -> egui::Rect {
+    let vertical = rect.height() > rect.width() * 1.25;
+    let mut size = rect.size();
+    let axis = usize::from(vertical);
+    size[axis] /= f32::from(count);
+    let mut origin = rect.min;
+    origin[axis] += f32::from(beat - 1) * size[axis];
+    egui::Rect::from_min_size(origin, size).shrink((size.min_elem() * 0.04).min(6.))
 }
 
 fn tempo_at(project: &Project, beat: f64, rate: u32) -> f64 {
@@ -98,48 +109,179 @@ impl Studio {
         }
     }
 
+    fn visible_pulse(&self) -> (u8, f32) {
+        // 꺼진 직후 출력 큐에 남은 클릭도 표시하지 않는다. 막대와 주변 버튼의 위치는 유지한다.
+        if self.rhythm.audible {
+            self.audio.engine.pulse()
+        } else {
+            (0, 0.)
+        }
+    }
+
+    fn beat_indicator(&self, ui: &mut Ui) {
+        let (beat, left) = self.visible_pulse();
+        let count = self.rhythm.meter.pulses_per_bar();
+        let palette = crate::ui_theme::Palette::of(ui);
+        let (rect, response) =
+            ui.allocate_exact_size(eframe::egui::vec2(52., 18.), eframe::egui::Sense::hover());
+        let stride = rect.width() / f32::from(count);
+        for i in 1..=count {
+            let active = i == beat;
+            let height = if active {
+                9. + 8. * left * left
+            } else if i == 1 {
+                8.
+            } else {
+                4.
+            };
+            let bar = eframe::egui::Rect::from_center_size(
+                eframe::egui::pos2(rect.left() + (f32::from(i) - 0.5) * stride, rect.center().y),
+                eframe::egui::vec2(stride - 3., height),
+            );
+            ui.painter().rect_filled(
+                bar,
+                2.,
+                if active {
+                    palette.accent
+                } else {
+                    palette.muted
+                },
+            );
+        }
+        let label = crate::i18n::tr("메트로놈");
+        if beat == 0 {
+            response.on_hover_text(format!("{label} · {}", self.rhythm.meter.label()));
+        } else {
+            response.on_hover_text(format!("{label} · {beat} / {count}"));
+        }
+    }
+
+    fn meter_selector(&mut self, ui: &mut Ui) {
+        let previous = self.rhythm.meter;
+        ComboBox::from_id_salt("meter")
+            .width(64.)
+            .selected_text(previous.label())
+            .show_ui(ui, |ui| {
+                for meter in Meter::ALL {
+                    ui.selectable_value(&mut self.rhythm.meter, meter, meter.label());
+                }
+            })
+            .response
+            .on_hover_text(crate::i18n::tr(
+                "6/8은 점4분음표 두 박, 다른 박자표는 4분음표 한 개마다 클릭합니다.",
+            ));
+        if self.rhythm.meter != previous && self.rhythm.audible {
+            self.configure_click();
+        }
+    }
+
+    pub fn metronome_panel(&mut self, ui: &mut Ui) {
+        let size = ui.available_size();
+        // 숫자가 우선이다. 좁은 곳에서는 조작부만 숨기고 상단과 오디오 메뉴를 그대로 쓴다.
+        let label = egui::WidgetText::from(crate::i18n::tr("메트로놈"));
+        let label_width = label
+            .into_galley(
+                ui,
+                Some(egui::TextWrapMode::Extend),
+                f32::INFINITY,
+                egui::TextStyle::Button,
+            )
+            .size()
+            .x;
+        if size.y >= 90. && size.x >= label_width + 124. {
+            ui.horizontal(|ui| {
+                self.click_switch(ui);
+                ui.add_enabled_ui(!self.tr.record || self.tr.waiting_for_note, |ui| {
+                    self.meter_selector(ui)
+                });
+            });
+        }
+        let rect = ui.available_rect_before_wrap();
+        if !rect.is_positive() || !rect.is_finite() {
+            return;
+        }
+        ui.allocate_rect(rect, egui::Sense::hover());
+        let (beat, left) = self.visible_pulse();
+        let count = self.rhythm.meter.pulses_per_bar();
+        let colors = crate::ui_theme::Palette::of(ui);
+        let painter = ui.painter_at(rect);
+        for i in 1..=count {
+            let cell = beat_cell(rect, count, i);
+            let active = i == beat;
+            let fg = if active {
+                colors.background
+            } else if i == 1 {
+                colors.text
+            } else {
+                colors.muted
+            };
+            let bg = if active {
+                colors.accent
+            } else {
+                colors.control
+            };
+            let unit = cell.width().min(cell.height());
+            painter.rect_filled(cell, (unit * 0.12).min(14.), bg);
+            if unit >= 12. {
+                painter.text(
+                    cell.center(),
+                    egui::Align2::CENTER_CENTER,
+                    i.to_string(),
+                    egui::FontId::monospace((unit * 0.60).min(192.)),
+                    fg,
+                );
+            }
+            // 첫 박의 표시선은 정지 상태에서도 남기고 재생 중인 박은 남은 시간만큼 채운다.
+            if unit >= 24. && (active || i == 1) {
+                let width = if active { left } else { 0.24 };
+                let center = egui::pos2(cell.center().x, cell.bottom() - unit * 0.11);
+                let line = egui::Rect::from_center_size(
+                    center,
+                    egui::vec2(cell.width() * 0.72 * width, (unit * 0.035).clamp(2., 7.)),
+                );
+                painter.rect_filled(line, 4., fg);
+            }
+        }
+    }
+
     pub fn rhythm_bar(&mut self, ui: &mut Ui) {
         self.click_switch(ui);
-        ui.add_enabled_ui(!self.tr.record || self.tr.waiting_for_note, |ui| {
-                let previous = self.rhythm.meter;
-                ComboBox::from_id_salt("meter")
-                    .width(64.)
-                    .selected_text(previous.label())
-                    .show_ui(ui, |ui| {
-                        for meter in Meter::ALL {
-                            ui.selectable_value(&mut self.rhythm.meter, meter, meter.label());
-                        }
-                    })
-                    .response
-                    .on_hover_text(
-                        crate::i18n::tr("6/8은 점4분음표 두 박, 다른 박자표는 4분음표 한 개마다 클릭합니다."),
-                    );
-                if self.rhythm.meter != previous && self.rhythm.audible {
-                    self.configure_click();
-                }
-                ui.separator();
-                let snap=ui.checkbox(&mut self.rhythm.snap, crate::i18n::tr("녹음 스냅"));
-                self.shortcuts.tell(&snap,&[crate::app::shortcuts::midi::Action::Snap],0);
-                snap
-                    .on_hover_text(
-                        crate::i18n::tr("클릭한 시작 박은 곡의 격자에 맞춥니다. 녹음한 음표의 시작과 끝은 첫 음을 기준으로 맞춥니다."),
-                    );
-                ui.add_enabled_ui(self.rhythm.snap, |ui| {
-                    ComboBox::from_id_salt("divisions")
-                        .width(68.)
-                        .selected_text(format!("1/{}", self.rhythm.divisions))
-                        .show_ui(ui, |ui| {
-                            for parts in [1, 2, 3, 4, 6, 8] {
-                                ui.selectable_value(
-                                    &mut self.rhythm.divisions,
-                                    parts,
-                                    format!("1/{parts}"),
-                                );
-                            }
-                        }).response.on_hover_text(crate::i18n::tr("클릭 한 박의 분할"));
-                });
-                self.tr.set_recording_step(self.rhythm.step());
-            });
+        self.beat_indicator(ui);
+        // 상단 줄의 마지막 영역이다. 중첩 레이아웃 대신 각 컨트롤을 남은 폭에 맞게 줄바꿈한다.
+        if self.tr.record && !self.tr.waiting_for_note {
+            ui.disable();
+        }
+        if ui.available_rect_before_wrap().width() < 76. {
+            ui.end_row();
+        }
+        self.meter_selector(ui);
+        ui.separator();
+        let snap = ui.checkbox(&mut self.rhythm.snap, crate::i18n::tr("녹음 스냅"));
+        self.shortcuts
+            .tell(&snap, &[crate::app::shortcuts::midi::Action::Snap], 0);
+        snap.on_hover_text(crate::i18n::tr(
+            "클릭한 시작 박은 곡의 격자에 맞춥니다. 녹음한 음표의 시작과 끝은 첫 음을 기준으로 맞춥니다.",
+        ));
+        if ui.available_rect_before_wrap().width() < 76. {
+            ui.end_row();
+        }
+        ui.add_enabled_ui(self.rhythm.snap, |ui| {
+            ComboBox::from_id_salt("divisions")
+                .width(68.)
+                .selected_text(format!("1/{}", self.rhythm.divisions))
+                .show_ui(ui, |ui| {
+                    for parts in [1, 2, 3, 4, 6, 8] {
+                        ui.selectable_value(
+                            &mut self.rhythm.divisions,
+                            parts,
+                            format!("1/{parts}"),
+                        );
+                    }
+                })
+                .response
+                .on_hover_text(crate::i18n::tr("클릭 한 박의 분할"));
+        });
+        self.tr.set_recording_step(self.rhythm.step());
     }
 }
 
@@ -147,6 +289,32 @@ impl Studio {
 mod tests {
     use super::*;
     use crate::project::Control;
+
+    #[test]
+    fn beat_cells_fit_short_and_tall_panels() {
+        for meter in Meter::ALL {
+            let count = meter.pulses_per_bar();
+            for size in [
+                egui::vec2(610., 60.),
+                egui::vec2(80., 400.),
+                egui::vec2(36., 20.),
+            ] {
+                let rect = egui::Rect::from_min_size(egui::pos2(10., 25.), size);
+                for i in 1..=count {
+                    let cell = beat_cell(rect, count, i);
+                    assert!(cell.is_positive() && rect.contains_rect(cell));
+                    if i > 1 {
+                        let prev = beat_cell(rect, count, i - 1);
+                        if size.x > size.y {
+                            assert!(prev.right() < cell.left());
+                        } else {
+                            assert!(prev.bottom() < cell.top());
+                        }
+                    }
+                }
+            }
+        }
+    }
 
     #[test]
     fn recording_defaults_and_compound_subdivisions() {

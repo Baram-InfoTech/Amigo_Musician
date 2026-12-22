@@ -1,4 +1,4 @@
-# Amigo Suite · 0.2.1 · [繁體中文](README.md)
+# Amigo Suite · 0.3.0 · [繁體中文](README.md)
 
 [使用手冊](https://baram-infotech.github.io/Amigo_Musician/index.html?lang=zh-Hant) · [入門教學](https://baram-infotech.github.io/Amigo_Musician/tutorial.html?lang=zh-Hant)
 

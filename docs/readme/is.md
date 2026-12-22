@@ -1,4 +1,4 @@
-# Amigo Suite · 0.2.1 · [Íslenska](README.md)
+# Amigo Suite · 0.3.0 · [Íslenska](README.md)
 
 [Handbók](https://baram-infotech.github.io/Amigo_Musician/index.html?lang=is) · [Æfing](https://baram-infotech.github.io/Amigo_Musician/tutorial.html?lang=is)
 

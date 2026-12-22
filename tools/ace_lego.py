@@ -30,7 +30,7 @@ def isolate_region(pcm, rate, start, end):
     return pcm
 
 
-def generate(root, source, output, settings):
+def local_handler(root, source):
     os.environ.update(HF_HUB_OFFLINE="1", TRANSFORMERS_OFFLINE="1",
                       ACESTEP_CHECKPOINTS_DIR=str(root/"checkpoints"))
     import numpy as np
@@ -73,6 +73,14 @@ def generate(root, source, output, settings):
                                           offload_to_cpu=torch.cuda.is_available())
     if not ok:
         raise RuntimeError(info)
+    return handler
+
+
+def generate(root, source, output, settings):
+    handler = local_handler(root, source)
+    import numpy as np
+    import soundfile as sf
+    import torch
     duration = sf.info(source).duration
     start, end = settings.get("seconds") or (0., duration)
     if not 0 <= start < end <= duration + .001:

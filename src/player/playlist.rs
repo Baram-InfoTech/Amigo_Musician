@@ -12,7 +12,6 @@ struct Manifest {
     paths: Vec<String>,
 }
 
-#[derive(Clone)]
 pub struct Entry {
     pub id: u64,
     pub path: PathBuf,
@@ -22,7 +21,7 @@ pub struct Entry {
     pub error: Option<String>,
     inspected: bool,
 }
-#[derive(Default, Clone)]
+#[derive(Default)]
 pub struct Playlist {
     pub entries: Vec<Entry>,
     pub current: Option<u64>,
@@ -34,23 +33,39 @@ pub struct Playlist {
     played: std::collections::HashSet<u64>,
 }
 impl Playlist {
-    pub fn insert(&mut self, index: usize, path: PathBuf) -> u64 {
-        self.number += 1;
+    // 목록 중간에 여러 곡을 놓을 때 뒤쪽 항목을 곡마다 다시 밀지 않는다.
+    // 경로가 같아도 고유 번호를 발급해 검사 중인 항목과 재생 상태를 구분한다.
+    pub fn insert_many(&mut self, index: usize, paths: Vec<PathBuf>) -> Option<u64> {
+        if paths.is_empty() {
+            return None;
+        }
         self.probe_cursor = self.probe_cursor.min(index);
-        self.entries.insert(
-            index,
-            Entry {
-                id: self.number,
+        let first = self.number + 1;
+        self.number += paths.len() as u64;
+        self.entries.splice(
+            index..index,
+            paths.into_iter().enumerate().map(|(i, path)| Entry {
+                id: first + i as u64,
                 path,
                 size: None,
                 title: String::new(),
                 duration: None,
                 error: None,
                 inspected: false,
-            },
+            }),
         );
-        self.number
+        Some(first)
     }
+    #[cfg(test)]
+    pub fn insert(&mut self, index: usize, path: PathBuf) -> u64 {
+        self.insert_many(index, vec![path]).unwrap()
+    }
+
+    // AML에는 파일 경로와 순서만 쓰므로 제목·경고·셔플 기록은 복사하지 않는다.
+    pub fn paths(&self) -> Vec<PathBuf> {
+        self.entries.iter().map(|e| e.path.clone()).collect()
+    }
+
     pub fn remove(&mut self, index: usize) -> u64 {
         let id = self.entries.remove(index).id;
         if index < self.probe_cursor {
@@ -70,8 +85,12 @@ impl Playlist {
         }
         // 아직 확인하지 않은 곡을 커서 앞으로 끌어 놓아도 건너뛰지 않는다.
         self.probe_cursor = self.probe_cursor.min(from.min(to));
-        let entry = self.entries.remove(from);
-        self.entries.insert(to, entry);
+        // 드래그로 순서가 바뀌는 구간만 한 칸씩 옮긴다.
+        if from < to {
+            self.entries[from..=to].rotate_left(1);
+        } else {
+            self.entries[to..=from].rotate_right(1);
+        }
         true
     }
     pub fn clear(&mut self) {
@@ -282,13 +301,12 @@ pub fn portal_root() -> Option<PathBuf> {
     }
     None
 }
-pub fn save(path: &Path, list: &Playlist) -> Result<()> {
+pub fn save(path: &Path, songs: &[PathBuf]) -> Result<()> {
     let base = path.parent().unwrap_or(Path::new("."));
-    let paths: Vec<_> = list
-        .entries
+    let paths: Vec<_> = songs
         .iter()
-        .map(|e| {
-            let path = e.path.strip_prefix(base).unwrap_or(&e.path);
+        .map(|song| {
+            let path = song.strip_prefix(base).unwrap_or(song);
             let value = path.to_str().ok_or_else(|| {
                 anyhow::anyhow!("UTF-8로 저장할 수 없는 경로 · {}", path.display())
             })?;
@@ -377,6 +395,31 @@ mod tests {
     }
 
     #[test]
+    fn batch_insertion_preserves_selection_and_pending_probes() {
+        let mut list = Playlist::default();
+        assert_eq!(list.insert_many(0, Vec::new()), None);
+        let a = list.insert(0, "a.amm".into());
+        let b = list.insert(1, "b.amm".into());
+        list.started(b);
+        assert_eq!(list.next_probe().unwrap().1, a);
+        assert_eq!(list.next_probe().unwrap().1, b);
+        let first = list
+            .insert_many(1, vec!["b.amm".into(), "c.amm".into()])
+            .unwrap();
+        assert_eq!(list.current, Some(b));
+        assert_eq!(list.played_indices(), [3]);
+        assert_eq!(
+            list.paths(),
+            ["a.amm", "b.amm", "c.amm", "b.amm"].map(PathBuf::from)
+        );
+        assert_eq!(list.next_probe().unwrap().1, first);
+        assert_eq!(list.next_probe().unwrap().1, first + 1);
+        assert!(list.next_probe().is_none());
+        assert_eq!(list.probe_entry(1, b).unwrap().id, b);
+        assert_eq!(list.insert(4, "d.amm".into()), first + 2);
+    }
+
+    #[test]
     fn moving_a_song_keeps_its_identity_and_saves_the_new_order() -> Result<()> {
         let dir = tempfile::tempdir()?;
         let alpha = dir.path().join("alpha.amm");
@@ -393,7 +436,7 @@ mod tests {
         assert!(list.played.contains(&first));
         assert_eq!(list.next(), Some(second));
         let path = dir.path().join("carols.aml");
-        save(&path, &list)?;
+        save(&path, &list.paths())?;
         assert_eq!(
             PlaylistFile::read(path, None)?.resolve(dir.path()),
             vec![alpha.clone(), alpha, beta]
@@ -506,7 +549,7 @@ mod tests {
         let mut list = Playlist::default();
         list.insert(0, song.clone());
         list.insert(1, song.clone());
-        save(&path, &list).unwrap();
+        save(&path, &list.paths()).unwrap();
         let manifest: Manifest =
             serde_json::from_reader(std::fs::File::open(&path).unwrap()).unwrap();
         assert_eq!(manifest.version, 1);

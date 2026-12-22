@@ -17,6 +17,12 @@ use std::sync::{
 };
 
 mod ahead;
+pub enum PreviewChange {
+    Insert(usize, Box<dyn amm_runtime::mixer::Preview>),
+    Remove(usize),
+    Clear,
+}
+
 struct SongPlayback {
     player: Player,
     position: Arc<AtomicU64>,
@@ -33,7 +39,7 @@ type OutputHistory = amm_runtime::monitor::Signal<WAVE_FRAMES>;
 /// 사용이 끝난 곡은 반대 방향으로 보내 큰 음원 해제가 콜백을 지연시키지 않게 한다.
 struct OutputPorts {
     rx: Receiver<Sound>,
-    previews: Receiver<Option<Box<dyn amm_runtime::mixer::Preview>>>,
+    previews: Receiver<PreviewChange>,
     songs: Receiver<Option<Box<SongPlayback>>>,
     retired: Sender<Box<SongPlayback>>,
     cursors: CursorBuffer,
@@ -76,8 +82,8 @@ fn output(
 }
 pub struct Audio {
     pub engine: Arc<ahead::Control>,
-    pub plugin: Option<crate::plugin::Session>,
-    pub previews: Sender<Option<Box<dyn amm_runtime::mixer::Preview>>>,
+    pub plugins: Vec<crate::plugin::Session>,
+    pub previews: Sender<PreviewChange>,
     pub meters: amm_runtime::fx::Meters,
     pub layout: Option<Layout>,
     pub format: cpal::SampleFormat,
@@ -95,33 +101,57 @@ pub struct Audio {
 }
 impl Audio {
     pub fn detach_plugin(&mut self) {
-        if self.plugin.take().is_some() {
-            let _ = self.previews.send(None);
+        if !self.plugins.is_empty() {
+            self.plugins.clear();
+            let _ = self.previews.send(PreviewChange::Clear);
+        }
+    }
+    pub fn remove_plugin(&mut self, i: usize) {
+        self.plugins.remove(i);
+        let _ = self.previews.send(PreviewChange::Remove(i));
+    }
+    pub fn detach_track(&mut self, track: usize) {
+        for i in (0..self.plugins.len()).rev() {
+            if self.plugins[i].track == track {
+                self.remove_plugin(i);
+            }
         }
     }
     // 미리듣기 중에는 기본 설정인 트랙에도 독립 버스가 필요하다.
     pub fn monitoring(&self) -> amm_runtime::fx::Meters {
-        if self.plugin.is_some() && !self.meters.enabled() {
+        if !self.plugins.is_empty() && !self.meters.enabled() {
             amm_runtime::fx::Meters::new(1)
         } else {
             self.meters.clone()
         }
     }
     pub fn start_song(&mut self, p: &Project, beat: f64) -> Result<()> {
+        self.prepare_song(p, beat, None)
+    }
+    pub fn prepare_song(
+        &mut self,
+        p: &Project,
+        beat: f64,
+        ports: Option<amm_runtime::stage::Ports>,
+    ) -> Result<()> {
         let layout = self.layout.context("오디오 출력 없음")?;
         let project = p.clone();
         let rate = self.rate;
-        let meters = (self.meters.enabled() || self.plugin.is_some()).then(|| self.monitoring());
+        let meters = (self.meters.enabled() || !self.plugins.is_empty()).then(|| self.monitoring());
         let task = crate::busy::Task::interruptible("musician-prepare", move |cancelled| {
             let mut player = Player::from_project(project, rate, layout)?;
             if let Some(meters) = meters {
                 player.monitor(meters);
             }
-            if !cancelled.load(Ordering::Relaxed) {
+            if ports.is_none() && !cancelled.load(Ordering::Relaxed) {
                 player.enable_playback_cache(amm_runtime::checkpoint::Cache::shared());
             }
             player.seek_interruptible(beat, || cancelled.load(Ordering::Relaxed));
             if !cancelled.load(Ordering::Relaxed) {
+                // 탐색은 이전 공연을 초기화한다. 탐색이 끝난 플레이어에 새 명령 큐를 연결한다.
+                if let Some(ports) = ports {
+                    player.connect_stage(ports);
+                }
                 player.play();
             }
             Ok(player)
@@ -218,7 +248,7 @@ impl Audio {
             Err(e) => Self {
                 engine: Default::default(),
                 meters: Default::default(),
-                plugin: None,
+                plugins: Vec::new(),
                 previews: mpsc::channel().0,
                 layout: None,
                 format: cpal::SampleFormat::F32,
@@ -261,7 +291,7 @@ impl Audio {
         Ok(Self {
             engine,
             meters: Default::default(),
-            plugin: None,
+            plugins: Vec::new(),
             previews,
             layout: Some(layout),
             format: settings.format,
@@ -353,7 +383,7 @@ mod tests {
         let (tx, rx) = mpsc::channel();
         let audio = Audio {
             engine: Default::default(),
-            plugin: None,
+            plugins: Vec::new(),
             previews: mpsc::channel().0,
             meters: Default::default(),
             layout: None,
@@ -371,6 +401,47 @@ mod tests {
             status: String::new(),
         };
         (audio, rx)
+    }
+
+    #[test]
+    fn live_bridge_survives_preparation_and_device_attach() -> Result<()> {
+        use amm_runtime::stage::{self, Clip, Request, Scene};
+        let (mut audio, _rx) = test_audio();
+        let (sender, songs) = mpsc::channel();
+        audio.songs = sender;
+        audio.rate = 48000;
+        audio.layout = Some(Layout::Stereo);
+        let mut p = Project::studio();
+        let mut scene = Scene::new("test".into());
+        scene.clips.push(Clip::range(0, 0., 1.));
+        p.song_info.scenes.push(scene);
+        let (remote, ports) = stage::bridge();
+        let req = Request::Launch {
+            scene: Some(0),
+            track: None,
+            grid: 0.,
+            stinger: false,
+        };
+        remote.requests.try_send(req)?;
+        audio.prepare_song(&p, 0., Some(ports))?;
+        let deadline = std::time::Instant::now() + std::time::Duration::from_secs(5);
+        while audio.preparing() {
+            audio.poll_song()?;
+            assert!(std::time::Instant::now() < deadline);
+            std::thread::sleep(std::time::Duration::from_millis(1));
+        }
+        let mut current = songs.try_recv()?.unwrap();
+        let mut mixer = Mixer::with_output(48000, Layout::Stereo);
+        current.player.attach_to_mixer(&mut mixer);
+        assert!(current.player.render_editor(&mut mixer, 128, |_, _| {}));
+        assert!(
+            remote
+                .events
+                .try_iter()
+                .any(|e| !e.queued && e.scene == Some(0))
+        );
+        remote.requests.try_send(req)?;
+        Ok(())
     }
 
     #[test]

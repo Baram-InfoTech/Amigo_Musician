@@ -13,7 +13,7 @@ use std::{
 type Key = [u8; 32];
 const MIB: usize = 1024 * 1024;
 const MAX_IMAGE: usize = 64 * MIB;
-const VERSION: &[u8] = concat!("amigo.seek.v1.", env!("CARGO_PKG_VERSION")).as_bytes();
+const VERSION: &[u8] = concat!("amigo.seek.v3.", env!("CARGO_PKG_VERSION")).as_bytes();
 
 #[derive(Clone, Copy, Debug, Default)]
 pub struct Stats {

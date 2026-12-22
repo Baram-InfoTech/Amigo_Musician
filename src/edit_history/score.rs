@@ -71,11 +71,14 @@ impl Score {
         if let Some(diff) = list_diff(&self.info.input_zones, &info.input_zones) {
             changes.push(Change::InputZones(diff));
         }
+        if self.info.scenes != info.scenes {
+            changes.push(Change::Scenes(info.scenes.clone()));
+        }
         if self.info.phrases != info.phrases {
             changes.push(Change::Phrases(info.phrases.clone()));
         }
         if self.info.console != info.console {
-            changes.push(Change::Console(info.console.clone()));
+            changes.push(Change::Console(Box::new(info.console.clone())));
         }
         if self.info.master_effects != info.master_effects {
             changes.push(Change::MasterEffects(info.master_effects));
@@ -132,8 +135,9 @@ impl Score {
         for change in changes {
             let reverse = match change {
                 Change::Title(_) => Change::Title(self.title.clone()),
+                Change::Scenes(_) => Change::Scenes(self.info.scenes.clone()),
                 Change::Phrases(_) => Change::Phrases(self.info.phrases.clone()),
-                Change::Console(_) => Change::Console(self.info.console.clone()),
+                Change::Console(_) => Change::Console(Box::new(self.info.console.clone())),
                 Change::MasterEffects(_) => Change::MasterEffects(self.info.master_effects),
                 Change::Composer(_) => Change::Composer(self.info.composer.clone()),
                 Change::Description(_) => Change::Description(self.info.description.clone()),
@@ -225,8 +229,9 @@ impl Score {
         for change in changes {
             match change {
                 Change::Title(v) => self.title.clone_from(v),
+                Change::Scenes(v) => self.info.scenes = v.clone(),
                 Change::Phrases(v) => self.info.phrases = v.clone(),
-                Change::Console(v) => self.info.console = v.clone(),
+                Change::Console(v) => self.info.console.clone_from(v),
                 Change::MasterEffects(v) => self.info.master_effects = *v,
                 Change::Composer(v) => self.info.composer.clone_from(v),
                 Change::Description(v) => self.info.description.clone_from(v),
@@ -366,7 +371,9 @@ pub(super) enum Change {
     Lyrics(String),
     Cover(String),
     InitialControls(ListEdit<Action>),
-    Console(amm_runtime::fx::Console),
+    // 노트 하나를 수정할 때도 큰 믹서 구조체 크기만큼 할당되는 것을 피한다.
+    Console(Box<amm_runtime::fx::Console>),
+    Scenes(Vec<amm_runtime::stage::Scene>),
     Phrases(Vec<crate::project::phrases::Phrase>),
     MasterEffects(amm_runtime::fx::Chain),
     Tempo(f64),

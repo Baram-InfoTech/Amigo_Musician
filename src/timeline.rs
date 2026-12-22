@@ -466,7 +466,24 @@ impl Extent {
         }
     }
 
-    // Keep blocks inside the lane when the occupied pitches cannot each have a full slot.
+    fn with_recording(
+        &self,
+        pitches: impl Iterator<Item = (usize, u8)>,
+    ) -> std::borrow::Cow<'_, Self> {
+        let mut result = std::borrow::Cow::Borrowed(self);
+        for (track, key) in pitches {
+            let mask = 1u128 << key;
+            if result.track_keys[track] & mask == 0 {
+                let extent = result.to_mut();
+                extent.low = extent.low.min(key / 12 * 12);
+                extent.high = extent.high.max((key / 12 * 12).saturating_add(11).min(127));
+                extent.track_keys[track] |= mask;
+            }
+        }
+        result
+    }
+
+    // 음계마다 한 칸씩 배정할 공간이 부족해도 블록은 채널 안에 그린다.
     fn pitch_offset(&self, track: usize, key: u8, length: f32, slot: f32) -> f32 {
         let keys = self.track_keys[track];
         let lower = (keys & ((1u128 << key) - 1)).count_ones() as f32;
@@ -479,6 +496,26 @@ impl Extent {
         let fraction = (f32::from(key - self.low) + 0.5) / f32::from(self.high - self.low + 1);
         (lower + 0.5) * slot + free * fraction
     }
+}
+
+#[cfg(test)]
+#[test]
+fn recording_only_copies_pitch_masks_for_new_keys() {
+    use std::borrow::Cow;
+    let extent = Extent {
+        end: 8.,
+        low: 60,
+        high: 71,
+        track_keys: vec![1u128 << 60],
+    };
+    assert!(matches!(
+        extent.with_recording([(0, 60)].into_iter()),
+        Cow::Borrowed(_)
+    ));
+    let combined = extent.with_recording([(0, 0), (0, 127)].into_iter());
+    assert_eq!((combined.low, combined.high), (0, 127));
+    assert_eq!(combined.track_keys[0].count_ones(), 3);
+    assert_eq!(extent.track_keys[0].count_ones(), 1);
 }
 
 struct VisibleNote<'a> {
@@ -1234,6 +1271,15 @@ impl Studio {
                 {
                     pattern.view = View::Patterns;
                 }
+                if record_view {
+                    ui.toggle_value(&mut self.composition.open, crate::i18n::tr("작곡 도구"));
+                    if pattern.view == View::Timeline {
+                        ui.toggle_value(
+                            &mut self.composition.ghosts,
+                            crate::i18n::tr("고스트 노트"),
+                        );
+                    }
+                }
                 if previous != (*direction, pattern.view) {
                     // 가로와 세로의 확대 배율은 각각 유지하고 현재 박과 선택 채널을 노출한다.
                     if direction.vertical() != previous.0.vertical() {
@@ -1338,16 +1384,13 @@ impl Studio {
         let reveal_channel = self.timeline_views[view_index].reveal_channel(ui);
         let index = self.timeline_data(bar);
         let window = &mut self.timeline_views[view_index];
-        let mut extent = index.extent.clone();
-        extent.end = extent.end.max((head / bar).ceil() * bar);
-        for (track, key) in self.tr.recording_pitches() {
-            extent.low = extent.low.min(key / 12 * 12);
-            extent.high = extent.high.max((key / 12 * 12).saturating_add(11).min(127));
-            extent.track_keys[track] |= 1u128 << key;
-        }
-        window.clamp(extent.end);
+        // 재생 위치만 바뀌면 채널별 음역 표를 그대로 빌려 쓴다.
+        // 녹음 중에만 임시 음표를 합쳐 화면을 그리며 원본 인덱스는 그대로 둔다.
+        let end = index.extent.end.max((head / bar).ceil() * bar);
+        let extent = index.extent.with_recording(self.tr.recording_pitches());
+        window.clamp(end);
         if reveal || (window.follow && self.tr.playing) {
-            window.follow_head(head, vertical, extent.end);
+            window.follow_head(head, vertical, end);
         }
 
         let palette = Palette::of(ui);
@@ -1384,7 +1427,12 @@ impl Studio {
             (width * 0.28).clamp(132., 350.).min(width * 0.44)
         };
         let header_height = if vertical { 45. } else { 26. };
-        let range = channel_range(extent.track_keys[self.track]);
+        let ghosts = record_view && self.composition.ghosts;
+        let range = channel_range(if ghosts {
+            extent.track_keys.iter().fold(0, |a, k| a | k)
+        } else {
+            extent.track_keys[self.track]
+        });
         let pitch_count = range.clone().count();
         let slots = &index.slots;
         let slot_size = if vertical { block.x } else { block.y };
@@ -1491,12 +1539,12 @@ impl Studio {
         {
             let (zoom, scroll) = ui.input_mut(timeline_wheel);
             if zoom != 0. {
-                window.zoom(zoom, fraction(plot, pointer, flow), extent.end);
+                window.zoom(zoom, fraction(plot, pointer, flow), end);
             } else if scroll != 0. {
-                window.scroll(scroll, plot, flow, extent.end, self.tr.playing);
+                window.scroll(scroll, plot, flow, end, self.tr.playing);
             }
         }
-        scrollbar(ui, rail, flow, window, extent.end, head, bar);
+        scrollbar(ui, rail, flow, window, end, head, bar);
         let start = window.start;
         let span = window.span;
         let pos = |beat: f64| coordinate(plot, (beat - start) / span, flow);
@@ -1879,6 +1927,42 @@ impl Studio {
                 lane.height()
             }) - 2. * LANE_PADDING)
                 .max(0.);
+            // 고스트와 현재 음표의 음높이를 같은 좌표로 환산한다.
+            let selected_offset = |key: u8| {
+                let inset = slot.min(inner) * 0.5;
+                inset
+                    + f32::from(key - range.start()) / (pitch_count - 1) as f32
+                        * (inner - 2. * inset)
+            };
+            // 고스트는 현재 레인과 같은 음계 축으로만 그린다. 히트 검사·선택·편집에는 참여하지 않는다.
+            if ghosts && i == self.track {
+                for (other, t) in self.p.tracks.iter().enumerate() {
+                    if i == other || t.mute || (any_solo && !t.solo) {
+                        continue;
+                    }
+                    let tint = lane_color(other, dark).gamma_multiply(0.36);
+                    for id in
+                        index.lanes[other].intersecting(&t.notes, start, |at| at < start + span)
+                    {
+                        let n = &t.notes[id];
+                        let offset = selected_offset(n.key);
+                        let a = pos(n.at.max(start));
+                        let b = pos((n.at + n.len).min(start + span));
+                        let center = if vertical {
+                            lane.left() + LANE_PADDING + offset
+                        } else {
+                            lane.bottom() - LANE_PADDING - offset
+                        };
+                        let half = (inner / pitch_count as f32 * 0.34).clamp(1., 5.);
+                        let rect = if vertical {
+                            Rect::from_two_pos(pos2(center - half, a), pos2(center + half, b))
+                        } else {
+                            Rect::from_two_pos(pos2(a, center - half), pos2(b, center + half))
+                        };
+                        notes.rect_filled(rect.intersect(lane), 2., tint);
+                    }
+                }
+            }
             let preview = self
                 .tr
                 .recording_preview(i, &track.notes, start, start + span);
@@ -1904,10 +1988,7 @@ impl Studio {
                         width: (label.size().x + 6.).ceil(),
                         label,
                         offset: if i == self.track {
-                            let inset = slot.min(inner) * 0.5;
-                            inset
-                                + f32::from(note.key - range.start()) / (pitch_count - 1) as f32
-                                    * (inner - 2. * inset)
+                            selected_offset(note.key)
                         } else {
                             extent.pitch_offset(i, note.key, inner, slot)
                         },

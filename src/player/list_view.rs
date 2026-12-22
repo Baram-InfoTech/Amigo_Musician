@@ -152,8 +152,8 @@ impl App {
                 if path.extension().is_none() {
                     path.set_extension("aml");
                 }
-                let list = self.list.clone();
-                self.save_async(move || playlist::save(&path, &list));
+                let paths = self.list.paths();
+                self.save_async(move || playlist::save(&path, &paths));
             }
             ui.close();
         }

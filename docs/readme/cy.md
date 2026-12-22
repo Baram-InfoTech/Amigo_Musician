@@ -1,4 +1,4 @@
-# Amigo Suite · 0.2.1 · [Cymraeg](README.md)
+# Amigo Suite · 0.3.0 · [Cymraeg](README.md)
 
 [Llawlyfr](https://baram-infotech.github.io/Amigo_Musician/index.html?lang=cy) · [Gwers](https://baram-infotech.github.io/Amigo_Musician/tutorial.html?lang=cy)
 

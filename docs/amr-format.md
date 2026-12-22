@@ -4,6 +4,10 @@
 
 **English.** AMR is an optional companion for the Musician editor. It stores branching score edits and a selected node. Playback uses the AMM and any banks it references. The fourth byte is binary 0x01. The first three bytes are ASCII AMR.
 
+장면과 클립 구성이 달라지면 `Scenes` 변경으로 장면 배열을 기록한다. 라이브 모드에서 **편곡에 추가** 를 선택하면 추가한 음표와 제어가 한 편집 시점에 들어간다. 실행 대기열과 채택하지 않은 공연은 저장하지 않는다.
+
+**English.** `Scenes` records a replacement scene list. Appending a performance stores its notes and controls in one edit. Queued launches and uncommitted takes are transient.
+
 믹서의 경로·그룹·추가 효과 변경은 `Console` 델타로 기록한다. 기본 효과 곡선은 곡 제어 목록에 포함하고 트랙 추가 효과의 도착점과 고정 트랙 참조는 `Console`에 포함한다. 구절 연결 변경은 `Phrases`로, 연결된 음표 변경은 기존 트랙 편집으로 보관한다. 자동 복구본은 AMR과 독립된 음원 내장 AMM이다. 파형 변경 전 PCM은 현재 세션에서 실행 취소할 수 있으며 AMR에는 넣지 않는다.
 
 **English.** A `Console` change stores mixer routing, groups and inserts. Insert curves and frozen track references belong to `Console`. Base curves use the control list. `Phrases` stores editor links. Recovery snapshots are separate self-contained AMM files. Earlier PCM buffers remain available for in-session undo only.

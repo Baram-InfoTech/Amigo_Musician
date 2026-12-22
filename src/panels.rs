@@ -275,6 +275,7 @@ impl Studio {
                             Err(e) => self.status = Status::Error(e.to_string()),
                         }
                     }
+                    crate::synth_ui::add(self, ui);
                     let replacement = self
                         .p
                         .patches
@@ -299,6 +300,7 @@ impl Studio {
                     }
                 });
                 ui.horizontal_wrapped(|ui| {
+                    ui.add_enabled_ui(self.idle(), |ui| crate::presets::instrument(self, ui));
                     if ui.button(crate::i18n::tr("악기 가져오기…")).clicked() {
                         self.import_instruments();
                     }
@@ -554,6 +556,10 @@ impl Studio {
             .pinned
             .filter(|i| *i < self.p.patches.len())
             .unwrap_or_else(|| self.current_patch());
+        if self.p.patches[root].synth.is_some() {
+            ui.add_enabled_ui(self.idle(), |ui| crate::synth_ui::panel(self, ui, root));
+            return;
+        }
         let audition = (self.mode == 0).then(|| self.audition_note(root)).flatten();
         if let Some(note) = audition {
             crate::region_ui::follow(ui, view, root, note);

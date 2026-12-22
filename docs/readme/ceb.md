@@ -1,4 +1,4 @@
-# Amigo Suite · 0.2.1 · [Cebuano](README.md)
+# Amigo Suite · 0.3.0 · [Cebuano](README.md)
 
 [Giya](https://baram-infotech.github.io/Amigo_Musician/index.html?lang=ceb) · [Leksyon](https://baram-infotech.github.io/Amigo_Musician/tutorial.html?lang=ceb)
 

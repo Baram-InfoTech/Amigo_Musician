@@ -31,6 +31,49 @@ fn draw(painter: &Painter, rect: Rect, symbol: Symbol, color: Color32) {
             painter.circle_stroke(point(10., 10.), 4.6 * scale, stroke);
             painter.circle_filled(point(10., 10.), 1.2 * scale, color);
         }
+        Symbol::Mode(crate::layout::VOCAL_MODE) => {
+            painter.rect_stroke(
+                Rect::from_min_max(point(7., 1.), point(13., 12.)),
+                3. * scale,
+                stroke,
+                eframe::egui::StrokeKind::Inside,
+            );
+            line(&[
+                (3., 9.),
+                (4., 13.),
+                (7., 15.),
+                (13., 15.),
+                (16., 13.),
+                (17., 9.),
+            ]);
+            line(&[(10., 15.), (10., 19.)]);
+        }
+        Symbol::Mode(crate::layout::LIBRARY_MODE) => {
+            for x in [2., 6., 10.] {
+                line(&[(x, 3.), (x, 17.)]);
+            }
+            line(&[(14., 3.), (18., 16.)]);
+        }
+        Symbol::Mode(crate::layout::LIVE_MODE) => {
+            for x in [2., 8., 14.] {
+                for y in [2., 8., 14.] {
+                    painter.rect_filled(
+                        Rect::from_min_max(point(x, y), point(x + 4., y + 4.)),
+                        scale,
+                        color,
+                    );
+                }
+            }
+        }
+        Symbol::Mode(crate::layout::ARRANGE_MODE) => {
+            for (x, y, w) in [(2., 3., 9.), (7., 8., 11.), (3., 13., 5.), (10., 13., 6.)] {
+                painter.rect_filled(
+                    Rect::from_min_max(point(x, y), point(x + w, y + 3.)),
+                    scale,
+                    color,
+                );
+            }
+        }
         Symbol::Mode(crate::layout::MIX_MODE) => {
             for (x, y) in [(4., 7.), (10., 13.), (16., 5.)] {
                 line(&[(x, 2.), (x, 18.)]);

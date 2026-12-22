@@ -1,12 +1,9 @@
 //! Compare complete, editable takes against the same score. No model calls here.
 #[path = "auto_regions.rs"]
 pub(in crate::app::ace) mod auto_regions;
-use super::{Draft, Mode, credits, pitched};
+use super::{Draft, Mode, comparison_export, credits, pitched};
 use crate::app::ace::selection::Selection;
-use crate::{
-    audio_export::{Export, Format, Output},
-    project::{Action, Note, Project, Sample},
-};
+use crate::project::{Note, Project, Sample};
 use anyhow::{Context, Result, ensure};
 use serde::{Deserialize, Serialize};
 use serde_json::Value;
@@ -41,21 +38,26 @@ pub struct Decision {
     pub lego: Rating,
 }
 
-// Integrate exact beat overlaps rather than scoring just the note attacks.
-// Input is monophonic. The accompaniment may be polyphonic and unsorted.
-fn rate(
-    notes: &[Note],
-    backing: &[(f64, f64, u8)],
-    beats: f64,
-    center: Option<u8>,
-    sparse: Option<bool>,
-) -> Rating {
+// 같은 구간의 Flash와 Lego를 비교할 때 반주의 시작·끝 정렬은 한 번이면 충분하다.
+type BackingEvent = (f64, u8, i32);
+fn backing_events(backing: &[(f64, f64, u8)]) -> Vec<BackingEvent> {
     let mut events: Vec<_> = backing
         .iter()
         .flat_map(|&(at, len, key)| [(at, key, 1), (at + len, key, -1)])
         .collect();
     events.sort_by(|a, b| a.0.total_cmp(&b.0));
-    let mut events = events.into_iter().peekable();
+    events
+}
+
+// 단선율과 반주가 실제로 겹친 시간만 평가한다. 양쪽 후보는 같은 반주를 읽는다.
+fn rate(
+    notes: &[Note],
+    events: &[BackingEvent],
+    beats: f64,
+    center: Option<u8>,
+    sparse: Option<bool>,
+) -> Rating {
+    let mut events = events.iter().copied().peekable();
     let mut active = [0i32; 128];
     let mut played = 0.;
     let mut pairs = 0.;
@@ -335,7 +337,7 @@ pub(super) fn combine(
             "{}번 채널의 악기, 이름 또는 설정이 다릅니다.",
             id + 1
         );
-        let backing = pitched(&score);
+        let backing = backing_events(&pitched(&score));
         let center = l.parts[i]["register"]
             .as_u64()
             .or_else(|| f.parts[i]["register"].as_u64())
@@ -390,7 +392,7 @@ pub(super) fn combine(
         dir.join("request.json"),
         serde_json::to_vec_pretty(&report)?,
     )?;
-    let export = comparison_export(&base);
+    let export = comparison_export(&base, true);
     export.write(base.clone(), &dir.join("before.flac"))?;
     export.write(flash, &dir.join("flash-mix.flac"))?;
     export.write(lego, &dir.join("lego-mix.flac"))?;
@@ -414,22 +416,6 @@ pub(super) fn combine(
             mode: Mode::Complete,
         },
     ))
-}
-
-fn comparison_export(base: &Project) -> Export {
-    Export {
-        output: Output {
-            bits: 24,
-            ..Default::default()
-        },
-        format: Format::Flac,
-        range: base
-            .control_events()
-            .any(|(_, a)| matches!(a, Action::Jump { .. }))
-            .then(|| [0., base.playback_end()]),
-        stems: false,
-        volume: 100,
-    }
 }
 
 #[derive(Deserialize)]
@@ -631,7 +617,7 @@ impl Manual {
         score.save(&amm)?;
         credits(&amm, &original)?;
         let flac = folder.path().join("mix.flac");
-        comparison_export(&score).write(score, &flac)?;
+        comparison_export(&score, true).write(score, &flac)?;
         let audio = crate::sample_import::read(&flac)?;
         fs::write(folder.path().join("selection.json"), selection.encode()?)?;
         Ok((
@@ -649,7 +635,7 @@ impl Manual {
 mod tests {
     use super::*;
     use crate::app::ace::audition::{Audition, Monitor, Target};
-    use crate::project::Family;
+    use crate::project::{Action, Family};
     use std::sync::mpsc;
 
     fn note(at: f64, len: f64, key: u8) -> Note {
@@ -676,7 +662,7 @@ mod tests {
     fn overlap_is_time_weighted_and_ignores_non_overlapping_notes() {
         let score = rate(
             &[note(1., 2., 60)],
-            &[(0., 1., 61), (1., 0.5, 61), (1.5, 1.5, 64), (3., 4., 60)],
+            &backing_events(&[(0., 1., 61), (1., 0.5, 61), (1.5, 1.5, 64), (3., 4., 60)]),
             4.,
             None,
             None,

@@ -5,7 +5,7 @@ use anyhow::{Context, Result, ensure};
 use std::path::{Path, PathBuf};
 use tempfile::NamedTempFile;
 
-mod flac;
+pub(crate) mod flac;
 pub use flac::Compression;
 mod mp3;
 pub const MP3_RATES: [u16; 6] = mp3::RATES;

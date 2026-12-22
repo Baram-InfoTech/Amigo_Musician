@@ -7,6 +7,8 @@ use std::{
 };
 type Ops = BTreeMap<String, String>;
 
+/// SFZ, 샘플 파일명, 음높이 편집기가 같은 MIDI 음이름을 사용한다.
+/// 대문자 변환이나 문자열 복사 없이 임시표 한 글자만 해석한다.
 pub fn note(token: &str) -> Option<u8> {
     if let Ok(n) = token.parse::<u8>() {
         return (n < 128).then_some(n);
@@ -23,9 +25,9 @@ pub fn note(token: &str) -> Option<u8> {
         _ => return None,
     };
     let rest = chars.as_str();
-    let (acc, octave) = if let Some(s) = rest.strip_prefix('#') {
+    let (acc, octave) = if let Some(s) = rest.strip_prefix(['#', '♯']) {
         (1, s)
-    } else if let Some(s) = rest.strip_prefix('b') {
+    } else if let Some(s) = rest.strip_prefix(['b', 'B', '♭']) {
         (-1, s)
     } else {
         (0, rest)

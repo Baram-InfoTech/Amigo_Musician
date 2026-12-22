@@ -29,10 +29,29 @@ pub fn show(app: &mut Studio, ui: &mut Ui) {
                 move || super::Session::open(path, track, rate),
                 |app, result| match result {
                     Ok((s, bridge)) => {
-                        app.audio.detach_plugin();
-                        app.audio.plugin = Some(s);
+                        let list = &mut app.audio.plugins;
+                        if s.info.instrument
+                            && list.iter().any(|v| v.track == s.track && v.info.instrument)
+                        {
+                            app.status = Status::Error(
+                                crate::i18n::tr("채널마다 CLAP 악기 하나만 연결할 수 있습니다.")
+                                    .to_string(),
+                            );
+                            return;
+                        }
+                        let i = if s.info.instrument {
+                            list.iter()
+                                .position(|v| v.track == s.track)
+                                .unwrap_or(list.len())
+                        } else {
+                            list.len()
+                        };
+                        list.insert(i, s);
                         app.audio.sync_effects(&app.p);
-                        let _ = app.audio.previews.send(Some(bridge));
+                        let _ = app
+                            .audio
+                            .previews
+                            .send(crate::audio::PreviewChange::Insert(i, bridge));
                         app.status =
                             "CLAP 연결 완료 · 프로젝트에 남기려면 채널을 고정하세요.".into();
                     }
@@ -40,14 +59,34 @@ pub fn show(app: &mut Studio, ui: &mut Ui) {
                 },
             );
         }
-        if app.audio.plugin.is_some() && ui.button(crate::i18n::tr("연결 해제")).clicked() {
-            app.audio.detach_plugin();
-            app.audio.sync_effects(&app.p);
-        }
     });
-    let Some(s) = app.audio.plugin.as_mut() else {
-        return;
-    };
+    let idle = app.idle();
+    let stereo = app.audio.layout == Some(amm_runtime::spatial::Layout::Stereo);
+    let mut remove = None;
+    for (i, s) in app
+        .audio
+        .plugins
+        .iter_mut()
+        .enumerate()
+        .filter(|(_, s)| s.track == track)
+    {
+        ui.push_id(i, |ui| {
+            ui.separator();
+            controls(ui, s, stereo);
+            if ui
+                .add_enabled(idle, egui::Button::new(crate::i18n::tr("연결 해제")))
+                .clicked()
+            {
+                remove = Some(i);
+            }
+        });
+    }
+    if let Some(i) = remove {
+        app.audio.remove_plugin(i);
+        app.audio.sync_effects(&app.p);
+    }
+}
+fn controls(ui: &mut Ui, s: &mut super::Session, stereo: bool) {
     ui.horizontal_wrapped(|ui| {
         ui.strong(format!(
             "{:02} · {} · {}",
@@ -59,7 +98,7 @@ pub fn show(app: &mut Studio, ui: &mut Ui) {
                 "효과"
             }
         ));
-        if app.audio.layout == Some(amm_runtime::spatial::Layout::Stereo) {
+        if stereo {
             let mut enabled = !s.bypass.load(Relaxed);
             if ui
                 .checkbox(&mut enabled, crate::i18n::tr("실시간 듣기"))
@@ -90,12 +129,6 @@ pub fn show(app: &mut Studio, ui: &mut Ui) {
         s.info.latency,
         s.info.tail as f64 / s.rate as f64
     ));
-    if s.track != track {
-        ui.weak(format!(
-            "설정을 고정하려면 채널 {:02}을 선택하세요.",
-            s.track + 1
-        ));
-    }
     if !s.info.params.is_empty() {
         ui.collapsing(format!("매개변수 · {}개", s.info.params.len()), |ui| {
             ui.add(

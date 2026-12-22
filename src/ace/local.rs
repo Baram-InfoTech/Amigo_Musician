@@ -115,7 +115,7 @@ pub struct Lego {
 }
 
 impl Lego {
-    pub(super) fn command(&self) -> Result<Command> {
+    pub(crate) fn command(&self) -> Result<Command> {
         let mut cmd = command(&self.python);
         cmd.current_dir(&self.root)
             .env_remove("PYTHONHOME")
@@ -144,7 +144,7 @@ impl Lego {
         Ok(cmd)
     }
 
-    pub(super) fn detect() -> Option<Self> {
+    pub(crate) fn detect() -> Option<Self> {
         if let Some(root) = env::var_os("AMIGO_LEGO_HOME") {
             return Self::at(root.into());
         }

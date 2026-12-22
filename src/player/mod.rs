@@ -257,10 +257,7 @@ impl App {
         self.playlist_folder = None;
     }
     fn insert_songs(&mut self, index: usize, songs: Vec<PathBuf>) -> Option<u64> {
-        let mut first = None;
-        for (offset, song) in songs.into_iter().enumerate() {
-            first.get_or_insert(self.list.insert(index + offset, song));
-        }
+        let first = self.list.insert_many(index, songs);
         self.session_active |= first.is_some();
         first
     }

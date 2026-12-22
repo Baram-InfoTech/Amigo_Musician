@@ -129,12 +129,16 @@ impl Studio {
         }
     }
 
-    fn add_bank(&mut self, bank: Bank, path: &std::path::Path) -> anyhow::Result<()> {
+    pub(crate) fn add_bank(&mut self, bank: Bank, path: &std::path::Path) -> anyhow::Result<()> {
         let (first, count) = bank.append(&mut self.p)?;
         self.patch = first;
         self.history.mark_assets("악기 가져오기");
         self.dirty = true;
-        self.status = Status::Message(format!("악기 {count}개 추가 · {}", path.display()));
+        self.status = Status::Message(format!(
+            "{} × {count} · {}",
+            crate::i18n::tr("악기 추가"),
+            path.display()
+        ));
         Ok(())
     }
 

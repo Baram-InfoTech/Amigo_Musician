@@ -2,7 +2,6 @@
 import ctypes as c
 from io import BytesIO
 from pathlib import Path
-import json
 import sys
 import wave
 import zipfile

@@ -10,11 +10,15 @@ use egui_dock::{DockArea, Node, NodeIndex, TabViewer};
 use shortcuts::midi::Action as Cmd;
 
 // 화면 순서와 저장된 모드 번호가 서로 다르므로 버튼과 단축키가 한 표를 사용한다.
-const MODES: [(usize, &str, Cmd); 7] = [
+const MODES: [(usize, &str, Cmd); 11] = [
     (0, "악기", Cmd::Instruments),
     (layout::SONG_MODE, "곡 정보", Cmd::SongInfo),
     (1, "연주", Cmd::Perform),
     (2, "기록", Cmd::EditNotes),
+    (layout::ARRANGE_MODE, "편곡", Cmd::Arrange),
+    (layout::LIVE_MODE, "라이브", Cmd::Live),
+    (layout::VOCAL_MODE, "보컬", Cmd::Vocal),
+    (layout::LIBRARY_MODE, "라이브러리", Cmd::Library),
     (layout::SCORE_MODE, "악보", Cmd::Score),
     (layout::MIX_MODE, "믹서", Cmd::Mixer),
     (layout::SPACE_MODE, "공간 설정", Cmd::SpaceView),
@@ -65,7 +69,9 @@ impl Studio {
                     0.
                 });
                 egui::ScrollArea::vertical()
-                    .scroll_bar_visibility(egui::scroll_area::ScrollBarVisibility::AlwaysHidden)
+                    .scroll_bar_visibility(
+                        egui::scroll_area::ScrollBarVisibility::VisibleWhenNeeded,
+                    )
                     .show(ui, |ui| self.mode_buttons(ui, wide));
             });
         egui::Panel::top("project-header")
@@ -86,7 +92,27 @@ impl Studio {
                     }
                 });
             });
-        self.dock_content(ui);
+        if self.mode == layout::LIBRARY_MODE {
+            egui::CentralPanel::default()
+                .frame(surface(ui))
+                .show(ui, |ui| crate::library::ui(self, ui));
+        } else if self.mode == layout::VOCAL_MODE {
+            egui::CentralPanel::default()
+                .frame(surface(ui))
+                .show(ui, |ui| {
+                    egui::ScrollArea::vertical().show(ui, |ui| crate::vocal::ui(self, ui))
+                });
+        } else if self.mode == layout::LIVE_MODE {
+            egui::CentralPanel::default()
+                .frame(surface(ui))
+                .show(ui, |ui| crate::live::ui(self, ui));
+        } else if self.mode == layout::ARRANGE_MODE {
+            egui::CentralPanel::default()
+                .frame(surface(ui))
+                .show(ui, |ui| crate::arrange::show(self, ui));
+        } else {
+            self.dock_content(ui);
+        }
     }
 
     fn mode_buttons(&mut self, ui: &mut Ui, wide: bool) {
@@ -155,6 +181,13 @@ impl Studio {
             self.audio.sync_effects(&self.p);
         }
         self.selection_origin = None;
+        if self.mode == layout::ARRANGE_MODE {
+            // 다른 모드에서 음표가 재정렬될 수 있으므로 인덱스 선택을 넘기지 않는다.
+            self.arrange.clear_selection();
+        }
+        if self.mode == layout::VOCAL_MODE {
+            crate::vocal::leave(self);
+        }
         self.mode = i;
         if let Some(view) = self.timeline_views.get_mut(i) {
             view.reveal_cursor(ui);
@@ -566,6 +599,47 @@ impl Studio {
                     self.prepare_export();
                     ui.close();
                 }
+                if ui
+                    .button(crate::i18n::tr("MIDI 내보내기…"))
+                    .on_hover_text(crate::i18n::tr(
+                        "악보와 MIDI 제어만 저장합니다. 음원과 효과는 포함되지 않습니다.",
+                    ))
+                    .clicked()
+                {
+                    ui.close();
+                    if let Some(path) = self
+                        .file_dialog
+                        .clone()
+                        .add_filter("MIDI", &["mid", "midi"])
+                        .set_file_name("score.mid")
+                        .save_file()
+                    {
+                        let project = self.p.clone();
+                        let meter = self.rhythm.meter;
+                        self.read_file(
+                            crate::i18n::tr("MIDI 내보내기…").into(),
+                            move || -> anyhow::Result<std::path::PathBuf> {
+                                use std::io::Write;
+                                let bytes = amm_runtime::midi::write(&project, meter)?;
+                                let mut file = tempfile::NamedTempFile::new_in(
+                                    path.parent().unwrap_or(std::path::Path::new(".")),
+                                )?;
+                                file.write_all(&bytes)?;
+                                file.as_file().sync_all()?;
+                                file.persist(&path)?;
+                                Ok(path)
+                            },
+                            |app, result| {
+                                app.status = match result {
+                                    Ok(path) => {
+                                        Status::Message(format!("✓ MIDI · {}", path.display()))
+                                    }
+                                    Err(e) => Status::Error(e.to_string()),
+                                }
+                            },
+                        );
+                    }
+                }
                 if ui.button(crate::i18n::tr("MusicXML 내보내기…")).clicked() {
                     ui.close();
                     if let Some(p) = self
@@ -591,6 +665,9 @@ impl Studio {
         });
     }
     fn layout_buttons(&mut self, ui: &mut Ui) {
+        if self.mode >= layout::ARRANGE_MODE {
+            return;
+        }
         if ui
             .add_enabled(
                 self.idle(),
@@ -617,32 +694,7 @@ impl Studio {
         if self.layout_edit {
             ui.menu_button(crate::i18n::tr("＋ 패널"), |ui| {
                 for kind in Panel::ALL {
-                    if (kind == Panel::Mixer) != (self.mode == layout::MIX_MODE) {
-                        continue;
-                    }
-                    if kind == Panel::History && self.mode != 2 {
-                        continue;
-                    }
-                    if (kind == Panel::SongInfo) != (self.mode == layout::SONG_MODE) {
-                        continue;
-                    }
-                    if (kind == Panel::Score) != (self.mode == layout::SCORE_MODE) {
-                        continue;
-                    }
-                    if self.mode == layout::SPACE_MODE {
-                        if !matches!(
-                            kind,
-                            Panel::Spatial
-                                | Panel::Tracks
-                                | Panel::Instrument
-                                | Panel::OutputWave
-                                | Panel::Inputs
-                        ) {
-                            continue;
-                        }
-                    } else if kind == Panel::Spatial
-                        || (kind == Panel::OutputWave && self.mode != 2)
-                    {
+                    if !kind.available(self.mode) {
                         continue;
                     }
                     if ui.button(crate::i18n::tr(kind.name(self.mode))).clicked() {
@@ -696,14 +748,17 @@ impl Studio {
         {
             self.stop_reference();
         }
-        if matches!(self.mode, 1 | 2 | layout::SPACE_MODE | layout::MIX_MODE) {
+        if matches!(
+            self.mode,
+            1 | 2 | layout::SPACE_MODE | layout::MIX_MODE | layout::ARRANGE_MODE
+        ) {
             let ready = self.idle() && !self.layout_edit;
             let playing = self.tr.playing;
             let compact = ui.max_rect().width() < 900.;
             let tools = [
                 (Cmd::First, "⏮ 처음", ready),
                 (Cmd::Play, "▸ 재생", ready || playing && !self.tr.record),
-                (Cmd::Stop, "■ 정지", playing),
+                (Cmd::Stop, "■ 정지", playing || self.recording.is_some()),
                 (Cmd::Record, "● 녹음", ready),
                 (Cmd::Loop, "반복", true),
             ];
@@ -786,7 +841,10 @@ impl Studio {
                 self.dirty = true;
             }
         }
-        if matches!(self.mode, 0 | 1 | 2 | layout::MIX_MODE) {
+        if matches!(
+            self.mode,
+            0 | 1 | 2 | layout::MIX_MODE | layout::ARRANGE_MODE
+        ) {
             use shortcuts::midi::Action as Cmd;
             for (redo, action) in [(false, Cmd::Undo), (true, Cmd::Redo)] {
                 let button = ui.add_enabled(
@@ -1011,6 +1069,9 @@ impl TabViewer for Studio {
     fn allowed_in_windows(&self, _: &mut View) -> bool {
         false
     }
+    fn scroll_bars(&self, tab: &View) -> [bool; 2] {
+        [tab.kind != Panel::Metronome; 2]
+    }
     fn ui(&mut self, ui: &mut Ui, v: &mut View) {
         match v.kind {
             Panel::Tracks if self.mode == layout::SPACE_MODE => self.space_channels(ui),
@@ -1024,6 +1085,7 @@ impl TabViewer for Studio {
             Panel::Timeline => self.timeline(ui),
             Panel::Inputs => self.inputs(ui),
             Panel::OutputWave => self.output_wave(ui),
+            Panel::Metronome => self.metronome_panel(ui),
             Panel::Lyrics => self.lyrics_panel(ui),
             Panel::Notes => self.notes(ui),
             Panel::History => {
@@ -1050,6 +1112,13 @@ fn language_layouts() {
         app.mode = mode;
         let sizes = &[(680., 500.), (1180., 790.)];
         crate::i18n::check_layouts(&ctx, sizes, |ui| app.workspace_ui(ui));
+        if mode == 1 {
+            app.rhythm.audible = true;
+            crate::i18n::check_layouts(&ctx, &[(680., 500.), (780., 540.), (1180., 790.)], |ui| {
+                app.workspace_ui(ui)
+            });
+            app.rhythm.audible = false;
+        }
         if matches!(mode, 1 | 2) {
             for flow in [crate::timeline::Flow::Up, crate::timeline::Flow::Down] {
                 app.live_direction = flow;

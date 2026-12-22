@@ -4,6 +4,7 @@
 #include <godot_cpp/godot.hpp>
 #include <godot_cpp/variant/array.hpp>
 #include <godot_cpp/variant/dictionary.hpp>
+#include <godot_cpp/variant/vector3.hpp>
 #include <algorithm>
 #include <vector>
 
@@ -39,6 +40,16 @@ protected:
         ClassDB::bind_method(D_METHOD("get_song_seconds"), &AmmDecoder::get_song_seconds);
         ClassDB::bind_method(D_METHOD("get_current_lyrics"), &AmmDecoder::get_current_lyrics);
         ClassDB::bind_method(D_METHOD("get_lyrics_at", "seconds"), &AmmDecoder::get_lyrics_at);
+        ClassDB::bind_method(D_METHOD("poll_event"), &AmmDecoder::poll_event);
+        ClassDB::bind_method(D_METHOD("scene_count"), &AmmDecoder::scene_count);
+        ClassDB::bind_method(D_METHOD("current_scene_index"), &AmmDecoder::current_scene_index);
+        ClassDB::bind_method(D_METHOD("channel_count"), &AmmDecoder::channel_count);
+        ClassDB::bind_method(D_METHOD("scene_name", "index"), &AmmDecoder::scene_name);
+        ClassDB::bind_method(D_METHOD("channel_name", "index"), &AmmDecoder::channel_name);
+        ClassDB::bind_method(D_METHOD("launch", "scene", "track", "grid"), &AmmDecoder::launch);
+        ClassDB::bind_method(D_METHOD("stinger", "scene", "grid"), &AmmDecoder::stinger);
+        ClassDB::bind_method(D_METHOD("channel_control", "track", "control", "value", "beats", "easing"), &AmmDecoder::channel_control);
+        ClassDB::bind_method(D_METHOD("channel_xyz", "track", "xyz"), &AmmDecoder::channel_xyz);
         ClassDB::bind_method(D_METHOD("render", "frames"), &AmmDecoder::render);
     }
 public:
@@ -98,6 +109,36 @@ public:
         return result;
     }
     Dictionary get_current_lyrics() const { return get_lyrics_at(get_song_seconds()); }
+    Dictionary poll_event() {
+        Dictionary event;
+        int32_t kind, index;
+        double beat;
+        if (amm_poll_event(player, &kind, &index, &beat)) {
+            event["kind"] = kind;
+            event["index"] = index;
+            event["beat"] = beat;
+        }
+        return event;
+    }
+    int scene_count() const { return amm_scene_count(player); }
+    int current_scene_index() const { return amm_scene_current(player); }
+    int channel_count() const { return amm_channel_count(player); }
+    String scene_name(int i) const {
+        AmmUtf8 name{};
+        return amm_scene_name(player, i, &name) ? text(name) : String();
+    }
+    String channel_name(int i) const {
+        AmmUtf8 name{};
+        return amm_channel_name(player, i, &name) ? text(name) : String();
+    }
+    bool launch(int scene, int track, double grid) { return amm_launch(player, scene, track, grid) != 0; }
+    bool stinger(int scene, double grid) { return amm_stinger(player, scene, grid) != 0; }
+    bool channel_control(int track, int control, float value, double beats, int easing) {
+        return amm_channel_control(player, track, control, value, beats, easing) != 0;
+    }
+    bool channel_xyz(int track, Vector3 xyz) {
+        return amm_channel_xyz(player, track, xyz.x, xyz.y, xyz.z) != 0;
+    }
     PackedVector2Array render(int frames) {
         PackedVector2Array output;
         if (frames <= 0 || frames > 65536) return output;

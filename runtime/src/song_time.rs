@@ -71,6 +71,15 @@ impl SongTime {
         self.tempos[next.saturating_sub(1)].seconds_at(beat)
     }
 
+    /// 오디오와 녹음은 절대 시간으로 유지하고 편집 화면에서만 박으로 역변환한다.
+    pub fn beat_at_seconds(&self, seconds: f64) -> f64 {
+        let i = self
+            .tempos
+            .partition_point(|segment| segment.start_seconds <= seconds);
+        let t = self.tempos[i.saturating_sub(1)];
+        (t.start_beat + (seconds - t.start_seconds) * t.bpm / 60.).max(0.)
+    }
+
     pub fn remaining(&self, start: f64, end: f64) -> f64 {
         let mut available: BTreeMap<_, _> = self
             .jumps

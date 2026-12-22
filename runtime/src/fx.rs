@@ -3,6 +3,10 @@ use crate::project::Project;
 use crate::spatial::Layout;
 mod automation;
 mod console;
+mod graph;
+pub use graph::Graph;
+mod multiband;
+pub use multiband::Split;
 mod convolution;
 pub(crate) use convolution::History;
 pub use convolution::{ConvolutionTail, Spectrum, accumulate_spectrum};
@@ -351,16 +355,62 @@ impl Processor {
 #[derive(Clone, serde::Serialize, serde::Deserialize)]
 struct Bus {
     processor: Processor,
+    // 게임에서 보내는 값만 덮어쓴다. 해제하면 해당 박의 악보 자동화가 바로 이어진다.
+    #[serde(skip)]
+    stage: [Option<f32>; 4],
+    #[serde(skip)]
+    clip_offset: f64,
     base: Chain,
     lanes: Lanes,
     strip: Strip,
     group: Option<usize>,
     sidechain: Option<usize>,
     sends: [f32; 4],
+    // 입력 버퍼처럼 이번 출력 블록에서만 유효한 상태다. 체크포인트에는 저장하지 않는다.
+    #[serde(skip)]
+    has_input: bool,
     #[serde(skip, default = "empty_detector")]
     detector: [f32; crate::mixer::BLOCK],
     #[serde(skip, default = "empty_bus")]
     pcm: [[f32; 10]; crate::mixer::BLOCK],
+}
+
+impl Bus {
+    // 드라이 신호는 그룹 또는 주 출력 한 곳으로, 센드는 병렬 보조 버스로 보낸다.
+    fn route(
+        &self,
+        output: &mut [[f32; 10]],
+        channels: usize,
+        returns: &mut [Return],
+        aux_start: usize,
+    ) {
+        let frames = &self.pcm[..output.len()];
+        // 전송량과 목적지는 블록 전체에서 동일하다. 채널 간 합산 순서는 바꾸지 않는다.
+        let mut sends = self.sends;
+        if let Some(v) = self.stage[3] {
+            sends[0] = v;
+        }
+        for (send, aux) in sends.into_iter().zip(&mut returns[aux_start..]) {
+            if send > 0. {
+                for (frame, dst) in frames.iter().zip(aux.pcm.iter_mut()) {
+                    for j in 0..channels {
+                        dst[j] += frame[j] * send;
+                    }
+                }
+            }
+        }
+        let dest = if let Some(g) = self.group.and_then(|g| returns.get_mut(g)) {
+            &mut g.pcm[..frames.len()]
+        } else {
+            output
+        };
+        // 마지막 두 값은 SoundFont의 코러스·리버브 공유 버스 신호다.
+        for (dst, frame) in dest.iter_mut().zip(frames.iter()) {
+            for (d, sample) in dst.iter_mut().zip(frame) {
+                *d += sample;
+            }
+        }
+    }
 }
 
 #[derive(Clone, serde::Serialize, serde::Deserialize)]
@@ -379,6 +429,20 @@ pub struct Rack {
     phase: usize,
 }
 
+fn override_fx(stage: [Option<f32>; 4], chain: &mut Chain) {
+    if let Some(v) = stage[0] {
+        chain.eq.enabled = true;
+        chain.eq.db[1] = v;
+    }
+    if let Some(v) = stage[1] {
+        chain.compressor = true;
+        chain.ratio = v;
+    }
+    if let Some(v) = stage[2] {
+        chain.delay = true;
+        chain.wet = v;
+    }
+}
 impl Rack {
     pub fn new(project: &Project, rate: u32, layout: Layout) -> Self {
         Self::monitored(project, rate, layout, Meters::default())
@@ -392,7 +456,7 @@ impl Rack {
         let mut returns: Vec<_> = setup
             .groups
             .iter()
-            .map(|g| Return::new(&g.inserts, &g.curves, g.level, rate as f32, ch))
+            .map(|g| Return::new(&g.inserts, &g.curves, &g.graph, g.level, rate as f32, ch))
             .collect();
         let aux_start = returns.len();
         let reverb = setup
@@ -413,8 +477,15 @@ impl Rack {
             &setup.extra[2],
         ];
         if reverb.is_some() || chains.iter().any(|v| !v.is_empty()) {
-            for (chain, keys) in chains.into_iter().zip(&setup.return_curves) {
-                returns.push(Return::new(chain, keys, 1., rate as f32, ch));
+            for (i, (chain, keys)) in chains.into_iter().zip(&setup.return_curves).enumerate() {
+                returns.push(Return::new(
+                    chain,
+                    keys,
+                    &setup.return_graphs[i],
+                    1.,
+                    rate as f32,
+                    ch,
+                ));
             }
         }
         let mut lanes = vec![Lanes::default(); project.tracks.len()];
@@ -451,10 +522,19 @@ impl Rack {
                         .resize(rate as usize * layout.channels(), 0.);
                 }
                 Some(Box::new(Bus {
+                    stage: [None; 4],
+                    clip_offset: 0.,
                     base,
                     lanes,
-                    strip: Strip::automated(&route.inserts, &route.curves, rate as f32, ch),
-                    detector: [0.; crate::mixer::BLOCK],
+                    strip: Strip::automated(
+                        &route.inserts,
+                        &route.curves,
+                        &route.graph,
+                        rate as f32,
+                        ch,
+                    ),
+                    has_input: false,
+                    detector: empty_detector(),
                     sidechain: route.sidechain,
                     group: route.group,
                     sends: std::array::from_fn(|i| {
@@ -467,14 +547,20 @@ impl Rack {
                         }
                     }),
                     processor,
-                    pcm: [[0.; 10]; crate::mixer::BLOCK],
+                    pcm: empty_bus(),
                 }))
             })
             .collect();
         Self {
             buses,
             master: prepare(project.song_info.master_effects),
-            inserts: Strip::automated(&setup.master, &setup.master_curves, rate as f32, ch),
+            inserts: Strip::automated(
+                &setup.master,
+                &setup.master_curves,
+                &setup.master_graph,
+                rate as f32,
+                ch,
+            ),
             returns,
             aux_start,
             reverb,
@@ -482,6 +568,51 @@ impl Rack {
             detectors,
             clock: None,
             phase: 0,
+        }
+    }
+    pub(crate) fn enable_stage(&mut self, id: usize, channels: usize, delay: bool) {
+        let rate = self.master.rate;
+        let bus = self.buses[id].get_or_insert_with(|| {
+            Box::new(Bus {
+                processor: Processor::new(Chain::default(), rate, channels),
+                stage: [None; 4],
+                clip_offset: 0.,
+                base: Chain::default(),
+                lanes: Lanes::default(),
+                strip: Strip::new(&[], rate, channels),
+                group: None,
+                sidechain: None,
+                sends: [0.; 4],
+                has_input: false,
+                detector: empty_detector(),
+                pcm: empty_bus(),
+            })
+        });
+        if delay && bus.processor.buffer.is_empty() {
+            bus.processor.buffer.resize(
+                (rate * bus.base.delay_ms / 1000.).round().max(1.) as usize * channels,
+                0.,
+            );
+        }
+    }
+    pub(crate) fn stage_fx(&mut self, id: usize, values: [Option<f32>; 4]) {
+        if let Some(bus) = self.buses[id].as_mut() {
+            if bus.stage == values {
+                return;
+            }
+            bus.stage = values;
+            let mut chain = self
+                .clock
+                .map_or(bus.base, |(beat, _)| bus.lanes.evaluate(bus.base, beat));
+            override_fx(values, &mut chain);
+            bus.processor.configure(chain, true);
+        }
+    }
+    pub(crate) fn clip_clock(&mut self, id: usize, beat: Option<f64>) {
+        if let Some(bus) = self.buses[id].as_mut() {
+            bus.clip_offset = beat
+                .zip(self.clock)
+                .map_or(0., |(v, (global, _))| v - global);
         }
     }
     pub(crate) fn set_clock(&mut self, beat: f64, tempo: f64) {
@@ -496,17 +627,19 @@ impl Rack {
     }
     pub(crate) fn input(&mut self, track: Option<usize>, count: usize) -> Option<&mut [[f32; 10]]> {
         let bus = self.buses.get_mut(track?)?.as_mut()?;
+        bus.has_input = true;
         Some(&mut bus.pcm[..count])
     }
     #[cfg(test)]
     pub(crate) fn sum(&mut self, output: &mut [[f32; 10]], channels: usize) {
-        self.sum_preview(output, channels, None);
+        self.sum_preview(output, channels, &mut [], &[]);
     }
     pub(crate) fn sum_preview(
         &mut self,
         output: &mut [[f32; 10]],
         channels: usize,
-        mut preview: Option<(&mut (dyn crate::mixer::Preview + 'static), f32)>,
+        previews: &mut [Box<dyn crate::mixer::Preview>],
+        levels: &[f32],
     ) {
         let (clock, phase) = (self.clock, self.phase);
         // 입력 채널 순서와 무관하게 모든 검출기는 처리 전 같은 프레임의 신호를 읽는다.
@@ -531,49 +664,54 @@ impl Rack {
             let Some(bus) = self.buses[id].as_mut() else {
                 continue;
             };
-            for (i, (frame, target)) in bus.pcm.iter_mut().zip(&mut *output).enumerate() {
-                if !bus.strip.empty()
-                    && (phase + i) % 16 == 0
-                    && let Some((beat, step)) = clock
-                {
-                    bus.strip.automate(beat + i as f64 * step, phase + i != 0);
-                }
-                if !bus.lanes.empty()
-                    && (phase + i) % 16 == 0
-                    && let Some((beat, step)) = clock
-                {
-                    let next = bus.lanes.evaluate(bus.base, beat + i as f64 * step);
-                    bus.processor.configure(next, phase + i != 0);
-                }
-                // SoundFont의 코러스·리버브 전송 신호는 별도 공유 버스로 보낸다.
-                let detector = key.as_ref().map(|k| k[i]);
-                bus.processor.keyed(&mut frame[..channels], detector);
-                bus.strip.process(&mut frame[..channels], detector);
-                if channels == 2
-                    && let Some((slot, gain)) = &mut preview
-                    && slot.track() == id
-                {
-                    slot.frame(&mut frame[..2], *gain);
-                }
-                for (send, aux) in bus.sends.iter().zip(&mut self.returns[self.aux_start..]) {
-                    if *send > 0. {
-                        for j in 0..channels {
-                            aux.pcm[i][j] += frame[j] * send;
+            let clock = clock.map(|(b, step)| (b + bus.clip_offset, step));
+            let has_preview = channels == 2 && previews.iter().any(|s| s.track() == id);
+            let frames = &mut bus.pcm[..output.len()];
+            let has_input = std::mem::take(&mut bus.has_input);
+            let automate = !bus.lanes.empty();
+            let inserts = !bus.strip.empty();
+            if automate
+                || inserts
+                || bus.processor.active()
+                || bus.processor.ringing()
+                || has_preview
+            {
+                // 실제 음표 입력이 없어도 필터 잔향·자동화·플러그인 시계는 계속 진행한다.
+                let level = levels.get(id).copied().unwrap_or(1.);
+                for (i, frame) in frames.iter_mut().enumerate() {
+                    if (phase + i).is_multiple_of(16)
+                        && let Some((beat, step)) = clock
+                    {
+                        let now = beat + i as f64 * step;
+                        if inserts {
+                            bus.strip.automate(now, phase + i != 0);
+                        }
+                        if automate {
+                            let mut next = bus.lanes.evaluate(bus.base, now);
+                            override_fx(bus.stage, &mut next);
+                            bus.processor.configure(next, phase + i != 0);
+                        }
+                    }
+                    let detector = key.as_ref().map(|k| k[i]);
+                    bus.processor.keyed(&mut frame[..channels], detector);
+                    bus.strip.process(&mut frame[..channels], detector);
+                    if has_preview {
+                        // 같은 트랙의 악기 → 효과 순서로 앞 플러그인의 출력을 다음 입력으로 전달한다.
+                        for slot in previews.iter_mut().filter(|s| s.track() == id) {
+                            slot.frame(&mut frame[..2], level);
                         }
                     }
                 }
-                let dest = if let Some(g) = bus.group.and_then(|g| self.returns.get_mut(g)) {
-                    &mut g.pcm[i]
-                } else {
-                    target
-                };
-                for (dst, src) in dest.iter_mut().zip(frame.iter()) {
-                    *dst += src;
-                }
+            } else if !has_input {
+                // 모니터만 켠 빈 채널은 무음 버퍼를 읽고 섞지 않고도 미터 감쇠를 유지한다.
+                self.monitor.decay(id, frames.len(), self.master.rate);
+                continue;
             }
-            self.monitor
-                .measure(id, &bus.pcm[..output.len()], channels, self.master.rate);
-            bus.pcm[..output.len()].fill([0.; 10]);
+
+            bus.route(output, channels, &mut self.returns, self.aux_start);
+            let frames = &mut bus.pcm[..output.len()];
+            self.monitor.measure(id, frames, channels, self.master.rate);
+            frames.fill([0.; 10]);
         }
         for (id, r) in self.returns.iter_mut().enumerate() {
             for (i, (frame, target)) in r.pcm.iter_mut().zip(output.iter_mut()).enumerate() {
@@ -654,6 +792,8 @@ impl Rack {
             r.strip.clear();
         }
         for bus in self.tracks() {
+            bus.stage = [None; 4];
+            bus.clip_offset = 0.;
             bus.processor.configure(bus.base, false);
             bus.processor.clear();
             bus.strip.clear();
@@ -700,6 +840,52 @@ mod tests {
         project::{Action, Control, Family, Note, PlayMode},
     };
 
+    #[test]
+    fn idle_monitor_matches_explicit_silence_and_preserves_sends() {
+        let p = Project::studio();
+        let meters = Meters::new(1);
+        let mut rack = Rack::monitored(&p, 48000, Layout::Stereo, meters.clone());
+        let mut reference = rack.clone();
+        reference.monitor = Meters::new(1);
+        for (count, playing) in [
+            (256, true),
+            (3, false),
+            (221, false),
+            (17, true),
+            (256, false),
+        ] {
+            let mut a = [[0.; 10]; 256];
+            let mut b = a;
+            let data = [0.3, -0.15, 0., 0., 0., 0., 0., 0., 0.07, 0.32];
+            let explicit = reference.input(Some(0), count).unwrap();
+            if playing {
+                explicit.fill(data);
+                rack.input(Some(0), count).unwrap().fill(data);
+            }
+            rack.sum(&mut a[..count], 2);
+            reference.sum(&mut b[..count], 2);
+            assert_eq!(a, b);
+            assert_eq!(a[0], if playing { data } else { [0.; 10] });
+            assert_eq!(meters.read(0), reference.monitor.read(0));
+        }
+    }
+    #[test]
+    fn delay_keeps_advancing_without_dry_input() {
+        let mut p = Project::studio();
+        p.tracks[0].effects = Chain {
+            delay: true,
+            delay_ms: 10.,
+            feedback: 0.,
+            wet: 1.,
+            ..Default::default()
+        };
+        let mut rack = Rack::new(&p, 8000, Layout::Stereo);
+        rack.input(Some(0), 1).unwrap()[0][0] = 0.75;
+        rack.sum(&mut [[0.; 10]], 2);
+        let mut tail = [[0.; 10]; 80];
+        rack.sum(&mut tail, 2);
+        assert_eq!(tail[79][0], 0.75);
+    }
     #[test]
     fn three_bands_match_their_gain_and_leave_the_other_channel_silent() {
         for (index, hz) in [30., 1000., 18000.].into_iter().enumerate() {

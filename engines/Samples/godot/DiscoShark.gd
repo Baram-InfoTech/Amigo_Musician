@@ -8,6 +8,7 @@ const DIM := Color("a4b6cc")
 const MINT := Color("57edc2")
 const GOLD := Color("ffc06a")
 const LANES := [MINT, Color("86abff"), GOLD, Color("ff8886"), Color("aa93ff")]
+const MIXES := ["EXPLORE", "BATTLE", "ORIGINAL"]
 const KEYS := [118, 234, 350, 466, 582]
 const FRAME_COUNT := 44 * 48
 const EDGE_BYTES := 78 * 40 * 2
@@ -17,6 +18,7 @@ var deck := AmmAudioPlayer.new()
 var data: PackedByteArray
 var loaded := false
 var repeat := true
+var beat_light := -1
 var volume := 80
 var drag := 0
 var zoom := 1.0
@@ -42,6 +44,13 @@ func _ready() -> void:
     deck.play_song()
 
 func _process(_dt: float) -> void:
+    # 한 프레임 동안 여러 박을 지나더라도 마지막으로 들어온 박을 표시한다.
+    if loaded:
+        for _i in 64:
+            var event := deck.poll_event()
+            if event.is_empty(): break
+            if event.kind == AmmAudioPlayer.StageEventKind.BEAT:
+                beat_light = event.index % 4
     if loaded and repeat and not deck.decoder.is_playing() and deck.decoder.position() >= deck.decoder.end_beat()-0.001:
         deck.stop_song()
         deck.play_song()
@@ -60,6 +69,18 @@ func _unhandled_key_input(e: InputEvent) -> void:
         _toggle()
         get_viewport().set_input_as_handled()
 
+# 앞의 네 트랙은 선율과 화음, 뒤의 다섯 트랙은 베이스와 타악기다.
+# 곡을 바꾸지 않아도 게임 상태에 따라 한 마디에 걸쳐 비중을 바꿀 수 있다.
+func _mix(mode: int) -> void:
+    for track in deck.channel_count():
+        var gain := 1.0
+        if mode == 0 and track >= 4:
+            gain = 0.20
+        elif mode == 1 and track < 4:
+            gain = 0.22
+        deck.channel_control(track, AmmAudioPlayer.ChannelControl.GAIN, gain, 4.0,
+            AmmAudioPlayer.StageCurve.EASE_IN_OUT)
+
 func _gui_input(e: InputEvent) -> void:
     if not loaded or not e is InputEventMouse:
         return
@@ -68,6 +89,10 @@ func _gui_input(e: InputEvent) -> void:
         drag = 0
         if not e.pressed:
             return
+        for i in MIXES.size():
+            if Rect2(300+116*i,10,108,42).has_point(p):
+                _mix(i)
+                return
         if Rect2(28,414,904,34).has_point(p):
             drag = 1
         elif Rect2(748,464,188,48).has_point(p):
@@ -111,6 +136,13 @@ func _draw() -> void:
         var h: int = [10,20,28,14,22][i]
         draw_rect(Rect2(32+i*6,31-h*0.5,3,h),MINT)
     _label(74,38,"AMIGO   /   AUDIO", Color.WHITE,19)
+    for i in MIXES.size():
+        var slot := Rect2(300+116*i,10,108,42)
+        var hover := slot.has_point((get_local_mouse_position()-origin)/zoom)
+        _box(slot,GRID if hover else PANEL,21)
+        _label(slot.position.x,37,MIXES[i],Color.WHITE,15,108)
+    for i in 4:
+        draw_circle(Vector2(252+i*11,31),3,MINT if running and i==beat_light else GRID)
     draw_circle(Vector2(713,31),4,MINT if running else GOLD)
     _label(727,37,("PLAYING" if running else "PAUSED")+"     /     120 BPM",DIM)
     _box(Rect2(32,62,440,148),PANEL)

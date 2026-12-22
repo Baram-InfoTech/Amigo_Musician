@@ -192,6 +192,7 @@ const Guide = (() => {
     }
     const sample = (name) => document.body.dataset.examples + name;
     return { credit, tr, figureLabel, english, comparison, link, icon, start, sample, word,
+        get performance() { return handbook.performance[activeLanguage]; },
         get actions() { return handbook.actions[activeLanguage]; },
         get lessonText() { return handbook.lessons[activeLanguage]; },
         get localized() { return !!this.lessonText; }

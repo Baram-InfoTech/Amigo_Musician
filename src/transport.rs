@@ -1,10 +1,13 @@
 //! 실시간 입력을 곡의 박 위치로 바꿔 녹음한다.
 //! 눌린 음과 예약된 키 해제를 따로 관리한다. 스냅으로 시작 박이 이동해도 키를 놓을 때까지 같은 음표를 추적해야 한다.
 
+#[path = "overdub.rs"]
+mod overdub;
 use crate::{
     mixer::{ChannelMix, Sound},
     project::*,
 };
+use overdub::{Overdub, same_attack};
 use std::{
     collections::{HashMap, HashSet},
     sync::mpsc::Sender,
@@ -169,19 +172,6 @@ impl TakeGrid {
         }
         note.len = note.len.min((end - note.at).max(0.));
     }
-}
-
-// 같은 박의 같은 음은 한 번만 발음한다. 다른 음과 겹치거나 길게 이어지는 음은 유지한다.
-fn overdub(notes: &mut Vec<Note>, note: Note) {
-    if let Some(previous) = notes.iter_mut().find(|n| same_attack(n, &note)) {
-        *previous = note;
-    } else {
-        notes.push(note);
-    }
-}
-
-fn same_attack(a: &Note, b: &Note) -> bool {
-    a.key == b.key && (a.at - b.at).abs() < 1e-9
 }
 
 impl HeldNote {
@@ -492,6 +482,7 @@ impl Transport {
         }
         let visible = |n: &Note| n.at < to && n.at + n.len > from;
         let mut notes: Vec<_> = original.iter().filter(|n| visible(n)).cloned().collect();
+        let mut overdub = Overdub::default();
         for (_, note) in self
             .segments
             .iter()
@@ -499,12 +490,12 @@ impl Transport {
             .chain(&self.captured)
             .filter(|(ch, _)| *ch == track)
         {
-            overdub(&mut notes, note.clone());
+            overdub.insert(&mut notes, note.clone());
         }
         let mut held: Vec<_> = self.held.iter().filter(|(_, n)| n.track == track).collect();
         held.sort_unstable_by_key(|(id, _)| **id);
         for (_, note) in held {
-            overdub(
+            overdub.insert(
                 &mut notes,
                 note.recorded(self.capture_beat(note.latency_ms), self.grid)
                     .1,
@@ -614,8 +605,6 @@ impl Transport {
         self.take_tempos.clear();
         if self.record {
             self.take_tempos.push((self.beat, self.tempo));
-        }
-        if self.record {
             self.record_live_controllers(tx);
         }
     }
@@ -642,6 +631,28 @@ impl Transport {
     }
 
     /// 현재 박에서 만난 제어 명령을 원래 순서로 적용하고, 점프가 실행되면 즉시 목적지를 반환한다.
+    pub(crate) fn apply_stage_start(&mut self, project: &Project, tx: &Sender<Sound>) {
+        // 초기 템포·주법·패닝은 공연에서도 유효하다. 구간 이동은 장면 예약이 담당한다.
+        for (_, action) in project.control_events().filter(|(at, _)| *at == 0.) {
+            match action {
+                Action::Tempo(bpm) => self.tempo = project.playback_tempo(*bpm, self.rate),
+                Action::Mix {
+                    tracks,
+                    parameter,
+                    percent,
+                    ..
+                } => {
+                    self.performance.control(tracks, *parameter, *percent, tx);
+                    let _ = tx.send(Sound::Mix {
+                        tracks: tracks.clone(),
+                        parameter: *parameter,
+                        percent: *percent,
+                    });
+                }
+                _ => {}
+            }
+        }
+    }
     fn apply_controls(&mut self, project: &Project, tx: &Sender<Sound>) -> Option<f64> {
         let first = self.next_control;
         while let Some(c) = self.commands.get(self.next_control) {
@@ -882,6 +893,7 @@ impl Transport {
     pub fn stop(&mut self, project: &mut Project, tx: &Sender<Sound>) {
         if self.record && !self.waiting_for_note {
             self.close_segment(true);
+            let mut takes = HashMap::<usize, Overdub>::new();
             for segment in self.segments.drain(..) {
                 for control in segment.controls {
                     // 이전 테이크의 자동화는 같은 위치의 같은 파라미터를 다시 기록했을 때만 갱신한다.
@@ -908,7 +920,10 @@ impl Transport {
                     project.controls.push(control);
                 }
                 for (track, note) in segment.notes {
-                    overdub(&mut project.tracks[track].notes, note);
+                    takes
+                        .entry(track)
+                        .or_default()
+                        .insert(&mut project.tracks[track].notes, note);
                 }
             }
         }

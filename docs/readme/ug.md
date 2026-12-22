@@ -1,4 +1,4 @@
-# Amigo Suite · 0.2.1 · [ئۇيغۇرچە](README.md)
+# Amigo Suite · 0.3.0 · [ئۇيغۇرچە](README.md)
 
 [قوللانما](https://baram-infotech.github.io/Amigo_Musician/index.html?lang=ug) · [مەشىق](https://baram-infotech.github.io/Amigo_Musician/tutorial.html?lang=ug)
 

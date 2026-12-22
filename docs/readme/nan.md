@@ -1,4 +1,4 @@
-# Amigo Suite · 0.2.1 · [Tâi-gí](README.md)
+# Amigo Suite · 0.3.0 · [Tâi-gí](README.md)
 
 [Sú-iōng chhiú-chheh](https://baram-infotech.github.io/Amigo_Musician/index.html?lang=nan) · [Kàu-ha̍k](https://baram-infotech.github.io/Amigo_Musician/tutorial.html?lang=nan)
 

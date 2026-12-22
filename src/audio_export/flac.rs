@@ -224,7 +224,7 @@ fn frame(pcm: &[i32], ch: usize, bits: u32, level: Compression, index: u32) -> V
     out.bytes
 }
 
-pub(super) fn write<W: Write + Seek>(
+pub(crate) fn write<W: Write + Seek>(
     file: &mut W,
     channels: usize,
     rate: u32,

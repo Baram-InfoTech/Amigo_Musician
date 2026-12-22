@@ -223,7 +223,21 @@ impl Bank {
     }
 
     pub fn save(&self, path: &Path) -> Result<()> {
-        archive::save_with_codecs(path, "instruments.json", self, &self.samples)
+        #[derive(Serialize)]
+        struct Instruments<'a> {
+            version: u32,
+            roots: &'a [usize],
+            patches: &'a [Patch],
+            samples: Vec<DiskSample<&'a Sample>>,
+        }
+        archive::save_with_codecs(path, "instruments.json", &self.samples, |samples| {
+            Ok(Instruments {
+                version: archive::FORMAT_VERSION,
+                roots: &self.roots,
+                patches: &self.patches,
+                samples,
+            })
+        })
     }
 
     pub fn open(path: &Path) -> Result<Self> {

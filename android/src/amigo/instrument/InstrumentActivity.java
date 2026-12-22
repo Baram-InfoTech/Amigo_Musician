@@ -27,6 +27,17 @@ public final class InstrumentActivity extends Activity {
     private Socket socket;
     private PrintWriter output;
     private volatile long generation;
+    private volatile boolean livePads;
+    private static String readFrame(BufferedReader reader, int max) throws IOException {
+        StringBuilder frame = new StringBuilder();
+        for(int i=0; i<max; i++) {
+            int c=reader.read();
+            if(c<0) throw new EOFException();
+            if(c=='\n')return frame.toString();
+            if(c!='\r')frame.append((char)c);
+        }
+        throw new IOException("Message too long");
+    }
     private LanSearch search;
     private long searchGeneration;
 
@@ -100,7 +111,7 @@ public final class InstrumentActivity extends Activity {
     @Override protected void onNewIntent(Intent intent){super.onNewIntent(intent); setIntent(intent); imports.receive(intent);}
     private void js(String code){runOnUiThread(()->{if(web!=null) web.evaluateJavascript(code,null);});}
     private synchronized void closeConnection(){
-        generation++;output=null;
+        generation++;output=null;livePads=false;
         if(socket!=null)try{socket.close();}catch(IOException ignored){}
         socket=null;
     }
@@ -150,6 +161,12 @@ public final class InstrumentActivity extends Activity {
         @JavascriptInterface public boolean systemDark() { return StudioTheme.systemDark(InstrumentActivity.this); }
         @JavascriptInterface public void setDark(boolean dark) {
             runOnUiThread(() -> (dark ? StudioTheme.DARK : StudioTheme.LIGHT).applyWindow(InstrumentActivity.this));
+        }
+        @JavascriptInterface public void tapFeedback() {
+            runOnUiThread(() -> {
+                if(web!=null && livePads)
+                    web.performHapticFeedback(android.view.HapticFeedbackConstants.KEYBOARD_TAP);
+            });
         }
         @JavascriptInterface public boolean autoRotateSurface() { return true; }
         @JavascriptInterface public void showAbout(String code){runOnUiThread(() -> AboutDialog.show(InstrumentActivity.this, "instrument", new Languages(InstrumentActivity.this, code)));}
@@ -211,7 +228,7 @@ public final class InstrumentActivity extends Activity {
                     BufferedReader reader=new BufferedReader(new InputStreamReader(s.getInputStream(),"UTF-8"));
                     PrintWriter w=new PrintWriter(new OutputStreamWriter(s.getOutputStream(),"UTF-8"),true);
                     w.println((resume==null?hello:"AMIGO-RESUME/3 "+resume)+" "+key);
-                    String reply=reader.readLine();
+                    String reply=readFrame(reader,512);
                     if("DENIED".equals(reply)){
                         reportClosed(token, resume!=null ? "재연결 승인이 만료되었거나 거절됐습니다. 다시 연결하세요."
                             : approval ? "PC에서 승인을 거절했거나 승인 시간이 지났습니다." : "연결 코드가 일치하지 않습니다.");
@@ -228,12 +245,19 @@ public final class InstrumentActivity extends Activity {
                     // 승인 직후 끊기는 경우에도 재시도 제한이 매번 초기화되지 않게 한다.
                     boolean ready=false;
                     while(token==generation){
-                        w.println("PING");
+                        boolean live=ready && livePads;
+                        w.println(live?"PING LIVE":"PING");
                         if(w.checkError())throw new IOException("확인 메시지 전송 실패");
-                        String ack=reader.readLine();
+                        String ack=readFrame(reader,live?128000:512);
                         if(ack==null)throw new EOFException();
                         if("CLOSED".equals(ack)){reportClosed(token,"뮤지션에서 연결을 닫았습니다.");return;}
-                        if(!"PONG".equals(ack))throw new IOException("잘못된 연결 확인 응답");
+                        if(live && ack.startsWith("PONG ")){
+                            String frame=JSONObject.quote(ack.substring(5));
+                            runOnUiThread(()->{
+                                if(token==generation && livePads && web!=null)
+                                    web.evaluateJavascript("window.liveFrame("+frame+")",null);
+                            });
+                        } else if(!"PONG".equals(ack))throw new IOException("잘못된 연결 확인 응답");
                         if(!ready){
                             synchronized(InstrumentActivity.this){
                                 if(token!=generation)return;
@@ -245,7 +269,7 @@ public final class InstrumentActivity extends Activity {
                             deadline=0;
                             backoff=1000;
                         }
-                        Thread.sleep(1200);
+                        for(int i=0; i<10 && token==generation; i++){Thread.sleep(120); if(livePads) break;}
                     }
                     return;
                 }catch(Exception e){
@@ -273,7 +297,13 @@ public final class InstrumentActivity extends Activity {
         @JavascriptInterface public void disconnect(){closeConnection();js("window.linkState(false,'연결 해제',false)");}
         @JavascriptInterface public void send(String frame){
             if(frame.length() >= 512)return;
+            if(frame.equals("LIVE ON") || frame.equals("LIVE OFF")){
+                livePads=frame.equals("LIVE ON");
+                return;
+            }
             if(!frame.matches("SURFACE (?:none|keypad|keys|strings|wind|drums(?: (?:[0-9]|[1-9][0-9]|1[01][0-9]|12[0-7])){0,128})")
+                && !frame.matches("LIVE [0-9]{1,10} GAIN [0-9]{1,5} (?:[0-9]{1,2}|100)")
+                && !frame.matches("LIVE [0-9]{1,10} (?:-|[0-9]{1,5}) (?:-|[0-9]{1,5})")
                 && !frame.matches("KEYPAD (?:[1-9]|[1-9][0-9]|1[01][0-9]|12[0-8]) (?:(?:press|toggle) [01]|fader (?:0(?:[.][0-9]{1,8})?|1(?:[.]0{1,8})?))")
                 && !frame.matches("((?:CTRL (?:1|2|11|64|74|119)|PRESSURE) (?:0(?:[.][0-9]{1,9})?|1(?:[.]0{1,9})?)|NOTE [0-9]{1,10} [0-9]{1,3} (?:0|1)(?:[.][0-9]{1,9})?|UP [0-9]{1,10})"))return;
             long token=generation;

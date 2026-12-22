@@ -61,17 +61,18 @@ pub fn read_version<'de, D: serde::Deserializer<'de>>(reader: D) -> Result<u32, 
     }
 }
 
-#[derive(Deserialize, Clone, Copy, PartialEq)]
+#[derive(Serialize, Deserialize, Clone, Copy, PartialEq)]
 #[serde(rename_all = "lowercase")]
 pub(crate) enum Codec {
     Flac,
     Zstd,
 }
 
-#[derive(Deserialize)]
+#[derive(Serialize, Deserialize)]
 pub(crate) struct StorageFields {
     codec: Codec,
     frames: u64,
+    #[serde(skip_serializing_if = "Option::is_none")]
     pcm_ref: Option<usize>,
 }
 
@@ -126,14 +127,15 @@ pub(crate) fn sample_table(entries: Vec<DiskSample>) -> Result<(Vec<Sample>, Vec
     Ok((samples, locations))
 }
 
-pub(crate) fn save_with_codecs<T: Serialize>(
+// 코덱과 참조 번호만 따로 계산한다. 음표와 패치는 원래 구조체에서 바로 ZIP으로
+// 직렬화해 악보 전체 크기에 비례하는 중간 JSON 트리를 만들지 않는다.
+pub(crate) fn save_with_codecs<'a, T: Serialize>(
     path: &Path,
     name: &str,
-    data: &T,
-    samples: &[Sample],
+    samples: &'a [Sample],
+    manifest: impl FnOnce(Vec<DiskSample<&'a Sample>>) -> Result<T>,
 ) -> Result<()> {
-    let mut manifest = serde_json::to_value(data)?;
-    manifest["version"] = FORMAT_VERSION.into();
+    let mut entries = Vec::with_capacity(samples.len());
     // PCM 본문만 공유한다. 출처, 패치 참조, 편집 기록의 논리 인덱스는 건드리지 않는다.
     // 길이가 유일하면 본문 해시를 아예 생략하고 후보는 빌린 바이트 전체로 비교한다.
     // 따라서 해시가 충돌하거나 +0과 -0이 섞여도 다른 PCM을 합치지 않는다.
@@ -158,17 +160,21 @@ pub(crate) fn save_with_codecs<T: Serialize>(
             precision.push(flac::precision(sample));
         } else {
             precision.push(precision[owner]);
-            manifest["samples"][index]["pcm_ref"] = owner.into();
         }
-        let entry = &mut manifest["samples"][index];
-        entry["frames"] = sample.frames().into();
-        entry["codec"] = if precision[index].is_some() {
-            "flac"
-        } else {
-            "zstd"
-        }
-        .into();
+        entries.push(DiskSample {
+            sample,
+            storage: StorageFields {
+                frames: sample.frames() as u64,
+                codec: if precision[index].is_some() {
+                    Codec::Flac
+                } else {
+                    Codec::Zstd
+                },
+                pcm_ref: (owner != index).then_some(owner),
+            },
+        });
     }
+    let manifest = manifest(entries)?;
     write_archive(
         path,
         name,
@@ -180,7 +186,20 @@ pub(crate) fn save_with_codecs<T: Serialize>(
 
 pub fn save<T: Serialize>(path: &Path, manifest: &str, data: &T, samples: &[Sample]) -> Result<()> {
     if manifest == "song.json" {
-        return save_with_codecs(path, manifest, data, samples);
+        // 외부 호출자가 임의의 매니페스트를 넘기는 공개 API도 유지한다.
+        return save_with_codecs(path, manifest, samples, |entries| {
+            let mut value = serde_json::to_value(data)?;
+            value["version"] = FORMAT_VERSION.into();
+            for (i, entry) in entries.iter().enumerate() {
+                let item = &mut value["samples"][i];
+                item["frames"] = entry.storage.frames.into();
+                item["codec"] = serde_json::to_value(entry.storage.codec)?;
+                if let Some(owner) = entry.storage.pcm_ref {
+                    item["pcm_ref"] = owner.into();
+                }
+            }
+            Ok(value)
+        });
     }
     save_encoded(path, manifest, data, samples, |_, _| Ok(None))
 }
@@ -262,10 +281,10 @@ fn write_archive<'a, T: Serialize>(
     Ok(())
 }
 
-#[derive(Deserialize)]
-pub(crate) struct DiskSample {
+#[derive(Serialize, Deserialize)]
+pub(crate) struct DiskSample<S = Sample> {
     #[serde(flatten)]
-    pub(crate) sample: Sample,
+    pub(crate) sample: S,
     #[serde(flatten)]
     pub(crate) storage: StorageFields,
 }
@@ -438,6 +457,47 @@ pub(crate) fn read_stored_sample(
 mod tests {
     use super::*;
     use crate::project::{Pcm, Project};
+
+    #[test]
+    fn streamed_song_preserves_manifest_and_sample_fields() -> Result<()> {
+        use crate::project::{Action, Control, Note};
+        let dir = tempfile::tempdir()?;
+        let mut p = Project::studio();
+        p.tracker_end = Some(12.);
+        p.controls.push(Control {
+            beat: 1.,
+            action: Action::Tempo(93.),
+        });
+        p.song_info.initial_controls.push(Action::Tempo(112.));
+        p.tracks[0].notes.push(Note {
+            at: 0.2,
+            len: 0.75,
+            strength: 0.7,
+            key: 66,
+            patch: None,
+            articulation: None,
+            pitch_curve: None,
+        });
+        p.details = serde_json::json!({"source": "왕복 검사"});
+        p.samples.push(p.samples[0].clone());
+        p.samples.last_mut().unwrap().source = "다른 출처".into();
+        let path = dir.path().join("streamed.amm");
+        p.save(&path)?;
+        let restored = Project::open(&path)?;
+        assert_eq!(serde_json::to_value(&p)?, serde_json::to_value(restored)?);
+        let mut zip = ZipArchive::new(std::fs::File::open(&path)?)?;
+        let mut disk: serde_json::Value = read_manifest(&mut zip, "song.json")?;
+        for sample in disk["samples"].as_array_mut().unwrap() {
+            for key in ["frames", "codec", "pcm_ref"] {
+                sample.as_object_mut().unwrap().remove(key);
+            }
+        }
+        assert_eq!(
+            disk,
+            serde_json::from_slice::<serde_json::Value>(&serde_json::to_vec(&p)?)?
+        );
+        Ok(())
+    }
 
     #[test]
     fn rejects_forward_chained_and_mismatched_pcm_refs() {

@@ -15,3 +15,32 @@
 **Get Song Info → Break Amm Song Info**에서 제목, 작곡가, 설명, 가사 원문, Base64 PNG 표지, 시작 제어 명령의 JSON 배열 문자열을 읽는다. **Get Current Lyrics → Break Amm Lyric Cue**에서 전체 구절과 시작·종료 초, 동시에 표시할 행 배열을 받는다. 각 행의 **Enhanced**가 켜져 있으면 **Sung**을 강조색으로, **Remaining**을 기본색으로 표시한다. 전주에는 조회 결과가 거짓이고, 빈 구절에서는 참이며 행 배열이 비어 있다.
 
 **Get Song Seconds**는 템포와 점프를 반영한 오디오 렌더 위치를 초로 반환한다. 게임이 출력 지연을 보정한 시점이나 임의 시점의 가사는 **Get Lyrics At**의 **Seconds**에 전달한다. C++에서는 같은 컴포넌트의 `GetSongInfo(Info)`, `GetCurrentLyrics(Cue)`, `GetLyricsAt(Seconds, Cue)`를 사용한다.
+
+## 게임 상태와 장면 / Adaptive music
+
+실습용 `stage.amm`을 열고 재생한다. Blueprint의 **AMM → Live**에서 전투 시작에는 **Set Music State**, 긴장도 변화에는 **Channel Control**, 보상 획득에는 **Trigger Stinger** 노드를 각각 한 번 연결한다. 현재 장면과 채널은 **Get Current Scene Index**, **Get Scene Name**, **Get Channel Name**으로 확인한다.
+
+```cpp
+// 전투 시작 / Enter combat on the next four-beat grid
+Song->SetMusicState(TEXT("Battle"), 4.0);
+// 긴장도 상승 / Fade the melody in over two beats
+Song->ChannelControl(-1, EAmmControl::Intensity, 1.f, 2.0, EAmmCurve::EaseInOut);
+// 보상 획득 / Trigger a one-shot accent on the next beat
+Song->TriggerStinger(2, 1.0);
+```
+
+Use `LaunchScene(Scene, Track, Grid)` for indexed clips and `ChannelXYZ(Track, FVector(0.5, 0, 0))` for a manual position. Indices start at zero. Use -1 for all tracks when launching, 0 for immediate scheduling. Stop and seek clear live changes. [Generate the exercise score](https://github.com/Baram-InfoTech/Amigo_Musician/blob/main/engines/README.md)
+
+```cpp
+// Tick에서 이벤트를 읽는다. / Read in Tick.
+EAmmStageEventKind Kind;
+int32 Index;
+double Beat;
+for (int32 I = 0; I < 64 && Song->PollEvent(Kind, Index, Beat); ++I)
+    if (Kind == EAmmStageEventKind::Bar)
+        UE_LOG(LogTemp, Log, TEXT("Bar %d at %.3f"), Index + 1, Beat);
+// 아래 명령은 게임 상태가 바뀐 순간에 한 번만 실행한다. / Trigger once on a state change.
+Song->ChannelControl(0, EAmmControl::EqGain, -3.f, 4.0, EAmmCurve::EaseInOut);
+```
+
+Blueprint의 **Poll Event** 노드가 참이면 **Kind** 값을 기준으로 **Beat**, **Bar** (4/4), **Scene**을 구분합니다. Index는 0부터 시작하며 장면 정지는 -1입니다. Beat 출력은 렌더한 이벤트의 박 위치입니다. Each successful call consumes one event. `EAmmControl` supports EqGain (−12…12 dB), CompressorRatio (1…20), DelayMix and FirstSend (0…1), Articulation (integer ID 0…127), and PositionX, PositionY, PositionZ (−1…1).

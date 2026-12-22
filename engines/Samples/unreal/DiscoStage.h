@@ -29,6 +29,7 @@ private:
     static constexpr int32 FrameCount = 44 * 48;
     bool Ready = false;
     bool Loop = true;
+    int32 BeatLight = -1;
     int32 Volume = 80;
     int32 Drag = 0;
 };

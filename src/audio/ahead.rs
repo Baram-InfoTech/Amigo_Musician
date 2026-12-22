@@ -23,9 +23,24 @@ pub struct Control {
     pub buffering: std::sync::atomic::AtomicBool,
     pub filled: std::sync::atomic::AtomicU8,
     pub underruns: AtomicUsize,
+    pulse: AtomicUsize,
 }
 
 impl Control {
+    // 박 번호와 밝기를 한 번에 게시한다. 선행 렌더러가 미래의 박을 먼저 보여주지 않도록
+    // PCM이 장치 콜백에 전달되는 시점에만 갱신한다.
+    fn publish_pulse(&self, pulse: Option<(u8, f32)>) {
+        let packed = pulse.map_or(0, |(beat, left)| {
+            (usize::from(beat) << 8) | (left * 255.) as usize
+        });
+        self.pulse.store(packed, Ordering::Relaxed);
+    }
+
+    pub fn pulse(&self) -> (u8, f32) {
+        let value = self.pulse.load(Ordering::Relaxed);
+        ((value >> 8) as u8, (value & 255) as f32 / 255.)
+    }
+
     pub fn preferences(&self) -> [usize; 3] {
         [&self.live, &self.threads, &self.ahead_ms].map(|v| v.load(Ordering::Relaxed))
     }
@@ -70,7 +85,7 @@ impl Control {
 pub(super) struct Engine {
     pub mixer: Mixer,
     pub rx: Receiver<Sound>,
-    pub previews: Receiver<Option<Box<dyn amm_runtime::mixer::Preview>>>,
+    pub previews: Receiver<super::PreviewChange>,
     pub control: Arc<Control>,
 }
 impl Engine {
@@ -88,7 +103,15 @@ impl Engine {
         };
         self.mixer.set_voice_policy(policy);
         for slot in self.previews.try_iter() {
-            self.mixer.preview(slot);
+            use super::PreviewChange;
+            let slots = self.mixer.preview_slots();
+            match slot {
+                PreviewChange::Insert(i, s) => slots.insert(i, s),
+                PreviewChange::Remove(i) => {
+                    slots.remove(i);
+                }
+                PreviewChange::Clear => slots.clear(),
+            }
         }
         self.mixer.apply(self.rx.try_iter());
     }
@@ -102,6 +125,7 @@ impl Engine {
 
 struct Block {
     pcm: [[f32; 8]; N],
+    pulse: Option<(u8, f32)>,
     cursors: Vec<Cursor>,
     position: Arc<AtomicU64>,
     end: f64,
@@ -219,6 +243,7 @@ impl Output {
                 q.offset += n;
                 if q.offset == N {
                     let mut block = q.blocks.pop_front().unwrap();
+                    self.control.publish_pulse(block.pulse);
                     block.position.store(block.end.to_bits(), Ordering::Release);
                     if let Ok(mut out) = self.cursors.try_lock() {
                         std::mem::swap(&mut *out, &mut block.cursors);
@@ -260,6 +285,7 @@ impl Output {
             engine
                 .mixer
                 .render_output(frames - sent, |i, s| emit(sent + i, s));
+            self.control.publish_pulse(engine.mixer.metronome_pulse());
             engine.publish(start, frames - sent);
             if let Ok(mut positions) = self.cursors.try_lock() {
                 positions.clear();
@@ -316,6 +342,7 @@ fn run(shared: Arc<Shared>, retired: Sender<Box<SongPlayback>>, rate: u32) {
             let mut block = recycled.take().unwrap_or_else(|| {
                 Box::new(Block {
                     pcm: [[0.; 8]; N],
+                    pulse: None,
                     position: s.position.clone(),
                     end: 0.,
                     cursors: Vec::new(),
@@ -326,6 +353,7 @@ fn run(shared: Arc<Shared>, retired: Sender<Box<SongPlayback>>, rate: u32) {
                 block.pcm[i][..src.len()].copy_from_slice(src)
             });
             let beat = s.player.position();
+            block.pulse = e.mixer.metronome_pulse();
             block.end = if playing { beat } else { -beat };
             block.cursors.clear();
             block.cursors.extend(e.mixer.cursors());
@@ -415,6 +443,11 @@ mod tests {
                 thread::sleep(std::time::Duration::from_millis(1));
             }
         };
+        tx.send(Sound::Metronome(
+            Some(amm_runtime::metronome::Meter::FourFour),
+            0.,
+        ))
+        .unwrap();
         let pos = load();
         assert_eq!(read(&mut out, N), vec![0.; N * 2]);
         assert!(control.buffering.load(Ordering::Acquire));
@@ -422,7 +455,9 @@ mod tests {
         assert_eq!(control.stats.lock().unwrap().limit, None);
         assert_eq!(pos.load(Ordering::Acquire), 0);
         let mut first = read(&mut out, 91);
+        assert_eq!(control.pulse().0, 0);
         first.extend(read(&mut out, N - 91));
+        assert_eq!(control.pulse().0, 1);
         assert!(!control.buffering.load(Ordering::Acquire));
         assert!(f64::from_bits(pos.load(Ordering::Acquire)) > 0.);
         let replacement = load();
@@ -434,6 +469,7 @@ mod tests {
             replacement.load(Ordering::Acquire)
         );
         songs.send(None).unwrap();
+        tx.send(Sound::Metronome(None, 0.)).unwrap();
         tx.send(Sound::Clear).unwrap();
         let now = Instant::now();
         while out.direct.is_none() {

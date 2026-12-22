@@ -50,7 +50,7 @@ choices!(Action,
     Save=>"현재 곡 저장", SaveAs=>"다른 이름으로 저장", New=>"새 곡", Open=>"곡 열기",
     CopyBlocks=>"블록 복사", CutBlocks=>"블록 잘라내기", PasteBlocks=>"블록 붙여넣기",
     Instruments=>"악기 모드", SongInfo=>"곡 정보 모드", Perform=>"연주 모드", EditNotes=>"기록 모드",
-    Score=>"악보 모드", Mixer=>"믹서 모드", SpaceView=>"공간 설정 모드", Maximize=>"창 최대화 / 복원",
+    Score=>"악보 모드", Mixer=>"믹서 모드", Arrange=>"편곡", Live=>"라이브", Vocal=>"보컬", Library=>"라이브러리", SpaceView=>"공간 설정 모드", Maximize=>"창 최대화 / 복원",
     OctDown=>"옥타브 내림", OctUp=>"옥타브 올림", OctAuto=>"옥타브 자동",
     CursorLeft=>"커서 ←", CursorRight=>"커서 →", CursorUp=>"커서 ↑", CursorDown=>"커서 ↓",
     ExtendLeft=>"범위 선택 ←", ExtendRight=>"범위 선택 →", ExtendUp=>"범위 선택 ↑", ExtendDown=>"범위 선택 ↓",
@@ -58,7 +58,7 @@ choices!(Action,
     First=>"처음으로", End=>"끝으로", Snap=>"녹음 스냅",
     Quieter=>"채널 볼륨 내림", Louder=>"채널 볼륨 올림", MasterDown=>"메인 볼륨 내림", MasterUp=>"메인 볼륨 올림",
     Master=>"메인 볼륨", Volume=>"채널 볼륨", Pan=>"패닝", Mute=>"음소거", Solo=>"솔로",
-    Seek=>"재생 위치", Play=>"재생 / 정지", Stop=>"정지", Record=>"녹음 / 정지",
+    LaunchScene=>"장면 실행", LaunchClip=>"클립", Accent=>"스팅어", Intensity=>"긴장도", Seek=>"재생 위치", Play=>"재생 / 정지", Stop=>"정지", Record=>"녹음 / 정지",
     MuteAll=>"전체 음소거", Loop=>"곡 반복", BackBar=>"이전 마디", ForwardBar=>"다음 마디", Click=>"메트로놈",
     Previous=>"이전 채널", Next=>"다음 채널", Undo=>"실행 취소", Redo=>"다시 실행",
     Expression=>"표현 음량", Wheel=>"모듈레이션", Brightness=>"필터 밝기",
@@ -84,11 +84,19 @@ impl Action {
     pub(crate) fn channel(self) -> bool {
         matches!(
             self,
-            Self::Volume | Self::Mute | Self::Solo | Self::Quieter | Self::Louder
+            Self::LaunchClip
+                | Self::Volume
+                | Self::Mute
+                | Self::Solo
+                | Self::Quieter
+                | Self::Louder
         ) || self.parameter().is_some()
     }
     pub(crate) fn continuous(self) -> bool {
-        matches!(self, Self::Master | Self::Volume | Self::Seek) || self.parameter().is_some()
+        matches!(
+            self,
+            Self::Intensity | Self::Master | Self::Volume | Self::Seek
+        ) || self.parameter().is_some()
     }
     fn default_mode(self) -> Mode {
         if self == Self::Seek {
@@ -357,6 +365,7 @@ impl Studio {
         match b.action {
             Action::Volume => current = f32::from(self.p.tracks[t].volume) / 200.,
             Action::Master => current = f32::from(self.audio.master_percent) / 200.,
+            Action::Intensity => current = self.live.intensity.unwrap_or(1.),
             Action::Seek => {
                 if self.tr.record {
                     return true;
@@ -490,6 +499,14 @@ impl Studio {
             Action::Click if switch_mode => {
                 self.rhythm.audible = switch(self.rhythm.audible);
                 self.configure_click();
+            }
+            Action::LaunchScene | Action::LaunchClip | Action::Accent | Action::Intensity
+                if self.mode == crate::layout::LIVE_MODE =>
+            {
+                crate::live::hotkey(self, action, t, v);
+            }
+            Action::Play if self.mode == crate::layout::LIVE_MODE => {
+                self.shortcut_action(Binding::Play)
             }
             Action::Seek => self.shortcuts.midi.seek = Some((f64::from(v) * end, end)),
             Action::Play | Action::BackBar | Action::ForwardBar if !self.tr.record => {

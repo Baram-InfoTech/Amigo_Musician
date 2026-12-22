@@ -36,6 +36,23 @@ int32_t amm_playing(const AmmPlayer *);
 /* Non-owning UTF-8 slices (length in bytes, can contain NUL). Copy before freeing
    the player and serialize queries with render/seek, like all handle operations. */
 typedef struct { const uint8_t *data; size_t size; } AmmUtf8;
+/* Serialized access like amm_render. UTF8 views are borrowed until amm_free.
+   Indices are zero based. Grid in beats: 0 immediate, -1 clip end.
+   -1 track = all tracks; -1 scene = stop. Commands return 1 on acceptance. */
+int32_t amm_channel_count(const AmmPlayer*);
+int32_t amm_scene_count(const AmmPlayer*);
+int32_t amm_scene_current(const AmmPlayer*);
+int32_t amm_scene_name(const AmmPlayer*, int32_t scene, AmmUtf8 *out);
+int32_t amm_channel_name(const AmmPlayer*, int32_t track, AmmUtf8 *out);
+int32_t amm_launch(AmmPlayer*, int32_t scene, int32_t track, double grid);
+int32_t amm_stinger(AmmPlayer*, int32_t scene, double grid);
+int32_t amm_channel_xyz(AmmPlayer*,int32_t track,float x,float y,float z);
+/* Poll rendered events, 0 beat, 1 four-beat bar, 2 scene (-1 stop). */
+int32_t amm_poll_event(AmmPlayer*, int32_t *kind, int32_t *index, double *beat);
+/* 0 gain, 1 balance, 2 mute, 3 solo, 4 intensity, 5 reset, 6 brightness,
+   7 stage BPM, 8 stage instrument, 9 mid EQ dB, 10 ratio, 11 wet,
+   12 send, 13 technique, 14..16 XYZ. Curves follow Easing::ALL (0..9). */
+int32_t amm_channel_control(AmmPlayer*, int32_t track,int32_t control,float value,double beats,int32_t easing);
 typedef struct {
     AmmUtf8 title, composer, description, lyrics, cover_png, initial_controls_json;
 } AmmSongInfo;

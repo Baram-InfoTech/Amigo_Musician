@@ -441,6 +441,15 @@ impl Blend for super::Insert {
             (LowPass(a), LowPass(b)) => LowPass(f(a, b, 20., 20000.)),
             (HighPass(a), HighPass(b)) => HighPass(f(a, b, 20., 20000.)),
             (Compressor(a), Compressor(b)) => Compressor(a.blend(b, t)),
+            (Gain(a), Gain(b)) => Gain(f(a, b, -60., 24.)),
+            (Multiband(a), Multiband(b)) => {
+                let low = f(a.low, b.low, 20., 18000.);
+                Multiband(super::Split {
+                    low,
+                    high: f(a.high, b.high, low + 1., 20000.),
+                    bands: std::array::from_fn(|i| a.bands[i].blend(b.bands[i], t)),
+                })
+            }
             (Delay(a), Delay(b)) => Delay(a.blend(b, t)),
             (Room { decay: a, wet: x }, Room { decay: b, wet: y }) => Room {
                 decay: f(a, b, 0.1, 6.),

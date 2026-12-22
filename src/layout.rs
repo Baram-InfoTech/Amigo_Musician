@@ -3,6 +3,10 @@ use eframe::egui::{self, Id, Rect, Ui, UiBuilder};
 use egui_dock::{DockState, Node, NodeIndex, TabViewer, Tree};
 use serde::{Deserialize, Serialize};
 // 표시 순서와 내부 번호를 분리해 저장된 도킹 배치의 번호를 유지한다.
+pub const VOCAL_MODE: usize = 9;
+pub const LIBRARY_MODE: usize = 10;
+pub const LIVE_MODE: usize = 8;
+pub const ARRANGE_MODE: usize = 7;
 pub const MIX_MODE: usize = 6;
 pub const MIX_WORKSPACE: usize = 7;
 pub const SONG_MODE: usize = 5;
@@ -27,9 +31,10 @@ pub enum Panel {
     Lyrics,
     History,
     Mixer,
+    Metronome,
 }
 impl Panel {
-    pub const ALL: [Self; 14] = [
+    pub const ALL: [Self; 15] = [
         Self::Tracks,
         Self::Wave,
         Self::Instrument,
@@ -38,6 +43,7 @@ impl Panel {
         Self::Notes,
         Self::Control,
         Self::OutputWave,
+        Self::Metronome,
         Self::Lyrics,
         Self::History,
         Self::Mixer,
@@ -45,6 +51,29 @@ impl Panel {
         Self::Score,
         Self::SongInfo,
     ];
+    pub fn available(self, mode: usize) -> bool {
+        // 메트로놈은 곡이나 선택한 악기에 종속되지 않아 모든 도킹 배치에 추가할 수 있다.
+        if mode >= ARRANGE_MODE {
+            return false;
+        }
+        if self == Self::Metronome {
+            return true;
+        }
+        match mode {
+            MIX_MODE => self == Self::Mixer,
+            SONG_MODE => self == Self::SongInfo,
+            SCORE_MODE => self == Self::Score,
+            SPACE_MODE => matches!(
+                self,
+                Self::Spatial | Self::Tracks | Self::Instrument | Self::OutputWave | Self::Inputs
+            ),
+            _ => match self {
+                Self::Mixer | Self::SongInfo | Self::Score | Self::Spatial => false,
+                Self::History | Self::OutputWave => mode == 2,
+                _ => true,
+            },
+        }
+    }
     pub fn name(self, mode: usize) -> &'static str {
         match self {
             Self::Tracks if mode == 0 => "악기 목록",
@@ -60,6 +89,7 @@ impl Panel {
             Self::Spatial => "채널 공간 배치",
             Self::OutputWave => "출력 파형",
             Self::Mixer => "믹서",
+            Self::Metronome => "메트로놈",
             Self::History => "편집 기록",
             Self::Lyrics => "가사",
         }
@@ -195,7 +225,10 @@ pub fn fixed(
             let side_title = card.height() < 100.
                 && card.width() >= 120.
                 && l.tabs.len() == 1
-                && matches!(l.tabs[0].kind, Panel::Lyrics | Panel::OutputWave);
+                && matches!(
+                    l.tabs[0].kind,
+                    Panel::Lyrics | Panel::OutputWave | Panel::Metronome
+                );
             ui.painter().rect(
                 card,
                 ui_theme::RADIUS,
@@ -245,6 +278,11 @@ pub fn fixed(
                 let mut body =
                     child.new_child(UiBuilder::new().id_salt(Id::new(t.id)).max_rect(body_rect));
                 body.set_clip_rect(body.max_rect().intersect(child.clip_rect()));
+                // 박자판은 패널 전체에 맞춰 그리므로 스크롤 영역으로 확장하지 않는다.
+                if t.kind == Panel::Metronome {
+                    viewer.ui(&mut body, t);
+                    return;
+                }
                 // 편집 도구가 기존 파형 설정의 세로 스크롤 위치를 이어받지 않게 한다.
                 let scroll = egui::ScrollArea::vertical();
                 let scroll = if t.wave_editor.is_some() {

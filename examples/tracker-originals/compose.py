@@ -1,5 +1,4 @@
 """편집 가능한 두 신곡과 공용 악기 모음을 생성한다. 참고 XM은 입력으로 사용하지 않는다."""
-from pathlib import Path
 import json
 from zipfile import ZipFile, ZipInfo, ZIP_STORED, ZIP_ZSTANDARD
 

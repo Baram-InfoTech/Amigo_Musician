@@ -20,7 +20,9 @@ enum Target {
     Master,
 }
 pub struct State {
-    pub(crate) report: Option<String>,
+    pub(crate) report: Option<crate::analysis::Report>,
+    pub(crate) target_lufs: f64,
+    pub(crate) ceiling: f64,
     pub(crate) spectrum: Option<amm_runtime::monitor::Spectrum<2048>>,
     target: Target,
     param: Param,
@@ -33,6 +35,8 @@ impl Default for State {
         Self {
             target: Target::Track,
             report: None,
+            target_lufs: -14.,
+            ceiling: -1.,
             spectrum: None,
             param: Param::Volume,
             curve: Easing::Linear,
@@ -110,6 +114,7 @@ impl Studio {
         if add_group {
             let id = setup.groups.len();
             self.p.song_info.console.groups.push(Group {
+                graph: Default::default(),
                 name: format!("그룹 {}", id + 1),
                 level: 1.,
                 inserts: vec![],
@@ -297,10 +302,12 @@ impl Studio {
                             }
                         });
                 });
-                self.automation(ui);
+                self.automation(ui, None);
                 inserts(
                     ui,
+                    self.audio.rate,
                     &mut route.inserts,
+                    &mut route.graph,
                     Some((&mut route.curves, self.tr.beat)),
                 );
                 if route != setup.tracks.get(id).cloned().unwrap_or_default() {
@@ -340,7 +347,9 @@ impl Studio {
                 ));
                 inserts(
                     ui,
+                    self.audio.rate,
                     &mut group.inserts,
+                    &mut group.graph,
                     Some((&mut group.curves, self.tr.beat)),
                 );
             }
@@ -380,23 +389,27 @@ impl Studio {
                 meter(ui, self.audio.meters.read(n + setup.groups.len() + k));
                 inserts(
                     ui,
+                    self.audio.rate,
                     if k == 0 {
                         &mut setup.aux
                     } else {
                         &mut setup.extra[k - 1]
                     },
+                    &mut setup.return_graphs[k],
                     Some((&mut setup.return_curves[k], self.tr.beat)),
                 );
             }
             Target::Master => {
                 meter(ui, self.audio.meters.read(n + 68));
-                crate::analysis::show(self, ui);
+                crate::analysis::show(self, ui, &mut setup);
                 if ui.button(crate::i18n::tr("마스터 기본 체인…")).clicked() {
                     self.effects_target = Some(0);
                 }
                 inserts(
                     ui,
+                    self.audio.rate,
                     &mut setup.master,
+                    &mut setup.master_graph,
                     Some((&mut setup.master_curves, self.tr.beat)),
                 );
             }
@@ -427,7 +440,7 @@ impl Studio {
                 .send(crate::audio::Sound::UpdateEffects(Box::new(rack)));
         }
     }
-    fn automation(&mut self, ui: &mut Ui) {
+    pub(crate) fn automation(&mut self, ui: &mut Ui, range: Option<(f64, f64, f64)>) {
         let s = &mut self.console;
         let before = s.curve;
         ui.horizontal_wrapped(|ui| {
@@ -468,7 +481,8 @@ impl Studio {
         });
         let track = self.track;
         let max = s.param.max_percent();
-        let end = self.p.playback_end().max(4.);
+        // 믹서 전체 곡과 편곡의 확대 구간이 동일한 제어점과 보간 계산을 사용한다.
+        let (start, span, snap) = range.unwrap_or_else(|| (0., self.p.playback_end().max(4.), 0.));
         let (rect, res) = ui.allocate_exact_size(
             vec2(ui.available_width(), 112.),
             egui::Sense::click_and_drag(),
@@ -479,7 +493,7 @@ impl Studio {
         let r = rect.shrink2(vec2(10., 9.));
         let point = |beat: f64, v: f32| {
             pos2(
-                r.left() + r.width() * (beat / end) as f32,
+                r.left() + r.width() * ((beat - start) / span) as f32,
                 r.bottom() - r.height() * v / max,
             )
         };
@@ -498,9 +512,17 @@ impl Studio {
             );
         }
         let curve = fx::Curve::new(&self.p, track, s.param);
+        if let Some(pos) = res.hover_pos() {
+            let (b, v) = key_at(pos, r, start, span, snap, max);
+            let pt = point(b, v);
+            paint.vline(pt.x, r.y_range(), (1., pal.muted));
+            paint.circle_stroke(pt, 4., (1., pal.accent));
+            res.clone()
+                .on_hover_text(format!("{b:.3} {} · {v:.1}%", crate::i18n::tr("박")));
+        }
         let path = (0..=384)
             .map(|j| {
-                let b = j as f64 / 384. * end;
+                let b = start + j as f64 / 384. * span;
                 point(b, curve.value(b))
             })
             .collect();
@@ -519,6 +541,9 @@ impl Studio {
                 && *parameter == s.param
                 && tracks.contains(&track)
             {
+                if c.beat < start || c.beat > start + span {
+                    continue;
+                }
                 let p = point(c.beat, *percent);
                 let active = s.selected == Some(i);
                 valid |= active;
@@ -541,7 +566,7 @@ impl Studio {
         }
         let mut changed = false;
         if !self.tr.playing {
-            let key = |p| key_at(p, r, end, max);
+            let key = |p| key_at(p, r, start, span, snap, max);
             if res.drag_started() {
                 s.selected = ui.input(|i| i.pointer.press_origin()).and_then(|origin| {
                     self.p
@@ -556,6 +581,7 @@ impl Studio {
                                 ..
                             } if *parameter == s.param
                                 && tracks.contains(&track)
+                                && (start..=start + span).contains(&c.beat)
                                 && point(c.beat, *percent).distance(origin) < 10. =>
                             {
                                 Some(i)
@@ -607,11 +633,11 @@ impl Studio {
                         if res.drag_started() {
                             s.curve = *easing;
                         }
-                        if res.dragged()
+                        if (res.dragged() || res.drag_stopped())
                             && !self.tr.playing
                             && let Some(p) = res.interact_pointer_pos()
                         {
-                            (c.beat, *percent) = key_at(p, r, end, max);
+                            (c.beat, *percent) = key_at(p, r, start, span, snap, max);
                             changed = true;
                         }
                         changed |= ui
@@ -667,19 +693,45 @@ impl Studio {
         }
     }
 }
-fn key_at(p: egui::Pos2, r: egui::Rect, end: f64, max: f32) -> (f64, f32) {
+fn key_at(p: egui::Pos2, r: egui::Rect, start: f64, span: f64, snap: f64, max: f32) -> (f64, f32) {
     (
-        ((p.x - r.left()) / r.width()).clamp(0., 1.) as f64 * end,
+        {
+            let offset = ((p.x - r.left()) / r.width()).clamp(0., 1.) as f64 * span;
+            start
+                + if snap > 0. {
+                    ((offset / snap).round() * snap).min(span)
+                } else {
+                    offset
+                }
+        },
         ((r.bottom() - p.y) / r.height()).clamp(0., 1.) * max,
     )
 }
-fn label(s: Insert) -> &'static str {
+#[test]
+fn automation_snap_is_relative_to_visible_range() {
+    let r = egui::Rect::from_min_size(pos2(10., 20.), vec2(100., 100.));
+    assert_eq!(
+        key_at(pos2(43., 45.), r, 8.125, 4., 0.25, 200.),
+        (9.375, 150.)
+    );
+    assert_eq!(
+        key_at(pos2(130., 0.), r, 8.125, 4., 0.25, 200.),
+        (12.125, 200.)
+    );
+    assert_eq!(
+        key_at(pos2(-1., 130.), r, 8.125, 4., 0.25, 200.),
+        (8.125, 0.)
+    );
+}
+pub(crate) fn label(s: Insert) -> &'static str {
     use Insert::*;
     crate::i18n::tr(match s {
         Peak { .. } => "파라메트릭 EQ",
         LowPass(_) => "로우패스",
         HighPass(_) => "하이패스",
         Compressor(_) => "컴프레서",
+        Multiband(_) => "멀티밴드 컴프레서",
+        Gain(_) => "게인",
         Delay(_) => "딜레이",
         Room { .. } => "리버브",
         Chorus(_) => "코러스",
@@ -693,7 +745,9 @@ fn label(s: Insert) -> &'static str {
 }
 fn inserts(
     ui: &mut Ui,
+    rate: u32,
     list: &mut Vec<Insert>,
+    graph: &mut fx::Graph,
     mut automation: Option<(&mut Vec<Vec<fx::InsertPoint>>, f64)>,
 ) {
     use Insert::*;
@@ -701,6 +755,9 @@ fn inserts(
     ui.horizontal_wrapped(|ui| {
         ui.strong(crate::i18n::tr("추가 효과"));
         ui.weak(format!("{} / 32", list.len()));
+        if let Some((curves, _)) = automation.as_mut() {
+            crate::presets::effects(ui, list, curves, graph);
+        }
         ui.add_enabled_ui(list.len() < 32, |ui| {
             ui.menu_button(crate::i18n::tr("＋ 효과 추가"), |ui| {
                 let c = Chain {
@@ -717,6 +774,8 @@ fn inserts(
                     HighPass(80.),
                     LowPass(8000.),
                     Compressor(c.compression()),
+                    Multiband(Default::default()),
+                    Gain(0.),
                     Delay(c.echo()),
                     Room {
                         decay: 1.8,
@@ -731,17 +790,21 @@ fn inserts(
                     Crush(8),
                 ] {
                     if ui.button(label(item)).clicked() {
+                        graph.append(list.len(), &Default::default(), 1);
                         list.push(item);
                         ui.close();
                     }
                 }
             })
         });
-        ui.weak(crate::i18n::paragraph(
-            ui,
-            "기본 체인 다음에 위에서 아래로 적용",
-        ));
+        if graph.empty() {
+            ui.weak(crate::i18n::paragraph(
+                ui,
+                "기본 체인 다음에 위에서 아래로 적용",
+            ));
+        }
     });
+    crate::console_graph::routes(ui, list, graph);
     let mut change = None;
     let count = list.len();
     for (i, s) in list.iter_mut().enumerate() {
@@ -763,10 +826,11 @@ fn inserts(
                         change = Some((i, None));
                     }
                 });
-                params(ui, s);
+                params(ui, s, rate);
                 if let Some((lanes, beat)) = automation.as_mut() {
                     egui::CollapsingHeader::new(format!(
-                        "효과 자동화 · {}점",
+                        "{} · {}",
+                        crate::i18n::tr("자동화"),
                         lanes.get(i).map_or(0, Vec::len)
                     ))
                     .id_salt("insert-curve")
@@ -810,7 +874,7 @@ fn inserts(
                                     }
                                     crate::command_ui::curve_picker(ui, &mut pt.curve);
                                 });
-                                params(ui, &mut pt.value);
+                                params(ui, &mut pt.value, rate);
                             });
                         }
                         if let Some(k) = remove {
@@ -831,6 +895,7 @@ fn inserts(
         if let Some(j) = j {
             list.swap(i, j);
         } else {
+            graph.remove(i);
             list.remove(i);
         }
     }
@@ -849,7 +914,8 @@ fn inserts(
     }
 }
 
-fn params(ui: &mut Ui, s: &mut Insert) {
+fn params(ui: &mut Ui, s: &mut Insert, rate: u32) {
+    crate::console_graph::eq(ui, s, if rate < 8000 { 48000. } else { rate as f32 });
     use Insert::*;
     ui.horizontal_wrapped(|ui| {
         let mut dial = |name: &str, v: &mut f32, lo: f32, hi: f32, step: f64, unit: &str| {
@@ -863,6 +929,18 @@ fn params(ui: &mut Ui, s: &mut Insert) {
                 dial("게인", db, -24., 24., 0.1, " dB");
             }
             LowPass(hz) | HighPass(hz) => dial("주파수", hz, 20., 20000., 3., " Hz"),
+            Gain(db) => dial("게인", db, -60., 24., 0.1, " dB"),
+            Multiband(split) => {
+                dial(
+                    "저역",
+                    &mut split.low,
+                    20.,
+                    18000f32.min(split.high - 1.),
+                    2.,
+                    " Hz",
+                );
+                dial("고역", &mut split.high, split.low + 1., 20000., 4., " Hz");
+            }
             Room { decay, wet } => {
                 dial("잔향 시간", decay, 0.1, 6., 0.01, " s");
                 dial("효과음 비율", wet, 0., 1., 0.005, "");
@@ -879,6 +957,18 @@ fn params(ui: &mut Ui, s: &mut Insert) {
     });
     let mut c = Chain::default();
     match s {
+        Multiband(split) => {
+            for (i, v) in split.bands.iter_mut().enumerate() {
+                ui.push_id(i, |ui| {
+                    ui.collapsing(crate::i18n::tr(["저역", "중역", "고역"][i]), |ui| {
+                        ui.checkbox(&mut v.enabled, crate::i18n::tr("컴프레서"));
+                        c.set_compression(*v);
+                        crate::mix_ui::stage_controls(ui, &mut c, Stage::Compressor);
+                        *v = c.compression();
+                    })
+                });
+            }
+        }
         Compressor(v) => {
             c.set_compression(*v);
             crate::mix_ui::stage_controls(ui, &mut c, Stage::Compressor);
@@ -891,4 +981,32 @@ fn params(ui: &mut Ui, s: &mut Insert) {
         }
         _ => {}
     }
+}
+
+#[cfg(test)]
+#[test]
+#[ignore = "opens local audio and input devices"]
+fn production_panels_in_all_languages() {
+    use amm_runtime::synth::{Engine, Synth};
+    let ctx = egui::Context::default();
+    let mut app = Studio::new(&eframe::CreationContext::_new_kittest(ctx.clone()));
+    let id = Synth::new(Engine::Analog).add(&mut app.p, "Synth");
+    let sizes = &[(350., 260.), (850., 640.)];
+    for engine in [Engine::Analog, Engine::Fm, Engine::Wavetable] {
+        app.p.patches[id].synth = Some(Synth::new(engine));
+        crate::i18n::check_layouts(&ctx, sizes, |ui| crate::synth_ui::panel(&mut app, ui, id));
+    }
+    app.console.target = Target::Master;
+    app.p.song_info.console.master = vec![
+        Insert::Peak {
+            hz: 800.,
+            q: 1.,
+            db: -3.,
+        },
+        Insert::Multiband(Default::default()),
+        Insert::Gain(0.),
+    ];
+    crate::i18n::check_layouts(&ctx, &[(680., 500.), (1180., 790.)], |ui| {
+        app.route_editor(ui, 4)
+    });
 }

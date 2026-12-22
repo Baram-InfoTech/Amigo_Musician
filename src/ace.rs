@@ -11,6 +11,7 @@ mod finish;
 mod install;
 #[path = "ace/local.rs"]
 mod local;
+pub(crate) use local::Lego;
 #[path = "ace/part.rs"]
 mod part;
 #[path = "ace/repeat.rs"]
@@ -1780,8 +1781,10 @@ mod consent_tests {
     fn setup_fits_localized_consent_controls_without_starting_installation() {
         let ctx = egui::Context::default();
         ctx.set_fonts(crate::fonts::definitions());
-        let mut panel = Panel::default();
-        panel.install_dir = Some("Lego".into());
+        let mut panel = Panel {
+            install_dir: Some("Lego".into()),
+            ..Default::default()
+        };
         #[cfg(feature = "ace-flash")]
         {
             panel.env.cli = Some("acemusic".into());

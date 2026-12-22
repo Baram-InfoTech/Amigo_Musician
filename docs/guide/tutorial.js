@@ -552,6 +552,7 @@
             `<div class="wrap workshop"><header class="intro"><h1>${tr('첫 연주 녹음하기', 'Record your first take')}</h1>
     <p>${tr('First Light에 벨 멜로디를 한 줄 더합니다. 커서와 키 입력을 따라간 뒤 뮤지션에서 같은 과정을 연주해 보세요.', 'Add a second bell melody to First Light. Watch the pointer and keystrokes, then try the same steps in Musician.')}</p></header>
     <div class="practice"><a class="secondary" href="${sample('first-light.amm')}" download>${icon('download')}First Light · AMM</a>
+    <a href="#studio-course">01–03 · ${Guide.word('작곡 도구')} → ${Guide.word('편곡')} → ${Guide.word('마스터링')}</a>
     ${Guide.credit}
     <a href="${link('index.html', '#samples')}">${tr('연습 파일과 이용 조건', 'Practice files and terms')}</a></div>
     <div class="studio"><section class="democard"><div class="stage-top"><strong>First Light</strong><span>${tr('조작 시연', 'Interaction demo')}</span></div>
@@ -572,8 +573,10 @@
     <div><button id="range-reset">Home</button><button id="range-back">Shift + ←</button><button id="range-next">Shift + →</button><output id="range-summary" aria-live="polite"></output></div>
     <p>${tr('가로 보기에서 1박씩 움직이는 예제입니다. Shift + →를 두 번 눌러 2박의 G4와 B4까지 선택한 뒤 Shift + ←로 한 칸 돌아오세요. C4와 E4만 남으면 성공입니다. 뮤지션에서는 F8로 기록 모드를 열고 정지한 상태에서 같은 동작을 해 보세요. Delete로 잘라낸 뒤 다른 채널에서 Insert를 누르면 간격을 유지해 붙여넣습니다.', 'This horizontal example uses one-beat steps. Press Shift + → twice to include G4 and B4 on beat 2. Step back with Shift + ←. Only C4 and E4 should stay selected. In Musician, stop playback, open Edit with F8 and try the same keys. Cut with Delete and press Insert on another channel to preserve the spacing.')}</p>
     </figure>
-    <div class="practice"><a href="${link('index.html', '#patterns')}">${tr('이어서 구절 반복과 변주 연습하기', 'Next exercise · Patterns and variations')}</a><a href="${link('index.html', '#export')}">${tr('전체 믹스와 스템 비교', 'Full mix and stems')}</a></div></div>`;
+    <div class="practice"><a href="${link('index.html', '#patterns')}">${tr('이어서 구절 반복과 변주 연습하기', 'Next exercise · Patterns and variations')}</a><a href="${link('index.html', '#export')}">${tr('전체 믹스와 스템 비교', 'Full mix and stems')}</a></div>${Production.course()}${PerformanceLab.course()}</div>`;
         setupRangeLab();
+        Production.bind();
+        PerformanceLab.bind();
         visibleStep = -1;
         lastPicture = '';
         document

@@ -1,4 +1,4 @@
-# Amigo Suite · 0.2.1 · [Latina](README.md)
+# Amigo Suite · 0.3.0 · [Latina](README.md)
 
 [Enchiridion](https://baram-infotech.github.io/Amigo_Musician/index.html?lang=la) · [Exercitatio](https://baram-infotech.github.io/Amigo_Musician/tutorial.html?lang=la)
 

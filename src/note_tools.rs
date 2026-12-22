@@ -208,7 +208,7 @@ pub fn show(app: &mut Studio, ui: &mut Ui) {
                 ui.horizontal_wrapped(|ui| {
                     ui.add(Number::new(&mut s.swing).range(50.0..=75.).suffix("%"));
                     if ui
-                        .button("스윙")
+                        .button(crate::i18n::tr("스윙"))
                         .on_hover_text(crate::i18n::tr(
                             "격자에 맞춘 뒤 짝수 번째 스텝을 늦춥니다. 50%는 정박입니다.",
                         ))
@@ -217,7 +217,7 @@ pub fn show(app: &mut Studio, ui: &mut Ui) {
                         edit = Some(Edit::Swing);
                     }
                     if ui
-                        .button("아르페지오")
+                        .button(crate::i18n::tr("아르페지오"))
                         .on_hover_text(crate::i18n::tr("같은 박의 낮은 음부터 한 스텝씩 늦춥니다."))
                         .clicked()
                     {

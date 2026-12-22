@@ -3,9 +3,7 @@ import argparse
 from email.utils import formatdate
 import hashlib
 import json
-import os
 from pathlib import Path
-import re
 import shutil
 import subprocess
 import tempfile
@@ -75,12 +73,13 @@ def vendor(src, temp):
             if ("CMakeFiles" in item.parts or item.name in ("CMakeCache.txt", "compile_commands.json")
                     or item.suffix in (".a", ".lib", ".o", ".dll", ".exe", ".wasm", ".so", ".bin")):
                 continue
+            # 한 번 읽은 바이트를 검증하고 그대로 쓴다. 검사 후 원본을 다시 열지 않는다.
             data = item.read_bytes()
             if hashlib.sha256(data).hexdigest() != sha or data.startswith(b"\x7fELF"):
                 raise ValueError(f"크레이트 내용 확인 필요: {crate.name}/{name}")
             files[name] = sha
             (dest / name).parent.mkdir(parents=True, exist_ok=True)
-            shutil.copyfile(item, dest / name)
+            (dest / name).write_bytes(data)
         manifest["files"] = files
         (dest / ".cargo-checksum.json").write_text(json.dumps(manifest, sort_keys=True))
     run("cargo", "metadata", "--format-version", "1", "--frozen", "--filter-platform",

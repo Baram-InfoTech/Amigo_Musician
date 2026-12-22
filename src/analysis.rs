@@ -23,7 +23,30 @@ fn levels(m: &EbuR128) -> Result<(f64, f64)> {
         20. * m.true_peak(0)?.max(m.true_peak(1)?).log10(),
     ))
 }
-fn analyze(p: Project, volume: u8) -> Result<String> {
+#[derive(Clone, Copy)]
+pub struct Report {
+    original: Measurement,
+    targets: [f64; 2],
+    preview: Option<(f32, Measurement)>,
+}
+#[derive(Clone, Copy)]
+struct Measurement {
+    lufs: f64,
+    peak: f64,
+    volume: u8,
+    node: usize,
+}
+impl Measurement {
+    // 트루 피크 여유를 먼저 확보한다. 원본을 압축하거나 리미터를 자동으로 걸지 않는다.
+    fn correction(self, target: f64, ceiling: f64) -> Option<f32> {
+        if !self.lufs.is_finite() || !self.peak.is_finite() {
+            return None;
+        }
+        let gain = (target - self.lufs).min(ceiling - self.peak);
+        (gain >= -60.).then_some(gain.min(24.) as f32)
+    }
+}
+fn analyze(p: Project, volume: u8, node: usize) -> Result<Measurement> {
     let mut player = Player::from_project(p, RATE, Layout::Stereo)?;
     let mut m = meter()?;
     player.volume(volume);
@@ -37,20 +60,85 @@ fn analyze(p: Project, volume: u8) -> Result<String> {
         m.add_frames_f32(&buf)?;
     }
     let (l, peak) = levels(&m)?;
-    let fmt = |x: f64| {
-        if x.is_finite() {
-            format!("{x:.1}")
-        } else {
-            "—".to_string()
-        }
-    };
-    Ok(format!(
-        "최근 분석 · 스테레오 {volume}% · {} LUFS-I · {} dBTP",
-        fmt(l),
-        fmt(peak)
-    ))
+    Ok(Measurement {
+        lufs: l,
+        peak,
+        volume,
+        node,
+    })
 }
-pub fn show(app: &mut Studio, ui: &mut Ui) {
+fn append_gain(setup: &mut amm_runtime::fx::Console, db: f32) {
+    setup
+        .master_graph
+        .append(setup.master.len(), &Default::default(), 1);
+    setup.master.push(amm_runtime::fx::Insert::Gain(db));
+}
+fn recommend(mut p: Project, volume: u8, node: usize, targets: [f64; 2]) -> Result<Report> {
+    let original = analyze(p.clone(), volume, node)?;
+    let mut report = Report {
+        original,
+        targets,
+        preview: None,
+    };
+    let [target, ceiling] = targets;
+    let Some(mut db) = original.correction(target, ceiling) else {
+        return Ok(report);
+    };
+    if p.song_info.console.master.len() >= 32 || db.abs() < 0.005 {
+        return Ok(report);
+    }
+    append_gain(&mut p.song_info.console, db);
+    // 헤드룸 처리와 리미터가 비선형이므로 보정한 사본을 실제 출력 경로로 재측정한다.
+    // 최대 세 번까지만 시도하고 상한을 넘는 경우에는 적용을 허용하지 않는다.
+    for _ in 0..3 {
+        *p.song_info.console.master.last_mut().unwrap() = amm_runtime::fx::Insert::Gain(db);
+        let measured = analyze(p.clone(), volume, node)?;
+        if !measured.peak.is_finite() || !measured.lufs.is_finite() {
+            break;
+        }
+        if measured.peak <= ceiling {
+            report.preview = Some((db, measured));
+            break;
+        }
+        db -= (measured.peak - ceiling + 0.1) as f32;
+        if db < -60. {
+            break;
+        }
+    }
+    Ok(report)
+}
+pub fn show(app: &mut Studio, ui: &mut Ui, setup: &mut amm_runtime::fx::Console) {
+    use crate::{formula_input::Number, i18n::tr};
+    let node = app.history.node_id();
+    let volume = app.audio.master_percent;
+    if app
+        .console
+        .report
+        .is_some_and(|r| r.original.node != node || r.original.volume != volume)
+    {
+        app.console.report = None;
+    }
+    ui.horizontal_wrapped(|ui| {
+        ui.strong(tr("마스터링"));
+        ui.label(tr("목표 음량"));
+        ui.add(
+            Number::new(&mut app.console.target_lufs)
+                .range(-36.0..=-5.)
+                .speed(0.1)
+                .suffix(" LUFS"),
+        );
+        ui.label(tr("트루 피크"));
+        ui.add(
+            Number::new(&mut app.console.ceiling)
+                .range(-12.0..=0.)
+                .speed(0.1)
+                .suffix(" dBTP"),
+        );
+    });
+    let targets = [app.console.target_lufs, app.console.ceiling];
+    if app.console.report.is_some_and(|r| r.targets != targets) {
+        app.console.report = None;
+    }
     ui.horizontal_wrapped(|ui| {
         if ui
             .add_enabled(
@@ -63,18 +151,37 @@ pub fn show(app: &mut Studio, ui: &mut Ui) {
             .clicked()
         {
             let p = app.p.clone();
-            let volume = app.audio.master_percent;
+            app.console.report = None;
             app.read_file(
                 "믹스 음량 분석 중".into(),
-                move || analyze(p, volume),
+                move || recommend(p, volume, node, targets),
                 |app, r| match r {
                     Ok(v) => app.console.report = Some(v),
                     Err(e) => app.status = Status::Error(e.to_string()),
                 },
             );
         }
-        if let Some(text) = &app.console.report {
-            ui.monospace(text);
+        if let Some(r) = app.console.report {
+            ui.monospace(format!(
+                "Stereo {volume}% · {:.1} LUFS-I · {:.1} dBTP",
+                r.original.lufs, r.original.peak
+            ));
+            if let Some((db, measured)) = r.preview {
+                ui.monospace(format!(
+                    "{db:+.2} dB → {:.1} LUFS-I · {:.1} dBTP",
+                    measured.lufs, measured.peak
+                ));
+                if ui
+                    .add_enabled(
+                        app.idle() && setup.master.len() < 32 && db.abs() >= 0.005,
+                        egui::Button::new(tr("게인 적용")),
+                    )
+                    .clicked()
+                {
+                    append_gain(setup, db);
+                    app.console.report = None;
+                }
+            }
         }
     });
     let (rect, res) =
@@ -123,6 +230,73 @@ pub fn show(app: &mut Studio, ui: &mut Ui) {
 #[cfg(test)]
 mod tests {
     use super::*;
+    #[test]
+    fn mastering_round_trip_and_undo() -> Result<()> {
+        use amm_runtime::{
+            fx::Insert,
+            synth::{Engine, Synth},
+        };
+        let mut p = Project::empty();
+        p.bpm = 120.;
+        let id = Synth::new(Engine::Fm).add(&mut p, "FM");
+        let t = p.track("FM", id);
+        p.tracks[t].notes.push(crate::project::Note {
+            at: 0.,
+            len: 3.,
+            key: 69,
+            strength: 0.6,
+            patch: Some(id),
+            articulation: None,
+            pitch_curve: None,
+        });
+        let mut history = crate::edit_history::History::new(&p);
+        let c = &mut p.song_info.console;
+        c.master = vec![
+            Insert::Peak {
+                hz: 440.,
+                q: 1.,
+                db: 2.,
+            },
+            Insert::Multiband(Default::default()),
+        ];
+        for (src, dst) in [(0, 1), (1, 1), (1, 2)] {
+            c.master_graph.toggle(2, src, dst);
+        }
+        let before = analyze(p.clone(), 100, 0)?;
+        let report = recommend(p.clone(), 100, 0, [before.lufs - 3., before.peak - 3.])?;
+        let (db, measured) = report.preview.unwrap();
+        assert!(measured.peak <= before.peak - 3.);
+        append_gain(&mut p.song_info.console, db);
+        history.mark("믹서 경로와 효과", None);
+        history.finish(&p);
+        let head = history.node_id();
+        assert!(history.restore(0)?.song_info.console.master.is_empty());
+        let restored = history.restore(head)?;
+        assert_eq!(restored.song_info.console, p.song_info.console);
+        let dir = tempfile::tempdir()?;
+        let path = dir.path().join("mix.amm");
+        restored.save(&path)?;
+        let loaded = Project::open(&path)?;
+        assert_eq!(loaded.song_info.console, p.song_info.console);
+        let after = analyze(loaded, 100, head)?;
+        assert!((after.lufs - measured.lufs).abs() < 1e-5);
+        assert!((after.peak - measured.peak).abs() < 1e-5);
+        assert!(after.lufs < before.lufs - 2.8);
+        Ok(())
+    }
+    #[test]
+    fn peak_budget_limits_master_gain() {
+        let mut r = Measurement {
+            lufs: -22.,
+            peak: -4.,
+            volume: 100,
+            node: 0,
+        };
+        assert_eq!(r.correction(-14., -1.), Some(3.));
+        assert_eq!(r.correction(-24., -1.), Some(-2.));
+        r.lufs = f64::NEG_INFINITY;
+        assert_eq!(r.correction(-14., -1.), None);
+    }
     #[test]
     fn stereo_sine_and_silence() -> Result<()> {
         let mut m = meter()?;

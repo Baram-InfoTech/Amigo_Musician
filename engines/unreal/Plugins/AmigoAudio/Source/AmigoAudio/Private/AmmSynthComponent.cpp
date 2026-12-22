@@ -130,6 +130,63 @@ void UAmmSynthComponent::SetSongVolume(int32 Percent) { FScopeLock Lock(&Guard);
 double UAmmSynthComponent::GetBeat() const { FScopeLock Lock(&Guard); return amm_position(Player); }
 double UAmmSynthComponent::GetEndBeat() const { FScopeLock Lock(&Guard); return amm_end(Player); }
 bool UAmmSynthComponent::IsSongPlaying() const { FScopeLock Lock(&Guard); return amm_playing(Player) != 0; }
+bool UAmmSynthComponent::PollEvent(EAmmStageEventKind& Kind, int32& Index, double& Beat)
+{
+    FScopeLock Lock(&Guard);
+    int32 Raw = 0;
+    Index = -1;
+    Beat = 0;
+    const bool Received = amm_poll_event(Player, &Raw, &Index, &Beat) != 0;
+    Kind = static_cast<EAmmStageEventKind>(Raw);
+    return Received;
+}
+int32 UAmmSynthComponent::GetSceneCount() const { FScopeLock Lock(&Guard); return amm_scene_count(Player); }
+int32 UAmmSynthComponent::GetCurrentSceneIndex() const { FScopeLock Lock(&Guard); return amm_scene_current(Player); }
+int32 UAmmSynthComponent::GetChannelCount() const { FScopeLock Lock(&Guard); return amm_channel_count(Player); }
+FString UAmmSynthComponent::GetSceneName(int32 Scene) const
+{
+    FScopeLock Lock(&Guard);
+    AmmUtf8 Name{};
+    return amm_scene_name(Player, Scene, &Name) ? CopyText(Name) : FString();
+}
+FString UAmmSynthComponent::GetChannelName(int32 Track) const
+{
+    FScopeLock Lock(&Guard);
+    AmmUtf8 Name{};
+    return amm_channel_name(Player, Track, &Name) ? CopyText(Name) : FString();
+}
+bool UAmmSynthComponent::LaunchScene(int32 Scene, int32 Track, double Grid)
+{
+    FScopeLock Lock(&Guard);
+    return amm_launch(Player, Scene, Track, Grid) != 0;
+}
+bool UAmmSynthComponent::SetMusicState(const FString& StateName, double Grid)
+{
+    FScopeLock Lock(&Guard);
+    const int32 Count = amm_scene_count(Player);
+    for (int32 I = 0; I < Count; ++I)
+    {
+        AmmUtf8 Name{};
+        if (amm_scene_name(Player, I, &Name) && CopyText(Name).Equals(StateName, ESearchCase::CaseSensitive))
+            return amm_launch(Player, I, -1, Grid) != 0;
+    }
+    return false;
+}
+bool UAmmSynthComponent::TriggerStinger(int32 Scene, double Grid)
+{
+    FScopeLock Lock(&Guard);
+    return amm_stinger(Player, Scene, Grid) != 0;
+}
+bool UAmmSynthComponent::ChannelControl(int32 Track, EAmmControl Control, float Value, double Beats, EAmmCurve Easing)
+{
+    FScopeLock Lock(&Guard);
+    return amm_channel_control(Player, Track, static_cast<int32>(Control), Value, Beats, static_cast<int32>(Easing)) != 0;
+}
+bool UAmmSynthComponent::ChannelXYZ(int32 Track, FVector XYZ)
+{
+    FScopeLock Lock(&Guard);
+    return amm_channel_xyz(Player, Track, static_cast<float>(XYZ.X), static_cast<float>(XYZ.Y), static_cast<float>(XYZ.Z)) != 0;
+}
 void UAmmSynthComponent::BeginDestroy()
 {
     Super::BeginDestroy();

@@ -220,3 +220,53 @@ button:disabled {opacity:.35;cursor:default}
 .chapter details summary, .parallel summary {cursor:pointer; color:var(--green); font-size:.93rem}
 .parallel {text-align:start; margin-block:.45rem}
 .parallel p {font-size:.96rem; margin:.35rem 0}
+
+/* 세 단계의 레퍼런스와 실습. 악보와 시간 눈금은 RTL에서도 왼쪽부터 읽는다. */
+.production {min-width:0;overflow-wrap:anywhere;scroll-margin-top:20px}
+.production nav,.study-controls {display:flex;flex-wrap:wrap;gap:8px}
+.production nav a {padding:5px 10px;border-radius:6px;background:var(--soft);font-size:.9rem}
+.production article {padding-block:12px 20px;border-bottom:1px solid var(--line);scroll-margin-top:12px}
+.production article:last-child {border:0}
+.production article h3 {margin:8px 0}
+.study-text {text-wrap:pretty}
+.study-text bdi {white-space:nowrap}
+.study-text:is(:lang(ja),:lang(ain),:lang(zh),:lang(yue),:lang(nan)) {word-break:normal;line-break:strict}
+.production summary {cursor:pointer;color:var(--green);font-weight:600}
+.production details {margin-block:10px}
+.production ol {padding-inline-start:1.6rem}
+.production li {margin-block:7px}
+.production li::marker {color:var(--green);font-weight:700}
+.production .target {background:var(--soft);color:var(--green);padding:10px 14px;border-radius:9px}
+#studio-course {margin-top:36px;padding:clamp(12px,3vw,30px);border:1px solid var(--line);border-radius:16px;background:var(--card)}
+#studio-course h2 {margin-top:0}
+#studio-course nav [aria-pressed=true] {background:var(--green);color:white}
+.study-controls {margin-top:18px;display:grid;grid-template-columns:auto minmax(0,1fr) auto;scroll-margin-top:16px;direction:ltr}
+.production select {width:100%;min-width:0;background:var(--paper);color:var(--ink);border:1px solid var(--line);border-radius:8px;padding:7px}
+.production .bench {padding:14px;background:#21182c;color:#f6eefb;border-radius:12px;margin-block:18px}
+.bench svg {display:block;width:100%;max-width:480px;margin:auto}
+.bench output {display:block;font-variant-numeric:tabular-nums;color:#92e9d2;margin-block:8px}
+.bench input[type=range] {accent-color:#ffb455}
+.beat-grid {display:grid;grid-template-columns:2.2rem repeat(16,minmax(0,1fr));gap:clamp(2px,.6vw,6px);align-items:center}
+.beat-grid button {height:36px;background:#4a395c;border:0;border-radius:4px;padding:0}
+.beat-grid button:nth-child(17n+2),.beat-grid button:nth-child(17n+6),.beat-grid button:nth-child(17n+10),.beat-grid button:nth-child(17n+14) {box-shadow:inset 0 3px #fff4dd}
+.beat-grid button[aria-pressed=true] {background:#ffb455}
+@media (max-width:560px) {
+    .beat-grid {grid-template-columns:repeat(8,minmax(0,1fr))}
+    .beat-grid b {grid-column:1/-1}
+    .production .bench {padding:10px}
+}
+
+/* 긴 번역에서도 메뉴와 슬라이더는 화면 안에 둔다. */
+.performance-lab {margin-block:32px;min-width:0;overflow-wrap:anywhere;scroll-margin-top:16px}
+.performance-lab article {border-bottom:1px solid var(--line);padding-block:12px;scroll-margin-top:16px}
+.performance-lab ol {padding-inline-start:1.6rem}
+.performance-lab li {margin-block:9px}
+.performance-lab li::marker {font-weight:700;color:var(--green)}
+.performance-lab pre {white-space:pre-wrap;overflow-wrap:anywhere;background:var(--soft);padding:12px;border-radius:8px}
+.stage-tools,.stage-model {display:flex;flex-wrap:wrap;align-items:center;gap:8px}
+.stage-tools select,.performance-lab button {max-width:100%;min-height:42px;padding:7px 11px;font:inherit;background:var(--soft);color:var(--green);border:1px solid var(--line);border-radius:8px}
+.stage-tools select {flex:1 1 200px;min-width:0}
+.performance-lab button:disabled {opacity:.55}
+.stage-model {background:#21182c;border-radius:14px;padding:16px;margin-top:16px}
+.stage-model svg {width:100%;max-height:190px}
+.stage-model input {flex:1 1 145px;min-width:0;accent-color:#ffbd64}

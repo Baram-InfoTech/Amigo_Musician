@@ -477,11 +477,21 @@ impl Studio {
             self.status = Status::Message(format!("정지한 뒤 {} 기능을 사용하세요.", a.label()));
             return false;
         }
-        if a == A::Record && !self.tr.playing && self.mode != 1 {
+        if a == A::Record && !self.tr.playing && self.mode != 1 && self.mode != layout::LIVE_MODE {
             self.status = "녹음은 연주 모드에서 시작하세요.".into();
             return false;
         }
-        if matches!(a, A::Undo | A::Redo) && !matches!(self.mode, 0 | 1 | 2 | layout::MIX_MODE) {
+        if matches!(a, A::Undo | A::Redo)
+            && !matches!(
+                self.mode,
+                0 | 1
+                    | 2
+                    | layout::MIX_MODE
+                    | layout::ARRANGE_MODE
+                    | layout::LIVE_MODE
+                    | layout::VOCAL_MODE
+            )
+        {
             return false;
         }
         if self.tr.record

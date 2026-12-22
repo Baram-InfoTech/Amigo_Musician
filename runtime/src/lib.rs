@@ -23,6 +23,8 @@ mod resample;
 mod song_time;
 pub use song_time::SongTime;
 pub mod spatial;
+pub mod stage;
+pub mod synth;
 pub mod tone;
 pub mod tracker;
 use spatial::Layout;
@@ -40,6 +42,7 @@ use std::{
 use transport::{NoteIndex, Transport};
 
 pub struct Player {
+    stage: stage::Stage,
     checkpoints: Option<checkpoint::Session>,
     cache_config: Option<(checkpoint::Cache, bool)>,
     volume_percent: u8,
@@ -157,6 +160,7 @@ impl Player {
         let mut transport = Transport::default();
         transport.prepare_spatial(&project);
         Ok(Self {
+            stage: Default::default(),
             checkpoints: None,
             cache_config: None,
             volume_percent: 100,
@@ -261,7 +265,11 @@ impl Player {
         &self.project.title
     }
     pub fn position(&self) -> f64 {
-        self.transport.beat.min(self.end)
+        if self.stage.active {
+            self.transport.beat
+        } else {
+            self.transport.beat.min(self.end)
+        }
     }
     pub fn end(&self) -> f64 {
         self.end
@@ -315,6 +323,7 @@ impl Player {
     }
     pub fn stop(&mut self) {
         self.warm_cache(false);
+        self.reset_stage();
         self.transport.stop(&mut self.project, &self.tx);
         self.mixer.apply(self.rx.try_iter());
         self.transport.beat = 0.;
@@ -434,6 +443,10 @@ impl Player {
     }
     fn advance_block(&mut self, frames: usize) {
         self.elapsed += frames as f64 / self.rate as f64;
+        if self.stage.active {
+            self.transport.beat += frames as f64 * self.stage_bpm() / (60. * self.rate as f64);
+            return;
+        }
         self.transport.advance_indexed(
             &self.project,
             &self.notes,
@@ -465,7 +478,7 @@ impl Player {
         self.warm_cache(true);
         let mut at = 0;
         while at < frames {
-            let count = self.next_block(frames - at);
+            let count = self.stage_block(frames - at);
             self.advance_block(count);
             mixer.apply(self.rx.try_iter());
             mixer.render_output(count, |i, samples| emit(at + i, samples));
@@ -492,7 +505,7 @@ impl Player {
         let timing = (self.mixer.adaptive() && output.len() / channels >= 64)
             .then(|| (std::time::Instant::now(), output.len() / channels));
         while output.len() >= channels {
-            let frames = self.next_block(output.len() / channels);
+            let frames = self.stage_block(output.len() / channels);
             let tail_limit = tail_limit.filter(|_| !self.transport.playing);
             let frames = tail_limit.map_or(frames, |limit| frames.min(limit - self.tail_frames));
             let (block, rest) = output.split_at_mut(frames * channels);

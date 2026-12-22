@@ -262,6 +262,24 @@ fn fit_notes(mut generated: Vec<Note>, kept: &[Note], [start, end]: [f64; 2]) ->
     result
 }
 
+// 반복 구간도 편집 위치는 하나다. 구간 편집과 모델 비교에서는 반복을 펼치지 않는다.
+fn comparison_export(base: &Project, linear: bool) -> Export {
+    Export {
+        output: Output {
+            bits: 24,
+            ..Default::default()
+        },
+        format: Format::Flac,
+        range: (linear
+            && base
+                .control_events()
+                .any(|(_, a)| matches!(a, Action::Jump { .. })))
+        .then(|| [0., base.playback_end()]),
+        stems: false,
+        volume: 100,
+    }
+}
+
 fn pitched(p: &Project) -> Vec<(f64, f64, u8)> {
     let solo = p.tracks.iter().any(|t| t.solo);
     p.tracks
@@ -538,22 +556,8 @@ impl Form {
         };
         base.validate()?;
         ensure!(!base.mute_all_channels, "전체 음소거를 해제하세요.");
-        let export = Export {
-            output: Output {
-                bits: 24,
-                ..Default::default()
-            },
-            format: Format::Flac,
-            // Repeated sections have just one editable position in the AMM.
-            range: ((self.engine == Engine::Lego || self.span().is_some())
-                && base
-                    .control_events()
-                    .any(|(_, a)| matches!(a, Action::Jump { .. })))
-            .then(|| [0., base.playback_end()]),
-            stems: false,
-            volume: 100,
-        };
         let span = self.span();
+        let export = comparison_export(&base, self.engine == Engine::Lego || span.is_some());
         let range = span.unwrap_or([0., base.end()]);
         ensure!(
             range[0] >= 0. && range[0] < range[1] && range[1] <= base.end(),

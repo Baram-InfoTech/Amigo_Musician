@@ -107,7 +107,7 @@ fn controls(app: &mut Studio, ui: &mut Ui) {
         ui,
         "원본을 음소거하고 스테레오 트랙을 추가합니다. 고정을 해제하면 원본으로 돌아갑니다.",
     ));
-    let session = app.audio.plugin.as_ref().filter(|s| s.track == track);
+    let session = crate::plugin::Session::chain(&app.audio.plugins, track);
     let mut plugin = None;
     let mut plain = false;
     ui.add_enabled_ui(app.idle(), |ui| {
@@ -119,7 +119,7 @@ fn controls(app: &mut Studio, ui: &mut Ui) {
             if let Some(s) = session
                 && ui.button(crate::i18n::tr("CLAP 설정으로 고정")).clicked()
             {
-                plugin = Some((s.rate, s.renderer()));
+                plugin = Some(s);
             }
         })
     });
@@ -150,9 +150,7 @@ fn controls(app: &mut Studio, ui: &mut Ui) {
         },
         move |app, result| match result {
             Ok((s, end)) => {
-                if app.audio.plugin.as_ref().is_some_and(|s| s.track == track) {
-                    app.audio.detach_plugin();
-                }
+                app.audio.detach_track(track);
                 let dest = attach(&mut app.p, track, s, end);
                 activate(app, dest);
                 app.history.mark_assets("채널 고정");

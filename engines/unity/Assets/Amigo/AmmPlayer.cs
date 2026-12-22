@@ -58,6 +58,72 @@ namespace Amigo.Audio
         public string InstrumentHash(int index) => Utf8(amm_library_hash(BankLibrary, (UIntPtr)(uint)index));
         public bool AssignInstrument(int channel, int index) => channel >= 0 && amm_library_assign(BankLibrary, (UIntPtr)(uint)channel, index) != 0;
 
+        [DllImport(Library, CallingConvention=CallingConvention.Cdecl)] static extern int amm_scene_count(IntPtr player);
+        [DllImport(Library, CallingConvention=CallingConvention.Cdecl)] static extern int amm_scene_current(IntPtr player);
+        [DllImport(Library, CallingConvention=CallingConvention.Cdecl)] static extern int amm_channel_count(IntPtr player);
+        [DllImport(Library, CallingConvention=CallingConvention.Cdecl)] static extern int amm_scene_name(IntPtr player, int scene, out Utf8Slice result);
+        [DllImport(Library, CallingConvention=CallingConvention.Cdecl)] static extern int amm_channel_name(IntPtr player, int track, out Utf8Slice result);
+        [DllImport(Library, CallingConvention=CallingConvention.Cdecl)] static extern int amm_launch(IntPtr player, int scene, int track, double grid);
+        [DllImport(Library, CallingConvention=CallingConvention.Cdecl)] static extern int amm_stinger(IntPtr player, int scene, double grid);
+        [DllImport(Library, CallingConvention=CallingConvention.Cdecl)] static extern int amm_channel_control(IntPtr player, int track, int control, float value, double beats, int easing);
+        [DllImport(Library, CallingConvention=CallingConvention.Cdecl)] static extern int amm_channel_xyz(IntPtr player, int track, float x, float y, float z);
+
+        [DllImport(Library, CallingConvention=CallingConvention.Cdecl)] static extern int amm_poll_event(IntPtr player, out int kind, out int index, out double beat);
+
+        public enum StageEventKind { Beat, Bar, Scene }
+        public enum Control
+        {
+            Gain, Balance, Mute, Solo, Intensity, Reset, Brightness, Tempo, Instrument,
+            EqGain, CompressorRatio, DelayMix, FirstSend, Articulation, PositionX, PositionY, PositionZ
+        }
+        public enum Curve { Linear, Ease, EaseIn, EaseOut, EaseInOut, Spring, Elastic, Bounce, Back, Jump }
+        // 오디오 콜백과 같은 잠금을 사용한다. 게임의 이벤트 핸들러는 반환 후 실행한다.
+        public bool PollEvent(out StageEventKind kind, out int index, out double beat)
+        {
+            lock (gate)
+            {
+                if (amm_poll_event(handle, out int raw, out index, out beat) != 0)
+                {
+                    kind = (StageEventKind)raw;
+                    return true;
+                }
+                kind = default;
+                index = -1;
+                beat = 0;
+                return false;
+            }
+        }
+        public int SceneCount { get { lock (gate) return amm_scene_count(handle); } }
+        public int CurrentSceneIndex { get { lock (gate) return amm_scene_current(handle); } }
+        public int ChannelCount { get { lock (gate) return amm_channel_count(handle); } }
+        public string SceneName(int scene) {
+            lock (gate) return amm_scene_name(handle, scene, out var name) != 0 ? name.Copy() : null;
+        }
+        public string ChannelName(int track) {
+            lock (gate) return amm_channel_name(handle, track, out var name) != 0 ? name.Copy() : null;
+        }
+        public bool Launch(int scene, int track = -1, double grid = 4.0) {
+            lock (gate) return amm_launch(handle, scene, track, grid) != 0;
+        }
+        public bool SetMusicState(string stateName, double grid = 4.0) {
+            // 검색 중 다른 곡으로 바뀌지 않도록 같은 핸들에서 이름 확인과 예약을 마친다.
+            lock (gate) {
+                for (int i = 0, count = SceneCount; i < count; ++i) {
+                    if (SceneName(i) == stateName) return Launch(i, -1, grid);
+                }
+                return false;
+            }
+        }
+        public bool Stinger(int scene, double grid = 0.0) {
+            lock (gate) return amm_stinger(handle, scene, grid) != 0;
+        }
+        public bool ChannelControl(int track, Control control, float value, double beats = 0.0, Curve easing = Curve.Linear) {
+            lock (gate) return amm_channel_control(handle, track, (int)control, value, beats, (int)easing) != 0;
+        }
+        public bool ChannelXYZ(int track, Vector3 xyz) {
+            lock (gate) return amm_channel_xyz(handle, track, xyz.x, xyz.y, xyz.z) != 0;
+        }
+
         readonly object gate = new object();
 
         [StructLayout(LayoutKind.Sequential)]

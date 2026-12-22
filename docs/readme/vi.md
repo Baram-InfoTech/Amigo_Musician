@@ -1,4 +1,4 @@
-# Amigo Suite · 0.2.1 · [Tiếng Việt](README.md)
+# Amigo Suite · 0.3.0 · [Tiếng Việt](README.md)
 
 [Hướng dẫn](https://baram-infotech.github.io/Amigo_Musician/index.html?lang=vi) · [Thực hành](https://baram-infotech.github.io/Amigo_Musician/tutorial.html?lang=vi)
 

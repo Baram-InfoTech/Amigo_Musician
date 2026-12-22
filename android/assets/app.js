@@ -1165,6 +1165,7 @@ function waitForApproval(code) {
 function linkRetry(reason = '뮤지션과 연결이 끊겼습니다.', attempt = 0) {
     lastIssue = reason;
     retryCount = attempt;
+    clearLive('재연결 중…');
     if (!reconnecting) {
         cancelTouches();
         connected = false;
@@ -1181,6 +1182,14 @@ function linkRetry(reason = '뮤지션과 연결이 끊겼습니다.', attempt =
 function linkState(on, text, failed = !on) {
     supportsSurface = on && text.startsWith('+surface ');
     if (supportsSurface) text = text.slice('+surface '.length);
+    const live = supportsSurface && text.startsWith('+live ');
+    if (live) text = text.slice('+live '.length);
+    $('liveOpen').hidden = !live;
+    clearLive(live ? '연결 대기 중' : '연결 끊김');
+    if ($('livePad').open) {
+        if (live) Amigo.send('LIVE ON');
+        else $('livePad').close();
+    }
     reconnecting = false;
     if (failed) lastIssue = text;
     $('linkAlert').hidden = !failed;
@@ -1294,3 +1303,127 @@ $('aboutButton').onclick = () => {
     frame.src = 'about/index.html?app=instrument&tone=' + document.documentElement.dataset.tone + '&lang=' + document.documentElement.lang;
     modal.showModal();
 };
+
+// 연결된 폰은 방송된 배치를 그대로 사용한다. 재연결·장면 변경 시 이전 입력은 폐기한다.
+let liveBoard = null, liveExpiry;
+// 배치가 바뀔 때만 컨트롤을 다시 찾는다. 상태 프레임마다 전체 패드 DOM을 순회하지 않는다.
+const livePads = new Map(), liveFaders = new Map();
+const livePanel = $('livePad');
+function clearLive(reason) {
+    clearTimeout(liveExpiry);
+    liveBoard = null;
+    livePads.clear();
+    liveFaders.clear();
+    $('liveGrid').replaceChildren();
+    $('liveClock').textContent = '';
+    $('livePhase').value = 0;
+    $('liveStatus').textContent = tr(reason);
+}
+function liveLayout({revision, tracks, scenes, cells, all}) {
+    const grid = $('liveGrid');
+    grid.replaceChildren();
+    livePads.clear();
+    liveFaders.clear();
+    const byTrack = new Map();
+    const add = (node, row, column) => {
+        node.style.gridRow = row;
+        node.style.gridColumn = column;
+        grid.append(node);
+    };
+    const pad = (label, scene, track, cls) => {
+        const b = document.createElement('button');
+        b.type = 'button';
+        b.className = cls;
+        b.textContent = label;
+        b.onclick = () => {
+            if (!connected || !livePanel.open || liveBoard?.revision !== revision) return;
+            if ($('liveHaptic').checked) window.Amigo.tapFeedback?.();
+            Amigo.send(['LIVE', revision, scene, track].join(' '));
+        };
+        return b;
+    };
+    grid.style.gridTemplateColumns = 'repeat(' + (tracks.length+1) + ',minmax(90px,1fr))';
+    if (all) add(pad('■ ' + tr('전체 정지'), '-', '-', 'liveAll'),1,1);
+    tracks.forEach(([t,name],i) => {
+        byTrack.set(t,i+2);
+        const b = pad('■ ' + name, '-', t, 'liveTrack');
+        b.setAttribute('aria-label', tr('정지') + ' ' + name);
+        const fader = document.createElement('input');
+        fader.type = 'range';
+        fader.dataset.volume = t;
+        liveFaders.set(t, fader);
+        fader.setAttribute('aria-label', tr('음량') + ' ' + name);
+        fader.oninput = () => {
+            if (!connected || !livePanel.open || liveBoard?.revision !== revision) return;
+            Amigo.send(['LIVE', revision, 'GAIN', t, fader.value].join(' '));
+            fader.touched = performance.now();
+        };
+        const head = document.createElement('div');
+        head.className = 'liveTrack';
+        head.append(b, fader);
+        add(head,1,i+2);
+    });
+    scenes.forEach((name,s) => {
+        const b = all ? pad('▶ ' + name, s, '-', 'liveScene') : document.createElement('strong');
+        if (!all) { b.className = 'liveScene'; b.textContent = name; }
+        add(b,s+2,1);
+    });
+    for (const [s,t,name] of cells) {
+        if (!byTrack.has(t) || !Number.isInteger(s) || s<0 || s>=scenes.length) continue;
+        const b = pad(name,s,t,'');
+        b.style.setProperty('--hue', (t * 137 + 31)%360);
+        b.dataset.pad = s + '/' + t;
+        livePads.set(b.dataset.pad,b);
+        add(b,s+2,byTrack.get(t));
+    }
+}
+function liveFrame(message) {
+    if (!connected || !livePanel.open) return;
+    let data;
+    try {
+        data = JSON.parse(message);
+        if (data === null) return clearLive('뮤지션의 라이브 모드에서 패드 제어를 허용하세요.');
+        if (!data || !Array.isArray(data.tracks) || !Array.isArray(data.scenes) || !Array.isArray(data.cells)
+            || !Number.isInteger(data.revision) || !Number.isFinite(data.beat) || !Number.isFinite(data.bpm)
+            || data.tracks.length > 512 || data.scenes.length > 512 || data.cells.length > 4096)
+            return clearLive('패드 배치가 너무 큽니다.');
+        if (liveBoard?.revision !== data.revision || liveBoard?.all !== data.all
+            || (!data.all && liveBoard?.tracks[0]?.[0] !== data.tracks[0]?.[0])) liveLayout(data);
+        liveBoard = data;
+        $('liveStatus').textContent = '';
+        const now = performance.now();
+        for (const [t,,level] of data.tracks) {
+            const fader = liveFaders.get(t);
+            // 수신한 값이 그대로이거나 직접 조절 중이면 브라우저의 입력 상태를 건드리지 않는다.
+            if (fader && fader.valueAsNumber !== level && !fader.matches(':active')
+                && (fader.touched == null || now - fader.touched > 250))
+                fader.value = level;
+        }
+        for (const [s,t,,state] of data.cells) {
+            const button = livePads.get(s + '/' + t);
+            if (button && button.dataset.state !== String(state)){
+                button.dataset.state = state;
+                button.setAttribute('aria-pressed', state===2 || state===3 ? 'true':'false');
+            }
+        }
+        $('liveClock').textContent = data.bpm.toFixed(1) + ' BPM · ♩ ' + data.beat.toFixed(2);
+        $('livePhase').value = data.beat%1;
+        clearTimeout(liveExpiry);
+        liveExpiry = setTimeout(() => clearLive('연결 대기 중'), 1500);
+    } catch {
+        clearLive('연결 대기 중');
+    }
+}
+$('liveOpen').onclick = () => {
+    if (!connected) return;
+    clearLive('연결 대기 중');
+    $('feedbackLabel').hidden = !window.Amigo?.tapFeedback;
+    livePanel.showModal();
+    Amigo.send('LIVE ON');
+};
+$('liveClose').onclick = () => livePanel.close();
+livePanel.addEventListener('close', () => {
+    if (connected) Amigo.send('LIVE OFF');
+    clearLive('');
+    processIncoming();
+});

@@ -31,3 +31,11 @@ DiscoLyrics.bytes contains the rendered text for this song, so no Korean font in
 디스코상어의 곡, 가사, 합성 음원과 시각화 자료에는 보유 권리 범위에서 CC0 1.0이 적용됩니다. 출처는 DiscoShark.txt에 있습니다. 데모 코드는 MIT이며 런타임의 고지는 Third-Party Notices.txt에 있습니다.
 
 Disco Shark uses nine synthesized sounds and new lyrics inspired by an oral camp game. See DiscoShark.txt for sources and the CC0 1.0 dedication. Text was typeset with Noto Sans CJK KR Bold. Scene code is MIT. Retain licenses/Amigo-MIT.txt for the code. AI assisted music, lyrics, synthesis and scene development.
+
+## 게임 상태로 믹스 바꾸기 / Adaptive mix
+
+세 엔진 모두 연주 중 상단의 **EXPLORE** 버튼을 누르면 베이스와 타악기 음량이 20%로 내려갑니다. **BATTLE** 버튼은 선율과 화음을 22%로 낮추고 리듬을 원래 크기로 돌립니다. **ORIGINAL** 버튼은 전체 채널을 원래 크기로 복원합니다. 120 BPM에서 한 마디인 4박, 약 2초에 걸쳐 Ease-in-out으로 움직입니다. 전환 도중에 다른 버튼을 누르면 그 순간의 음량에서 이어집니다. 탐색하거나 처음으로 되돌리면 적용한 믹스가 초기화됩니다.
+
+During playback, select **EXPLORE** for a softer rhythm section, **BATTLE** to bring the groove forward, or **ORIGINAL** to restore the song mix. These game events schedule four-beat gain changes on the audio clock. Seeking or resetting clears the changes. The waveform and spectrum show the original reference mix. The buttons use the nine original tracks and require no additional bank or scene data.
+
+상단의 네 점은 엔진이 보낸 박 이벤트를 받아 현재 마디에서 몇 번째 박을 연주 중인지 표시합니다. The four lights in the header follow beat events from the runtime. The visual clock leads audible sound by the output buffer latency.
