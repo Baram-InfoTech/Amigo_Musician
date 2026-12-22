@@ -55,6 +55,8 @@ jobs:
           esac
           rustup toolchain install "$RUSTUP_TOOLCHAIN" --profile minimal
           rustup target add $triples
+          # 런타임 고지 검사는 모든 타깃의 의존성을 오프라인에서 조회한다.
+          cargo fetch --locked
           if [ "$AMM_TARGET" = macos ] || [ "$AMM_TARGET" = ios ]; then
             command -v ninja >/dev/null || brew install ninja
             git clone --depth 1 --branch godot-4.5-stable https://github.com/godotengine/godot-cpp.git build/amm-godot-cpp
