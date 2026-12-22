@@ -63,13 +63,26 @@ jobs:
             test "$(git -C build/amm-godot-cpp rev-parse HEAD)" = e83fd0904c13356ed1d4c3d09f8bb9132bdc6b77
           fi
           if [ "$AMM_TARGET" = visionos ]; then xcrun --sdk xros --show-sdk-path || xcodebuild -downloadPlatform visionOS; fi
+      - name: Resolve device and simulator SDK paths for Ninja
+        if: matrix.target == 'ios'
+        run: |
+          # Ninja가 SDK 이름을 상대 경로로 전달하지 않도록 Xcode의 실제 경로를 지정한다.
+          cat > "$RUNNER_TEMP/ios-sdk.cmake" <<'CMAKE'
+          if(CMAKE_SYSTEM_NAME STREQUAL "iOS" AND CMAKE_OSX_SYSROOT MATCHES "^(iphoneos|iphonesimulator)$")
+            execute_process(COMMAND xcrun --sdk "${CMAKE_OSX_SYSROOT}" --show-sdk-path
+                            OUTPUT_VARIABLE sdk_path OUTPUT_STRIP_TRAILING_WHITESPACE
+                            COMMAND_ERROR_IS_FATAL ANY)
+            set(CMAKE_OSX_SYSROOT "${sdk_path}" CACHE PATH "Xcode SDK" FORCE)
+          endif()
+          CMAKE
+          echo "CMAKE_TOOLCHAIN_FILE=$RUNNER_TEMP/ios-sdk.cmake" >> "$GITHUB_ENV"
       - name: Build native engine runtimes
         run: python3 tools/prepare-amm-engines.py --target "${{ matrix.target }}" --bundle "dist/amm-engines-${{ matrix.target }}.zip"
       - name: Exercise the native macOS C ABI
         if: matrix.target == 'macos'
         run: |
           lib="$PWD/engines/unity/Assets/Plugins/AmigoNative/macos"
-          xcrun lipo -verify_arch arm64 x86_64 "$lib/libamm_runtime.dylib"
+          xcrun lipo "$lib/libamm_runtime.dylib" -verify_arch arm64 x86_64
           cc engines/tests/pcm_smoke.c -Iruntime/include -L"$lib" -lamm_runtime -o build/pcm-smoke
           DYLD_LIBRARY_PATH="$lib" build/pcm-smoke examples/first-light.amm
       - name: Verify device and simulator slices
@@ -86,7 +99,7 @@ jobs:
           for v in entries:
               lib = root / v["LibraryIdentifier"] / v["LibraryPath"]
               archs = ["arm64", "x86_64"] if name == "ios" and v.get("SupportedPlatformVariant") == "simulator" else ["arm64"]
-              subprocess.run(["xcrun", "lipo", "-verify_arch", *archs, lib], check=True)
+              subprocess.run(["xcrun", "lipo", lib, "-verify_arch", *archs], check=True)
           PY
       - uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7
         with:
