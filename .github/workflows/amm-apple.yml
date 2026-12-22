@@ -1,9 +1,20 @@
 name: Apple game engine runtimes
+run-name: Apple runtimes · ${{ inputs.release_tag || github.ref_name }}
 on:
   workflow_dispatch:
+    inputs:
+      release_tag:
+        description: '빌드할 릴리스 태그 (비우면 워크플로 실행 커밋)'
+        type: string
+      release_sha:
+        description: '릴리스 태그를 지정한 경우 해당 커밋의 전체 해시'
+        type: string
 
 permissions:
   contents: read
+
+env:
+  RUSTUP_TOOLCHAIN: '1.100.1'
 
 jobs:
   package:
@@ -13,7 +24,24 @@ jobs:
       matrix:
         target: [macos, ios, tvos, visionos]
     steps:
-      - uses: actions/checkout@v4
+      # 워크플로가 있는 브랜치와 패키지의 소스 태그를 분리한다.
+      - uses: actions/checkout@d23441a48e516b6c34aea4fa41551a30e30af803 # v6
+        with:
+          ref: ${{ inputs.release_tag && format('refs/tags/{0}', inputs.release_tag) || github.sha }}
+          persist-credentials: false
+      - name: Verify Apple runtime source
+        env:
+          RELEASE_TAG: ${{ inputs.release_tag }}
+          EXPECTED_SHA: ${{ inputs.release_sha }}
+        run: |
+          set -eu
+          if [ -z "$RELEASE_TAG" ]; then
+            test -z "$EXPECTED_SHA"
+            EXPECTED_SHA=$GITHUB_SHA
+          fi
+          actual=$(git rev-parse HEAD)
+          echo "Apple runtime source: $actual"
+          test "$actual" = "$EXPECTED_SHA"
       - name: Prepare Rust, Xcode and godot-cpp
         env:
           AMM_TARGET: ${{ matrix.target }}
@@ -25,11 +53,12 @@ jobs:
             tvos) triples="aarch64-apple-tvos aarch64-apple-tvos-sim" ;;
             visionos) triples="aarch64-apple-visionos aarch64-apple-visionos-sim" ;;
           esac
-          rustup update stable
-          rustup default stable
+          rustup toolchain install "$RUSTUP_TOOLCHAIN" --profile minimal
           rustup target add $triples
           if [ "$AMM_TARGET" = macos ] || [ "$AMM_TARGET" = ios ]; then
+            command -v ninja >/dev/null || brew install ninja
             git clone --depth 1 --branch godot-4.5-stable https://github.com/godotengine/godot-cpp.git build/amm-godot-cpp
+            test "$(git -C build/amm-godot-cpp rev-parse HEAD)" = e83fd0904c13356ed1d4c3d09f8bb9132bdc6b77
           fi
           if [ "$AMM_TARGET" = visionos ]; then xcrun --sdk xros --show-sdk-path || xcodebuild -downloadPlatform visionOS; fi
       - name: Build native engine runtimes
@@ -57,7 +86,7 @@ jobs:
               archs = ["arm64", "x86_64"] if name == "ios" and v.get("SupportedPlatformVariant") == "simulator" else ["arm64"]
               subprocess.run(["xcrun", "lipo", "-verify_arch", *archs, lib], check=True)
           PY
-      - uses: actions/upload-artifact@v4
+      - uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7
         with:
           name: amm-engines-${{ matrix.target }}
           path: dist/*.zip
@@ -67,30 +96,47 @@ jobs:
     needs: package
     runs-on: ubuntu-latest
     steps:
-      - uses: actions/checkout@v4
-      - uses: actions/setup-python@v5
+      # 워크플로가 있는 브랜치와 패키지의 소스 태그를 분리한다.
+      - uses: actions/checkout@d23441a48e516b6c34aea4fa41551a30e30af803 # v6
+        with:
+          ref: ${{ inputs.release_tag && format('refs/tags/{0}', inputs.release_tag) || github.sha }}
+          persist-credentials: false
+      - name: Verify Apple runtime source
+        env:
+          RELEASE_TAG: ${{ inputs.release_tag }}
+          EXPECTED_SHA: ${{ inputs.release_sha }}
+        run: |
+          set -eu
+          if [ -z "$RELEASE_TAG" ]; then
+            test -z "$EXPECTED_SHA"
+            EXPECTED_SHA=$GITHUB_SHA
+          fi
+          actual=$(git rev-parse HEAD)
+          echo "Apple runtime source: $actual"
+          test "$actual" = "$EXPECTED_SHA"
+      - uses: actions/setup-python@ece7cb06caefa5fff74198d8649806c4678c61a1 # v6
         with:
           python-version: '3.12'
-      - uses: actions/download-artifact@v4
+      - uses: actions/download-artifact@9000827ccba6bdab643e8b6fd33ac0654aef8333 # v8
         with:
           pattern: amm-engines-*
           path: build/native-inputs
           merge-multiple: true
       - name: Combine Apple targets into each engine package
         run: python3 tools/package-amm-plugins.py build/native-inputs/*.zip
-      - uses: actions/upload-artifact@v4
+      - uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7
         with:
           name: amigo-godot-apple
           path: dist/amigo-godot-addon-*.zip
           if-no-files-found: error
           compression-level: 0
-      - uses: actions/upload-artifact@v4
+      - uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7
         with:
           name: amigo-unity-apple
           path: dist/com.amigo.audio-*.tgz
           if-no-files-found: error
           compression-level: 0
-      - uses: actions/upload-artifact@v4
+      - uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7
         with:
           name: amigo-unreal-apple
           path: dist/AmigoAudio-Unreal-*.zip
