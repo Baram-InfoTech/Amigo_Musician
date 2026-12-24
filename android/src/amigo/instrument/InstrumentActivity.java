@@ -61,6 +61,10 @@ public final class InstrumentActivity extends Activity {
 
     @Override public void onCreate(Bundle state) {
         super.onCreate(state);
+        if (Build.VERSION.SDK_INT >= 33) {
+            getOnBackInvokedDispatcher().registerOnBackInvokedCallback(
+                    android.window.OnBackInvokedDispatcher.PRIORITY_DEFAULT, this::handleBack);
+        }
         web = new WebView(this);
         imports = new InstrumentImports(this,web);
         android.widget.FrameLayout root = new android.widget.FrameLayout(this);
@@ -141,11 +145,16 @@ public final class InstrumentActivity extends Activity {
                 bars.show(WindowInsets.Type.systemBars());
             }
         } else {
-            getWindow().getDecorView().setSystemUiVisibility(playing
-                ? View.SYSTEM_UI_FLAG_FULLSCREEN | View.SYSTEM_UI_FLAG_HIDE_NAVIGATION
-                    | View.SYSTEM_UI_FLAG_IMMERSIVE_STICKY
-                : View.SYSTEM_UI_FLAG_VISIBLE);
+            updateLegacyBars();
         }
+    }
+
+    @SuppressWarnings("deprecation") // API 26~29에는 WindowInsetsController가 없다.
+    private void updateLegacyBars() {
+        getWindow().getDecorView().setSystemUiVisibility(playing
+            ? View.SYSTEM_UI_FLAG_FULLSCREEN | View.SYSTEM_UI_FLAG_HIDE_NAVIGATION
+                | View.SYSTEM_UI_FLAG_IMMERSIVE_STICKY
+            : View.SYSTEM_UI_FLAG_VISIBLE);
     }
 
     @Override public void onWindowFocusChanged(boolean focused) {
@@ -343,6 +352,13 @@ public final class InstrumentActivity extends Activity {
         }
     }
     @Override protected void onResume(){super.onResume();resumed=true;js("window.resumeDiscovery?.()");}
-    @Override public void onBackPressed(){web.evaluateJavascript("window.handleAndroidBack?.()", result -> { if (resumed && "false".equals(result)) finish(); });}
+    @SuppressWarnings("deprecation") // Android 12 이하
+    @Override public void onBackPressed() { handleBack(); }
+
+    private void handleBack() {
+        web.evaluateJavascript("window.handleAndroidBack?.()", result -> {
+            if (resumed && "false".equals(result)) finish();
+        });
+    }
     @Override protected void onDestroy(){if(bankPicker!=null){bankPicker.onReceiveValue(null);bankPicker=null;}stopSearch();closeConnection();writer.shutdownNow();imports.close();web.destroy();web=null;super.onDestroy();}
 }

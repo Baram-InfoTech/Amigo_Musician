@@ -6,7 +6,7 @@ python3 tools/release_version.py sync > /dev/null
 root=$PWD
 source tools/release-paths.sh
 sdk=${ANDROID_HOME:-${ANDROID_SDK_ROOT:-$HOME/Android/Sdk}}
-ndk=${ANDROID_NDK_HOME:-$sdk/ndk/27.2.12479018}
+ndk=${ANDROID_NDK_HOME:-$sdk/ndk/29.0.14206865}
 toolchain="$ndk/toolchains/llvm/prebuilt/linux-x86_64/bin"
 work="$root/android/build/player"
 archive="$root/build/openmpt-0.8.10.tar.gz"
@@ -14,6 +14,10 @@ out=$1
 mkdir -p "$work/source" "$out/lib" "$out/licenses"
 bash tools/build-openmpt.sh fetch "$archive"
 tar -xzf "$archive" --strip-components=1 -C "$work/source"
+# OpenMPT 0.8.10에 포함된 stb_vorbis의 크기 검사를 각각 독립된 컴파일 조건으로 둔다.
+# 검증된 원본 압축 파일은 그대로 두고 빌드 복사본만 수정한다.
+sed -i 's/typedef char stb_vorbis_float_size_test\[sizeof(float)==4 && sizeof(int) == 4\];/typedef char stb_vorbis_float_size_test[sizeof(float) == 4 ? 1 : -1];\n   typedef char stb_vorbis_int_size_test[sizeof(int) == 4 ? 1 : -1];/' \
+  "$work/source/include/stb_vorbis/stb_vorbis.c"
 cmp -s "$work/source/build/android_ndk/Android.mk" "$work/source/Android.mk" ||
   cp "$work/source/build/android_ndk/Android.mk" "$work/source/Android.mk"
 "$ndk/ndk-build" -j"${JOBS:-6}" NDK_PROJECT_PATH="$work" APP_BUILD_SCRIPT="$work/source/Android.mk" \

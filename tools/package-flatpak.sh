@@ -11,11 +11,12 @@ arch=$(flatpak --default-arch)
 target="$arch-unknown-linux-gnu"
 source tools/desktop-features.sh
 mkdir -p "$dist" "build/flatpak-$branch/target"
-stage=$(mktemp -d "$root/build/flatpak-$branch/package-XXXXXXXX")
+# app/var/run/host 경로가 Cargo의 소스 탐색에 포함되지 않게 워크스페이스 밖에 둔다.
+stage=$(mktemp -d -t amigo-flatpak-XXXXXXXX)
 trap 'rm -rf -- "$stage"' EXIT
 
 # Resolve the locked native dependencies first. The actual compilation runs offline in the SDK.
-cargo fetch --locked --offline --target "$target" || cargo fetch --locked --target "$target"
+cargo fetch --locked --target "$target"
 registry="${CARGO_HOME:-$HOME/.cargo}/registry"
 mkdir -p "$stage/cargo/registry"
 cp -a --reflink=auto "$registry/cache" "$registry/index" "$stage/cargo/registry/"

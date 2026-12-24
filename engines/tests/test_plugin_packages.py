@@ -1,6 +1,8 @@
 """Exercise installable layouts and cross-machine bundle merging with small fixtures."""
 import hashlib
 import json
+import os
+import runpy
 import shutil
 from pathlib import Path
 import subprocess
@@ -8,6 +10,7 @@ import sys
 import tarfile
 import tomllib
 from tempfile import TemporaryDirectory
+from unittest.mock import patch
 import unittest
 import zipfile
 
@@ -16,6 +19,22 @@ PACK = ROOT / "tools/package-amm-plugins.py"
 
 
 class PluginPackages(unittest.TestCase):
+    def test_apple_deployment_targets(self):
+        # 다른 SDK용 환경 변수가 설정된 Mac에서도 매 빌드마다 해당 타깃의 하한만 전달한다.
+        keys = {"macos": "MACOSX_DEPLOYMENT_TARGET", "ios": "IPHONEOS_DEPLOYMENT_TARGET",
+                "tvos": "TVOS_DEPLOYMENT_TARGET", "visionos": "XROS_DEPLOYMENT_TARGET"}
+        with patch.object(sys, "path", [str(ROOT / "tools"), *sys.path]):
+            prepare = runpy.run_path(str(ROOT / "tools/prepare-amm-engines.py"))
+        with patch.dict(os.environ, dict.fromkeys(keys.values(), "99.0")):
+            for name, key in keys.items():
+                with self.subTest(platform=name):
+                    env = prepare["apple_environment"](prepare["TARGETS"][name])
+                    minimum = "2.0" if name == "visionos" else "15.0"
+                    self.assertEqual({k: env[k] for k in keys.values() if k in env}, {key: minimum})
+                    self.assertEqual(env["AMIGO_APPLE_MIN_OS"], minimum)
+                    self.assertTrue(Path(env["CMAKE_TOOLCHAIN_FILE"]).is_file())
+                    self.assertEqual(os.environ[key], "99.0")
+
     def setUp(self):
         temp = TemporaryDirectory()
         self.addCleanup(temp.cleanup)

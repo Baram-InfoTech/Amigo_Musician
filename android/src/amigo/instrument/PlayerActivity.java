@@ -21,7 +21,6 @@ import android.view.Gravity;
 import android.view.DragAndDropPermissions;
 import android.view.DragEvent;
 import android.view.View;
-import android.view.WindowManager;
 import android.widget.*;
 import java.io.*;
 import java.nio.charset.StandardCharsets;
@@ -367,6 +366,15 @@ public final class PlayerActivity extends Activity implements PlaybackService.Co
         }
     }
     private void updateTaskIcon(String caption) {
+        if (Build.VERSION.SDK_INT >= 33) {
+            setTaskDescription(new ActivityManager.TaskDescription.Builder()
+                    .setLabel(caption).setIcon(R.drawable.amigo_player).build());
+        } else {
+            updateLegacyTaskIcon(caption);
+        }
+    }
+    @SuppressWarnings("deprecation") // API 33부터 Builder 사용 가능
+    private void updateLegacyTaskIcon(String caption) {
         if (Build.VERSION.SDK_INT >= 28) {
             setTaskDescription(new ActivityManager.TaskDescription(caption, R.drawable.amigo_player));
         } else {
@@ -378,6 +386,17 @@ public final class PlayerActivity extends Activity implements PlaybackService.Co
             setTaskDescription(new ActivityManager.TaskDescription(caption, bitmap));
         }
     }
+    // 이전 버전에서는 공유 앱이 전달한 객체의 유형을 addContentUri에서 확인한다.
+    @SuppressWarnings("deprecation")
+    private static List<?> legacyStreams(Intent intent) {
+        return intent.getParcelableArrayListExtra(Intent.EXTRA_STREAM);
+    }
+
+    @SuppressWarnings("deprecation")
+    private static Object legacyStream(Intent intent) {
+        return intent.getParcelableExtra(Intent.EXTRA_STREAM);
+    }
+
     private void showProblem(String message) {
         boolean update = PlaylistDocuments.UPDATE_MESSAGE.equals(message);
         message = lang.tr(message);
@@ -483,14 +502,16 @@ public final class PlayerActivity extends Activity implements PlaybackService.Co
     @Override
     public void onCreate(Bundle state) {
         super.onCreate(state);
+        if (Build.VERSION.SDK_INT >= 33) {
+            getOnBackInvokedDispatcher().registerOnBackInvokedCallback(
+                    android.window.OnBackInvokedDispatcher.PRIORITY_DEFAULT, this::handleBack);
+        }
         tone = StudioTheme.player(this);
         lang = Languages.player(this);
         lang.updateSystem(getResources().getConfiguration().getLocales());
         refreshCaption();
         sessionStore = getSharedPreferences("player-session", MODE_PRIVATE);
         format = PlayerOutput.read(getSharedPreferences("player-output", MODE_PRIVATE));
-        getWindow().clearFlags(WindowManager.LayoutParams.FLAG_FULLSCREEN);
-        getWindow().getDecorView().setSystemUiVisibility(View.SYSTEM_UI_FLAG_VISIBLE);
         tone.applyWindow(this);
         outputThread.start();
         worker = new Handler(outputThread.getLooper());
@@ -720,10 +741,14 @@ public final class PlayerActivity extends Activity implements PlaybackService.Co
         } else if (Intent.ACTION_SEND.equals(action) || Intent.ACTION_SEND_MULTIPLE.equals(action)) {
             // 공유 앱에 따라 같은 파일이 두 곳에 담긴다. 한 쪽에서만 순서대로 읽는다.
             if (Intent.ACTION_SEND_MULTIPLE.equals(action)) {
-                List<?> streams = intent.getParcelableArrayListExtra(Intent.EXTRA_STREAM);
+                List<?> streams = Build.VERSION.SDK_INT >= 34
+                        ? intent.getParcelableArrayListExtra(Intent.EXTRA_STREAM, Uri.class)
+                        : legacyStreams(intent);
                 if (streams != null) for (Object stream : streams) addContentUri(uris, stream);
             } else {
-                addContentUri(uris, intent.getParcelableExtra(Intent.EXTRA_STREAM));
+                addContentUri(uris, Build.VERSION.SDK_INT >= 34
+                        ? intent.getParcelableExtra(Intent.EXTRA_STREAM, Uri.class)
+                        : legacyStream(intent));
             }
             if (uris.isEmpty()) addClipUris(uris, intent.getClipData());
             if (uris.isEmpty()) addContentUri(uris, intent.getData());
@@ -900,9 +925,24 @@ public final class PlayerActivity extends Activity implements PlaybackService.Co
         playlistPage.setVisibility(openList ? View.VISIBLE : View.GONE);
         (openList ? playlistClose : playlistToggle).requestFocus();
     }
+    private boolean consumeBack() {
+        if (playlistPage.getVisibility() == View.VISIBLE) {
+            setPlaylistOpen(false);
+            return true;
+        }
+        return playRequested && moveTaskToBack(true);
+    }
+
+    private void handleBack() {
+        if (consumeBack()) return;
+        // 런처에서 연 루트 화면은 Android 기본 뒤로 가기 동작처럼 백그라운드로 보낸다.
+        if (isTaskRoot() && Intent.ACTION_MAIN.equals(getIntent().getAction()) && moveTaskToBack(true)) return;
+        finishAfterTransition();
+    }
+
+    @SuppressWarnings("deprecation") // Android 12 이하
     @Override public void onBackPressed() {
-        if (playlistPage.getVisibility() == View.VISIBLE) setPlaylistOpen(false);
-        else if (!playRequested || !moveTaskToBack(true)) super.onBackPressed();
+        if (!consumeBack()) super.onBackPressed();
     }
     private void refreshList() {
         rows.notifyDataSetChanged();

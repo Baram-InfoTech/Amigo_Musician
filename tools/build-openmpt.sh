@@ -32,7 +32,9 @@ case $mode in
     installed=libopenmpt.so.0 ;;
   *) exit 2 ;;
 esac
+# openmpt123 전용 오디오 출력 및 파일 저장 모듈은 디코더 라이브러리에 필요 없다.
 make -C "$work" -j"${JOBS:-4}" "${flags[@]}" OPTIMIZE=speed \
+  NO_SDL2=1 NO_PORTAUDIO=1 NO_PORTAUDIOCPP=1 NO_PULSEAUDIO=1 NO_FLAC=1 NO_SNDFILE=1 \
   NO_ZLIB=1 NO_MPG123=1 NO_OGG=1 NO_VORBIS=1 NO_VORBISFILE=1 \
   "bin/$library"
 install -m755 "$work/bin/$library" "$dest/$installed"

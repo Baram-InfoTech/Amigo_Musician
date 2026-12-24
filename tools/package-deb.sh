@@ -43,7 +43,31 @@ Package: $pkg
 Architecture: any
 Description: Sample instrument studio
 EOF
-deps=$(cd "$stage" && dpkg-shlibdeps -O -e"$tree/usr/bin/$musician" -e"$tree/usr/bin/amigo-player" -e"$tree/usr/bin/amigo-instrument" -e"$tree/usr/bin/amigo-mcp")
+# Ubuntu 24.04의 /usr 통합 과정에서 libc6가 등록한 동적 로더 경로 전환은
+# 실제 파일과 의존성을 함께 확인한다. 다른 진단은 한 줄도 제외하지 않는다.
+diag="$stage/shlibdeps.log"
+if ! deps=$(cd "$stage" && LC_ALL=C dpkg-shlibdeps -O -e"$tree/usr/bin/$musician" \
+        -e"$tree/usr/bin/amigo-player" -e"$tree/usr/bin/amigo-instrument" -e"$tree/usr/bin/amigo-mcp" 2>"$diag"); then
+    cat "$diag" >&2
+    exit 1
+fi
+if [[ -s "$diag" ]]; then
+    loader=/lib64/ld-linux-x86-64.so.2
+    notice='dpkg-shlibdeps: warning: diversions involved - output may be incorrect'
+    if [[ $arch == amd64 && $(<"$diag") == "$notice
+ diversion by libc6 from: $loader
+$notice
+ diversion by libc6 to: $loader.usr-is-merged" ]]; then
+        if [[ $deps != *"libc6 (>= "* || ! $loader -ef /usr/lib/x86_64-linux-gnu/ld-linux-x86-64.so.2 ]] ||
+                ! dpkg-query -L libc6:amd64 | grep -Ex '(/usr)?/lib/x86_64-linux-gnu/ld-linux-x86-64\.so\.2' >/dev/null; then
+            cat "$diag" >&2
+            exit 1
+        fi
+        echo "Verified libc6 loader and dependency: $loader -> $(realpath "$loader")"
+    else
+        cat "$diag" >&2
+    fi
+fi
 cat > "$tree/DEBIAN/control" <<EOF
 Package: $pkg
 Version: $version-1

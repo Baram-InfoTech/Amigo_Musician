@@ -54,7 +54,7 @@ cp android/assets/sounds/{keys,strings,wind,drums}.ami android/assets/sounds/Flu
 "$bt/aapt2" link "${link_flags[@]}" -I "$platform" --manifest android/AndroidManifest.xml --java "$work/res-src" \
     --min-sdk-version 26 --target-sdk-version 36 -A "$work/shared-assets" \
     -o "$work/base.apk" "$work/resources.zip"
-javac --release 8 -cp "$platform" -d "$work/classes" "$work/res-src/amigo/instrument/R.java" android/src/amigo/instrument/*.java
+javac --release 11 -Xlint:deprecation -cp "$platform" -d "$work/classes" "$work/res-src/amigo/instrument/R.java" android/src/amigo/instrument/*.java
 jar cf "$work/classes.jar" -C "$work/classes" .
 "$bt/d8" --min-api 26 --lib "$platform" --output "$work/dex" "$work/classes.jar"
 if [[ "$format" == aab ]]; then

@@ -166,12 +166,35 @@ def xcframework(kind, products, dest):
         install(stage, dest)
 
 
+# SDK 버전과 최소 실행 버전은 다르다. Rust, cc-rs(zstd), CMake(FLAC 및 Godot)에
+# 같은 하한을 주어 Xcode 업데이트 시 특정 오브젝트만 더 높은 OS를 요구하지 않게 한다.
+APPLE_MIN_OS = {
+    "macos": ("MACOSX_DEPLOYMENT_TARGET", "15.0"),
+    "ios": ("IPHONEOS_DEPLOYMENT_TARGET", "15.0"),
+    "tvos": ("TVOS_DEPLOYMENT_TARGET", "15.0"),
+    "visionos": ("XROS_DEPLOYMENT_TARGET", "2.0"),
+}
+
+
+def apple_environment(target):
+    variable, minimum = APPLE_MIN_OS[target.os]
+    env = os.environ.copy()
+    for key, _ in APPLE_MIN_OS.values():
+        env.pop(key, None)
+    env[variable] = minimum
+    env["AMIGO_APPLE_MIN_OS"] = minimum
+    env["CMAKE_TOOLCHAIN_FILE"] = str(ROOT / "tools/apple-sdk.cmake")
+    return env
+
+
 def apple(target, engines, args):
     if platform.system() != "Darwin":
         raise ValueError(f"{target.name} needs a macOS host with Xcode and its platform SDK.")
     base = BUILD / target.name
     base.mkdir(parents=True, exist_ok=True)
-    products = [rust(trip, os.environ, target.os == "macos" and "unity" in engines) for trip in target.triples]
+    env = apple_environment(target)
+    deployment = "-DCMAKE_OSX_DEPLOYMENT_TARGET=" + env["AMIGO_APPLE_MIN_OS"]
+    products = [rust(trip, env, target.os == "macos" and "unity" in engines) for trip in target.triples]
     statics = [static for _, static in products]
     if target.os == "macos":
         static = base / "libamm_runtime.a"
@@ -182,7 +205,7 @@ def apple(target, engines, args):
             install(static, ENGINES / unreal_files(target)[0])
         if "godot" in engines:
             for variant in ("debug", "release"):
-                godot(args, target, static, ["-DCMAKE_OSX_ARCHITECTURES=arm64;x86_64"], os.environ,
+                godot(args, target, static, ["-DCMAKE_OSX_ARCHITECTURES=arm64;x86_64", deployment], env,
                       base / "godot", (ENGINES / godot_file(target, variant)).parent, variant)
         return
     device, sim = base / "Device/libamm_runtime.a", base / "Simulator/libamm_runtime.a"
@@ -199,8 +222,8 @@ def apple(target, engines, args):
             for sdk, arch, static in (("iphoneos", "arm64", device), ("iphonesimulator", "arm64;x86_64", sim)):
                 output = base / sdk / variant
                 flags = ["-DCMAKE_SYSTEM_NAME=iOS", f"-DCMAKE_OSX_SYSROOT={sdk}", f"-DCMAKE_OSX_ARCHITECTURES={arch}",
-                         "-DCMAKE_OSX_DEPLOYMENT_TARGET=13.0"]
-                godot(args, target, static, flags, os.environ, base / ("godot-" + sdk), output, variant)
+                         deployment]
+                godot(args, target, static, flags, env, base / ("godot-" + sdk), output, variant)
                 frameworks.append(output / "amm_godot.framework")
             xcframework("-framework", frameworks, ENGINES / godot_file(target, variant))
 

@@ -4,7 +4,7 @@
   <uses-permission android:name="android.permission.FOREGROUND_SERVICE_MEDIA_PLAYBACK"/>
   <uses-permission android:name="android.permission.WAKE_LOCK"/>
   <uses-feature android:name="android.hardware.touchscreen.multitouch" android:required="false"/>
-  <application android:hardwareAccelerated="true" android:enableOnBackInvokedCallback="false" android:icon="@drawable/amigo_instrument" android:label="아미고 시리즈" android:theme="@android:style/Theme.Material.NoActionBar" android:allowBackup="false">
+  <application android:hardwareAccelerated="true" android:enableOnBackInvokedCallback="true" android:icon="@drawable/amigo_instrument" android:label="아미고 시리즈" android:theme="@android:style/Theme.Material.NoActionBar" android:allowBackup="false">
     <activity android:name=".InstrumentActivity" android:label="아미고 인스트루먼트" android:exported="true" android:configChanges="orientation|screenSize|keyboardHidden|uiMode">
       <intent-filter><action android:name="android.intent.action.MAIN"/><category android:name="android.intent.category.LAUNCHER"/></intent-filter>
       <intent-filter>

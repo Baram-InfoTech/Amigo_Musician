@@ -286,7 +286,7 @@ Ubuntu용 SVG가 앱 아이콘의 원본입니다. [뮤지션](packaging/linux/a
 
 ### Android
 
-JDK 17 이상(검증 버전 21), Android SDK Platform 36, SDK Build Tools 36.0.0, Bash, zip, util-linux의 flock이 필요합니다. `ANDROID_HOME` 또는 `ANDROID_SDK_ROOT`로 SDK 경로를 지정할 수 있습니다. 기본 경로는 `$HOME/Android/Sdk`입니다. Android NDK 27.2.12479018과 Rust Android 표준 라이브러리가 필요합니다. `rustup target add armv7-linux-androideabi aarch64-linux-android i686-linux-android x86_64-linux-android`로 준비하세요. 다른 NDK 설치 경로는 `ANDROID_NDK_HOME`에 지정할 수 있습니다.
+JDK 17 이상(검증 버전 21), Android SDK Platform 36, SDK Build Tools 36.0.0, Bash, zip, util-linux의 flock이 필요합니다. `ANDROID_HOME` 또는 `ANDROID_SDK_ROOT`로 SDK 경로를 지정할 수 있습니다. 기본 경로는 `$HOME/Android/Sdk`입니다. Android NDK 29.0.14206865과 Rust Android 표준 라이브러리가 필요합니다. `rustup target add armv7-linux-androideabi aarch64-linux-android i686-linux-android x86_64-linux-android`로 준비하세요. 다른 NDK 설치 경로는 `ANDROID_NDK_HOME`에 지정할 수 있습니다.
 
 기본 빌드는 로컬 테스트 키를 사용합니다. 최초 빌드 시 기존 프로토타입의 `android/build/debug.jks`가 있으면 그 키를 이어받고, 새 저장소에서는 키를 생성합니다. 이후 `android/signing/prototype.jks`를 재사용합니다. 기기에 설치한 앱을 계속 업데이트하려면 같은 키를 보관하세요. APK는 기본 출력 폴더 `dist/`와 `build/amigo-instrument.apk` 경로에 생성됩니다.
 

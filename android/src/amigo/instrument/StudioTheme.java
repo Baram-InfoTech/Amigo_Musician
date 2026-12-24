@@ -4,6 +4,7 @@ import android.app.Activity;
 import android.content.Context;
 import android.content.res.Configuration;
 import android.view.View;
+import android.view.WindowInsetsController;
 
 /** ui_theme.rs와 같은 색을 쓴다. 재생 중 테마 전환은 Activity와 출력 스트림을 재생성하지 않는다. */
 final class StudioTheme {
@@ -49,14 +50,31 @@ final class StudioTheme {
         }
     }
 
-    void applyWindow(Activity activity) {
-        android.view.Window w = activity.getWindow();
+    @SuppressWarnings("deprecation") // Android 15부터 시스템 바 뒤까지 배경이 확장된다.
+    private void setLegacyBarColors(android.view.Window w) {
         w.setStatusBarColor(background);
         w.setNavigationBarColor(background);
-        View decor = w.getDecorView();
+    }
+
+    @SuppressWarnings("deprecation") // API 26~29
+    private void setLegacyBarIcons(View decor) {
         int light = View.SYSTEM_UI_FLAG_LIGHT_STATUS_BAR | View.SYSTEM_UI_FLAG_LIGHT_NAVIGATION_BAR;
         int flags = decor.getSystemUiVisibility();
         decor.setSystemUiVisibility(dark ? flags & ~light : flags | light);
+    }
+
+    void applyWindow(Activity activity) {
+        android.view.Window w = activity.getWindow();
+        if (android.os.Build.VERSION.SDK_INT < 35) setLegacyBarColors(w);
+        View decor = w.getDecorView();
+        if (android.os.Build.VERSION.SDK_INT >= 30) {
+            WindowInsetsController bars = w.getInsetsController();
+            int mask = WindowInsetsController.APPEARANCE_LIGHT_STATUS_BARS
+                     | WindowInsetsController.APPEARANCE_LIGHT_NAVIGATION_BARS;
+            if (bars != null) bars.setSystemBarsAppearance(dark ? 0 : mask, mask);
+        } else {
+            setLegacyBarIcons(decor);
+        }
         w.setBackgroundDrawable(new android.graphics.drawable.ColorDrawable(background));
         activity.setTheme(dark ? android.R.style.Theme_Material_NoActionBar
                                : android.R.style.Theme_Material_Light_NoActionBar);

@@ -215,7 +215,9 @@ public final class PlaybackService extends Service {
         for (Command command : Command.buttons(active)) {
             PendingIntent intent = PendingIntent.getService(this, 0, new Intent(this, PlaybackService.class)
                     .setAction(command.name()), PendingIntent.FLAG_IMMUTABLE);
-            builder.addAction(new Notification.Action.Builder(command.icon, lang.tr(command.label), intent).build());
+            builder.addAction(new Notification.Action.Builder(
+                    android.graphics.drawable.Icon.createWithResource(this, command.icon),
+                    lang.tr(command.label), intent).build());
         }
         return builder.setStyle(new Notification.MediaStyle().setMediaSession(session.getSessionToken())
                 .setShowActionsInCompactView(0, 1, 2)).build();

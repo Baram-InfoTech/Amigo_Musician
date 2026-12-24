@@ -10,9 +10,10 @@ apt_install() {
     sudo apt-get install -y --no-install-recommends "$@"
 }
 android_tools() {
-    export ANDROID_NDK_HOME="$ANDROID_HOME/ndk/27.2.12479018"
+    local ndk_version=29.0.14206865
+    export ANDROID_NDK_HOME="$ANDROID_HOME/ndk/$ndk_version"
     export ANDROID_NDK_ROOT="$ANDROID_NDK_HOME"
-    "$ANDROID_HOME/cmdline-tools/latest/bin/sdkmanager" 'ndk;27.2.12479018' 'build-tools;36.0.0' 'platforms;android-36'
+    "$ANDROID_HOME/cmdline-tools/latest/bin/sdkmanager" "ndk;$ndk_version" 'build-tools;36.0.0' 'platforms;android-36'
 }
 if [[ $target != handbook ]]; then
     rustup toolchain install "$RUSTUP_TOOLCHAIN" --profile minimal
@@ -27,7 +28,9 @@ case "$target" in
             python3 -m pip install numpy
             python3 -m unittest discover -s tools/tests
             python3 -m unittest discover -s engines/tests -p test_plugin_packages.py
-            cargo test --workspace --locked
+            # 물리 출력 장치가 없는 러너에서만 ALSA 기본 PCM을 가상 장치에 연결한다.
+            printf '%s\n' 'pcm.!default { type null }' > "$work/asound.conf"
+            ALSA_CONFIG_PATH="$work/asound.conf" cargo test --workspace --locked
         fi
         exit ;;
     appimage)
@@ -97,8 +100,8 @@ case "$target" in
 #!/usr/bin/env bash
 args=()
 for a in "\$@"; do
-    # Zig 0.14의 내장 링커는 GNU ld용 Cortex-A53 옵션을 해석하지 못한다.
-    [[ \$a == --target=* || \$a == -Wl,--fix-cortex-a53-843419 ]] || args+=("\$a")
+    # Zig가 지원하지 않는 GNU ld 전용 옵션만 제외한다. 컴파일 최적화는 유지한다.
+    [[ \$a == --target=* || \$a == -Wl,--fix-cortex-a53-843419 || \$a == -Wl,-O1 ]] || args+=("\$a")
 done
 exec "$work/zig/ziglang/zig" "$tool" -target "$zig" -fno-sanitize=all "\${args[@]}"
 WRAPPER

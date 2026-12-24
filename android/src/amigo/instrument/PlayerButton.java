@@ -7,6 +7,7 @@ import android.graphics.Path;
 import android.graphics.drawable.GradientDrawable;
 import android.graphics.drawable.InsetDrawable;
 import android.graphics.drawable.RippleDrawable;
+import android.view.accessibility.AccessibilityNodeInfo;
 import android.widget.ImageButton;
 
 /** Transport glyphs in density-independent coordinates, shared visually with the desktop player. */
@@ -203,8 +204,18 @@ final class PlayerButton extends ImageButton {
         super.onInitializeAccessibilityNodeInfo(info);
         if (isToggle()) {
             info.setCheckable(true);
-            info.setChecked(isSelected());
+            if (android.os.Build.VERSION.SDK_INT >= 36) {
+                info.setChecked(isSelected() ? AccessibilityNodeInfo.CHECKED_STATE_TRUE
+                                             : AccessibilityNodeInfo.CHECKED_STATE_FALSE);
+            } else {
+                setLegacyChecked(info);
+            }
         }
+    }
+
+    @SuppressWarnings("deprecation") // API 35 이하의 접근성 상태는 boolean이다.
+    private void setLegacyChecked(AccessibilityNodeInfo info) {
+        info.setChecked(isSelected());
     }
 
     @Override

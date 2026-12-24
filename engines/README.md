@@ -99,9 +99,9 @@ python3 tools/prepare-amm-engines.py --ndk "$ANDROID_NDK_HOME" \
 
 - **Windows**에서는 Visual Studio C++ 도구와 해당 MSVC Rust 대상을 설치한다. Linux에서 크로스 빌드할 때는 LLVM-MinGW 루트를 `--llvm-mingw`로 지정하고 Rust의 `*-pc-windows-gnullvm` 대상을 설치한다. Unreal에는 DLL과 MSVC 호환 import library가 함께 들어간다.
 - **Linux** 크로스 빌드는 대상 GNU 컴파일러와 sysroot를 사용한다. 별도 SDK는 `CC_aarch64_unknown_linux_gnu`, `CXX_aarch64_unknown_linux_gnu`, `AR_aarch64_unknown_linux_gnu` 등으로 지정할 수 있다. Godot Flatpak은 사용하는 런타임에 맞춘 SDK로 빌드한다. 이번 ZIP의 Linux Godot 플러그인은 Ubuntu 20.04 sysroot에서 링크했으며 다섯 CPU 모두 요구하는 가장 높은 glibc 심볼 버전은 2.30이다.
-- **Android**는 NDK r27 이상을 사용한다. ARM64·x64 공유 라이브러리는 16 KiB 페이지에 맞춰 링크한다. 에디터 PC와 내보낼 기기의 플러그인을 함께 준비하면 같은 프로젝트로 작업할 수 있다.
+- **Android**는 NDK r27 이상을 사용한다. 공식 빌드는 r29로 맞춘다. ARM64·x64 공유 라이브러리는 16 KiB 페이지에 맞춰 링크한다. 에디터 PC와 내보낼 기기의 플러그인을 함께 준비하면 같은 프로젝트로 작업할 수 있다.
 - **웹**은 엔진의 Emscripten 버전에 맞춘 `emcc`, `em++`, `emar`를 PATH에 넣고 `rustup target add wasm32-unknown-emscripten` 후 `--target web`으로 빌드한다. 예제 검증에는 두 엔진이 사용하는 4.0.20을 사용했다. 웹 샘플은 HTTP(S)로 서비스한다. [Godot 웹 내보내기](https://docs.godotengine.org/en/stable/tutorials/export/exporting_for_web.html)
-- **Apple**은 Xcode 및 해당 SDK를 설치한 Mac에서 `--list-targets`에 나오는 Rust 대상을 설치한 뒤 `--target macos|ios|tvos|visionos` 중 하나를 선택한다. iOS는 ARM64 기기와 ARM64·x86_64 시뮬레이터를 구분한다. 저장소의 **Apple game engine runtimes** 수동 워크플로가 각 ZIP을 빌드하고 macOS PCM 재생 및 모바일 슬라이스를 검사한다. 기기용 앱 서명은 게임 프로젝트의 개발 팀 설정을 사용한다.
+- **Apple**의 최소 빌드 대상은 macOS 15.0, iOS 15.0, tvOS 15.0, visionOS 2.0이다. 기기와 시뮬레이터 양쪽에 동일하게 적용하며 게임 프로젝트의 배포 대상도 이에 맞춰야 한다. Xcode 및 해당 SDK를 설치한 Mac에서 `--list-targets`에 나오는 Rust 대상을 설치한 뒤 `--target macos|ios|tvos|visionos` 중 하나를 선택한다. iOS는 ARM64 기기와 ARM64·x86_64 시뮬레이터를 구분한다. 저장소의 **Apple game engine runtimes** 수동 워크플로가 각 ZIP을 빌드하고 macOS PCM 재생 및 모바일 슬라이스를 검사한다. 기기용 앱 서명은 게임 프로젝트의 개발 팀 설정을 사용한다.
 
 ### Godot 4
 
