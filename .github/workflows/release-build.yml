@@ -6,129 +6,65 @@ on:
       digest:
         description: SHA-256 of the unsigned manifest
         value: ${{ jobs.verify.outputs.digest }}
-    secrets:
-      AMIGO_PUBLISH_EMAIL:
-        required: true
-      AMIGO_SUPPORT_EMAIL:
-        required: true
+      worker_id:
+        description: Verified package workflow run
+        value: ${{ jobs.supervise.outputs.worker_id }}
 
-permissions:
-  contents: read
-
-env:
-  RUSTUP_TOOLCHAIN: 1.100.1
-  CARGO_INCREMENTAL: '0'
-  CARGO_PROFILE_TEST_DEBUG: '0'
-  JOBS: '4'
+permissions: {}
 
 jobs:
-  checks:
+  supervise:
     runs-on: ubuntu-24.04
+    timeout-minutes: 200
+    permissions:
+      contents: read
+      actions: write
+      checks: read
+    outputs:
+      worker_id: ${{ steps.launch.outputs.worker_id }}
     steps:
       - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
         with:
           persist-credentials: false
-      - uses: actions/setup-python@6d4fd22b20465ccc0f7354476588e8df7c9ca0e0 # v7.1.0
-        with:
-          python-version: '3.14'
-      - name: Check source, licenses, versions and tests
-        run: bash tools/ci/build.sh tests
-
-  apps:
-    runs-on: ubuntu-24.04
-    strategy:
-      fail-fast: false
-      matrix:
-        package: [deb, flatpak, appimage, msi, apk-unsigned, handbook]
-    steps:
-      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
-        with:
-          persist-credentials: false
-      - name: Set up Node.js for handbook tests
-        if: matrix.package == 'handbook'
-        uses: actions/setup-node@8fccf151e3ba8038c300f83b40c8fd1e94f9c5ce # v7.2.0
-        with:
-          node-version: '26'
-          package-manager-cache: false
-      - name: Build distribution
+          sparse-checkout-cone-mode: false
+          sparse-checkout: |
+            tools/actions_runs.py
+            tools/runner_retry.py
+            tools/supervise_build.py
+      - name: Dispatch an unsigned build at the same main commit
+        id: launch
         env:
-          AMIGO_PUBLISH_EMAIL: ${{ matrix.package == 'deb' && secrets.AMIGO_PUBLISH_EMAIL || '' }}
-          AMIGO_SUPPORT_EMAIL: ${{ secrets.AMIGO_SUPPORT_EMAIL }}
-        run: bash tools/ci/build.sh "${{ matrix.package }}"
-      - uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
-        with:
-          name: package-${{ matrix.package }}
-          path: dist/*
-          if-no-files-found: error
-          compression-level: 0
-          retention-days: 3
-          overwrite: true
-
-  native:
-    runs-on: ubuntu-24.04
-    strategy:
-      fail-fast: false
-      matrix:
-        target:
-          - linux-x86_64
-          - linux-arm64
-          - linux-x86_32
-          - linux-arm32
-          - linux-rv64
-          - windows-x86_64
-          - windows-x86_32
-          - windows-arm64
-          - android-x86_64
-          - android-x86_32
-          - android-arm64
-          - android-arm32
-          - web
-    steps:
-      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
-        with:
-          persist-credentials: false
-      - name: Cross-compile runtime and Godot extension
-        run: bash tools/ci/build.sh "${{ matrix.target }}"
-      - uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
-        with:
-          name: native-${{ matrix.target }}
-          path: build/native-*.zip
-          if-no-files-found: error
-          compression-level: 0
-          retention-days: 2
-          overwrite: true
-
-  apple:
-    uses: ./.github/workflows/amm-apple.yml
-    with:
-      native_only: true
-
-  plugins:
-    needs: [native, apple]
-    runs-on: ubuntu-24.04
-    steps:
-      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
-        with:
-          persist-credentials: false
-      - uses: actions/download-artifact@9000827ccba6bdab643e8b6fd33ac0654aef8333 # v8.0.2
-        with:
-          pattern: native-*
-          # 액션은 SHA-256까지 검증하고, Node의 구형 ZIP 파서 대신 파일 목록을 확인하며 푼다.
-          skip-decompress: true
-          path: build/native-archives
-      - run: python3 tools/unpack_build.py native
-      - run: python3 tools/package-amm-plugins.py build/native/*.zip --output-dir dist
-      - uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
-        with:
-          name: package-plugins
-          path: dist/*
-          if-no-files-found: error
-          compression-level: 0
-          retention-days: 3
-          overwrite: true
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          set -euo pipefail
+          test "$GITHUB_REF" = refs/heads/main
+          worker=$(gh api --method POST -H 'X-GitHub-Api-Version: 2026-03-10' \
+            "repos/$GITHUB_REPOSITORY/actions/workflows/package-worker.yml/dispatches" \
+            -f ref=main -f "inputs[parent]=$GITHUB_RUN_ID" -f "inputs[source]=$GITHUB_SHA" \
+            --jq .workflow_run_id)
+          [[ "$worker" =~ ^[1-9][0-9]*$ ]]
+          echo "worker_id=$worker" >> "$GITHUB_OUTPUT"
+      - name: Wait for all packages and retry only unassigned jobs
+        env:
+          GH_TOKEN: ${{ github.token }}
+          WORKER_ID: ${{ steps.launch.outputs.worker_id }}
+        run: python3 -Esu tools/supervise_build.py
+      - name: Stop the child if the parent is cancelled
+        if: cancelled() && steps.launch.outputs.worker_id != ''
+        env:
+          GH_TOKEN: ${{ github.token }}
+          WORKER_ID: ${{ steps.launch.outputs.worker_id }}
+        run: |
+          endpoint="repos/$GITHUB_REPOSITORY/actions/runs/$WORKER_ID"
+          if [[ $(gh api "$endpoint" --jq .status) != completed ]]; then
+            gh api --method POST "$endpoint/cancel" --silent
+          fi
 
   verify:
-    needs: [checks, apps, plugins]
+    needs: supervise
+    permissions:
+      contents: read
+      actions: read
     outputs:
       digest: ${{ steps.check.outputs.digest }}
     runs-on: ubuntu-24.04
@@ -138,6 +74,8 @@ jobs:
           persist-credentials: false
       - uses: actions/download-artifact@9000827ccba6bdab643e8b6fd33ac0654aef8333 # v8.0.2
         with:
+          github-token: ${{ github.token }}
+          run-id: ${{ needs.supervise.outputs.worker_id }}
           pattern: package-*
           # 액션은 SHA-256까지 검증하고, Node의 구형 ZIP 파서 대신 파일 목록을 확인하며 푼다.
           skip-decompress: true

@@ -4,6 +4,7 @@ on:
   workflow_run:
     workflows:
       - Build Amigo packages
+      - Compile Amigo packages
       - Prepare Amigo release
       - Apple game engine runtimes
       - Launchpad PPA

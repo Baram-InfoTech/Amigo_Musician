@@ -552,7 +552,7 @@ GitHub 릴리스 본문 상단에 다음 크레딧을 넣고 미리보기에서 
 **처음 한 번 하는 설정**
 
 1. GitHub의 **Settings → Environments → release-signing**에서 승인자를 `Baram-InfoTech` 한 명으로 지정합니다. 배포 대상은 브랜치 `main`만 허용하고 관리자의 보호 규칙 우회도 끕니다. 혼자 운영할 때는 본인 실행 승인 금지를 끕니다. 운영자가 늘면 별도 승인자를 지정하고 등록 스크립트의 확인 조건도 함께 조정하세요.
-2. `release-draft.yml`이 `release-build.yml`에 두 저장소 Secret을 전달합니다. 앱 빌드 중 DEB 작업만 `AMIGO_PUBLISH_EMAIL` 값을 받습니다. `AMIGO_SUPPORT_EMAIL`은 각 앱과 설명서에 사용합니다. 서명용 값은 반드시 `release-signing`의 **Environment secrets**에만 등록합니다. 등록하면 GitHub가 키와 암호를 보관하고 승인된 작업에서 둘 다 사용할 수 있으므로, 승인 전 해당 커밋의 워크플로와 서명 코드를 검토하세요. 암호나 키를 소스, 로그, 채팅에 붙이지 마세요.
+2. 무서명 빌드 작업은 저장소 Secret 두 개를 직접 읽습니다. 앱 빌드 중 DEB 작업만 `AMIGO_PUBLISH_EMAIL` 값을 받습니다. `AMIGO_SUPPORT_EMAIL`은 각 앱과 설명서에 사용합니다. 서명용 값은 반드시 `release-signing`의 **Environment secrets**에만 등록합니다. 등록하면 GitHub가 키와 암호를 보관하고 승인된 작업에서 둘 다 사용할 수 있으므로, 승인 전 해당 커밋의 워크플로와 서명 코드를 검토하세요. 암호나 키를 소스, 로그, 채팅에 붙이지 마세요.
 3. 신뢰할 수 있는 관리 PC에서 공식 저장소 루트를 열고 다음을 실행합니다. [등록 도구](tools/ci/register-signing.sh)는 계정과 환경을 조회하고 `YES`를 입력한 경우에만 진행합니다. PKCS12의 `amigo` 별칭, 키와 저장소의 동일한 암호, [고정한 지문](tools/release_sign.py)에 해당하는 GPG 비밀키와 암호가 필요합니다. 네 값은 순서대로 갱신하므로 전송 도중 실패하면 모두 다시 등록합니다.
 
 ```bash
@@ -563,13 +563,14 @@ bash tools/ci/register-signing.sh /path/to/amigo-android-release.p12
 
 `ANDROID_KEYSTORE_BASE64`는 줄바꿈 없는 PKCS12 Base64, `ANDROID_STORE_PASSWORD`는 저장소 암호, `GPG_PRIVATE_KEY`는 ASCII armor 형식의 릴리스 전용 비밀키, `GPG_PASSPHRASE`는 그 암호입니다. PC의 다른 개인 키를 함께 내보내지 마세요. 인증서 교체 시 새 지문과 기존 설치본의 업데이트 가능 여부를 먼저 확인하세요.
 
-**러너 배정 실패 자동 재시도**
+**전체 빌드와 러너 배정 실패 자동 재시도**
 
-[Retry unassigned Amigo builds](.github/workflows/runner-retry.yml)는 `main`의 공통 빌드, Apple 단독 빌드, 릴리스 준비 중 빌드 작업을 대상으로 합니다. 전체 실행이 실패로 끝나면 각 미완료 원인을 확인합니다. 러너가 배정되지 않았고 실행 단계가 없으며 GitHub가 호스팅 러너 배정 실패를 명시한 취소 건만 있을 때 재시도합니다. 대기 지연 안내만 있거나 사용자가 실행을 취소했을 때, 테스트 실패 등 다른 원인이 섞였을 때는 재시도하지 않습니다.
+[전체 빌드](.github/workflows/release-build.yml)는 직접 실행하거나 릴리스 준비에서 호출합니다. 상위 실행이 `main`의 [무서명 빌드](.github/workflows/package-worker.yml)를 GitHub Actions 봇으로 시작합니다. **Amigo workers** 뒤의 숫자가 상위 실행 번호입니다. 하위 빌드는 동일한 커밋에서 앱과 엔진을 빌드합니다. 실행 번호와 커밋이 일치하지 않으면 중단합니다.
 
-- 첫 실행을 포함해 최대 5차까지 허용합니다. 1~4차 실패 후 각각 30·60·90·120초를 기다립니다. 사람이 요청한 재실행도 차수에 포함됩니다. 대기 중에는 재시도 워크플로를 취소해 중단할 수 있습니다.
-- 기존 실행 번호와 커밋을 유지합니다. 성공한 작업을 재사용하고 미배정 작업과 그 결과에 의존하는 패키지 조립·검증만 다시 실행합니다. 대기 중 다른 재실행이 시작되면 추가 요청을 보내지 않습니다.
-- 서명·초안 작업에 이미 진입한 실행과 Pages·PPA 배포는 대상에서 제외합니다. 태그 빌드가 복구되면 기존 보호 환경의 승인 절차가 유지됩니다. 원본 로그 검사 기록은 차수별로 남습니다.
+- 하위 실행에서 러너를 배정받지 못해 취소된 작업만 있을 때 상위 실행은 계속 진행 상태를 유지합니다. 실제 실행 단계가 없고 GitHub가 호스팅 러너 미배정을 명시한 경우만 해당합니다. 컴파일 오류나 사용자 취소, 다른 원인이 섞인 실패는 재시도하지 않습니다.
+- 첫 실행을 포함해 최대 5차까지 허용합니다. 1~4차 실패 후 각각 30·60·90·120초를 기다립니다. 성공한 작업은 재사용하고 미배정 작업과 그 결과가 필요한 작업만 다시 실행합니다. 대기 중 이미 새 차수가 시작되면 중복 요청하지 않습니다. 중단하려면 상위 실행을 취소합니다.
+- **Summary** 에서 하위 실행 링크와 재시도 내역을 확인합니다. 중간 실패는 하위 실행 이력에 남습니다. 상위 실행은 하위 빌드가 성공한 뒤 해당 실행의 패키지만 내려받아 검증합니다. 서명은 동일한 실행의 파일을 내려받아 검증 때의 체크섬과 대조하며 기존 승인이 필요합니다.
+- 별도 [재시도 워크플로](.github/workflows/runner-retry.yml)는 Apple 단독 실행 등의 배정 실패를 처리합니다. 하위 빌드의 재시도는 상위 실행만 요청합니다. 서명·초안과 Pages·PPA 배포는 재시도하지 않습니다.
 
 **Actions → Retry unassigned Amigo builds → Run workflow** 에서 과거 실행 번호를 지정하면 처음 5개 차수의 판단을 읽기 전용으로 재현합니다. 수동 실행에서는 쓰기 작업이 생략됩니다.
 
@@ -579,7 +580,7 @@ gh workflow run runner-retry.yml --ref main -f run_id=51615547714
 
 **빌드 원본 로그 검사**
 
-앱·엔진 패키지, 릴리스 준비, Apple 단독 빌드, Launchpad PPA, 매뉴얼, README 워크플로가 끝나면 [Audit Amigo build logs](.github/workflows/build-log-audit.yml)가 자동 실행됩니다. 실패하거나 취소된 실행도 검사합니다. 서명 승인 대기가 있는 워크플로는 전체 실행이 끝난 다음에 검사합니다.
+상위 빌드와 각 차수의 하위 앱·엔진 빌드, 릴리스 준비, Apple 단독 빌드, Launchpad PPA, 매뉴얼, README 워크플로가 끝나면 [Audit Amigo build logs](.github/workflows/build-log-audit.yml)가 자동 실행됩니다. 실패하거나 취소된 실행도 검사합니다. 서명 승인 대기가 있는 워크플로는 전체 실행이 끝난 다음에 검사합니다.
 
 1. **Actions → Audit Amigo build logs** 에서 원래 실행 번호가 붙은 검사를 엽니다.
 2. **Summary** 에서 경고와 오류의 종류, 건수, 첫 발생 시각(UTC)을 확인합니다. 작업 링크를 열고 해당 시각을 찾으세요. 행 번호는 원본 작업 로그 전체를 기준으로 합니다.

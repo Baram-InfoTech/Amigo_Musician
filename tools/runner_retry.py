@@ -8,6 +8,7 @@ from actions_runs import api, list_jobs
 
 MAX_ATTEMPTS = 5  # 첫 실행 포함. 사람이 요청한 재실행도 같은 한도를 사용한다.
 UNASSIGNED = "The job was not acquired by Runner of type hosted even after multiple attempts"
+WORKER = ".github/workflows/package-worker.yml"
 BUILD = ".github/workflows/release-build.yml"
 DRAFT = ".github/workflows/release-draft.yml"
 APPLE = ".github/workflows/amm-apple.yml"
@@ -15,13 +16,15 @@ APPLE = ".github/workflows/amm-apple.yml"
 
 def build_job(path, name):
     # 재사용 워크플로의 작업에는 호출한 쪽의 작업 이름이 앞에 붙는다.
+    if path == WORKER and name == "source":
+        return True
     if path == APPLE:
         return name == "engine-packages" or re.fullmatch(r"package \(\w+\)", name) is not None
     if path == DRAFT:
         if not name.startswith("build / "):
             return False
         name = name.removeprefix("build / ")
-    elif path != BUILD:
+    elif path not in {BUILD, WORKER}:
         return False
     return name in {"checks", "plugins", "verify"} or re.fullmatch(
         r"(apps|native|apple / package) \([\w-]+\)", name
@@ -31,7 +34,7 @@ def build_job(path, name):
 def supported(repo, data):
     return ((data.get("head_repository") or {}).get("full_name") == repo
             and data["head_branch"] == "main" and data["event"] == "workflow_dispatch"
-            and data["path"] in {BUILD, DRAFT, APPLE})
+            and data["path"] in {BUILD, DRAFT, APPLE, WORKER})
 
 
 def candidates(repo, run, attempt):
