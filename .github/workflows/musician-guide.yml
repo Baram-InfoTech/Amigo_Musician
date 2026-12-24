@@ -35,7 +35,7 @@ jobs:
     if: github.ref == 'refs/heads/main' && github.repository == 'Baram-InfoTech/Amigo_Musician'
     runs-on: ubuntu-24.04
     steps:
-      - uses: actions/checkout@d23441a48e516b6c34aea4fa41551a30e30af803
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
         with:
           ref: ${{ inputs.release_tag && format('refs/tags/{0}', inputs.release_tag) || github.sha }}
           persist-credentials: false
@@ -52,6 +52,13 @@ jobs:
       - run: python3 tools/build-guide.py --publish
         env:
           AMIGO_SUPPORT_EMAIL: ${{ secrets.AMIGO_SUPPORT_EMAIL }}
+      # 액션 자체는 Node 24로 실행되고, 아래 설정은 문서 테스트용 node와 npm에만 적용된다.
+      - name: Set up Node.js for handbook tests
+        if: github.event_name == 'push' || inputs.mode == 'check' || inputs.mode == 'refresh'
+        uses: actions/setup-node@8fccf151e3ba8038c300f83b40c8fd1e94f9c5ce # v7.2.0
+        with:
+          node-version: '26'
+          package-manager-cache: false
       - name: Test offline pages and package the same files
         if: github.event_name == 'push' || inputs.mode == 'check' || inputs.mode == 'refresh'
         run: |
@@ -60,7 +67,7 @@ jobs:
           cd build
           python3 -m zipfile -c amigo-handbook.zip musician-guide
       - if: github.event_name == 'push' || inputs.mode == 'check' || inputs.mode == 'refresh'
-        uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9
+        uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
         with:
           name: offline-handbook
           path: build/amigo-handbook.zip
@@ -69,7 +76,7 @@ jobs:
           retention-days: 3
           overwrite: true
       - if: inputs.mode != 'check'
-        uses: actions/upload-pages-artifact@v4
+        uses: actions/upload-pages-artifact@184611a949513b20f61dfa428290541c8711cfdf # v5.0.1
         with:
           path: build/musician-guide
 
@@ -90,7 +97,7 @@ jobs:
       url: ${{ steps.publish.outputs.page_url }}
     steps:
       - if: github.event_name == 'push' || inputs.mode == 'refresh'
-        uses: actions/checkout@d23441a48e516b6c34aea4fa41551a30e30af803
+        uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
         with:
           persist-credentials: false
       - name: Prevent an older push from replacing newer pages
@@ -100,7 +107,7 @@ jobs:
         run: python3 tools/refresh_handbook.py source
       - name: Publish
         id: publish
-        uses: actions/deploy-pages@v4
+        uses: actions/deploy-pages@368f82528645a54fb793d4d04e342629a3f51346 # v5.0.1
 
   plan:
     needs: [build, deploy]
@@ -113,10 +120,10 @@ jobs:
       state: ${{ steps.compare.outputs.state }}
       checksum: ${{ steps.compare.outputs.checksum }}
     steps:
-      - uses: actions/checkout@d23441a48e516b6c34aea4fa41551a30e30af803
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
         with:
           persist-credentials: false
-      - uses: actions/download-artifact@9000827ccba6bdab643e8b6fd33ac0654aef8333
+      - uses: actions/download-artifact@9000827ccba6bdab643e8b6fd33ac0654aef8333 # v8.0.2
         with:
           name: offline-handbook
           path: handbook
@@ -131,10 +138,10 @@ jobs:
     runs-on: ubuntu-24.04
     environment: release-signing
     steps:
-      - uses: actions/checkout@d23441a48e516b6c34aea4fa41551a30e30af803
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
         with:
           persist-credentials: false
-      - uses: actions/download-artifact@9000827ccba6bdab643e8b6fd33ac0654aef8333
+      - uses: actions/download-artifact@9000827ccba6bdab643e8b6fd33ac0654aef8333 # v8.0.2
         with:
           name: offline-handbook
           path: handbook
@@ -146,7 +153,7 @@ jobs:
           GPG_PRIVATE_KEY: ${{ secrets.GPG_PRIVATE_KEY }}
           GPG_PASSPHRASE: ${{ secrets.GPG_PASSPHRASE }}
         run: python3 tools/refresh_handbook.py sign
-      - uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9
+      - uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
         with:
           name: handbook-signature
           path: handbook/SHA256SUMS.asc
@@ -163,14 +170,14 @@ jobs:
       group: musician-handbook-assets
       cancel-in-progress: false
     steps:
-      - uses: actions/checkout@d23441a48e516b6c34aea4fa41551a30e30af803
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
         with:
           persist-credentials: false
-      - uses: actions/download-artifact@9000827ccba6bdab643e8b6fd33ac0654aef8333
+      - uses: actions/download-artifact@9000827ccba6bdab643e8b6fd33ac0654aef8333 # v8.0.2
         with:
           name: offline-handbook
           path: handbook
-      - uses: actions/download-artifact@9000827ccba6bdab643e8b6fd33ac0654aef8333
+      - uses: actions/download-artifact@9000827ccba6bdab643e8b6fd33ac0654aef8333 # v8.0.2
         with:
           name: handbook-signature
           path: handbook

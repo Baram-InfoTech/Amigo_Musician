@@ -31,7 +31,7 @@ jobs:
         target: [macos, ios, tvos, visionos]
     steps:
       # 워크플로가 있는 브랜치와 패키지의 소스 태그를 분리한다.
-      - uses: actions/checkout@d23441a48e516b6c34aea4fa41551a30e30af803 # v6
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
         with:
           ref: ${{ inputs.release_tag && format('refs/tags/{0}', inputs.release_tag) || github.sha }}
           persist-credentials: false
@@ -140,7 +140,7 @@ jobs:
               archs = ["arm64", "x86_64"] if name == "ios" and v.get("SupportedPlatformVariant") == "simulator" else ["arm64"]
               subprocess.run(["xcrun", "lipo", lib, "-verify_arch", *archs], check=True)
           PY
-      - uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7
+      - uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
         with:
           name: ${{ inputs.native_only && 'native' || 'amm-engines' }}-${{ matrix.target }}
           if-no-files-found: error
@@ -155,7 +155,7 @@ jobs:
     runs-on: ubuntu-latest
     steps:
       # 워크플로가 있는 브랜치와 패키지의 소스 태그를 분리한다.
-      - uses: actions/checkout@d23441a48e516b6c34aea4fa41551a30e30af803 # v6
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
         with:
           ref: ${{ inputs.release_tag && format('refs/tags/{0}', inputs.release_tag) || github.sha }}
           persist-credentials: false
@@ -172,29 +172,29 @@ jobs:
           actual=$(git rev-parse HEAD)
           echo "Apple runtime source: $actual"
           test "$actual" = "$EXPECTED_SHA"
-      - uses: actions/setup-python@ece7cb06caefa5fff74198d8649806c4678c61a1 # v6
+      - uses: actions/setup-python@6d4fd22b20465ccc0f7354476588e8df7c9ca0e0 # v7.1.0
         with:
           python-version: '3.12'
-      - uses: actions/download-artifact@9000827ccba6bdab643e8b6fd33ac0654aef8333 # v8
+      - uses: actions/download-artifact@9000827ccba6bdab643e8b6fd33ac0654aef8333 # v8.0.2
         with:
           pattern: amm-engines-*
           path: build/native-inputs
           merge-multiple: true
       - name: Combine Apple targets into each engine package
         run: python3 tools/package-amm-plugins.py build/native-inputs/*.zip
-      - uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7
+      - uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
         with:
           name: amigo-godot-apple
           path: dist/amigo-godot-addon-*.zip
           if-no-files-found: error
           compression-level: 0
-      - uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7
+      - uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
         with:
           name: amigo-unity-apple
           path: dist/com.amigo.audio-*.tgz
           if-no-files-found: error
           compression-level: 0
-      - uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7
+      - uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
         with:
           name: amigo-unreal-apple
           path: dist/AmigoAudio-Unreal-*.zip
