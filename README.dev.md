@@ -580,7 +580,7 @@ gh workflow run runner-retry.yml --ref main -f run_id=51615547714
 
 **빌드 원본 로그 검사**
 
-상위 빌드와 각 차수의 하위 앱·엔진 빌드, 릴리스 준비, Apple 단독 빌드, Launchpad PPA, 매뉴얼, README 워크플로가 끝나면 [Audit Amigo build logs](.github/workflows/build-log-audit.yml)가 자동 실행됩니다. 실패하거나 취소된 실행도 검사합니다. 서명 승인 대기가 있는 워크플로는 전체 실행이 끝난 다음에 검사합니다.
+상위 빌드와 각 차수의 하위 앱·엔진 빌드, 릴리스 준비, Apple 단독 빌드, Launchpad PPA, 매뉴얼, README 워크플로가 끝나면 [Audit Amigo build logs](.github/workflows/build-log-audit.yml)가 자동 실행됩니다. 실패하거나 취소된 실행도 검사합니다. 상위 실행은 봇이 시작한 하위 빌드의 차수별 검사를 직접 요청합니다. 재시도된 차수는 다음 차수가 시작될 때, 마지막 차수는 하위 빌드가 끝날 때 요청합니다. 서명 승인 대기가 있는 상위 워크플로 자체는 전체 실행이 끝난 다음에 검사합니다.
 
 1. **Actions → Audit Amigo build logs** 에서 원래 실행 번호가 붙은 검사를 엽니다.
 2. **Summary** 에서 경고와 오류의 종류, 건수, 첫 발생 시각(UTC)을 확인합니다. 작업 링크를 열고 해당 시각을 찾으세요. 행 번호는 원본 작업 로그 전체를 기준으로 합니다.

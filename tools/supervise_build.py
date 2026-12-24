@@ -34,11 +34,18 @@ def retry(repo, worker):
                    check=True, timeout=60)
 
 
+def request_audit(repo, worker, attempt):
+    # GITHUB_TOKEN으로 시작한 하위 빌드는 workflow_run에 의존하지 않는다.
+    # 차수가 명시된 읽기 전용 검사를 요청하고 실행 링크를 상위 로그에 남긴다.
+    subprocess.run(["gh", "workflow", "run", "build-log-audit.yml", "--repo", repo, "--ref", "main",
+                    "-f", f"run_id={worker}", "-f", f"attempt={attempt}"], check=True, timeout=60)
+
+
 def supervise(repo, parent, worker, sha, summary):
     url = f"https://github.com/{repo}/actions/runs/{worker}"
     print(f"## [무서명 빌드 {worker}]({url})", file=summary)
     print(url)
-    requested = 0
+    requested = audited = 0
     deadline = time.monotonic() + 180 * 60
     while time.monotonic() < deadline:
         data = read_worker(repo, parent, worker, sha)
@@ -51,12 +58,18 @@ def supervise(repo, parent, worker, sha, summary):
                 raise RuntimeError("요청한 다음 차수가 시작되지 않았습니다.")
             time.sleep(10)
             continue
+        # 다음 차수 시작을 확인한 뒤에만 이전 차수를 검사해야 자동 재시도로 판정된다.
+        # 같은 상태를 여러 번 읽거나 중간 차수를 건너뛰어도 각 검사 요청은 한 번만 보낸다.
+        while audited < attempt - 1:
+            request_audit(repo, worker, audited + 1)
+            audited += 1
         if data["status"] != "completed":
             time.sleep(20)
             continue
         link = f"[{attempt}차]({url}/attempts/{attempt})"
         jobs = list_jobs(f"repos/{repo}/actions", worker, attempt)
         if data["conclusion"] == "success":
+            request_audit(repo, worker, attempt)
             # 서명·최종 검증에 넘기기 전에 조립과 소스 검사를 포함한 작업 완료를 확인한다.
             passed = {j["name"] for j in jobs if j["conclusion"] == "success"}
             if not {"source", "checks", "plugins"} <= passed or any(
@@ -69,6 +82,7 @@ def supervise(repo, parent, worker, sha, summary):
             return
         targets, reason = assess(repo, data, jobs)
         if not targets:
+            request_audit(repo, worker, attempt)
             print(f"- {link} 중단 · {reason}", file=summary)
             raise RuntimeError(f"하위 빌드 {attempt}차 중단 · {reason}")
         delay = 30 * attempt

@@ -28,6 +28,7 @@ CANCEL = dict(name="apple / package (ios)", id=11, conclusion="cancelled", steps
 
 class ControllerTests(unittest.TestCase):
     def setUp(self):
+        self.audit = self.enterContext(patch.object(controller, "request_audit"))
         self.sleep = self.enterContext(patch.object(controller.time, "sleep"))
         self.write = self.enterContext(patch.object(controller.subprocess, "run"))
         self.jobs = self.enterContext(patch.object(controller, "list_jobs", return_value=[CANCEL]))
@@ -48,6 +49,7 @@ class ControllerTests(unittest.TestCase):
             ["gh", "api", "--method", "POST", "--silent", "repos/owner/repo/actions/runs/42/rerun-failed-jobs"],
             check=True, timeout=60)
         self.assertEqual(self.sleep.call_args_list, [call(30), call(10), call(20)])
+        self.assertEqual(self.audit.call_args_list, [call(REPO, 42, 1), call(REPO, 42, 2)])
         self.assertIn("::warning::", self.log.getvalue())
         self.assertIn("2차", self.summary.getvalue())
 
@@ -60,6 +62,7 @@ class ControllerTests(unittest.TestCase):
         with self.assertRaisesRegex(RuntimeError, "한도"):
             self.supervise(*(run_data(i) for i in [1, 1, 2, 2, 3, 3, 4, 4, 5]))
         self.assertEqual(self.write.call_count, 4)
+        self.assertEqual(self.audit.call_args_list, [call(REPO, 42, i) for i in range(1, 6)])
         self.assertEqual(self.sleep.call_args_list, [call(n) for n in (30, 60, 90, 120)])
 
     def test_other_failures_or_cancel(self):
@@ -85,6 +88,11 @@ class ControllerTests(unittest.TestCase):
         self.write.assert_not_called()
         with self.assertRaises(ValueError):
             self.supervise(run_data(1, None, head_sha="other"))
+
+    def test_delayed_poll_schedules_all_attempts_once(self):
+        self.jobs.return_value = SUCCESS
+        self.supervise(run_data(3, None), run_data(3, None), run_data(3, "success"))
+        self.assertEqual(self.audit.call_args_list, [call(REPO, 42, i) for i in range(1, 4)])
 
     def test_missing_checks(self):
         self.jobs.return_value = SUCCESS[1:]
