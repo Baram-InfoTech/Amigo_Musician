@@ -252,6 +252,8 @@ def render_page(name, catalog):
     scripts = [read(filename) for filename in SCRIPTS]
     # README용 색인은 HTML에 중복 삽입하지 않는다.
     pack = {k: v for k, v in catalog.items() if k not in ("articles", "steps", "stemModel", "performance")}
+    # 제목만 공유해 매뉴얼의 바로가기와 시연 단계에 같은 번역을 쓴다.
+    pack["lessonTitles"] = [title for title, _ in catalog["steps"]]
     used = set(re.findall(r"['\"]([^'\"\n]+)['\"]", "\n".join(scripts)))
     # 번역된 메뉴 이름으로 모든 절과 캡처 설명을 조립한다. 오탈자가 영어로
     # 조용히 대체되지 않도록 실제로 쓰는 용어와 동작을 빌드 시 검증한다.

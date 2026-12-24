@@ -139,7 +139,10 @@ async function verifyVideos(browser) {
     await page.locator('#demo-player h3').waitFor();
     assert.equal(await page.locator('#demos video').count(), 2);
     assert.match(await page.locator('#demo-player h3').textContent(), /Amigo Player/);
-    assert.ok(Math.abs((await page.locator('#demo-player').boundingBox()).y) < 60);
+    // 모바일 직접 링크는 고정 목차 바로 아래에서 시작해야 영상 제목이 가려지지 않는다.
+    const toc = await page.locator('.contents').boundingBox();
+    const gap = (await page.locator('#demo-player').boundingBox()).y - (toc.y + toc.height);
+    assert.ok(gap >= 0 && gap < 32, 'Video heading offset from navigation: ' + gap);
     assert.deepEqual(requests, []);
     const playable = await page.evaluate(() =>
         !!document.createElement('video').canPlayType('video/mp4; codecs="avc1.640032, mp4a.40.2"'));
@@ -277,12 +280,64 @@ async function verify(browser, lang, width) {
     await page.waitForFunction(() => Number(document.querySelector('#seek').value) === 5.99);
     assert.equal(await page.locator('[aria-current=step]').getAttribute('data-step'), '0');
     await page.click('#toggle');
-    await page.waitForSelector('[data-step="1"][aria-current]');
+    await page.waitForSelector('#lesson-2');
+    if (width <= 760) {
+        await page.waitForSelector('#lesson-picker');
+        assert.equal(await page.locator('#lesson-picker').evaluate(el => el.selectedIndex), 1);
+    } else {
+        await page.waitForSelector('[data-step="1"][aria-current]');
+    }
     assert.deepEqual(errors, []);
     console.log(lang, width, 'OK');
     await page.close();
 }
-// 한 파일만 열어도 두 화면을 오갈 수 있고 언어 변경 때 각 실습 화면이 다시 구성되어야 한다.
+// 모바일 목차에서 실습으로 이동한 후 새로 고침과 역방향 링크도 확인한다.
+async function verifyNavigation(browser) {
+    const page = await browser.newPage({viewport:{width:390,height:800},locale:'ko'});
+    page.setDefaultTimeout(6000);
+    await page.goto(url('index') + '?lang=ko#perform');
+    const picker = page.locator('.contents select');
+    await page.waitForFunction(() => document.querySelector('.contents select')?.value === '#perform');
+    assert.ok(await picker.isVisible());
+    await picker.selectOption('#export');
+    await page.waitForFunction(() => location.hash === '#export' &&
+        document.querySelector('#export').getBoundingClientRect().top < 110);
+    assert.ok(await page.evaluate(() => document.querySelector('#export').getBoundingClientRect().top >=
+        document.querySelector('.contents').getBoundingClientRect().bottom));
+    await picker.selectOption('#perform');
+    await page.click('#perform .lesson-links a:last-child');
+    await page.waitForSelector('#lesson-4');
+    assert.equal(await page.inputValue('#seek'), '18');
+    assert.equal(await page.inputValue('#lesson-picker'), '04 · 첫 음부터 녹음');
+    assert.match(await page.getAttribute('#chapter-link', 'href'), /#perform$/);
+    await page.selectOption('#lesson-picker', { index:5 });
+    await page.waitForSelector('#lesson-6');
+    await page.click('#toggle');
+    const card = await page.locator('#screen').boundingBox();
+    assert.ok(card.y >= 0 && card.y + card.height < 800);
+    assert.equal(new URL(page.url()).hash, '#lesson-6');
+    await page.reload();
+    assert.equal(await page.inputValue('#seek'), '36');
+    await page.click('#chapter-link');
+    await page.waitForFunction(() => document.querySelector('.contents select')?.value === '#save');
+    await page.setViewportSize({width:1280,height:900});
+    await page.click('.contents a[href="#edit"]');
+    await page.waitForSelector('.contents a[aria-current="location"][href="#edit"]');
+    await page.click('#edit .lesson-links a');
+    await page.waitForSelector('#lesson-5');
+    await page.focus('#range-lab');
+    for (const [key, count] of [['ArrowRight',0],['Shift+ArrowRight',2],['Shift+ArrowRight',4],
+                                 ['Shift+ArrowRight',4],['Shift+ArrowLeft',2],['Home',0]]) {
+        await page.keyboard.press(key);
+        assert.equal(await page.locator('#range-lab [data-beat] rect[stroke="#fff4dd"]').count(), count);
+    }
+    await page.focus('#seek');
+    await page.keyboard.press('Shift+ArrowRight');
+    assert.equal(await page.locator('#range-lab [data-beat] rect[stroke="#fff4dd"]').count(), 0);
+    await page.close();
+    console.log('Chapter selection, lesson deep links, mobile playback and range keyboard controls OK');
+}
+
 async function verifyProduction(browser) {
     const page = await browser.newPage({viewport:{width:390,height:840}, locale:'ko'});
     page.setDefaultTimeout(5000);
@@ -393,6 +448,18 @@ async function verifyLanguages(browser) {
             assert.ok(await credit.isVisible(), lang);
             if (screen === 'manual') {
                 assert.equal(metrics.chapters, 17);
+                await page.evaluate(() => {
+                    const ids = [...document.querySelectorAll('.chapters > section')].map(el => '#' + el.id);
+                    const options = [...document.querySelectorAll('.contents select option')];
+                    if (ids.length !== options.length || ids.some((id, i) => id !== options[i].value))
+                        throw Error('Contents order: ' + document.documentElement.lang);
+                    const links = [...document.querySelectorAll('.lesson-links a')];
+                    const steps = links.map(el => el.hash).sort();
+                    if (steps.length !== 8 || steps.some((hash, i) => hash !== '#lesson-' + (i+1))
+                        || links.some(el => !el.innerText.trim() || /undefined/.test(el.innerText)
+                            || (document.documentElement.lang !== 'ko' && /[가-힣]/.test(el.innerText))))
+                        throw Error('First Light links: ' + document.documentElement.lang);
+                });
                 assert.equal(await page.locator('.production article').count(), 21);
                 // 두 화면 모두 본문을 펼쳐 보여야 한다. 영어 대조본은 별도로 검사한다.
                 const texts = await page.locator('.production .study-text').evaluateAll(nodes =>
@@ -472,6 +539,9 @@ async function verifyLanguages(browser) {
                     for (const [step, time] of [3, 8, 15, 21, 30, 39, 45, 56].entries()) {
                         seek.value = time;
                         seek.dispatchEvent(new Event('input'));
+                        const picker = document.querySelector('#lesson-picker');
+                        if (picker.selectedIndex !== step || !picker.value.endsWith(document.querySelector('#lesson-title').textContent)
+                            || !document.querySelector('#lesson-' + (step+1))) throw Error('Lesson selector ' + step);
                         const directions = document.querySelector('#directions').textContent;
                         const examples = ['first-light.amm', 'C4', 'Bell keys', 'Q', '2.5',
                             'my-first-take.amm', 'my-first-take.amr', 'my-first-take.wav'];
@@ -507,6 +577,7 @@ async function verifyLanguages(browser) {
 (async () => {
     const browser = await chromium.launch({ executablePath: process.argv[4] });
     try {
+        await verifyNavigation(browser);
         await verifyProduction(browser);
         await verifyLanguages(browser);
         await verifyPreview(browser);

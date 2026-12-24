@@ -190,8 +190,10 @@ const Guide = (() => {
         render();
         if (location.hash) document.getElementById(location.hash.slice(1))?.scrollIntoView();
     }
+    // 첫 연주 8단계는 같은 장을 여러 번 참조한다. 두 페이지가 이 순서를 공유한다.
+    const lessonChapters = ['workspace', 'instrument', 'perform', 'perform', 'edit', 'save', 'save', 'export'];
     const sample = (name) => document.body.dataset.examples + name;
-    return { credit, tr, figureLabel, english, comparison, link, icon, start, sample, word,
+    return { lessonChapters, credit, tr, figureLabel, english, comparison, link, icon, start, sample, word,
         get performance() { return handbook.performance[activeLanguage]; },
         get actions() { return handbook.actions[activeLanguage]; },
         get lessonText() { return handbook.lessons[activeLanguage]; },

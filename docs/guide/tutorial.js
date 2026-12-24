@@ -4,7 +4,12 @@
     const { tr, link, icon, start, sample } = Guide;
     const seconds = [6, 6, 6, 8, 10, 6, 7, 12];
     const total = seconds.reduce((a, b) => a + b, 0);
-    let clock = 0,
+    function stepFromLink() {
+        const step = Number(/^#lesson-([1-9]\d*)$/.exec(location.hash)?.[1]);
+        return step <= seconds.length ? step : 0;
+    }
+    const requestedStep = stepFromLink();
+    let clock = requestedStep ? startOf(requestedStep - 1) : 0,
         playing = false,
         speed = 1,
         frame = 0,
@@ -452,8 +457,15 @@
         const [i, t] = at(clock),
             data = stage(i, t);
         if (i !== visibleStep) {
+            const advanced = visibleStep !== -1;
             visibleStep = i;
             const [title, body] = lessons()[i];
+            const card = document.querySelector('.democard');
+            card.id = 'lesson-' + (i + 1);
+            if (advanced && playing && stepFromLink()) rememberStep();
+            node('lesson-picker').selectedIndex = i;
+            setText('step-number', (i + 1) + ' / ' + seconds.length);
+            node('chapter-link').href = link('index.html', '#' + Guide.lessonChapters[i]);
             setText('lesson-title', title);
             setText('directions', body);
             node('lesson-screen').innerHTML = Screens.lesson(i);
@@ -518,10 +530,21 @@
         paint();
         frame = requestAnimationFrame(tick);
     }
+    // 1분 시연의 진행을 실습 선택과 구분한다. 다른 실습의 URL은 자동 재생으로 덮어쓰지 않는다.
+    function rememberStep() {
+        const hash = '#' + document.querySelector('.democard').id;
+        if (location.hash !== hash) {
+            try { history.replaceState(null, '', hash); } catch {}
+        }
+    }
     function jump(i, run = false) {
         stop();
         clock = startOf(i);
         paint();
+        rememberStep();
+        const card = document.querySelector('.democard');
+        const bounds = card.getBoundingClientRect();
+        if (bounds.top < 0 || bounds.top > innerHeight / 3) card.scrollIntoView();
         if (run) play();
     }
     // 실제 편집기처럼 출발점에 걸친 음과 도착 박에 함께 시작하는 음을 모두 포함한다.
@@ -541,6 +564,20 @@
             node('range-back').disabled = beat === 0;
             node('range-next').disabled = beat === 2;
         }
+        // 실습에 초점이 있을 때만 가로 타임라인 키를 처리한다. 페이지 탐색과 다른 조작은 유지한다.
+        const lab = node('range-lab');
+        lab.onkeydown = event => {
+            if (event.altKey || event.ctrlKey || event.metaKey) return;
+            const delta = event.key === 'ArrowRight' ? 1 : event.key === 'ArrowLeft' ? -1 : 0;
+            if (event.key === 'Home' && !event.shiftKey) select(0, false);
+            else if (event.shiftKey && delta) {
+                const next = beat + delta;
+                if (next >= 0 && next <= 2) select(next, true);
+            } else return;
+            event.preventDefault();
+            if (!lab.contains(document.activeElement) || document.activeElement.disabled)
+                lab.focus({preventScroll:true});
+        };
         node('range-reset').onclick = () => select(0, false);
         node('range-back').onclick = () => select(beat - 1, true);
         node('range-next').onclick = () => select(beat + 1, true);
@@ -555,22 +592,24 @@
     <a href="#studio-course">01–03 · ${Guide.word('작곡 도구')} → ${Guide.word('편곡')} → ${Guide.word('마스터링')}</a>
     ${Guide.credit}
     <a href="${link('index.html', '#samples')}">${tr('연습 파일과 이용 조건', 'Practice files and terms')}</a></div>
-    <div class="studio"><section class="democard"><div class="stage-top"><strong>First Light</strong><span>${tr('조작 시연', 'Interaction demo')}</span></div>
+    <div class="studio"><section class="democard"><div class="stage-top"><strong>First Light</strong>
+    <span>${tr('조작 시연', 'Interaction demo')} · <bdi id="step-number" dir="ltr"></bdi></span></div>
+    <select id="lesson-picker" aria-label="${tr('실습 순서', 'Lesson steps')}"></select>
     <svg id="screen" viewBox="0 0 640 296" role="img" aria-labelledby="lesson-title" aria-describedby="directions"><g id="scene"></g><g id="cursor"><circle id="click-ring" fill="none" stroke="#ffb455" stroke-width="2"/><path d="m0 0 3 21 5-7 7 8 4-3-7-8 8-2z" fill="#fff4dd" stroke="#21182c" stroke-width="1.5"/></g></svg>
     <div class="feedback"><span id="status"></span><span class="key-indicator">${tr('키 입력', 'Keys')} <kbd id="input"></kbd></span></div>
     <div class="transport"><label class="seek"><span class="sr">${tr('시연 탐색', 'Demo position')}</span><input id="seek" type="range" min="0" max="${total}" step=".01"></label>
     <div class="playrow"><button id="toggle" class="primary"></button><button id="replay" class="secondary">${icon('repeat')}${tr('단계 다시 보기', 'Replay step')}</button><label class="speed"><span class="sr">${tr('재생 속도', 'Playback speed')}</span><select id="speed"><option value="0.5">0.5×</option><option value="1">1×</option><option value="1.5">1.5×</option></select></label><output id="timer"></output></div>
     <label class="guided"><input type="checkbox" id="guided">${tr('각 단계 끝에서 멈추기', 'Pause after each step')}</label></div></section>
     <aside class="lesson-list"><h2>${tr('실습 순서', 'Lesson steps')}</h2>${focus.map(([title], i) => `<button class="lesson" data-step="${i}"><span>${String(i + 1).padStart(2, '0')}</span>${title}</button>`).join('')}</aside>
-    <section class="instruction"><div><h2 id="lesson-title"></h2><p id="directions"></p><div id="lesson-screen"></div><p class="check"><strong>${tr('확인', 'Check')}</strong> <span id="checkpoint"></span></p><div id="parallel-step"></div></div><div class="step-buttons"><button id="prev" aria-label="${tr('이전 단계', 'Previous step')}">${icon('back')}</button><button id="next" aria-label="${tr('다음 단계', 'Next step')}">${icon('next')}</button></div></section></div>
-    <figure class="lab" id="range-lab">
+    <section class="instruction"><div><h2 id="lesson-title"></h2><p id="directions"></p><div id="lesson-screen"></div><p class="check"><strong>${tr('확인', 'Check')}</strong> <span id="checkpoint"></span></p><div id="parallel-step"></div></div><div class="step-buttons"><a id="chapter-link">${icon('book')}${tr('사용 설명서', 'Handbook')}</a><button id="prev" aria-label="${tr('이전 단계', 'Previous step')}">${icon('back')}</button><button id="next" aria-label="${tr('다음 단계', 'Next step')}">${icon('next')}</button></div></section></div>
+    <figure class="lab" id="range-lab" tabindex="0" aria-keyshortcuts="Home Shift+ArrowLeft Shift+ArrowRight">
     <figcaption>${tr('직접 해 보기 · 현재 박에서 화음까지 선택하기', 'Try it · Select from the cursor to a chord')}</figcaption>
     <svg viewBox="0 0 480 140" role="img" aria-labelledby="range-summary">
         ${[0, 1, 2].map(beat => `<path d="M${30 + 150 * beat} 30v100" stroke="#655275"/><text x="${30 + 150 * beat}" y="22">${beat}</text>`).join('')}
         ${['C4', 'E4', 'G4', 'B4'].map((note, i) => `<g data-beat="${Math.min(2, i)}" transform="translate(${30 + 150 * Math.min(2, i)},${105 - 25 * i})"><rect width="133" height="23" rx="5"/><text x="10" y="18" fill="#21182c">${note}</text></g>`).join('')}
         <path id="range-cursor" d="M0 27v105" stroke="#ffb455" stroke-width="3"/>
     </svg>
-    <div><button id="range-reset">Home</button><button id="range-back">Shift + ←</button><button id="range-next">Shift + →</button><output id="range-summary" aria-live="polite"></output></div>
+    <div dir="ltr"><button id="range-reset">Home</button><button id="range-back">Shift + ←</button><button id="range-next">Shift + →</button><output dir="auto" id="range-summary" aria-live="polite"></output></div>
     <p>${tr('가로 보기에서 1박씩 움직이는 예제입니다. Shift + →를 두 번 눌러 2박의 G4와 B4까지 선택한 뒤 Shift + ←로 한 칸 돌아오세요. C4와 E4만 남으면 성공입니다. 뮤지션에서는 F8로 기록 모드를 열고 정지한 상태에서 같은 동작을 해 보세요. Delete로 잘라낸 뒤 다른 채널에서 Insert를 누르면 간격을 유지해 붙여넣습니다.', 'This horizontal example uses one-beat steps. Press Shift + → twice to include G4 and B4 on beat 2. Step back with Shift + ←. Only C4 and E4 should stay selected. In Musician, stop playback, open Edit with F8 and try the same keys. Cut with Delete and press Insert on another channel to preserve the spacing.')}</p>
     </figure>
     <div class="practice"><a href="${link('index.html', '#patterns')}">${tr('이어서 구절 반복과 변주 연습하기', 'Next exercise · Patterns and variations')}</a><a href="${link('index.html', '#export')}">${tr('전체 믹스와 스템 비교', 'Full mix and stems')}</a></div>${Production.course()}${PerformanceLab.course()}</div>`;
@@ -582,6 +621,9 @@
         document
             .querySelectorAll('.lesson')
             .forEach((el) => (el.onclick = () => jump(Number(el.dataset.step), true)));
+        const picker = node('lesson-picker');
+        focus.forEach(([title], i) => picker.add(new Option(String(i + 1).padStart(2, '0') + ' · ' + title)));
+        picker.onchange = () => jump(picker.selectedIndex, true);
         node('toggle').onclick = () => {
             if (playing) {
                 stop();
@@ -595,6 +637,7 @@
             stop();
             clock = Number(e.target.value);
             paint();
+            rememberStep();
         };
         node('guided').checked = guided;
         node('guided').onchange = (e) => {
@@ -606,6 +649,10 @@
         };
         paint();
     }
+    window.addEventListener('hashchange', () => {
+        const step = stepFromLink();
+        if (step) jump(step - 1);
+    });
     document.addEventListener('visibilitychange', () => {
         if (document.hidden && playing) {
             stop();

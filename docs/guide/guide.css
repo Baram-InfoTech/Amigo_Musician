@@ -270,3 +270,30 @@ button:disabled {opacity:.35;cursor:default}
 .stage-model {background:#21182c;border-radius:14px;padding:16px;margin-top:16px}
 .stage-model svg {width:100%;max-height:190px}
 .stage-model input {flex:1 1 145px;min-width:0;accent-color:#ffbd64}
+
+/* 현재 장과 첫 연주 실습을 오갈 때 번호, 링크와 시연 영역을 같은 위치에 유지한다. */
+.contents a[aria-current="location"] {color:var(--green);background:var(--soft);box-shadow:inset 3px 0 var(--green);font-weight:700}
+:dir(rtl) .contents a[aria-current="location"] {box-shadow:inset -3px 0 var(--green)}
+.lesson-links {display:flex;align-items:baseline;flex-wrap:wrap;gap:6px 12px;margin-block:12px;font-size:.9rem;color:var(--sub)}
+.lesson-links a,#chapter-link {display:inline-flex;align-items:center;gap:6px;min-height:36px;overflow-wrap:anywhere}
+.lesson-links bdi,#step-number {font-variant-numeric:tabular-nums}
+.lesson-links .icon {width:16px;height:16px}
+#chapter-link {margin-inline-end:auto;font-size:.94rem}
+.step-buttons button {flex:none}
+.democard {scroll-margin-top:12px}
+.stage-top {flex-wrap:wrap;gap:4px 12px}
+#step-number {font-weight:700;color:#ffcf91}
+#range-lab:focus-visible {outline:3px solid #cc783c;outline-offset:3px}
+#lesson-picker,.contents select,.contents .catalog-shortcut {display:none}
+@media screen and (max-width:760px) {
+    .contents {position:sticky;top:0;z-index:3;background:var(--paper);padding-block:7px;display:flex;gap:10px;align-items:center;border-bottom:1px solid var(--line)}
+    .contents h2 {margin:0;max-width:30%;overflow-wrap:anywhere}
+    .contents nav,.lesson-list {display:none}
+    .contents .catalog-shortcut {display:flex;font-size:.85rem;min-height:44px;white-space:nowrap;color:var(--green);text-decoration:underline}
+    .contents select,#lesson-picker {display:block;min-width:0;width:100%;min-height:44px;padding-inline:8px;font-size:1rem;border-radius:8px}
+    .contents select {flex:1;color:var(--green);background:var(--card);border:1px solid var(--line)}
+    body[data-page="manual"] .chapters :is(section,article,.recording,#model-setup) {scroll-margin-top:76px}
+    .studio {grid-template-areas:"demo" "directions"}
+    #lesson-picker {background:#37294a;color:white;border:0;border-radius:0}
+    #lesson-picker:focus-visible {outline-offset:-3px}
+}
