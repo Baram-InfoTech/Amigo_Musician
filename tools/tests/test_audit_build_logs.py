@@ -101,4 +101,6 @@ class LogAuditTests(unittest.TestCase):
                                audit.subprocess.CompletedProcess([], 0, b"warning: diagnostic")]
             result = audit.inspect_job("base", job(1))
         self.assertEqual(run.call_count, 2)
+        run.assert_called_with(["gh", "api", "--allow-escape-sequences", "base/jobs/1/logs"],
+                               capture_output=True, timeout=60)
         self.assertIn(("warning", "도구 경고"), result)

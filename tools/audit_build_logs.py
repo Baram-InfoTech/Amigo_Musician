@@ -69,10 +69,14 @@ def scan(lines):
 
 def api(endpoint):
     # gh가 인증과 로그 다운로드 리디렉션을 처리한다. 임시 URL과 원문은 출력하지 않는다.
+    command = ["gh", "api"]
+    if endpoint.endswith("/logs"):
+        # 색상 제어 코드가 포함된 로그도 파이프로만 수신하고, scan에서 지운다.
+        command.append("--allow-escape-sequences")
     for delay in (0, 2, 6):
         time.sleep(delay)
         try:
-            result = subprocess.run(["gh", "api", endpoint], capture_output=True, timeout=60)
+            result = subprocess.run([*command, endpoint], capture_output=True, timeout=60)
         except subprocess.TimeoutExpired:
             continue
         if result.returncode == 0 and result.stdout.strip():
