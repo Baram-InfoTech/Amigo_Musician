@@ -13,10 +13,17 @@ from runner_retry import MAX_ATTEMPTS, WORKER, assess, supported
 def read_worker(repo, parent, worker, sha):
     # 검색 결과에서 최신 실행을 고르지 않는다. dispatch가 반환한 번호와 출처를 매번 대조한다.
     data = json.loads(api(f"repos/{repo}/actions/runs/{worker}"))
-    if (not supported(repo, data) or data["path"] != WORKER or data["id"] != worker
-            or data["head_sha"] != sha or data["actor"]["login"] != "github-actions[bot]"
-            or data["display_title"] != f"Amigo workers · {parent}"):
-        raise ValueError("하위 실행의 출처·커밋·상위 실행 번호가 일치하지 않습니다.")
+    if data["id"] != worker or data["head_sha"] != sha:
+        raise ValueError("하위 실행 번호 또는 커밋 불일치")
+    # 등록 직후에는 GitHub가 run-name 대신 워크플로 이름을 돌려줄 수 있다.
+    # 대기 중에는 조회만 한다. 결과 채택 또는 재시도 직전 확정된 출처를 모두 검증한다.
+    if data["status"] == "completed":
+        if not supported(repo, data) or data["path"] != WORKER:
+            raise ValueError("하위 실행 저장소 또는 경로 불일치")
+        if data["actor"]["login"] != "github-actions[bot]":
+            raise ValueError("하위 실행 요청자 불일치")
+        if data["display_title"] != f"Amigo workers · {parent}":
+            raise ValueError("상위 실행 번호 불일치")
     return data
 
 

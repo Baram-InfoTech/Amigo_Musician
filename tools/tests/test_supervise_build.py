@@ -78,6 +78,14 @@ class ControllerTests(unittest.TestCase):
                 self.supervise(run_data(1, **field))
         self.write.assert_not_called()
 
+    def test_pending_title_is_not_final(self):
+        self.jobs.return_value = SUCCESS
+        self.supervise(run_data(1, None, display_title="Compile Amigo packages"),
+                       run_data(1, "success"))
+        self.write.assert_not_called()
+        with self.assertRaises(ValueError):
+            self.supervise(run_data(1, None, head_sha="other"))
+
     def test_missing_checks(self):
         self.jobs.return_value = SUCCESS[1:]
         with self.assertRaises(ValueError):
