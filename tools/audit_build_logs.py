@@ -6,9 +6,11 @@ import json
 import os
 from pathlib import Path
 import re
-import subprocess
 import sys
 import time
+
+from actions_runs import api, list_jobs
+from runner_retry import assess, supported
 
 ANSI = re.compile(r"\x1b\[[0-?]*[ -/]*[@-~]")
 STAMP = re.compile(r"^\d{4}-\d\d-\d\dT(\d\d:\d\d:\d\d)(?:\.\d+)?Z\s*")
@@ -67,41 +69,6 @@ def scan(lines):
     return findings
 
 
-def api(endpoint):
-    # gh가 인증과 로그 다운로드 리디렉션을 처리한다. 임시 URL과 원문은 출력하지 않는다.
-    command = ["gh", "api"]
-    if endpoint.endswith("/logs"):
-        # 색상 제어 코드가 포함된 로그도 파이프로만 수신하고, scan에서 지운다.
-        command.append("--allow-escape-sequences")
-    for delay in (0, 2, 6):
-        time.sleep(delay)
-        try:
-            result = subprocess.run([*command, endpoint], capture_output=True, timeout=60)
-        except subprocess.TimeoutExpired:
-            continue
-        if result.returncode == 0 and result.stdout.strip():
-            return result.stdout.decode("utf-8-sig", errors="replace")
-    raise RuntimeError("GitHub API 조회 실패")
-
-
-def list_jobs(base, run, attempt):
-    # 재실행 전의 실패 로그와 현재 차수의 성공 로그를 섞지 않는다.
-    url = f"{base}/runs/{run}/attempts/{attempt}/jobs"
-    jobs = {}
-    page = 1
-    while True:
-        data = json.loads(api(f"{url}?per_page=100&page={page}"))
-        for job in data["jobs"]:
-            if job["run_id"] != run or job["run_attempt"] != attempt or job["status"] != "completed":
-                raise ValueError("작업 실행 번호·차수·상태 불일치")
-            jobs[job["id"]] = job
-        if len(jobs) == data["total_count"] and jobs:
-            return list(jobs.values())
-        if len(data["jobs"]) < 100 or page * 100 >= data["total_count"]:
-            raise ValueError("작업 목록 누락")
-        page += 1
-
-
 def inspect_job(base, job):
     if job["conclusion"] == "skipped":
         return {}
@@ -111,11 +78,38 @@ def inspect_job(base, job):
         return {("error", "원본 로그 조회 실패"): Finding(1, 0, "")}
 
 
-def report(repo, run, attempt, conclusion, results):
+def automatic_retry(repo, data, jobs):
+    """재시도 대상이라는 예측만으로는 실패를 숨기지 않는다."""
+    if data["conclusion"] != "failure" or not supported(repo, data):
+        return False
+    targets, _ = assess(repo, data, jobs)
+    if not targets:
+        return False
+
+    # 두 워크플로는 동시에 시작한다. 최대 120초의 재시도 지연과 러너 대기를 감안한다.
+    # 과거 차수를 수동 검사할 때는 이미 기록된 다음 차수만 확인한다.
+    run, attempt = data["id"], data["run_attempt"]
+    url = f"repos/{repo}/actions/runs/{run}"
+    wait = os.getenv("GITHUB_EVENT_NAME") == "workflow_run"
+    deadline = time.monotonic() + 300
+    while True:
+        current = json.loads(api(url))
+        if current["run_attempt"] > attempt:
+            # 검사가 늦어져 여러 차수가 지났어도 바로 다음 차수의 요청자만 인정한다.
+            following = json.loads(api(f"{url}/attempts/{attempt + 1}"))
+            return (following["id"] == run and following["run_attempt"] == attempt + 1
+                    and following["head_sha"] == data["head_sha"]
+                    and (following.get("triggering_actor") or {}).get("login") == "github-actions[bot]")
+        if not wait or time.monotonic() >= deadline:
+            return False
+        time.sleep(10)
+
+
+def report(repo, run, attempt, conclusion, results, *, retrying=False):
     url = f"https://github.com/{repo}/actions/runs/{run}"
     totals = Counter()
     rows = []
-    skipped = failed = missing = 0
+    skipped = failed = missing = deferred = 0
     for job, findings in results:
         if job["conclusion"] == "skipped":
             skipped += 1
@@ -123,6 +117,12 @@ def report(repo, run, attempt, conclusion, results):
         # 작업 이름에도 외부 입력이 들어갈 수 있다. 로그 내용은 주석이나 Markdown으로 재출력하지 않는다.
         label = re.sub(r"[^a-zA-Z0-9가-힣 ./_()-]", " ", job["name"])[:90]
         link = f"{url}/job/{job['id']}"
+        if retrying and job["conclusion"] == "cancelled":
+            # 미배정 작업에는 원본 로그가 생기지 않는다. 누락 오류와 중복 집계하지 않는다.
+            deferred += 1
+            rows.append(f"| 경고 | [{label}]({link}) | 러너 미배정 · 자동 재시도 | — | — |")
+            print(f"::warning title={label}::러너 미배정 · {attempt + 1}차 자동 재시도 {link}")
+            continue
         severity = "warning"
         details = []
         if job["conclusion"] not in ("success", "neutral"):
@@ -130,7 +130,8 @@ def report(repo, run, attempt, conclusion, results):
             severity = "error"
             rows.append(f"| 오류 | [{label}]({link}) | 작업 {job['conclusion']} | — | — |")
         for (level, reason), item in findings.items():
-            if level == "error":
+            is_error = level == "error" and not retrying
+            if is_error:
                 severity = "error"
             where = f"{item.line}행 {item.clock}" if item.line else "—"
             if not item.line:
@@ -138,17 +139,21 @@ def report(repo, run, attempt, conclusion, results):
             else:
                 totals[level] += item.count
             details.append(f"{reason} {item.count}건" + (f" ({item.clock} UTC)" if item.clock else ""))
-            tag = "오류" if level == "error" else "경고"
+            tag = "오류" if is_error else "경고"
             rows.append(f"| {tag} | [{label}]({link}) | {reason} | {item.count} | {where} |")
         if details or severity == "error":
             detail = ", ".join(details)
             print(f"::{severity} title={label}::{job['conclusion']} {detail} {link}")
-    checked = len(results) - skipped - missing
+    checked = len(results) - skipped - missing - deferred
     summary = [
         f"## [실행 {run} · {attempt}차]({url}/attempts/{attempt}) 원본 로그 검사",
-        f"원래 실행 {conclusion} · 검사 {checked}개 · 생략 {skipped}개 · 조회 실패 {missing}개 · 실패/취소 등 {failed}개",
+        f"원래 실행 {conclusion} · 검사 {checked}개 · 생략 {skipped}개 · 조회 실패 {missing}개 · 실패/취소 등 {failed + deferred}개",
         f"**진단 행 기준 경고 {totals['warning']}건 · 오류 {totals['error']}건**",
     ]
+    if retrying:
+        summary.append(f"**중간 검사 · 러너 미배정 {deferred}개 경고** · "
+                       f"[{attempt + 1}차 자동 재시도]({url}/attempts/{attempt + 1})를 확인했습니다. "
+                       "이번 차수는 경고만 표시하고 최종 차수에서 전체 로그를 다시 판정합니다.")
     if missing:
         summary.append("**검사 불완전** · 로그를 읽은 작업만 집계했습니다.")
     if rows:
@@ -159,6 +164,8 @@ def report(repo, run, attempt, conclusion, results):
     if os.getenv("GITHUB_STEP_SUMMARY"):
         with Path(os.environ["GITHUB_STEP_SUMMARY"]).open("a", encoding="utf-8") as out:
             print(text, file=out)
+    if retrying:
+        return 0
     return int(bool(failed or missing or totals["error"] or conclusion not in ("success", "neutral", "skipped")))
 
 
@@ -171,9 +178,16 @@ def main(repo, run, attempt):
         raise ValueError("완료된 실행과 차수를 확인하세요.")
     attempt = data["run_attempt"]
     jobs = list_jobs(base, run, attempt)
+    retrying = automatic_retry(repo, data, jobs)
+
+    def inspect(job):
+        if retrying and job["conclusion"] == "cancelled":
+            return {}  # 러너가 없었으므로 로그 다운로드를 반복하지 않는다.
+        return inspect_job(base, job)
+
     with ThreadPoolExecutor(max_workers=4) as pool:
-        results = list(zip(jobs, pool.map(lambda job: inspect_job(base, job), jobs), strict=True))
-    return report(repo, run, attempt, data["conclusion"], results)
+        results = list(zip(jobs, pool.map(inspect, jobs), strict=True))
+    return report(repo, run, attempt, data["conclusion"], results, retrying=retrying)
 
 
 if __name__ == "__main__":

@@ -23,6 +23,7 @@ on:
 permissions:
   contents: read
   actions: read
+  checks: read
 
 jobs:
   audit:
@@ -33,11 +34,14 @@ jobs:
       - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
         with:
           persist-credentials: false
-          sparse-checkout: tools/audit_build_logs.py
+          sparse-checkout: |
+            tools/actions_runs.py
+            tools/audit_build_logs.py
+            tools/runner_retry.py
           sparse-checkout-cone-mode: false
       - name: Scan original job logs
         env:
           GH_TOKEN: ${{ github.token }}
           RUN_ID: ${{ github.event.workflow_run.id || inputs.run_id }}
           ATTEMPT: ${{ github.event.workflow_run.run_attempt || inputs.attempt }}
-        run: python3 -I tools/audit_build_logs.py "$RUN_ID" "$ATTEMPT"
+        run: python3 -Es tools/audit_build_logs.py "$RUN_ID" "$ATTEMPT"

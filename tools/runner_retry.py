@@ -4,7 +4,7 @@ import os
 from pathlib import Path
 import re
 
-from audit_build_logs import api, list_jobs
+from actions_runs import api, list_jobs
 
 MAX_ATTEMPTS = 5  # 첫 실행 포함. 사람이 요청한 재실행도 같은 한도를 사용한다.
 UNASSIGNED = "The job was not acquired by Runner of type hosted even after multiple attempts"
@@ -28,22 +28,33 @@ def build_job(path, name):
     ) is not None
 
 
+def supported(repo, data):
+    return ((data.get("head_repository") or {}).get("full_name") == repo
+            and data["head_branch"] == "main" and data["event"] == "workflow_dispatch"
+            and data["path"] in {BUILD, DRAFT, APPLE})
+
+
 def candidates(repo, run, attempt):
     base = f"repos/{repo}"
     data = json.loads(api(f"{base}/actions/runs/{run}/attempts/{attempt}"))
     if (data["id"] != run or data["run_attempt"] != attempt or data["status"] != "completed"
-            or data["head_repository"]["full_name"] != repo or data["head_branch"] != "main"
-            or data["event"] != "workflow_dispatch" or data["path"] not in {BUILD, DRAFT, APPLE}):
+            or not supported(repo, data)):
         raise ValueError("대상 빌드의 저장소·브랜치·실행 정보가 일치하지 않습니다.")
+    jobs = list_jobs(f"{base}/actions", run, attempt)
+    return assess(repo, data, jobs)
+
+
+def assess(repo, data, jobs):
+    """재시도 요청과 로그 검사가 같은 차수에 동일한 배정 실패 기준을 적용한다."""
     if data["conclusion"] != "failure":
         return [], "실패한 실행이 아님"
-    if attempt >= MAX_ATTEMPTS:
+    if data["run_attempt"] >= MAX_ATTEMPTS:
         return [], "재시도 한도 도달"
 
     # rerun-failed-jobs는 실패한 작업을 한꺼번에 다시 실행한다.
     # 한 건이라도 원인이 다르거나 불명확하면 요청 전체를 중단한다.
     targets = []
-    for job in list_jobs(f"{base}/actions", run, attempt):
+    for job in jobs:
         if data["path"] == DRAFT and job["name"] in {"sign", "draft"} and job["conclusion"] != "skipped":
             return [], "이미 서명 또는 초안 단계에 진입함"
         if job["conclusion"] in {"skipped", "success"}:
@@ -53,7 +64,7 @@ def candidates(repo, run, attempt):
             return [], "배정 전 취소 이외의 실패 또는 취소가 있음"
 
         # 대기열 지연 안내만으로 판단하지 않는다. 실제 배정 실패 주석이 필요하다.
-        notes = json.loads(api(f"{base}/check-runs/{job['id']}/annotations?per_page=100"))
+        notes = json.loads(api(f"repos/{repo}/check-runs/{job['id']}/annotations?per_page=100"))
         failures = [n["message"] for n in notes if n["annotation_level"] == "failure"]
         if len(notes) >= 100 or failures != [UNASSIGNED]:
             return [], "러너 배정 실패를 확정할 수 없음"
