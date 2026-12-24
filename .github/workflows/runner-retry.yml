@@ -1,0 +1,77 @@
+name: Retry unassigned Amigo builds
+run-name: Runner retry · ${{ github.event.workflow_run.id || inputs.run_id }} · ${{ github.event.workflow_run.run_attempt || 'dry run' }}
+on:
+  workflow_run:
+    workflows: [Build Amigo packages, Prepare Amigo release, Apple game engine runtimes]
+    branches: [main]
+    types: [completed]
+  workflow_dispatch:
+    inputs:
+      run_id:
+        description: '재시도 여부만 확인할 과거 빌드 번호 (최초 5개 차수)'
+        required: true
+        type: string
+
+permissions: {}
+
+jobs:
+  inspect:
+    if: >-
+      github.ref == 'refs/heads/main' &&
+      (github.event_name == 'workflow_dispatch' ||
+       (github.event.workflow_run.conclusion == 'failure' &&
+        github.event.workflow_run.event == 'workflow_dispatch' &&
+        github.event.workflow_run.head_repository.full_name == github.repository))
+    runs-on: ubuntu-24.04
+    timeout-minutes: 5
+    permissions:
+      contents: read
+      actions: read
+      checks: read
+    outputs:
+      retry: ${{ steps.plan.outputs.retry }}
+    steps:
+      # 판정에는 기본 브랜치의 스크립트와 GitHub 메타데이터만 사용한다.
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
+          sparse-checkout-cone-mode: false
+          sparse-checkout: |
+            tools/runner_retry.py
+            tools/audit_build_logs.py
+      - id: plan
+        env:
+          GH_TOKEN: ${{ github.token }}
+          RUN_ID: ${{ github.event.workflow_run.id || inputs.run_id }}
+          ATTEMPT: ${{ github.event.workflow_run.run_attempt }}
+        run: python3 -Es tools/runner_retry.py
+
+  retry:
+    needs: inspect
+    if: github.event_name == 'workflow_run' && needs.inspect.outputs.retry == 'true'
+    runs-on: ubuntu-24.04
+    timeout-minutes: 4
+    permissions:
+      actions: write
+    concurrency:
+      group: runner-retry-${{ github.event.workflow_run.id }}
+      cancel-in-progress: false
+    steps:
+      # 쓰기 권한이 있는 작업에서는 저장소 코드나 아티팩트를 실행하지 않는다.
+      - name: Retry failed build jobs once for this attempt
+        env:
+          GH_TOKEN: ${{ github.token }}
+          RUN_ID: ${{ github.event.workflow_run.id }}
+          ATTEMPT: ${{ github.event.workflow_run.run_attempt }}
+          HEAD_SHA: ${{ github.event.workflow_run.head_sha }}
+        run: |
+          set -euo pipefail
+          sleep "$((30 * ATTEMPT))"
+          endpoint="repos/$GITHUB_REPOSITORY/actions/runs/$RUN_ID"
+          current=$(gh api "$endpoint" --jq '[.run_attempt,.status,.conclusion,.head_sha] | join(" ")')
+          if [[ "$current" != "$ATTEMPT completed failure $HEAD_SHA" ]]; then
+            echo '이미 다른 차수가 시작되었거나 상태가 바뀌어 중단합니다.' >> "$GITHUB_STEP_SUMMARY"
+            exit 0
+          fi
+          gh api --method POST "$endpoint/rerun-failed-jobs" --silent
+          echo "[다음 실행 확인](https://github.com/$GITHUB_REPOSITORY/actions/runs/$RUN_ID)" >> "$GITHUB_STEP_SUMMARY"
