@@ -1,0 +1,43 @@
+name: Audit Amigo build logs
+run-name: Log audit · ${{ github.event.workflow_run.name || 'manual' }} · ${{ github.event.workflow_run.id || inputs.run_id }}
+on:
+  workflow_run:
+    workflows:
+      - Build Amigo packages
+      - Prepare Amigo release
+      - Apple game engine runtimes
+      - Launchpad PPA
+      - Publish Musician handbook
+      - Check multilingual README
+    types: [completed]
+  workflow_dispatch:
+    inputs:
+      run_id:
+        description: '검사할 Actions 실행 번호'
+        required: true
+        type: string
+      attempt:
+        description: '재실행 차수 (비우면 마지막 차수)'
+        type: string
+
+permissions:
+  contents: read
+  actions: read
+
+jobs:
+  audit:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 12
+    steps:
+      # workflow_run의 SHA는 기본 브랜치다. 검사 대상의 소스와 아티팩트는 실행하지 않는다.
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
+          sparse-checkout: tools/audit_build_logs.py
+          sparse-checkout-cone-mode: false
+      - name: Scan original job logs
+        env:
+          GH_TOKEN: ${{ github.token }}
+          RUN_ID: ${{ github.event.workflow_run.id || inputs.run_id }}
+          ATTEMPT: ${{ github.event.workflow_run.run_attempt || inputs.attempt }}
+        run: python3 -I tools/audit_build_logs.py "$RUN_ID" "$ATTEMPT"

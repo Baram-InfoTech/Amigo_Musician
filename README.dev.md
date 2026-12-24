@@ -563,6 +563,22 @@ bash tools/ci/register-signing.sh /path/to/amigo-android-release.p12
 
 `ANDROID_KEYSTORE_BASE64`는 줄바꿈 없는 PKCS12 Base64, `ANDROID_STORE_PASSWORD`는 저장소 암호, `GPG_PRIVATE_KEY`는 ASCII armor 형식의 릴리스 전용 비밀키, `GPG_PASSPHRASE`는 그 암호입니다. PC의 다른 개인 키를 함께 내보내지 마세요. 인증서 교체 시 새 지문과 기존 설치본의 업데이트 가능 여부를 먼저 확인하세요.
 
+**빌드 원본 로그 검사**
+
+앱·엔진 패키지, 릴리스 준비, Apple 단독 빌드, Launchpad PPA, 매뉴얼, README 워크플로가 끝나면 [Audit Amigo build logs](.github/workflows/build-log-audit.yml)가 자동 실행됩니다. 실패하거나 취소된 실행도 검사합니다. 서명 승인 대기가 있는 워크플로는 전체 실행이 끝난 다음에 검사합니다.
+
+1. **Actions → Audit Amigo build logs** 에서 원래 실행 번호가 붙은 검사를 엽니다.
+2. **Summary** 에서 경고와 오류의 종류, 건수, 첫 발생 시각(UTC)을 확인합니다. 작업 링크를 열고 해당 시각을 찾으세요. 행 번호는 원본 작업 로그 전체를 기준으로 합니다.
+3. 경고는 노란 주석으로 표시합니다. 오류, 작업 실패·취소, 로그 조회 실패는 검사만 실패시킵니다. 이 검사는 서명·배포를 취소하거나 다시 실행하지 않습니다.
+
+이전 실행을 다시 검사하려면 **Run workflow** 에 실행 번호와 선택 사항인 재시도 차수를 입력합니다. 아래 예시는 같은 검사를 GitHub CLI로 요청합니다.
+
+~~~bash
+gh workflow run build-log-audit.yml --ref main -f run_id=51607853584 -f attempt=2
+~~~
+
+검사기는 지정한 차수의 작업별 원본 로그에서 알려진 진단 문구를 찾습니다. 같은 원인이 여러 줄에 나타나면 진단 행 수로 표시하며, GitHub의 자체 주석 수와 다를 수 있습니다. 건너뛴 작업은 집계하지 않습니다. 로그가 만료되거나 조회되지 않으면 불완전한 검사로 표시합니다. 검사에는 Actions·소스 읽기 권한만 사용하며, 원본 로그 본문과 다운로드 URL을 보고서에 복사하지 않습니다.
+
 **실행과 검토**
 
 - 무서명 시험은 `gh workflow run release-draft.yml --ref main`으로 실행합니다. 입력을 모두 비우면 [공통 빌드](.github/workflows/release-build.yml)와 검증까지만 수행합니다.
