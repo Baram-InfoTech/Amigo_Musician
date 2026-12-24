@@ -1,10 +1,27 @@
 name: Publish Musician handbook
-run-name: Publish handbook · ${{ inputs.release_tag || github.ref_name }}
+run-name: Handbook · ${{ inputs.release_tag || inputs.mode || 'refresh' }} · ${{ github.ref_name }}
 on:
+  push:
+    branches: [main]
+    paths:
+      - 'docs/guide/**'
+      - 'tools/build-guide.py'
+      - 'android/assets/languages.js'
+      - 'examples/**'
+      - 'engines/Samples/**'
+      - 'samples/modules/**'
+      - 'samples/instruments/Amigo-Tracker-Originals.ami'
+      - 'MUSIC.md'
+      - 'LICENSE'
   workflow_dispatch:
     inputs:
+      mode:
+        description: 'pages = 사이트만, check = 읽기 전용 비교, refresh = 사이트와 최신 릴리스'
+        type: choice
+        options: [pages, check, refresh]
+        default: pages
       release_tag:
-        description: "릴리스 태그 (비우면 main의 현재 문서)"
+        description: "릴리스 태그 (pages 전용, 비우면 main의 현재 문서)"
         type: string
       release_sha:
         description: "공개 시점 커밋 (자동 배포에서 전달)"
@@ -13,43 +30,153 @@ on:
 permissions:
   contents: read
 
-concurrency:
-  group: musician-handbook-pages
-  cancel-in-progress: false
-
 jobs:
   build:
-    if: github.ref == 'refs/heads/main'
-    runs-on: ubuntu-latest
+    if: github.ref == 'refs/heads/main' && github.repository == 'Baram-InfoTech/Amigo_Musician'
+    runs-on: ubuntu-24.04
     steps:
-      - uses: actions/checkout@v6
+      - uses: actions/checkout@d23441a48e516b6c34aea4fa41551a30e30af803
         with:
           ref: ${{ inputs.release_tag && format('refs/tags/{0}', inputs.release_tag) || github.sha }}
           persist-credentials: false
       - name: Verify release source
         env:
           EXPECTED_SHA: ${{ inputs.release_sha }}
+          TAG: ${{ inputs.release_tag }}
+          MODE: ${{ inputs.mode }}
         run: |
-          # 공개 후 태그가 이동했다면 다른 버전을 배포하지 않는다.
+          test -z "$TAG" || test "${MODE:-pages}" = pages
           actual=$(git rev-parse HEAD)
           echo "Handbook source: $actual"
           test -z "$EXPECTED_SHA" || test "$actual" = "$EXPECTED_SHA"
       - run: python3 tools/build-guide.py --publish
         env:
           AMIGO_SUPPORT_EMAIL: ${{ secrets.AMIGO_SUPPORT_EMAIL }}
-      - uses: actions/upload-pages-artifact@v4
+      - name: Test offline pages and package the same files
+        if: github.event_name == 'push' || inputs.mode == 'check' || inputs.mode == 'refresh'
+        run: |
+          npm install --ignore-scripts --prefix "$RUNNER_TEMP/test" playwright@1.63.0
+          NODE_PATH="$RUNNER_TEMP/test/node_modules" node tools/test-guide.cjs build/musician-guide "" "$(command -v google-chrome)"
+          cd build
+          python3 -m zipfile -c amigo-handbook.zip musician-guide
+      - if: github.event_name == 'push' || inputs.mode == 'check' || inputs.mode == 'refresh'
+        uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9
+        with:
+          name: offline-handbook
+          path: build/amigo-handbook.zip
+          if-no-files-found: error
+          compression-level: 0
+          retention-days: 3
+          overwrite: true
+      - if: inputs.mode != 'check'
+        uses: actions/upload-pages-artifact@v4
         with:
           path: build/musician-guide
+
   deploy:
+    if: inputs.mode != 'check'
     needs: build
-    runs-on: ubuntu-latest
+    runs-on: ubuntu-24.04
+    # 서명 승인 대기가 다음 Pages 배포를 막지 않도록 이 작업만 직렬화한다.
+    concurrency:
+      group: musician-handbook-pages
+      cancel-in-progress: false
     permissions:
+      contents: read
       pages: write
       id-token: write
     environment:
       name: github-pages
       url: ${{ steps.publish.outputs.page_url }}
     steps:
+      - if: github.event_name == 'push' || inputs.mode == 'refresh'
+        uses: actions/checkout@d23441a48e516b6c34aea4fa41551a30e30af803
+        with:
+          persist-credentials: false
+      - name: Prevent an older push from replacing newer pages
+        if: github.event_name == 'push' || inputs.mode == 'refresh'
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: python3 tools/refresh_handbook.py source
       - name: Publish
         id: publish
         uses: actions/deploy-pages@v4
+
+  plan:
+    needs: [build, deploy]
+    if: >-
+      !cancelled() && needs.build.result == 'success' &&
+      (inputs.mode == 'check' || (needs.deploy.result == 'success' &&
+      (github.event_name == 'push' || inputs.mode == 'refresh')))
+    runs-on: ubuntu-24.04
+    outputs:
+      state: ${{ steps.compare.outputs.state }}
+      checksum: ${{ steps.compare.outputs.checksum }}
+    steps:
+      - uses: actions/checkout@d23441a48e516b6c34aea4fa41551a30e30af803
+        with:
+          persist-credentials: false
+      - uses: actions/download-artifact@9000827ccba6bdab643e8b6fd33ac0654aef8333
+        with:
+          name: offline-handbook
+          path: handbook
+      - id: compare
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: python3 tools/refresh_handbook.py plan
+
+  sign:
+    needs: plan
+    if: needs.plan.outputs.state != '' && (github.event_name == 'push' || inputs.mode == 'refresh')
+    runs-on: ubuntu-24.04
+    environment: release-signing
+    steps:
+      - uses: actions/checkout@d23441a48e516b6c34aea4fa41551a30e30af803
+        with:
+          persist-credentials: false
+      - uses: actions/download-artifact@9000827ccba6bdab643e8b6fd33ac0654aef8333
+        with:
+          name: offline-handbook
+          path: handbook
+      - name: Recheck approved inputs and sign only the checksum list
+        env:
+          GH_TOKEN: ${{ github.token }}
+          EXPECTED_STATE: ${{ needs.plan.outputs.state }}
+          EXPECTED_SUMS: ${{ needs.plan.outputs.checksum }}
+          GPG_PRIVATE_KEY: ${{ secrets.GPG_PRIVATE_KEY }}
+          GPG_PASSPHRASE: ${{ secrets.GPG_PASSPHRASE }}
+        run: python3 tools/refresh_handbook.py sign
+      - uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9
+        with:
+          name: handbook-signature
+          path: handbook/SHA256SUMS.asc
+          if-no-files-found: error
+          retention-days: 3
+          overwrite: true
+
+  publish:
+    needs: [plan, sign]
+    runs-on: ubuntu-24.04
+    permissions:
+      contents: write
+    concurrency:
+      group: musician-handbook-assets
+      cancel-in-progress: false
+    steps:
+      - uses: actions/checkout@d23441a48e516b6c34aea4fa41551a30e30af803
+        with:
+          persist-credentials: false
+      - uses: actions/download-artifact@9000827ccba6bdab643e8b6fd33ac0654aef8333
+        with:
+          name: offline-handbook
+          path: handbook
+      - uses: actions/download-artifact@9000827ccba6bdab643e8b6fd33ac0654aef8333
+        with:
+          name: handbook-signature
+          path: handbook
+      - name: Verify and replace only the handbook, checksums and signature
+        env:
+          GH_TOKEN: ${{ github.token }}
+          EXPECTED_STATE: ${{ needs.plan.outputs.state }}
+          EXPECTED_SUMS: ${{ needs.plan.outputs.checksum }}
+        run: python3 tools/refresh_handbook.py publish

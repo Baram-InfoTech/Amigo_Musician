@@ -25,6 +25,31 @@ def android(name):
     return Path(os.environ["ANDROID_HOME"]) / "build-tools/36.0.0" / name
 
 
+def sign_manifest(sums, key, phrase, *, export_key=False):
+    """문서 갱신과 정식 빌드에서 같은 키를 사용하고 암호는 표준 입력으로만 넘긴다."""
+    require(key and phrase, "GPG 서명 키와 암호가 필요합니다.")
+    with tempfile.TemporaryDirectory() as temp:
+        env = dict(os.environ, GNUPGHOME=temp)
+        try:
+            run("gpg", "--batch", "--import", data=key.encode(), env=env)
+            if export_key:
+                (sums.parent / SIGNATURES[2]).write_bytes(
+                    run("gpg", "--batch", "--armor", "--export", GPG_FINGERPRINT, env=env))
+            run("gpg", "--batch", "--pinentry-mode", "loopback", "--passphrase-fd", "0",
+                "--armor", "--detach-sign", "--local-user", GPG_FINGERPRINT + "!", sums,
+                data=phrase.encode() + b"\n", env=env)
+        finally:
+            subprocess.run(["gpgconf", "--kill", "gpg-agent"], env=env, check=False)
+
+
+def verify_manifest(public_key, sums):
+    with tempfile.TemporaryDirectory() as temp:
+        ring = Path(temp) / "verify.gpg"
+        run("gpg", "--batch", "--dearmor", "--output", ring, public_key)
+        status = run("gpgv", "--keyring", ring, "--status-fd", "1", sums.with_suffix(".asc"), sums)
+        require(b"[GNUPG:] VALIDSIG " + GPG_FINGERPRINT.encode() + b" " in status, "GPG 서명 지문 불일치")
+
+
 def sign(release, work):
     # 환경값을 꺼내고 자식 프로세스에는 필요한 값만 전달한다. 로컬 시험 키로 대체하지 않는다.
     store, password, key, phrase = [os.environ.pop(k) for k in (
@@ -44,25 +69,17 @@ def sign(release, work):
     run(android("apksigner"), "sign", "--ks", keystore, "--ks-key-alias", "amigo",
         "--ks-pass", "env:KEY_PASS", "--key-pass", "env:KEY_PASS", "--v4-signing-enabled", "false",
         "--out", SIGNED / after[-1], DIST / before[-1], env=dict(os.environ, KEY_PASS=password))
-    # GPG 받는 쪽과 같은 지문을 고정한다. 암호는 명령행이나 파일에 쓰지 않는다.
-    run("gpg", "--batch", "--import", data=key.encode())
-    (SIGNED / "amigo-release-public.asc").write_bytes(run("gpg", "--batch", "--armor", "--export", GPG_FINGERPRINT))
     sums = SIGNED / "SHA256SUMS"
     sums.write_text(checksums(SIGNED, after))
-    run("gpg", "--batch", "--pinentry-mode", "loopback", "--passphrase-fd", "0",
-        "--armor", "--detach-sign", "--local-user", GPG_FINGERPRINT + "!", sums,
-        data=phrase.encode() + b"\n")
+    sign_manifest(sums, key, phrase, export_key=True)
 
 
-def verify(release, work):
+def verify(release):
     names = packages(release.version, True)
     check_files(SIGNED, names + SIGNATURES)
     sums = SIGNED / "SHA256SUMS"
     require(sums.read_text() == checksums(SIGNED, names), "SHA256SUMS 불일치")
-    ring = work / "verify.gpg"
-    run("gpg", "--batch", "--dearmor", "--output", ring, SIGNED / "amigo-release-public.asc")
-    status = run("gpgv", "--keyring", ring, "--status-fd", "1", SIGNED / "SHA256SUMS.asc", sums)
-    require(b"[GNUPG:] VALIDSIG " + GPG_FINGERPRINT.encode() + b" " in status, "GPG 서명 지문 불일치")
+    verify_manifest(SIGNED / SIGNATURES[2], sums)
     apk = SIGNED / names[-1]
     run(android("zipalign"), "-P", "16", "-c", "4", apk)
     info = run(android("aapt"), "dump", "badging", apk).decode().splitlines()[0]
@@ -79,16 +96,12 @@ def main():
     release = Release.read((ROOT / "release.toml").read_text())
     check(ROOT, release.version)
     os.umask(0o077)
-    with tempfile.TemporaryDirectory() as tmp:
-        os.environ["GNUPGHOME"] = tmp
-        try:
-            if sys.argv[1:] == ["--sign"]:
-                sign(release, Path(tmp))
-            elif sys.argv[1:] != ["--verify"]:
-                sys.exit("usage: release_sign.py --sign|--verify")
-            verify(release, Path(tmp))
-        finally:
-            subprocess.run(["gpgconf", "--kill", "gpg-agent"], check=False)
+    if sys.argv[1:] == ["--sign"]:
+        with tempfile.TemporaryDirectory() as tmp:
+            sign(release, Path(tmp))
+    elif sys.argv[1:] != ["--verify"]:
+        sys.exit("usage: release_sign.py --sign|--verify")
+    verify(release)
 
 
 if __name__ == "__main__":

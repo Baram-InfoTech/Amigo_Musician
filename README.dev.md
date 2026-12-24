@@ -420,6 +420,27 @@ gh workflow run release-guide.yml --ref main -f release_tag=0.2.0-alpha
 GitHub 웹이나 개인 인증으로 실행한 CLI에서 공개하면 [release.published](https://docs.github.com/en/actions/reference/workflows-and-actions/events-that-trigger-workflows#release) 이벤트가 발생합니다. 나중에 Actions의 기본 `GITHUB_TOKEN`으로 릴리스까지 자동화한다면 [후속 실행 제한](https://docs.github.com/en/actions/how-tos/write-workflows/choose-when-workflows-run/trigger-a-workflow#triggering-a-workflow-from-a-workflow)이 있으므로 공개 직후 위 재배포 명령도 호출해야 합니다.
 
 
+#### main의 문서 수정과 오프라인 설명서 동기화
+
+매뉴얼이나 튜토리얼을 수정했다면 `python3 tools/build-guide.py --refresh`로 생성한 HTML과 README를 원문과 함께 커밋하세요. `main`에 문서·예제 변경을 푸시하면 **Publish Musician handbook**이 다음 순서로 실행됩니다.
+
+1. 26개 언어와 튜토리얼을 브라우저로 검사하고 같은 결과물에서 Pages 사이트와 오프라인 ZIP을 만듭니다. Pages는 서명 승인을 기다리지 않고 배포됩니다.
+2. 초안을 제외하고 공개 일시가 가장 최근인 릴리스 한 건을 선택합니다. 알파와 베타도 포함합니다. 공개판이 없거나 태그의 제품 버전이 `release.toml`과 다르거나 릴리스가 잠겨 있으면 첨부 파일은 유지합니다.
+3. 기존 GPG 서명과 GitHub가 제공하는 모든 패키지의 SHA-256을 대조합니다. ZIP 내부의 경로와 파일 내용이 같으면 압축 시각이 달라도 승인 요청 없이 끝납니다.
+4. 내용이 다르면 Actions의 **plan** 요약에서 대상 태그, 문서 커밋, 변경 전후 지문을 확인하고 **Review deployments → release-signing → Approve and deploy**를 한 번 선택합니다. 기존 GPG 키와 암호만 사용합니다. Android 키는 필요하지 않습니다.
+5. 승인 뒤 최신 공개판과 첨부 파일, 문서 변경 여부를 다시 확인합니다. 쓰기 권한이 없는 작업에서 서명하고, 별도 작업에서 공개키로 검증한 뒤 `amigo-handbook.zip`, `SHA256SUMS`, `SHA256SUMS.asc`만 교체합니다. 태그와 앱·엔진 패키지, 기존 공개키는 유지합니다.
+
+수동 실행할 때는 `release_tag`를 비우세요. 아래 두 명령 중 목적에 맞는 하나만 실행합니다. 기본값 `pages`는 사이트만 배포하며 기존 릴리스 공개 이벤트도 이 경로를 사용합니다.
+
+```sh
+# 사이트와 릴리스에 쓰지 않고 빌드, 브라우저 검사, 기존 서명과 내용 비교까지 실행
+gh workflow run musician-guide.yml --ref main -f mode=check
+# 승인이 만료되거나 더 새 문서가 올라온 경우 현재 main으로 다시 배포
+gh workflow run musician-guide.yml --ref main -f mode=refresh
+```
+
+승인용 산출물은 3일간 보관합니다. 서명 오류나 지문 불일치가 발생하면 기존 공개 파일을 먼저 확인하세요. 교체는 여러 번의 API 요청을 사용하므로 전환 중에는 다운로드한 목록과 파일이 잠시 다를 수 있습니다. 업로드와 교체 중 오류가 나면 원상 복구를 시도합니다. 실행 강제 종료나 통신 장애 후 `refresh-…` 파일이 남으면 추가 교체가 차단됩니다. 이때 이전 파일은 `refresh-…-old-원래이름`으로 보관됩니다. 기존 공개키로 서명과 체크섬이 맞는 세 파일을 확인해 원래 이름을 복구하고 잔여 파일을 정리한 뒤 다시 검사하세요.
+
 ## 공개 파일 규격과 가져오기
 
 [공개 규격 1 한눈에 보기 / Format index](docs/file-formats.md)에서 파일 식별 방법, 함께 배포할 파일과 예제를 확인하세요.
