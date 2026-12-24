@@ -1,290 +1,98 @@
 {
   "ja": [
     "使い方",
-    "チュートリアル",
-    "First Light を開き、左の楽器一覧で Bell keys を確認します。",
-    "Q を C4 に設定し、Q、E、T の順に押して音を聴きます。",
-    "チャンネル 02 を追加し、同じ Bell keys を割り当てます。",
-    "0 拍から録音し、Q、E、T を 1 拍ずつ弾いて停止します。",
-    "G4 の開始を 2.5 拍に移動し、右端をドラッグして長さを 1 拍にします。",
-    "元の曲を残すため、別名で保存します。",
-    "編集履歴は曲と同じ場所に同じ名前で保存します。",
-    "0～4 拍を選択し、全チャンネルをステレオ WAV に書き出します。"
+    "チュートリアル"
   ],
   "zh-Hans": [
     "使用手册",
-    "入门教程",
-    "打开 First Light，在乐器列表中找到 Bell keys。",
-    "把 Q 设为 C4，依次按下并松开 Q、E、T。",
-    "添加通道 02，也为它选择 Bell keys。",
-    "从第 0 拍开始录音，每拍弹一个音，依次弹 Q、E、T 后停止。",
-    "把 G4 移到第 2.5 拍，拖动右端将时值调为一拍。",
-    "换个文件名保存，保留原曲。",
-    "把编辑历史保存到乐曲所在文件夹，使用相同的主文件名。",
-    "选择第 0 到 4 拍，将完整混音导出为立体声 WAV。"
+    "入门教程"
   ],
   "zh-Hant": [
     "使用手冊",
-    "入門教學",
-    "開啟 First Light，在樂器清單找到 Bell keys。",
-    "將 Q 設為 C4，依序按下並放開 Q、E、T。",
-    "新增通道 02，同樣選用 Bell keys。",
-    "從第 0 拍開始錄音，每拍彈一個音，依序彈 Q、E、T 後停止。",
-    "將 G4 移到第 2.5 拍，拖曳右端把長度調成一拍。",
-    "另存新檔，保留原曲。",
-    "將編輯歷程存到樂曲所在資料夾，使用相同的主檔名。",
-    "選取第 0 到 4 拍，將完整混音匯出為立體聲 WAV。"
+    "入門教學"
   ],
   "es": [
     "Manual",
-    "Tutorial",
-    "Abre First Light y busca Bell keys en la lista de instrumentos.",
-    "Asigna C4 a Q. Pulsa y suelta Q, E y T en orden.",
-    "Añade el canal 02 y asígnale también Bell keys.",
-    "Graba desde el pulso 0. Toca Q, E y T a un pulso de distancia y detén la grabación.",
-    "Mueve G4 al pulso 2,5 y arrastra el extremo derecho hasta que dure un pulso.",
-    "Guarda la canción con otro nombre para conservar el original.",
-    "Guarda el historial junto a la canción con el mismo nombre base.",
-    "Selecciona los pulsos del 0 al 4 y exporta la mezcla completa en WAV estéreo."
+    "Tutorial"
   ],
   "vi": [
     "Hướng dẫn",
-    "Thực hành",
-    "Mở First Light và tìm Bell keys trong danh sách nhạc cụ.",
-    "Đặt Q là C4. Lần lượt nhấn rồi thả Q, E và T.",
-    "Thêm kênh 02 và cũng chọn Bell keys cho kênh này.",
-    "Thu từ phách 0. Chơi Q, E, T cách nhau một phách rồi dừng.",
-    "Kéo G4 đến phách 2,5 rồi kéo mép phải để nốt dài một phách.",
-    "Lưu bài với tên khác để giữ bản gốc.",
-    "Lưu lịch sử chỉnh sửa cùng thư mục và cùng tên gốc với bài nhạc.",
-    "Chọn từ phách 0 đến 4 và xuất bản phối đầy đủ thành WAV stereo."
+    "Thực hành"
   ],
   "id": [
     "Panduan",
-    "Tutorial",
-    "Buka First Light dan cari Bell keys di daftar instrumen.",
-    "Atur Q ke C4. Tekan dan lepas Q, E, lalu T.",
-    "Tambahkan kanal 02 dan gunakan Bell keys juga di kanal itu.",
-    "Rekam dari ketukan 0. Mainkan Q, E, T dengan jarak satu ketukan lalu hentikan rekaman.",
-    "Geser G4 ke ketukan 2,5 dan tarik ujung kanan hingga durasinya satu ketukan.",
-    "Simpan lagu dengan nama lain agar berkas asli tetap ada.",
-    "Simpan riwayat penyuntingan di folder yang sama dengan nama dasar yang sama.",
-    "Pilih ketukan 0 sampai 4 dan ekspor seluruh hasil miks sebagai WAV stereo."
+    "Tutorial"
   ],
   "de": [
     "Handbuch",
-    "Übung",
-    "Öffne First Light und suche Bell keys in der Instrumentenliste.",
-    "Stelle Q auf C4. Drücke nacheinander Q, E und T und lasse jede Taste wieder los.",
-    "Füge Kanal 02 hinzu und weise ihm ebenfalls Bell keys zu.",
-    "Starte die Aufnahme bei Schlag 0. Spiele Q, E und T im Abstand von je einem Schlag und stoppe die Aufnahme.",
-    "Verschiebe G4 auf Schlag 2,5. Ziehe die rechte Kante, bis die Note einen Schlag lang ist.",
-    "Speichere den Song unter einem neuen Namen, um das Original zu behalten.",
-    "Speichere den Verlauf mit demselben Basisnamen neben dem Song.",
-    "Wähle Schlag 0 bis 4 und exportiere die gesamte Mischung als Stereo-WAV."
+    "Übung"
   ],
   "fr": [
     "Manuel",
-    "Tutoriel",
-    "Ouvrez First Light et repérez Bell keys dans la liste des instruments.",
-    "Réglez Q sur C4. Appuyez sur Q, E puis T en relâchant chaque touche.",
-    "Ajoutez le canal 02 et affectez-lui aussi Bell keys.",
-    "Enregistrez à partir du temps 0. Jouez Q, E et T à un temps d’intervalle puis arrêtez.",
-    "Placez G4 au temps 2,5 et faites glisser le bord droit pour obtenir une durée d’un temps.",
-    "Enregistrez le morceau sous un autre nom pour conserver l’original.",
-    "Enregistrez l’historique dans le même dossier, avec le même nom de base.",
-    "Sélectionnez les temps 0 à 4 et exportez le mixage complet en WAV stéréo."
+    "Tutoriel"
   ],
   "ar": [
     "دليل الاستخدام",
-    "درس عملي",
-    "افتح First Light وابحث عن Bell keys في قائمة الآلات.",
-    "اضبط Q على C4 ثم اضغط على Q و E و T بالتتابع وارفع إصبعك بعد كل ضغطة.",
-    "أضف القناة 02 واختر لها أيضًا Bell keys.",
-    "ابدأ التسجيل عند النبضة 0 واعزف Q ثم E ثم T بفاصل نبضة واحدة ثم أوقف التسجيل.",
-    "انقل G4 إلى النبضة 2.5 واسحب حافتها اليمنى لتستمر نبضة واحدة.",
-    "احفظ المقطوعة باسم جديد للاحتفاظ بالأصل.",
-    "احفظ سجل التعديلات بجانب المقطوعة بنفس الاسم الأساسي.",
-    "حدّد المقطع من النبضة 0 إلى 4 وصدّر المزيج الكامل بصيغة WAV ستيريو."
+    "درس عملي"
   ],
   "he": [
     "מדריך",
-    "תרגול",
-    "פתחו את First Light ומצאו את Bell keys ברשימת הכלים.",
-    "הגדירו את Q בתור C4. לחצו ושחררו את Q, E ואז T.",
-    "הוסיפו את ערוץ 02 ובחרו גם עבורו את Bell keys.",
-    "הקליטו מפעימה 0. נגנו Q, E ואז T בהפרש של פעימה ועצרו.",
-    "הזיזו את G4 לפעימה 2.5 וגררו את הקצה הימני לאורך של פעימה אחת.",
-    "שמרו את השיר בשם חדש כדי לשמור על המקור.",
-    "שמרו את היסטוריית העריכה באותה תיקייה ובאותו שם בסיס.",
-    "בחרו את פעימות 0 עד 4 וייצאו את המיקס המלא לקובץ WAV בסטריאו."
+    "תרגול"
   ],
   "ca": [
     "Manual",
-    "Tutorial",
-    "Obre First Light i cerca Bell keys a la llista d’instruments.",
-    "Assigna C4 a Q. Prem i deixa anar Q, E i T per ordre.",
-    "Afegeix el canal 02 i assigna-hi també Bell keys.",
-    "Grava des del temps 0. Toca Q, E i T amb un temps de separació i atura la gravació.",
-    "Mou G4 al temps 2,5 i arrossega la vora dreta fins que duri un temps.",
-    "Desa la peça amb un altre nom per conservar l’original.",
-    "Desa l’historial al costat de la peça amb el mateix nom de base.",
-    "Selecciona els temps del 0 al 4 i exporta la mescla completa en WAV estèreo."
+    "Tutorial"
   ],
   "cy": [
     "Llawlyfr",
-    "Gwers",
-    "Agorwch First Light a chwiliwch am Bell keys yn y rhestr offerynnau.",
-    "Gosodwch Q i C4. Pwyswch a rhyddhewch Q, E a T yn eu tro.",
-    "Ychwanegwch sianel 02 a dewiswch Bell keys eto.",
-    "Recordiwch o guriad 0. Chwaraewch Q, E a T un curiad ar wahân ac yna stopiwch.",
-    "Symudwch G4 i guriad 2.5 a llusgwch yr ymyl dde nes ei fod yn para un curiad.",
-    "Cadwch y gân dan enw newydd er mwyn cadw’r gwreiddiol.",
-    "Cadwch yr hanes yn yr un ffolder â’r gân gyda’r un enw sylfaenol.",
-    "Dewiswch guriadau 0 i 4 ac allforiwch y cymysgedd cyfan fel WAV stereo."
+    "Gwers"
   ],
   "eu": [
     "Eskuliburua",
-    "Tutoriala",
-    "Ireki First Light eta bilatu Bell keys instrumentuen zerrendan.",
-    "Ezarri C4 Q teklan. Sakatu eta askatu Q, E eta T hurrenez hurren.",
-    "Gehitu 02 kanala eta hautatu Bell keys hor ere.",
-    "Hasi grabatzen 0 pultsuan. Jo Q, E eta T pultsu bateko tartearekin eta gelditu.",
-    "Eraman G4 2,5 pultsura. Arrastatu eskuineko ertza pultsu bat iraun arte.",
-    "Gorde abestia beste izen batekin jatorrizkoa mantentzeko.",
-    "Gorde historia abestiaren karpeta berean, oinarri-izen berarekin.",
-    "Hautatu 0 eta 4 arteko tartea eta esportatu nahasketa osoa WAV estereo gisa."
+    "Tutoriala"
   ],
   "is": [
     "Handbók",
-    "Æfing",
-    "Opnaðu First Light og finndu Bell keys í hljóðfæralistanum.",
-    "Stilltu Q á C4. Ýttu á Q, E og T í röð og slepptu hverjum takka.",
-    "Bættu við rás 02 og veldu Bell keys fyrir hana líka.",
-    "Byrjaðu upptöku á slagi 0. Spilaðu Q, E og T með einu slagi á milli og stöðvaðu upptökuna.",
-    "Færðu G4 á slag 2,5 og dragðu hægri brúnina þar til nótan varir í eitt slag.",
-    "Vistaðu lagið undir nýju nafni til að halda frumritinu.",
-    "Vistaðu breytingasöguna í sömu möppu með sama grunnheiti.",
-    "Veldu slög 0 til 4 og flyttu alla blönduna út sem WAV í víðómi."
+    "Æfing"
   ],
   "mi": [
     "Pukapuka ārahi",
-    "Akoranga",
-    "Whakatuwheratia a First Light, kimihia a Bell keys i te rārangi taonga puoro.",
-    "Whakaritea a Q ki C4. Pēhia, tukuna hoki ngā pātuhi Q, E, T.",
-    "Tāpirihia te hongere 02, kōwhiria anō a Bell keys.",
-    "Tīmatahia te hopu i te taki 0. Whakatangihia a Q, E, T kia kotahi te taki i waenganui, kātahi ka whakamutua.",
-    "Nekehia a G4 ki te taki 2.5. Tōia te taha matau kia kotahi te taki te roa.",
-    "Tiakina te waiata ki tētahi ingoa hou kia mau tonu te mea taketake.",
-    "Tiakina te hītori ki te kōpaki kotahi, ki taua ingoa anō.",
-    "Kōwhiria ngā taki 0 ki te 4, ka kaweake i te ranunga katoa hei WAV tīwharawhara."
+    "Akoranga"
   ],
   "yue": [
     "使用手冊",
-    "教學",
-    "開啟 First Light，喺樂器清單搵 Bell keys。",
-    "將 Q 設做 C4，順住撳 Q、E、T，每次撳完放手。",
-    "加多個 02 聲道，亦都揀 Bell keys。",
-    "由第 0 拍開始錄，每隔一拍彈 Q、E、T，跟住停止錄音。",
-    "將 G4 拉去第 2.5 拍，拉右邊直到個音有一拍咁長。",
-    "改個名另存首歌，保留原曲。",
-    "將編輯記錄用同一個主檔名儲喺首歌隔籬。",
-    "揀第 0 至 4 拍，將成個混音匯出做立體聲 WAV。"
+    "教學"
   ],
   "nan": [
     "Sú-iōng chhiú-chheh",
-    "Kàu-ha̍k",
-    "Phah-khui First Light, tī ga̍k-khì toaⁿ chhōe Bell keys.",
-    "Q siat chò C4. Chiàu sū án Q, E, T, koh pang-khui.",
-    "Ke tē 02 ê im-tō, mā kéng Bell keys.",
-    "Tùi tē 0 phah khai-sí lo̍k-im. Chi̍t phah án chi̍t ê, Q, E, T, koh thêng.",
-    "Kā G4 sóa kàu tē 2.5 phah, thoa iū-pêng hō͘ i tn̂g chi̍t phah.",
-    "Ēng sin ê miâ chûn koa, lâu goân-pún.",
-    "Li̍k-sú kap koa chûn tī kâng chi̍t ê chu-liāu-ngeh, ēng kâng ê miâ.",
-    "Kéng tē 0 kàu 4 phah, choân-pō͘ hūn-im chuán chhut chò stereo WAV."
+    "Kàu-ha̍k"
   ],
   "ain": [
     "マニュアル",
-    "レッスン",
-    "First Light を開き、楽器一覧で Bell keys を確認。",
-    "Q = C4 に設定し、Q、E、T の順に押して離す。",
-    "チャンネル 02 を追加し、同じ Bell keys を選択。",
-    "0 拍から録音。Q、E、T を 1 拍ずつ弾いて停止。",
-    "G4 を 2.5 拍へ移動。右端を引いて長さを 1 拍にする。",
-    "別名 my-first-take.amm で保存。",
-    "曲と同じ場所に my-first-take.amr を保存。",
-    "0〜4 拍のミックスをステレオ WAV に書き出す。"
+    "レッスン"
   ],
   "ceb": [
     "Giya",
-    "Leksyon",
-    "Ablihi ang First Light ug pangitaa ang Bell keys sa listahan sa mga instrumento.",
-    "Itakda ang Q sa C4. Pislita ug buhii ang Q, E ug T sa tinagsa.",
-    "Idugang ang kanal 02 ug pilia usab ang Bell keys.",
-    "Sugdi ang pagrekord sa kumpas 0. Tukara ang Q, E ug T nga tag-usa ka kumpas ang gintang, dayon hunong.",
-    "Ibalhin ang G4 sa kumpas 2.5 ug biraha ang tuo nga tumoy hangtod mokabat sa usa ka kumpas.",
-    "Tipigi ang kanta sa laing ngalan aron magpabilin ang orihinal.",
-    "Tipigi ang kasaysayan sa samang folder ug gamita ang samang punoan nga ngalan.",
-    "Pilia ang kumpas 0 hangtod 4 ug i-eksport ang tibuok sagol isip stereo WAV."
+    "Leksyon"
   ],
   "ug": [
     "قوللانما",
-    "مەشىق",
-    "First Light نى ئېچىپ چالغۇ تىزىملىكىدىن Bell keys نى تېپىڭ.",
-    "Q نى C4 قىلىپ تەڭشەڭ. Q، E، T نى نۆۋەت بىلەن بېسىپ قويۇۋېتىڭ.",
-    "02 قانالنى قوشۇپ ئۇنىڭغىمۇ Bell keys نى تاللاڭ.",
-    "0-سوقۇمدىن خاتىرىلەڭ. Q، E، T نى بىر سوقۇمدىن ئارىلىق قالدۇرۇپ چېلىپ توختىتىڭ.",
-    "G4 نى 2.5-سوقۇمغا يۆتكەپ ئوڭ چېتىنى بىر سوقۇم بولغۇچە سۆرەڭ.",
-    "ئەسلى نۇسخىنى ساقلاپ قېلىش ئۈچۈن يېڭى نامدا ساقلاڭ.",
-    "تەھرىر تارىخىنى مۇزىكا بىلەن بىر قىسقۇچتا ئوخشاش نامدا ساقلاڭ.",
-    "0 دىن 4 كىچە تاللاپ تولۇق ئارىلاشمىنى ستېرېئو WAV قىلىپ چىقىرىڭ."
+    "مەشىق"
   ],
   "ur": [
     "رہنما",
-    "مشق",
-    "First Light کھولیں اور سازوں کی فہرست میں Bell keys تلاش کریں۔",
-    "Q کو C4 پر رکھیں۔ باری باری Q، E اور T دبائیں اور چھوڑیں۔",
-    "چینل 02 شامل کریں اور اس کے لیے بھی Bell keys منتخب کریں۔",
-    "صفر سے ریکارڈنگ شروع کریں۔ ایک ایک ضرب کے وقفے سے Q، E اور T بجائیں اور رک جائیں۔",
-    "G4 کو ضرب 2.5 پر لے جائیں اور دایاں کنارہ کھینچ کر دورانیہ ایک ضرب کریں۔",
-    "اصل گانا محفوظ رکھنے کے لیے اسے نئے نام سے محفوظ کریں۔",
-    "تبدیلیوں کا ریکارڈ گانے کے ساتھ اسی نام سے محفوظ کریں۔",
-    "ضرب 0 سے 4 تک منتخب کریں اور مکمل مکس کو سٹیریو WAV میں برآمد کریں۔"
+    "مشق"
   ],
   "sd": [
     "رهنما",
-    "مشق",
-    "First Light کوليو ۽ سازن جي فهرست ۾ Bell keys ڳوليو.",
-    "Q کي C4 تي رکو. واري واري سان Q، E ۽ T دٻائي ڇڏيو.",
-    "چينل 02 شامل ڪريو ۽ ان لاءِ به Bell keys چونڊيو.",
-    "صفر کان رڪارڊنگ شروع ڪريو. هڪ هڪ ضرب جي وقفي سان Q، E ۽ T وڄائي روڪيو.",
-    "G4 کي ضرب 2.5 تي آڻيو ۽ ساڄي ڪنڊ ڇڪي ڊيگهه هڪ ضرب ڪريو.",
-    "اصل گيت رکڻ لاءِ نئين نالي سان محفوظ ڪريو.",
-    "تبديليءَ جي تاريخ گيت سان گڏ ساڳئي نالي سان محفوظ ڪريو.",
-    "ضرب 0 کان 4 تائين چونڊيو ۽ مڪمل مڪس اسٽيريو WAV ۾ برآمد ڪريو."
+    "مشق"
   ],
   "la": [
     "Enchiridion",
-    "Exercitatio",
-    "Aperi First Light et quaere Bell keys in indice instrumentorum.",
-    "Coniunge Q cum C4. Preme ac remitte Q, E, T ordine.",
-    "Adde canalem 02 et elige iterum Bell keys.",
-    "Incipe ab ictu 0. Pulsa Q, E, T singulis ictibus, deinde siste.",
-    "Move G4 ad ictum 2.5 et trahe marginem dextrum ut nota unum ictum duret.",
-    "Serva cantum sub alio nomine ut primum exemplar maneat.",
-    "Serva historiam eodem nomine iuxta cantum.",
-    "Elige ictus 0 ad 4 et exporta omnia simul in WAV stereophonicum."
+    "Exercitatio"
   ],
   "qya": [
     "Parma",
-    "Lindalë",
-    "Á panta First Light. Á hirë Bell keys.",
-    "Q = C4. Á palpa Q, E, T.",
-    "Á carë tië 02 ar cila Bell keys.",
-    "Yesta 0. Á tyalë Q, E, T. Á pusta.",
-    "Á tucë G4 na 2.5. Anda 1 beat.",
-    "Á varya i lindalë, my-first-take.amm.",
-    "Á varya i quentalë, my-first-take.amr.",
-    "Á cila 0–4. Á varya WAV, stereo."
+    "Lindalë"
   ]
 }

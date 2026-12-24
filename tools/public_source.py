@@ -39,7 +39,7 @@ LOCAL_SETTINGS = re.compile(rb"AMIGO_ACE_|AMIGO_LEGO_HOME|ACEMUSIC_HOST|--ace-wo
 
 
 def credit_page(path):
-    # 언어별 빠른 시작 문서도 원문과 동일한 링크를 요구한다.
+    # 언어별 README도 원문과 동일한 링크를 요구한다.
     return path.as_posix() in CREDIT_PAGES or (
         path.parent == PurePosixPath("docs/readme") and path.suffix == ".md"
     )

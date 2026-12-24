@@ -46,7 +46,7 @@
       "파트 분리",
       "HPSS는 타격음과 지속음을 나눕니다. 보컬만 추출하는 기능은 아닙니다. {model}는 설치된 로컬 모델로 선택한 파트를 추정합니다.",
       "10분 이하의 곡을 가져와 HPSS 결과를 따로 들어 보세요. 모델이 있다면 드럼 하나만 선택해 분리하고 같은 구간을 비교하세요.",
-      "약한 결과는 경고를 확인하세요. 원음이 섞이거나 음이 빠질 수 있으니 필요한 파트만 새 채널에 추가하세요. 기본 모드는 원음의 타이밍과 좌우 배치를 살립니다. AI 결과가 너무 약하면 드럼과 베이스는 신호 분석만으로 만든 HPSS 후보를 따로 표시합니다. 모델 결과만 들으려면 {model} 단독 버튼을 선택하세요."
+      "약한 결과는 경고를 확인하세요. 원음이 섞이거나 음이 빠질 수 있으니 필요한 파트만 새 채널에 추가하세요. 기본 모드는 원음의 타이밍과 좌우 배치를 살립니다. AI 결과가 너무 약하면 드럼과 베이스는 신호 분석만으로 만든 HPSS 후보를 따로 표시합니다. 모델 결과만 들으려면 ‘{model}’ 버튼을 선택하세요."
     ],
     [
       "라이브러리와 공유",
@@ -108,7 +108,7 @@
       "Separate parts",
       "HPSS splits percussive and sustained sounds. It cannot isolate vocals alone. {model} estimates the selected parts with a locally installed model.",
       "Import up to 10 minutes of music and listen to the HPSS parts separately. If the model is installed, extract just the drums and compare the same passage.",
-      "Check warnings for weak results. Parts may bleed through or notes may be missing. Add only the parts you need to new channels. The default mode retains the original timing and stereo image. If the AI signal is too weak, drums and bass may appear as separate HPSS estimates based on signal analysis alone. Select {model} alone for the model output."
+      "Check warnings for weak results. Parts may bleed through or notes may be missing. Add only the parts you need to new channels. The default mode retains the original timing and stereo image. If the AI signal is too weak, drums and bass may appear as separate HPSS estimates based on signal analysis alone. Select “{model}” to hear only the model output."
     ],
     [
       "Library and sharing",
@@ -170,7 +170,7 @@
       "パートの分離",
       "HPSS は打撃音と持続音を分けます。ボーカルだけを取り出す機能ではありません。{model} は端末にインストールしたモデルで選んだパートを推定します。",
       "10分以内の曲を取り込み、HPSS の結果を別々に聴きます。モデルがあればドラムだけを選んで分離し、同じ箇所を聴き比べましょう。",
-      "音が弱い場合は警告を確認します。原音が混じったり音が抜けたりすることがあるので、必要なパートだけを新しいチャンネルに追加しましょう。 初期設定では原音のタイミングと定位を保ちます。AI の出力が弱すぎるときは、ドラムとベースに信号解析だけで得た HPSS 候補を別に表示します。モデル出力だけを聴くには {model} 単独を選びます。"
+      "音が弱い場合は警告を確認します。原音が混じったり音が抜けたりすることがあるので、必要なパートだけを新しいチャンネルに追加しましょう。 初期設定では原音のタイミングと定位を保ちます。AI の出力が弱すぎるときは、ドラムとベースに信号解析だけで得た HPSS 候補を別に表示します。モデルの出力だけを聴くには「{model}」を選びます。"
     ],
     [
       "ライブラリと共有",
@@ -356,7 +356,7 @@
       "Separación de partes",
       "HPSS separa los sonidos percusivos de los sostenidos. No aísla la voz. {model} usa el modelo instalado en el equipo para estimar la parte elegida.",
       "Importa una pieza de hasta 10 minutos y escucha por separado los resultados de HPSS. Si tienes el modelo, separa solo la batería y compara el mismo pasaje.",
-      "Si el resultado es débil, revisa el aviso. Pueden quedar restos de la mezcla original o faltar notas. Añade solo las partes que necesites a canales nuevos. El modo predeterminado conserva el tiempo y la imagen estéreo originales. Si la señal de la IA es muy débil, la batería y el bajo se proponen por separado como estimaciones HPSS basadas solo en el análisis de la señal. Elige {model} sin filtros para oír solo el modelo."
+      "Si el resultado es débil, revisa el aviso. Pueden quedar restos de la mezcla original o faltar notas. Añade solo las partes que necesites a canales nuevos. El modo predeterminado conserva el tiempo y la imagen estéreo originales. Si la señal de la IA es muy débil, la batería y el bajo se proponen por separado como estimaciones HPSS basadas solo en el análisis de la señal. Para oír solo el resultado del modelo, pulsa el botón «{model}»."
     ],
     [
       "Biblioteca y uso compartido",
@@ -1558,7 +1558,7 @@
     ],
     [
       "Lúmë ar yesta",
-      "I minya tehta i metronomeo tana i tulca beat. I metronome lá pusta írë i lindë pustëa. Írë ilqua ná valmis tecien, i nótië en yesta írë lindal i minya tengwë.",
+      "I minya tehta i metronomeo tana i tulca beat. I metronome lá pusta írë i lindë pustëa. Írë lartalyë i minya tengwë tecien, i nótië en yesta írë tyalyës.",
       "Mi «Lindë» á cila 4/4 ar á orta i metronome. Á notë canta lámar ar tá á vista mir 6/8.",
       "Mi 6/8 atta canta-rantar ó er tixë ilyassë carir er bar. Á cena qui i minya tehta ar i tára láma ata tulir asë."
     ],

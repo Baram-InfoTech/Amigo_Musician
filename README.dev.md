@@ -369,13 +369,15 @@ SVG 문구는 앱 언어팩을 우선 사용합니다. 그림에서만 쓰는 �
 
 추가 언어의 접이식 조작 목록은 [상세 절차](docs/guide/details.json)와 [언어별 동작 표현](docs/guide/actions.json)을 조합합니다. [문서 제목](docs/guide/lessons.json)의 첫 두 값은 매뉴얼과 튜토리얼 제목입니다. 본문 수정 후 아래의 빌드 검사와 브라우저 검사를 모두 실행하세요.
 
-[샘플 번역](docs/guide/songs.json)의 파일명으로 안내서와 README의 곡 목록을 함께 만듭니다. 신규 곡은 출처와 이용 조건을 [MUSIC.md](MUSIC.md)에 적고, 배포할 AMM의 SHA-256을 `packaging/public-media.sha256`에 등록하세요. 26개 언어의 설명을 채운 뒤 `--refresh`로 한·영 README의 곡 목록과 [다국어 빠른 시작](docs/readme/README.md)을 갱신합니다. 용어 파일 `docs/guide/terms.json`에는 현재 설명서에 쓰이는 앱 용어를 담습니다. 앱 언어팩이 없는 소스에서도 같은 문서를 만들 수 있습니다. 영어로 남은 일부 전문어는 [문서 용어집](docs/guide/glossary.json)에서 보충합니다.
+[샘플 번역](docs/guide/songs.json)의 파일명으로 안내서와 README의 곡 목록을 함께 만듭니다. 신규 곡은 출처와 이용 조건을 [MUSIC.md](MUSIC.md)에 적고, 배포할 AMM의 SHA-256을 `packaging/public-media.sha256`에 등록하세요. 26개 언어의 설명을 채운 뒤 `--refresh`로 [26개 언어 README](docs/readme/README.md)와 곡 목록을 갱신합니다. 용어 파일 `docs/guide/terms.json`에는 현재 설명서에 쓰이는 앱 용어를 담습니다. 앱 언어팩이 없는 소스에서도 같은 문서를 만들 수 있습니다. 영어로 남은 일부 전문어는 [문서 용어집](docs/guide/glossary.json)에서 보충합니다.
 
-Linux에서 녹화한 뮤지션과 플레이어 연주 영상은 [videos](docs/guide/videos)의 웹용 MP4와 WebP 미리보기를 사용합니다. 영상을 교체하면 `tools/build-guide.py`의 `VIDEOS`에서 미리보기 높이와 재생 시간을 갱신하고 한·영 README의 시간과 용량을 확인하세요. `--refresh`로 HTML과 README용 SVG를 함께 생성합니다. 미리보기는 HTML에 포함되며, 로컬에서 재생하려면 `index.html` 옆에 `videos/` 폴더와 두 MP4가 필요합니다. Pages 주소를 바꾸면 두 README의 `#demo-musician`, `#demo-player` 링크도 갱신하세요.
+README를 수정할 때는 생성된 Markdown 대신 [한국어 원문](docs/readme/locales/ko.json)과 같은 폴더의 언어별 파일을 편집하세요. [생성기](tools/readme_pages.py)가 버전, 설치 명령, 링크, 표, 영상, 목차를 관리합니다. 문장은 한 줄로 쓰고 `{target}` 같은 변수는 같은 횟수로 유지하세요. 문법에 따라 순서를 바꿔도 됩니다. 앱 용어, 튜토리얼 8단계와 매뉴얼의 공통 본문은 언어팩 및 [상세 번역](docs/guide/prose.json)에서, 라이브 실습은 [실습 번역](docs/guide/performance.json)에서 가져옵니다. 버전이나 문구가 바뀌면 `--refresh` 후 생성된 문서도 함께 커밋하세요. GitHub Actions가 원문과 번역의 키·변수, 공통 실습과 파일 링크, 생성 결과의 일치 여부를 검사합니다.
+
+Linux에서 녹화한 뮤지션과 플레이어 연주 영상은 [videos](docs/guide/videos)의 웹용 MP4와 WebP 미리보기를 사용합니다. 영상을 교체하면 `tools/build-guide.py`의 `VIDEOS`에서 미리보기 높이와 재생 시간을 갱신하고 자동으로 표시되는 시간과 용량을 확인하세요. `--refresh`로 HTML과 README용 SVG를 함께 생성합니다. 미리보기는 HTML에 포함되며, 로컬에서 재생하려면 `index.html` 옆에 `videos/` 폴더와 두 MP4가 필요합니다. Pages 주소를 바꾸면 `tools/readme_pages.py`의 `SITE`도 갱신하세요.
 
 뮤지션의 `AmigoTimeline.mp4`는 〈징글벨〉의 여섯 채널을 보여 줍니다. J. Pierpont의 [1876년 악보](https://urresearch.rochester.edu/institutionalPublicationPublicView.action?institutionalItemVersionId=24941)를 바탕으로 새로 편곡한 밴조·스틸 드럼 연주이며 [FluidR3 GM](assets/FluidR3-LICENSE.txt) 음색을 사용합니다. 사용자가 제공한 한영 가사가 보입니다. 긴 한국어 가사도 읽을 수 있도록 브라우저에서 켤 수 있는 [한국어 자막](docs/guide/videos/Timeline.ko.vtt)을 HTML에 내장합니다. 영상의 시작 시각을 바꾸면 자막도 함께 맞추세요. AMM 원본은 포함하지 않습니다. 플레이어 영상은 〈밤 열 시의 해안선〉입니다.
 
-두 README는 4초간 반복되는 `*-preview.webp`를 공유합니다. 동작 줄이기를 켠 환경에서는 정적 SVG를 표시합니다. 영상 교체 시에만 다음 명령으로 애니메이션을 다시 만드세요. 매뉴얼의 정적 WebP와는 별도 파일입니다.
+모든 README는 4초간 반복되는 `*-preview.webp`를 공유합니다. 동작 줄이기를 켠 환경에서는 정적 SVG를 표시합니다. 영상 교체 시에만 다음 명령으로 애니메이션을 다시 만드세요. 매뉴얼의 정적 WebP와는 별도 파일입니다.
 
 ```sh
 cd docs/guide/videos
@@ -390,6 +392,7 @@ ffmpeg -ss 72 -i AmigoPlayer.mp4 -t 4 -an -vf 'fps=12,scale=610:-2:flags=lanczos
 ```sh
 python3 tools/build-guide.py --refresh
 python3 tools/build-guide.py --check
+python3 -m unittest discover -s tools/tests -p 'test_readme*.py'
 ```
 
 Python으로 정적 사이트를 만들고 Playwright와 Chromium으로 26개 언어의 좁은 화면과 샘플 링크, 글꼴 로드, 확대, 튜토리얼 단계와 악기 터치를 점검합니다. 연주면 테스트는 로컬에서 가상 장치를 사용합니다.
@@ -513,7 +516,7 @@ python3 tools/build-guide.py --output build/musician-guide
 python3 -m zipfile -t build/amigo-handbook.zip
 ```
 
-압축을 풀고 네트워크를 끈 상태에서 `musician-guide/index.html`을 열어 영상 재생, 예제 받기, 튜토리얼 이동을 확인하세요. 릴리스에 `amigo-handbook.zip`을 같은 이름으로 계속 첨부하는 경우에만 두 README에 `https://github.com/Baram-InfoTech/Amigo_Musician/releases/latest/download/amigo-handbook.zip`을 추가합니다.
+압축을 풀고 네트워크를 끈 상태에서 `musician-guide/index.html`을 열어 영상 재생, 예제 받기, 튜토리얼 이동을 확인하세요. 릴리스에 `amigo-handbook.zip`을 같은 이름으로 계속 첨부하는 경우에만 README 생성기에 `https://github.com/Baram-InfoTech/Amigo_Musician/releases/latest/download/amigo-handbook.zip`을 추가합니다.
 
 ## 서명과 GitHub 릴리스
 

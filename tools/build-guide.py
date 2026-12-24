@@ -13,6 +13,7 @@ from shutil import copyfile
 
 from release_contacts import address
 from release_version import Release
+from readme_pages import readmes
 
 ROOT = Path(__file__).resolve().parents[1]
 GUIDE = ROOT / "docs/guide"
@@ -145,7 +146,11 @@ def compile_prose(catalog, pack, scripts):
             result[key].append(("" if lang in {"ja", "zh-Hans", "zh-Hant", "nan", "yue"} else " ").join(sentences))
     if missing := required - result.keys():
         raise ValueError(f"Missing full translations: {sorted(missing)}")
-    return result
+    # README와 웹 튜토리얼에서 동일한 한국어 본문과 번역을 쓴다.
+    steps = re.findall(r"\btr\(\s*" + literal, tutorial[0].split("function checkpoints")[0])
+    if len(steps) != 16:
+        raise ValueError("Expected eight tutorial titles and instructions")
+    return result, {k: v for k, _, v, _ in items}, list(zip(steps[::2], steps[1::2]))
 
 
 def compile_figure_labels(catalog, pack, sources, used):
@@ -192,17 +197,11 @@ def compile_figure_labels(catalog, pack, sources, used):
     return labels
 
 
-def render_page(name, terms, songs):
-    """체크아웃과 Pages에서 같은 화면을 쓰도록 페이지마다 글꼴과 그림을 한 번만 넣는다."""
-    def read(path):
-        return (GUIDE / path).read_text(encoding="utf-8").rstrip()
+def read(path):
+    return (GUIDE / path).read_text(encoding="utf-8").rstrip()
 
-    styles = [read("guide.css")]
-    for family in ("KeyKR", "KeyUI", "KeyMono"):
-        font = (GUIDE / "fonts" / f"{family}.woff2").read_bytes()
-        data = b64encode(font).decode("ascii")
-        styles.append(f"@font-face{{font-family:{family};font-display:block;"
-                      f"src:url(data:font/woff2;base64,{data}) format('woff2')}}")
+
+def handbook_catalog(terms, songs):
     # 앱과 중복되는 문구는 실제로 사용하는 행만 내장한다. 엄격한 JSON은 Rust, Java와 공유한다.
     scripts = [read(filename) for filename in SCRIPTS]
     pack = {**terms, "version": VERSION, "songs": songs, "strings": {key: row.copy() for key, row in terms["strings"].items()}}
@@ -216,7 +215,43 @@ def render_page(name, terms, songs):
                 raise ValueError(f"Invalid glossary entry: {code} / {key}")
             if row[index] == row[0]:
                 row[index] = term
-    pack["prose"] = compile_prose(json.loads(read("prose.json")), pack, scripts)
+    pack["prose"], pack["articles"], pack["steps"] = compile_prose(json.loads(read("prose.json")), pack, scripts)
+    # 실습 번호는 번역과 분리하고 예제의 입력값·API 표기는 원문에 맞춘다.
+    course = json.loads(read("performance.json"))
+    if set(course) != {code for code, _ in pack["languages"]}:
+        raise ValueError("Missing performance language")
+    for lang, rows in course.items():
+        if len(rows) != 10 or any(len(row) != 4 or not all(s.strip() for s in row) for row in rows):
+            raise ValueError(f"Incomplete performance chapter: {lang}")
+        for i, tokens in {
+            1: ("4/4", "6/8"), 5: ("0.6", "0.7", "Linear", "Ease", "✦"),
+            6: ("50", "100"), 7: ("HPSS", "{model}", "10"),
+            8: ("AMI", "AMM", "AML", "SHA-256", "GitHub", "Disco Shark", "ArcadeBand"),
+            9: ("stage.amm", "Explore", "Battle", "Gain", "Balance", "Intensity", "Accent"),
+        }.items():
+            for token in tokens:
+                if token not in " ".join(rows[i]):
+                    raise ValueError(f"Missing {token} in {lang} exercise {i}")
+        if "{model}" not in rows[7][3]:
+            raise ValueError(f"Missing model choice in {lang}")
+        rows[7][0:3] = [s.replace("{model}", "ACE-Step Base") for s in rows[7][:3]]
+        rows[7][3] = rows[7][3].replace("{model}", "ACE-Step")
+    pack["stemModel"] = "ACE-Step"
+    pack["performance"] = course
+    return pack
+
+
+def render_page(name, catalog):
+    """체크아웃과 Pages에서 같은 화면을 쓰도록 페이지마다 글꼴과 그림을 한 번만 넣는다."""
+    styles = [read("guide.css")]
+    for family in ("KeyKR", "KeyUI", "KeyMono"):
+        font = (GUIDE / "fonts" / f"{family}.woff2").read_bytes()
+        data = b64encode(font).decode("ascii")
+        styles.append(f"@font-face{{font-family:{family};font-display:block;"
+                      f"src:url(data:font/woff2;base64,{data}) format('woff2')}}")
+    scripts = [read(filename) for filename in SCRIPTS]
+    # README용 색인은 HTML에 중복 삽입하지 않는다.
+    pack = {k: v for k, v in catalog.items() if k not in ("articles", "steps", "stemModel", "performance")}
     used = set(re.findall(r"['\"]([^'\"\n]+)['\"]", "\n".join(scripts)))
     # 번역된 메뉴 이름으로 모든 절과 캡처 설명을 조립한다. 오탈자가 영어로
     # 조용히 대체되지 않도록 실제로 쓰는 용어와 동작을 빌드 시 검증한다.
@@ -248,35 +283,12 @@ def render_page(name, terms, songs):
     drawings = {scene: read(f"screens/{scene}.svg") for scene in scenes}
     pack["figures"] = compile_figure_labels(json.loads(read("screen-labels.json")), pack, drawings, used)
     pack["strings"] = {k: v for k, v in pack["strings"].items() if k in used}
-    # 실습 번호는 번역과 분리하고 예제의 입력값·API 표기는 원문에 맞춘다.
-    course = json.loads(read("performance.json"))
-    if set(course) != {code for code, _ in pack["languages"]}:
-        raise ValueError("Missing performance language")
-    for lang, rows in course.items():
-        if len(rows) != 10 or any(len(row) != 4 or not all(s.strip() for s in row) for row in rows):
-            raise ValueError(f"Incomplete performance chapter: {lang}")
-        for i, tokens in {
-            1: ("4/4", "6/8"), 5: ("0.6", "0.7", "Linear", "Ease", "✦"),
-            6: ("50", "100"), 7: ("HPSS", "{model}", "10"),
-            8: ("AMI", "AMM", "AML", "SHA-256", "GitHub", "Disco Shark", "ArcadeBand"),
-            9: ("stage.amm", "Explore", "Battle", "Gain", "Balance", "Intensity", "Accent"),
-        }.items():
-            for token in tokens:
-                if token not in " ".join(rows[i]):
-                    raise ValueError(f"Missing {token} in {lang} exercise {i}")
-        if "{model}" not in rows[7][3]:
-            raise ValueError(f"Missing model choice in {lang}")
-        rows[7][0:3] = [s.replace("{model}", "ACE-Step Base") for s in rows[7][:3]]
-        rows[7][3] = rows[7][3].replace("{model}", "ACE-Step")
-    pack["stemModel"] = "ACE-Step"
-    pack["performance"] = course
+    pack.update(stemModel=catalog["stemModel"], performance=catalog["performance"])
     pack["lessons"] = json.loads(read("lessons.json"))
     if set(pack["lessons"]) != {code for code, _ in pack["languages"][2:]} or any(
-        len(row) != 10 or not all(row) for row in pack["lessons"].values()
+        len(row) != 2 or not all(row) for row in pack["lessons"].values()
     ):
-        raise ValueError("Each additional language needs two titles and eight lessons")
-    # 기존 짧은 단계별 요약은 본문으로 쓰지 않는다. 탐색 메뉴의 두 제목만 필요하다.
-    pack["lessons"] = {code: row[:2] for code, row in pack["lessons"].items()}
+        raise ValueError("Each additional language needs two titles")
     data = json.dumps(pack, ensure_ascii=False, separators=(",", ":")).replace("<", r"\u003c")
     scripts.insert(0, "const handbook = " + data + ";")
     # 화면을 DOM에서 가져오는 스크립트는 정적 갤러리를 모두 읽은 뒤 실행한다.
@@ -313,6 +325,8 @@ def guide_terms():
     raw = source.read_text(encoding="utf8").strip()
     pack = json.loads(raw.removeprefix("window.AmigoPacks = ").removesuffix(";"))
     paths = [GUIDE / name for name in (*SCRIPTS, "details.json", "prose.json", "screen-labels.json")]
+    # 매뉴얼 본문이 바뀌어도 README에서 쓰는 메뉴 번역은 유지한다.
+    paths.append(ROOT / "tools/readme_pages.py")
     paths.extend((GUIDE / "screens").glob("*.svg"))
     content = "\n".join(path.read_text(encoding="utf8") for path in paths)
     # 따옴표 안의 이름, 문장에 삽입되는 {메뉴}, SVG의 글자와 제목을 포함한다.
@@ -352,61 +366,21 @@ def song_catalog(languages):
     return songs
 
 
-def readmes(languages, songs):
-    """한·영 소개의 곡 목록과 다른 언어의 빠른 시작 문서를 같은 자료로 만든다."""
-    lessons = json.loads((GUIDE / "lessons.json").read_text(encoding="utf8"))
-    pages = "https://baram-infotech.github.io/Amigo_Musician/"
-    credit = "[ACE Music](https://acemusic.ai) V1 Flash"
-    index = [f"# Amigo Suite · {VERSION}", "", credit, ""]
-    for code, native in languages:
-        row = songs["locales"][code]
-        primary = code in {"ko", "en"}
-        name = {"ko": "README.md", "en": "README.en.md"}.get(code, f"docs/readme/{code}.md")
-        base = "" if primary else "../../"
-        link = f"../../{name}" if primary else f"{code}.md"
-        index.append(f"- [{native}]({link}) · {row['heading']}")
-        lines = [f"## {row['heading']}", "", row["intro"], ""]
-        for file, pair in songs["titles"].items():
-            title = pair[0 if code == "ko" else 1]
-            size = songs["sizes"][file]
-            display_size = f"{size} B" if size < 100_000 else f"{size / 1_000_000:.1f} MB"
-            lines.append(f"- [{title}]({base}samples/modules/{file}) ({display_size}) — {row[file]}")
-        lines.extend(["", f"[{row['credits']}]({base}MUSIC.md)"])
-        if primary:
-            original = (ROOT / name).read_text(encoding="utf8")
-            before, block = original.split("<!-- songs -->")
-            _, after = block.split("<!-- /songs -->")
-            yield name, before + "<!-- songs -->\n" + "\n".join(lines) + "\n<!-- /songs -->" + after
-        else:
-            guide, tutorial, *steps = lessons[code]
-            intro = [
-                f"# Amigo Suite · {VERSION} · [{native}](README.md)", "",
-                f"[{guide}]({pages}index.html?lang={code}) · [{tutorial}]({pages}tutorial.html?lang={code})",
-                "", "## Amigo Musician", "", credit, "",
-                "[![Amigo Musician](../guide/videos/Timeline-preview.webp)](../guide/videos/AmigoTimeline.mp4)",
-                "", f"### {tutorial} · [First Light](../../examples/first-light.amm)", "",
-                *(f"{i}. {step}" for i, step in enumerate(steps, 1)),
-                "", "## Amigo Instrument", "",
-                "[![Amigo Instrument](../screenshots/instrument-drums.png)](../screenshots/README.md)",
-                "", "## Amigo Player", "",
-                "[![Amigo Player](../guide/videos/Player-preview.webp)](../guide/videos/AmigoPlayer.mp4)", "",
-            ]
-            yield name, "\n".join(intro + lines) + "\n"
-    yield "docs/readme/README.md", "\n".join(index) + "\n"
-
-
 def sync_pages(refresh):
     terms = guide_terms()
     songs = song_catalog(terms["languages"])
-    generated = {name: render_page(name, terms, songs) for name in PAGES}
+    catalog = handbook_catalog(terms, songs)
+    generated = {name: render_page(name, catalog) for name in PAGES}
     generated["terms.json"] = json.dumps(terms, ensure_ascii=False, indent=2) + "\n"
     for app, args in VIDEOS.items():
         generated[f"videos/{app}.svg"] = preview_svg(app, *args)
     outputs = {f"docs/guide/{k}": v for k, v in generated.items()}
-    outputs.update(readmes(terms["languages"], songs))
+    outputs.update(readmes(catalog, songs, VERSION, VIDEOS))
     for name, html in outputs.items():
         path = ROOT / name
         if refresh:
+            if path.exists() and html == path.read_text(encoding="utf-8"):
+                continue
             path.parent.mkdir(parents=True, exist_ok=True)
             path.write_text(html, encoding="utf-8")
         elif not path.exists() or html != path.read_text(encoding="utf-8"):
@@ -458,8 +432,8 @@ if __name__ == "__main__":
     args = ArgumentParser(description=__doc__)
     mode = args.add_mutually_exclusive_group()
     mode.add_argument("--output", type=Path, default=ROOT / "build/musician-guide")
-    mode.add_argument("--refresh", action="store_true", help="Regenerate the standalone HTML in docs/guide")
-    mode.add_argument("--check", action="store_true", help="Check that standalone HTML is current")
+    mode.add_argument("--refresh", action="store_true", help="Regenerate the handbook and all READMEs")
+    mode.add_argument("--check", action="store_true", help="Check that handbook and all READMEs are current")
     args.add_argument("--publish", action="store_true", help="Require reviewed policy and public contact")
     mode.add_argument("--organization-robots", type=Path, metavar="FILE")
     options = args.parse_args()

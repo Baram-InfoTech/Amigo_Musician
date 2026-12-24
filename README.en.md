@@ -1,36 +1,34 @@
-# Amigo Suite
+# Amigo Suite · 0.3.0
 
-[한국어](README.md) · **English** · [24 more languages](docs/readme/README.md)
+[한국어](README.md) · **English** · [All languages](docs/readme/README.md)
 
-This guide covers **0.2.1**. Use version 0.2.0 or later to open new AMI and AMM files with shared samples. Some screenshots show 0.1.4.
+Play drums on your phone and add a melody on your computer keyboard. You can make your first song without owning an instrument.
 
-Play drums on your phone and add a melody with your computer keyboard. You can start without a musical instrument. To listen to a finished song, open it in Amigo Player.
+Open AMI and AMM files that share samples in 0.2.0 or later. Some screenshots show 0.1.4.
 
-[Download Amigo](https://github.com/Baram-InfoTech/Amigo_Musician/releases) · [Record your first take](#record-your-first-take) · [Screenshots by platform](docs/screenshots/README.md)
+[Download](https://github.com/Baram-InfoTech/Amigo_Musician/releases) · [Record your first take](#first-take) · [Playing and editing](docs/playing.md) · [Screenshots by platform](docs/screenshots/README.md)
 
-[Handbook](https://baram-infotech.github.io/Amigo_Musician/index.html?lang=en) · [Tutorial](https://baram-infotech.github.io/Amigo_Musician/tutorial.html?lang=en) · [Instrument search](https://baram-infotech.github.io/Amigo_Musician/instruments.html?lang=en) · [Privacy policy](https://baram-infotech.github.io/Amigo_Musician/privacy.html?lang=en#en)
+[Manual](https://baram-infotech.github.io/Amigo_Musician/index.html?lang=en) · [Tutorial](https://baram-infotech.github.io/Amigo_Musician/tutorial.html?lang=en) · [Find instruments](https://baram-infotech.github.io/Amigo_Musician/instruments.html?lang=en) · [Privacy policy](https://baram-infotech.github.io/Amigo_Musician/privacy.html?lang=en#en)
 
-[Code license](LICENSE) · [Music and instrument credits](MUSIC.md) · [Font notice](assets/Korean-font-LICENSE.txt)
-
-[ACE Music](https://acemusic.ai) · Optional local composition in Amigo Musician for desktop. [Setup and terms](#compose-a-song-or-a-phrase-with-ai)
+[Code license](LICENSE) · [Music and instrument licenses](MUSIC.md) · [Font notices](assets/Korean-font-LICENSE.txt)
 
 ## Which app should I open?
 
-- **[Amigo Musician](#amigo-musician)** lets you make instruments, record parts, and edit a song.
-- **[Amigo Instrument](#amigo-instrument)** turns a phone into a playable piano, drum kit, or custom touch instrument.
-- **[Amigo Player](#amigo-player)** plays songs and lets you organize them into playlists.
+- [Amigo Musician](#musician) — Build instruments and add backing tracks to a melody.
+- [Amigo Instrument](#instrument) — Play piano or drums on your phone.
+- [Amigo Player](#player) — Listen to songs and build playlists.
 
 ## Installation
 
-The desktop suite includes all three apps. Individual apps are also available for Linux. Android includes Instrument and Player.
+The desktop bundle includes all three apps. On Android, Instrument and Player appear as separate apps.
 
-- **Windows 10 or 11** — Open the 64-bit MSI and launch an app from the Start menu. For the portable ZIP, extract the entire folder before launching an app.
-- **Linux** — On Ubuntu, follow the PPA instructions below or download the DEB file. If you use Flatpak, open the Flatpak bundle in your software manager.
-- **Android 8 or later** — Open the APK in your Downloads folder. Instrument and Player appear separately in the app list.
+- **Windows 10/11** — Install the 64-bit MSI and launch an app from the Start menu. For the portable ZIP, extract all files before launching.
+- **Linux** — On Ubuntu, use the PPA or the DEB. Open the Flatpak bundle in your software manager.
+- **Android 8+** — Open the APK in Downloads to install it.
 
-### Install on Ubuntu from the Launchpad PPA
+### Ubuntu 24.04 / 26.04 LTS · amd64 (x86-64)
 
-On **amd64 (x86-64)** systems running Ubuntu 24.04 LTS or 26.04 LTS, install Musician, Instrument and Player together from the [official Amigo PPA](https://launchpad.net/~baram-infotech/+archive/ubuntu/amigo). This repository also publishes alpha builds.
+[Launchpad PPA](https://launchpad.net/~baram-infotech/+archive/ubuntu/amigo) — Install all three apps from the official PPA. It also carries alpha releases.
 
 ```sh
 sudo add-apt-repository ppa:baram-infotech/amigo
@@ -38,110 +36,200 @@ sudo apt update
 sudo apt install amigo-suite
 ```
 
-Open any of the three apps from the applications menu. Future versions arrive through Ubuntu’s Software Updater. Run `apt policy amigo-suite` to see the installed version and the upgrade candidate.
+If `add-apt-repository` is missing, run `sudo apt update` and `sudo apt install software-properties-common` first.
 
-If `add-apt-repository` is missing, first run `sudo apt update` and `sudo apt install software-properties-common`.
+Launch an app from the applications menu. Use Ubuntu’s Software Updater for future updates. Check the installed version and the candidate with `apt policy amigo-suite`.
 
-### Run a single app on Linux
+### Run one app on Linux · AppImage x86_64
 
-If the release includes AppImages, choose the x86_64 file for Musician, Player or Instrument. Save it to a permanent location, allow execution in its file properties and double-click it. Instrument opens in your default browser.
-
-To add the app to your menu and **Open With**, run these commands in the download folder, adjusting the filename to match your version.
+Save the AppImage for the app you want, make it executable and double-click it. To add it to the applications menu and your file manager’s Open With list, run these commands in the download folder, adjusting the filename.
 
 ```sh
-chmod +x Amigo-Player-0.2.0-x86_64.AppImage
-./Amigo-Player-0.2.0-x86_64.AppImage --desktop-integration
+chmod +x Amigo-Player-0.3.0-x86_64.AppImage
+./Amigo-Player-0.3.0-x86_64.AppImage --desktop-integration
 ```
 
-Run the second command again to remove the entries. Without a dialog utility, use `--integrate` or `--unintegrate`. Register the new file after moving or replacing it. If FUSE is unavailable, prefix each invocation with `APPIMAGE_EXTRACT_AND_RUN=1`. Desktop integration requires Python 3.
+Run the same command to remove the entry. Without a dialog, use `--integrate` to register or `--unintegrate` to unregister. Register again if you move or replace the file. [Run without FUSE](README.dev.md#linux-appimage)
 
-## Display language
+## Change the display language
 
-Each app follows your system language by default. A manual selection takes effect immediately and is saved for the next launch.
+Each app starts in your system language. Changes take effect immediately and persist between launches. Select the first entry to return to automatic detection.
 
-- **Musician** — Open **Settings → Language**.
-- **Player** — Right-click the player or long-press on Android, then choose **Language**.
-- **Instrument** — Use the language selector at the top of the instrument library.
+- **Amigo Musician** — `Settings → Language`
+- **Amigo Player** — Right-click on desktop or press and hold the Open button on Android. → `Language`
+- **Amigo Instrument** — Choose a language at the top of the instrument library.
 
-Choose the first option to follow the system again. Song titles, lyrics and custom instrument names stay unchanged. Some advanced settings and messages still appear in English or Korean. The Elvish option is an experimental Quenya translation.
+Song titles, lyrics and instrument names you entered stay as written. Some messages appear in English or Korean. The Quenya translation is experimental.
+
+<a name="musician"></a>
 
 ## Amigo Musician
 
 **Linux · Windows**
 
-Record a handclap and play it at different pitches, or try a melody on the built-in piano. Give the piano and drums separate channels so you can record the drums again or adjust their volume without changing the piano part.
+Record a handclap and play it on the keys. Record piano and drums on separate channels so you can redo the drums or change their volume without touching the piano.
 
-<a href="https://baram-infotech.github.io/Amigo_Musician/?lang=en#demo-musician">
+[ACE Music](https://acemusic.ai) · [Compose a song or phrase with AI](#ai)
+
+<a href="https://baram-infotech.github.io/Amigo_Musician/index.html?lang=en#demo-musician">
   <picture>
     <source media="(prefers-reduced-motion: reduce)" srcset="docs/guide/videos/Timeline.svg">
-    <img src="docs/guide/videos/Timeline-preview.webp" width="840" alt="Watch Jingle Bells on the vertical timeline in Amigo Musician">
+    <img src="docs/guide/videos/Timeline-preview.webp" width="840" alt="Watch the performance · Jingle Bells (1:03)">
   </picture>
 </a>
 
-[Watch the demo · Jingle Bells (1:03)](https://baram-infotech.github.io/Amigo_Musician/?lang=en#demo-musician) · [MP4 · 8.2 MiB](docs/guide/videos/AmigoTimeline.mp4)
+[Watch the performance · Jingle Bells (1:03)](https://baram-infotech.github.io/Amigo_Musician/index.html?lang=en#demo-musician) · [MP4 · 8.2 MiB](docs/guide/videos/AmigoTimeline.mp4)
 
-### Compose a song or a phrase with AI
-
-Choose **AI → Setup and connection** in Musician for desktop. The integration is built in. Models and external tools are separate downloads. You can record, edit and play music without AI.
-
-- **ACE Music V1 Flash** can draft a new instrumental song or edit parts. Install the [official CLI](https://github.com/ACE-Music/ACE-Music-V1-Flash/releases). Review the [Community License](https://huggingface.co/ACE-Music/ACE-Music-V1-Flash/blob/main/LICENSE), including Section 5 and the Acceptable Use Policy in Exhibit A. Accept the terms and authorize the download, then install Flash and start the local service.
-- **Lego** can add a melody or rewrite a passage. Review the [ACE-Step 1.5](https://github.com/ACE-Music/ACE-Step-1.5) and [Base model](https://huggingface.co/ACE-Music/acestep-v15-base) terms. Choose a device and folder, accept the terms, authorize the download and start installation. You can also select an existing installation.
-
-Downloads go directly from the official sources to your device. Amigo’s MIT license covers our integration code. External tools and models keep their own licenses. See [requirements and MCP use](docs/ai-integration.md#english).
+<a name="first-take"></a>
 
 ### Record your first take
 
-[Get First Light](examples/first-light.amm) · [Follow the animated tutorial](https://baram-infotech.github.io/Amigo_Musician/tutorial.html?lang=en)
+[First Light · AMM](examples/first-light.amm) · [Tutorial](https://baram-infotech.github.io/Amigo_Musician/tutorial.html?lang=en)
 
-1. In **File → Open song / Import**, open First Light. The song includes its instrument.
-2. In **Instrument**, choose **Bell keys** and check that **Q = C4**. Press **Q, E, T** in turn to hear C, E, and G.
-3. In **Perform**, choose **+ Channel**. Leave the melody on channel 01 and select **Bell keys** for the new channel 02.
-4. Set the start beat to **0**, enable **Recording snap**, and press **Record**. Recording starts on your first note. Play **Q, E, T** one beat apart and press **Stop**. Look for three notes on channel 02.
-5. In the horizontal timeline in **Edit** mode, drag the right edge of the last note, **G4**, to make it longer. Play from the beginning to hear both parts.
+1. **Open the practice song** — Download First Light using the link above. The instrument is included. Choose first-light.amm under File → Open song… to load the Melody channel and the Bell keys instrument.
+2. **Audition three notes** — In Instrument mode, select Bell keys and check that Q=C4. Press and release Q, E and T in order. Watch the playback cursor on the waveform and check C4, E4 and G4 on the piano keys.
+3. **Add a recording channel** — In Performance mode, click + Channel in the channel list. Select the new channel and check that its instrument field shows Bell keys. Both channels use the same sound and the new channel has no notes yet.
+4. **Record from the first key** — Select the new channel, set the start beat to 0 and enable Record quantize. Press ● Record to wait for the first note. Play Q, E and T one beat apart and press ■ Stop. Three blocks remain.
+5. **Move and resize a note** — In the horizontal view of Edit mode, drag the body of the G4 block half a beat to the right so it starts at beat 2.5. Drag its right edge to extend the note to one beat. Press Ctrl+Z and then Ctrl+Y to undo and redo the length change.
+6. **Save your take** — Choose File → Save as…, enter my-first-take.amm and save. This example has an embedded instrument. Keep the song open until you save the edit history.
+7. **Keep your edit history** — With the same project still open, choose File → Save edit history…. Save the history as my-first-take.amr beside the song you just created. The AMM file contains the song and the AMR file stores the history for moving between edit states.
+8. **Export four beats to WAV** — Choose File → Export audio…. Select WAV, stereo and Selection, then enter 0 for the start and 4 for the end. Choose Full mix and click Export… to save my-first-take.wav.
+
+### Compose and arrange four bars
+
+`File → New song` · Studio Kit / Studio Piano
+
+1. Stop playback, press F8 and open `Compose`. In Studio Kit, divide a bar into 16 steps. Place C2 on steps 1, 5, 9 and 13 and D2 on 5 and 13. Copy the bar three more times.
+2. In Studio Piano, enter C · G · Am · F for four beats each. Turn the chords into an arpeggio or get chord suggestions that fit your melody.
+3. Linked phrases in the arrangement change together. To vary only the last phrase, hold Ctrl and drag to make an independent copy.
+4. Crossfade overlapping audio clips. Record multiple inputs from one device separately and choose a take for each input.
+5. Create sounds with analog, FM and wavetable synthesis. Choose from ten curves to shape changes in timbre or volume.
+6. Analyze integrated loudness and true peak on the master and compare with the original song.
+
+[Compose](https://baram-infotech.github.io/Amigo_Musician/index.html?lang=en#studio-1) · [Arrange](https://baram-infotech.github.io/Amigo_Musician/index.html?lang=en#studio-2) · [Synthesizer](https://baram-infotech.github.io/Amigo_Musician/index.html?lang=en#studio-3)
+
+### Instrument · Mixer
+
+Open AMI, SF2 or SF3 via Import instruments…, check the desired presets and click Add selected instruments. You can also extract instruments from tracker files here. Select your own sounds in Export bank… and save them as an AMI bank.
+
+Enable the compressor on the bass and change its sidechain source from its own signal to the kick drum channel. Lower the threshold until the bass dips slightly only when the kick sounds. If the bass is still quiet at the next beat, shorten the release time.
+
+### [Pulse and starting point](https://baram-infotech.github.io/Amigo_Musician/index.html?lang=en#learn-1)
+
+The first metronome light marks the downbeat. The click continues while stopped. In record standby, your first note restarts the count.
+
+In Perform, choose 4/4 and turn on the metronome. Count four clicks, then switch to 6/8. In 6/8, two dotted quarter notes make a bar. Check that the first light and the higher click return together.
+
+### [Scenes and clips](https://baram-infotech.github.io/Amigo_Musician/index.html?lang=en#learn-2)
+
+In Live, rows are scenes and columns are channels. Each cell refers to a passage in the score. An empty cell stops that channel when you change scenes.
+
+Stop a song with several bars. In Live, review and apply the automatic scene suggestions. Use autofill in an empty cell to set the start beat and length. Launch the first row and queue the second for the next bar. The playback highlight moves at the boundary. Trigger a single cell to switch just its channel.
+
+### [Turn a performance into an arrangement](https://baram-infotech.github.io/Amigo_Musician/index.html?lang=en#learn-3)
+
+Performance recording captures transitions as they happen. Appending the take adds notes, volume and pan commands after the song. Reverb tails and overlaps may sound different.
+
+Enable performance recording and play two scenes in sequence. Lower and raise a fader. Stop all, then append the take to the arrangement. Listen to the added bars. Undo the entire take in one step and redo it. Closing the song discards any take you have not added.
+
+### [Adaptive game music](https://baram-infotech.github.io/Amigo_Musician/index.html?lang=en#learn-5)
+
+Channels enter and leave as intensity changes. Set a follow-up scene and repeat count, then enable the condition to branch by intensity at the boundary.
+
+Enable game state and set the drum threshold to 0.7. Raise intensity from 0.6 to 0.7. Set a two-beat transition and compare Linear and Ease among the ten curves. Listen to the midpoint of the equal-power transition and watch the peak. Press ✦ to play a short phrase once over the backing. The regular player plays the default arrangement.
+
+[Real-time engine control](https://baram-infotech.github.io/Amigo_Musician/index.html?lang=en#learn-9) · [Godot · Unity · Unreal](engines/README.md)
+
+### [Edit vocal pitch](https://baram-infotech.github.io/Amigo_Musician/index.html?lang=en#learn-6)
+
+Import a solo voice in Vocals and run automatic analysis to see the detected pitch curve and target note blocks. Uncertain notes and notes shorter than 50 ms are skipped.
+
+Auto-select the key, then apply automatic correction. Drag blocks vertically and adjust the strength and time to reach the target. Vibrato at 100% retains the original variation. Compare the original and corrected takes, then add the result to a new channel. Converting to notes plays the targets on the selected instrument from the current beat.
+
+### [Separate parts](https://baram-infotech.github.io/Amigo_Musician/index.html?lang=en#learn-7)
+
+HPSS splits percussive and sustained sounds. It cannot isolate vocals alone. ACE-Step Base estimates the selected parts with a locally installed model.
+
+Import up to 10 minutes of music and listen to the HPSS parts separately. If the model is installed, extract just the drums and compare the same passage. Check warnings for weak results. Parts may bleed through or notes may be missing. Add only the parts you need to new channels. The default mode retains the original timing and stereo image. If the AI signal is too weak, drums and bass may appear as separate HPSS estimates based on signal analysis alone. Select “ACE-Step” to hear only the model output.
+
+### [Library and sharing](https://baram-infotech.github.io/Amigo_Musician/index.html?lang=en#learn-8)
+
+Register a folder under My Files to search AMI, AMM and AML files directly inside it. Official downloads include linked files and check sizes and SHA-256 hashes.
+
+Find Disco Shark in the GitHub catalog, check its source and terms, then download it. ArcadeBand comes with it. Save under a new name before editing. Keep all files and their dependencies in one folder. Confirm distribution rights for the instruments and lyrics too, then enter the sources and terms. Creating a shared folder makes local copies without uploading them.
+
+<a name="ai"></a>
+
+### Compose a song or phrase with AI
+
+On desktop, open `AI → Setup and connection…`. Only the integration is bundled. You can record, edit and play music without models or external tools.
+
+[ACE Music](https://acemusic.ai) V1 Flash — To create an instrumental or edit a part, install the [CLI](https://github.com/ACE-Music/ACE-Music-V1-Flash/releases). Read Article 5 and Appendix A of the [Community License](https://huggingface.co/ACE-Music/ACE-Music-V1-Flash/blob/main/LICENSE). After accepting the terms and agreeing to the download, select `Install Flash locally`, then `Start or connect`.
+
+**Lego** — To add a melody or replace a section, check the terms for [ACE-Step 1.5](https://github.com/ACE-Music/ACE-Step-1.5) and the [Base model](https://huggingface.co/ACE-Music/acestep-v15-base). Choose a compute device and installation folder, accept the terms and install. You can also link an existing installation by selecting its folder.
+
+Download models directly to your device from their official sources. Amigo’s MIT license does not cover external tools or models. [AI · MCP](docs/ai-integration.md)
 
 ### Save and share
 
-- **Keep editing** — Use **File → Save as** to save your take under a new name and keep the original song.
-- **Send a recording** — Stop playback, open **File → Export audio**, and choose the entire song and full mix. Choose MP3, WAV, FLAC, or Ogg to share with friends who don't have Amigo.
-- **Print a part** — In **Score**, choose a channel and save its sheet music as a PDF.
+Stop playback and select `Entire song` and `Full mix` in `File → Export audio…`. Save as MP3, WAV, FLAC or Ogg so others can listen without Amigo.
+
+In Score mode, choose an instrument channel to preview the A4 pages. Choose Fit width and click Save PDF… to save all pages of the selected part as a vector PDF. The score uses a 4/4 time signature and a sixteenth-note (1/16) grid.
+
+[Keys](docs/playing.md#pc-키보드-연주) · [Note editor](docs/playing.md#타임라인-탐색) · [Lyrics](docs/playing.md#곡-정보와-가사) · [Mixer](docs/playing.md#믹서와-곡선-편집)
+
+<a name="instrument"></a>
 
 ## Amigo Instrument
 
 **Android · Linux · Windows**
 
-Pick a piano, drum kit, bass, or flute in the library. As you play, the spot you touch lights up and the note name appears above it. Choose **+ New instrument** to draw touch zones on your own photo. Hold the pencil button in the corner to edit the layout.
+Tap the piano, drums, bass guitar or flute. The area lights up and the note name appears above it. Draw touch zones on your photo when creating an instrument. Hold the pencil in the corner to edit while playing.
 
-![Touch feedback on the kick drum and the C2 note at the top of the screen](docs/screenshots/instrument-drums.png)
+![C2 lights up when you tap the drum](docs/screenshots/instrument-drums.png)
 
 ### Record drums from your phone
 
-1. Connect both devices to the same network. In Musician on your computer, go to **Input devices → Open connection**.
-2. In Instrument on your phone, tap **Connect to Musician** and select the computer. Check that the numbers match and approve the connection on the computer.
-3. In Musician, set up a channel with **Studio Kit**. In **Input devices → Edit zones**, choose your phone, set that channel as the destination, and apply the settings.
-4. Open the drum kit on the phone and tap a drum. While connected, **the sound comes from the computer**. Press **Record** in Musician’s Perform mode and start playing.
+1. Connect the computer and phone to the same network. Enable `Inputs → Accept connections` in Musician, then tap `Connect to Musician` on the phone and choose the computer. Once connected, audio plays on the computer.
+2. Select `Accept connection` on the computer only if the codes match on both devices.
+3. Choose your phone in `Inputs → Edit zones…`. Set `Target` to the Studio Kit channel and select `Apply`.
+4. Open the drum kit on your phone and press Record in Musician’s `Perform` mode. Recording starts with the first hit.
 
-On a computer, Instrument runs in your default browser. Your custom instruments stay in that browser’s library.
+On desktop, Instrument opens in your default browser. Your custom instruments are stored in that browser.
+
+### [Play together from a phone](https://baram-infotech.github.io/Amigo_Musician/index.html?lang=en#learn-4)
+
+Pad access starts off even after you approve the connection on the PC. Auto-select chooses the first assigned channel. Full access also allows scene changes and stopping all channels.
+
+Connect Instrument and grant access to just one channel. Open Live Pads on the phone, tap a cell and move the fader. Check that only that channel changes on the PC. Check the layout after reconnecting and set permissions again for a new device.
+
+[Instrument](docs/playing.md#터치-악기) · [Inputs](docs/playing.md#여러-장치로-합주하기)
+
+<a name="player"></a>
 
 ## Amigo Player
 
 **Android · Linux · Windows**
 
-Download [Parallax Postcard](samples/modules/parallax-postcard.amm) and open it with the folder button. Notes light up as they cross the center line. You can also play MIDI files and tracker modules such as MOD, XM, S3M, and IT.
+Download [Parallax Postcard](samples/modules/parallax-postcard.amm) and open it with the folder button. Notes light up as they cross the center line. You can also play MIDI, MOD, XM, S3M and IT files alongside AMM.
 
-<a href="https://baram-infotech.github.io/Amigo_Musician/?lang=en#demo-player">
+<a href="https://baram-infotech.github.io/Amigo_Musician/index.html?lang=en#demo-player">
   <picture>
     <source media="(prefers-reduced-motion: reduce)" srcset="docs/guide/videos/Player.svg">
-    <img src="docs/guide/videos/Player-preview.webp" width="610" alt="Watch Bayshore, 22:00 in Amigo Player">
+    <img src="docs/guide/videos/Player-preview.webp" width="610" alt="Watch the performance · Bayshore, 22:00 (3:39)">
   </picture>
 </a>
 
-[Watch the demo · Bayshore, 22:00 (3:39)](https://baram-infotech.github.io/Amigo_Musician/?lang=en#demo-player) · [MP4 · 25.5 MiB](docs/guide/videos/AmigoPlayer.mp4)
+[Watch the performance · Bayshore, 22:00 (3:39)](https://baram-infotech.github.io/Amigo_Musician/index.html?lang=en#demo-player) · [MP4 · 25.5 MiB](docs/guide/videos/AmigoPlayer.mp4)
 
-- **Queue songs** — Open the playlist, press **+**, and drag songs into order. You can also repeat or shuffle the list.
-- **Save the playlist** — Right-click the desktop player or hold the Open button on Android and select **Save playlist**. Opening a saved playlist replaces the current queue and starts the first song.
-- **Listen on your phone** — Music continues when you lock the screen. Use the notification or lock screen to control playback. Closing Player from Recent Apps stops it.
+Open the playlist in Amigo Player and add songs. Drag the rows to reorder the songs, then save the playlist as an AML file. For a playlist with relative paths, preserve the folder structure and include the AMM files and any linked AMI banks. If automatic playback skips a song, hover over its warning icon to see why.
 
-<!-- songs -->
+Use + in the playlist to add songs. Turn on repeat or shuffle and save the playlist from the menu. Opening an AML replaces the current playlist and starts the first song.
+
+Right-click on desktop or press and hold the Open button on Android. → `Save playlist…`
+
+On Android, music continues when you lock the screen. Control playback from the lock screen and close Player in Recents to stop it.
+
 ## Listen to the sample songs
 
 Each AMM includes its instruments. Download a single file to listen in Player or edit in Musician.
@@ -160,29 +248,33 @@ Each AMM includes its instruments. Download a single file to listen in Player or
 - [Light Routes · AML](samples/modules/light-routes.aml) (113 B) — Save this playlist and the three tracks directly above it in the same folder.
 
 [Sources and terms for each song](MUSIC.md)
-<!-- /songs -->
 
 ## Which files should I keep?
 
-- **AMM** is the editable song. If it uses an external instrument bank, keep the AMI too. To share a single file, choose **File → Save a copy with embedded samples**.
-- **AMI** is a collection of instruments. Keep it in the same location relative to songs that use it.
-- **AML** stores the playlist. Take the music files with it when you move it.
-- **AMR** stores editing history. Keep it beside the AMM with the same base name.
+| File | Purpose         | Keep with it                                                           |
+|------|-----------------|------------------------------------------------------------------------|
+| AMM  | Editable song   | Keep the corresponding AMI if you linked external instruments.         |
+| AMI  | Instrument bank | Keep the same relative paths between the song and its instrument bank. |
+| AML  | Playlist        | The playlist only stores paths, so keep the music files too.           |
+| AMR  | Edit history    | Place it beside the AMM with the same base name to restore history.    |
+
+> If you no longer need the edit history, you can delete just the AMR. You can still play and edit the song saved in the AMM.
+
+To send a single file including external instruments, choose `File → Save embedded copy…`.
 
 ## Troubleshooting
 
-- **No sound?** Click outside any text field, then try the keys again. Check Musician’s output device, main volume, and channel mute controls.
-- **Android won't open a song?** Use Player’s folder button. If playlist entries are missing, choose **Link music folder** and select the folder containing the songs.
-- **Made a mistake?** Press **Ctrl+Z** or pick an earlier point in the edit history.
-
-If GitHub shows a file preview for a song or video, use the download button.
+- If you hear nothing, click outside any text field and try playing again. Try applying Device default in Audio → Output device. Check Master volume at the top, then Mute all in 00 Song commands, the channel’s Mute·Solo buttons and finally the audio output selected in your system settings.
+- In the file manager, open the AMM file or choose Amigo Player as the sharing destination. If the app is missing from the list, use the player's folder button. If an AML playlist displays a warning, press and hold it and grant access to the song folder via Link music folder…. Playback continues with the screen off. You can pause playback or close the player from the media controls in the notification panel. The available buttons may vary by device.
+- To undo an edit, press Ctrl+Z or choose a point in `Edit → Edit history`.
+- If GitHub only shows file details for a song or video, click Download.
 
 ## Learn in your browser
 
-- [Handbook](https://baram-infotech.github.io/Amigo_Musician/index.html?lang=en) — Watch a performance and explore the editor.
+- [Manual](https://baram-infotech.github.io/Amigo_Musician/index.html?lang=en) — Explore the editor alongside performance videos.
 - [Tutorial](https://baram-infotech.github.io/Amigo_Musician/tutorial.html?lang=en) — Follow eight animated steps from playing notes to saving your song.
-- [Instrument search](https://baram-infotech.github.io/Amigo_Musician/instruments.html?lang=en) — Search the presets and download AMI instrument banks.
+- [Find instruments](https://baram-infotech.github.io/Amigo_Musician/instruments.html?lang=en) — Find the sound you want and download an AMI instrument bank.
 
-**Offline use** — [Download the repository ZIP](https://github.com/Baram-InfoTech/Amigo_Musician/archive/refs/heads/main.zip) and extract it. Open `index.html`, `tutorial.html` or `instruments.html` in `docs/guide` and select English. Keep the folders together so the video and practice songs work offline.
+For offline use, extract the [Full repository ZIP](https://github.com/Baram-InfoTech/Amigo_Musician/archive/refs/heads/main.zip) and open `index.html`, `tutorial.html` and `instruments.html` from `docs/guide` in your browser. Keep the folder structure intact so videos and practice songs work.
 
-[Privacy policy](https://baram-infotech.github.io/Amigo_Musician/privacy.html?lang=en#en) · [Developer guide in Korean](README.dev.md)
+[Privacy policy](https://baram-infotech.github.io/Amigo_Musician/privacy.html?lang=en#en) · [Development and builds](README.dev.md)
